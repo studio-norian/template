@@ -1,0 +1,126 @@
+{
+  "app": {
+    "name": "Plantilla de Aplicación de Escritorio",
+    "shortName": "Plantilla"
+  },
+  "nav": {
+    "home": "Inicio",
+    "items": "Elementos",
+    "settings": "Configuración",
+    "openNavigation": "Abrir navegación",
+    "closeNavigation": "Cerrar navegación",
+    "toggleNavigation": "Alternar navegación"
+  },
+  "common": {
+    "loading": "Cargando...",
+    "retry": "Intentar de nuevo",
+    "cancel": "Cancelar",
+    "save": "Guardar",
+    "create": "Crear",
+    "delete": "Eliminar",
+    "edit": "Editar",
+    "close": "Cerrar",
+    "search": "Buscar",
+    "select": "Seleccionar",
+    "clear": "Limpiar",
+    "confirm": "Confirmar",
+    "back": "Volver",
+    "toggleColorScheme": "Alternar esquema de color",
+    "switchToLight": "Cambiar a modo claro",
+    "switchToDark": "Cambiar a modo oscuro"
+  },
+  "home": {
+    "title": "Bienvenido a tu plantilla de escritorio",
+    "description": "Un punto de partida genérico para aplicaciones Next.js y Tauri. Reemplaza la funcionalidad de ejemplo por el dominio de tu producto.",
+    "badge": "Plantilla lista",
+    "items": {
+      "title": "Elementos",
+      "description": "Un flujo completo de listado, creación y edición persistido localmente con Zustand.",
+      "action": "Abrir elementos"
+    },
+    "settings": {
+      "title": "Preferencias",
+      "description": "Idioma, esquema de color y preferencias de diseño guardados en el WebView de escritorio.",
+      "action": "Abrir configuración"
+    },
+    "foundations": {
+      "title": "Bases incluidas",
+      "description": "La plantilla demuestra el stack aprobado sin acoplar el inicio a un producto concreto.",
+      "persistence": "Persistencia local con Zustand",
+      "query": "Datos asíncronos y caché con TanStack Query",
+      "forms": "Formularios validados con React Hook Form y Zod",
+      "i18n": "Recursos en inglés y español con i18next"
+    }
+  },
+  "items": {
+    "storageError": "No se pudieron guardar los cambios localmente. Revisa el almacenamiento del navegador e inténtalo de nuevo.",
+    "title": "Elementos",
+    "description": "Un ejemplo de registro genérico persistido localmente con Zustand.",
+    "new": "Nuevo elemento",
+    "searchPlaceholder": "Buscar elementos",
+    "emptyTitle": "Todavía no hay elementos",
+    "emptyDescription": "Crea el primer elemento para probar el listado, el formulario y la persistencia local.",
+    "noMatches": "Ningún elemento coincide con la búsqueda.",
+    "selectTitle": "Selecciona un elemento",
+    "selectDescription": "Elige un elemento del listado o crea uno nuevo.",
+    "createTitle": "Crear elemento",
+    "editTitle": "Editar elemento",
+    "form": {
+      "title": "Título",
+      "titlePlaceholder": "Título del elemento",
+      "description": "Descripción",
+      "descriptionPlaceholder": "Detalles opcionales",
+      "submitCreate": "Crear elemento",
+      "submitSave": "Guardar cambios"
+    },
+    "validation": {
+      "titleRequired": "El título es obligatorio",
+      "titleTooLong": "El título debe tener 120 caracteres o menos",
+      "descriptionTooLong": "La descripción debe tener 2000 caracteres o menos"
+    },
+    "delete": {
+      "title": "Eliminar elemento",
+      "description": "Esta acción no se puede deshacer. El elemento se eliminará del almacenamiento local.",
+      "confirm": "Eliminar elemento"
+    }
+  },
+  "settings": {
+    "title": "Configuración",
+    "description": "Las preferencias se guardan en el perfil del WebView de escritorio.",
+    "appearance": {
+      "title": "Apariencia",
+      "description": "Elige cómo sigue la interfaz el esquema de color del sistema.",
+      "light": "Claro",
+      "dark": "Oscuro",
+      "auto": "Sistema"
+    },
+    "language": {
+      "title": "Idioma",
+      "description": "El idioma seleccionado se aplica de inmediato y se conserva para el próximo inicio.",
+      "english": "Inglés",
+      "spanish": "Español"
+    },
+    "layout": {
+      "title": "Diseño",
+      "description": "Mantén la navegación compacta en ventanas pequeñas.",
+      "collapseSidebar": "Contraer barra lateral"
+    },
+    "reset": {
+      "title": "Restablecer preferencias",
+      "description": "Restaura el idioma, el esquema de color y el diseño predeterminados.",
+      "action": "Restablecer preferencias"
+    }
+  },
+  "error": {
+    "title": "Algo salió mal",
+    "description": "La interfaz encontró un error inesperado. Vuelve a intentar la acción."
+  },
+  "notFound": {
+    "title": "Página no encontrada",
+    "description": "La pantalla solicitada no existe en esta aplicación.",
+    "backHome": "Volver al inicio"
+  },
+  "validation": {
+    "required": "Este campo es obligatorio"
+  }
+}

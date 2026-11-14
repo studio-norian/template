@@ -1,0 +1,126 @@
+{
+  "app": {
+    "name": "Desktop App Template",
+    "shortName": "Template"
+  },
+  "nav": {
+    "home": "Home",
+    "items": "Items",
+    "settings": "Settings",
+    "openNavigation": "Open navigation",
+    "closeNavigation": "Close navigation",
+    "toggleNavigation": "Toggle navigation"
+  },
+  "common": {
+    "loading": "Loading...",
+    "retry": "Try again",
+    "cancel": "Cancel",
+    "save": "Save",
+    "create": "Create",
+    "delete": "Delete",
+    "edit": "Edit",
+    "close": "Close",
+    "search": "Search",
+    "select": "Select",
+    "clear": "Clear",
+    "confirm": "Confirm",
+    "back": "Back",
+    "toggleColorScheme": "Toggle color scheme",
+    "switchToLight": "Switch to light mode",
+    "switchToDark": "Switch to dark mode"
+  },
+  "home": {
+    "title": "Welcome to your desktop template",
+    "description": "A generic starting point for Next.js and Tauri applications. Replace the example feature with your product domain.",
+    "badge": "Starter ready",
+    "items": {
+      "title": "Items",
+      "description": "A complete list, create and edit flow persisted locally with Zustand.",
+      "action": "Open items"
+    },
+    "settings": {
+      "title": "Preferences",
+      "description": "Language, color scheme and layout preferences persisted in the desktop WebView.",
+      "action": "Open settings"
+    },
+    "foundations": {
+      "title": "Included foundations",
+      "description": "The template demonstrates the approved stack without coupling the starter to a specific product.",
+      "persistence": "Local persistence with Zustand",
+      "query": "Async data and caching with TanStack Query",
+      "forms": "Validated forms with React Hook Form and Zod",
+      "i18n": "English and Spanish resources with i18next"
+    }
+  },
+  "items": {
+    "storageError": "Changes could not be saved locally. Check browser storage and try again.",
+    "title": "Items",
+    "description": "A generic record example persisted locally with Zustand.",
+    "new": "New item",
+    "searchPlaceholder": "Search items",
+    "emptyTitle": "No items yet",
+    "emptyDescription": "Create the first item to try the list, form and local persistence.",
+    "noMatches": "No items match your search.",
+    "selectTitle": "Select an item",
+    "selectDescription": "Choose an item from the list or create a new one.",
+    "createTitle": "Create item",
+    "editTitle": "Edit item",
+    "form": {
+      "title": "Title",
+      "titlePlaceholder": "Item title",
+      "description": "Description",
+      "descriptionPlaceholder": "Optional details",
+      "submitCreate": "Create item",
+      "submitSave": "Save changes"
+    },
+    "validation": {
+      "titleRequired": "Title is required",
+      "titleTooLong": "Title must be 120 characters or fewer",
+      "descriptionTooLong": "Description must be 2000 characters or fewer"
+    },
+    "delete": {
+      "title": "Delete item",
+      "description": "This action cannot be undone. The item will be removed from local storage.",
+      "confirm": "Delete item"
+    }
+  },
+  "settings": {
+    "title": "Settings",
+    "description": "Preferences are stored in the browser profile of the desktop WebView.",
+    "appearance": {
+      "title": "Appearance",
+      "description": "Choose how the interface follows the system color scheme.",
+      "light": "Light",
+      "dark": "Dark",
+      "auto": "System"
+    },
+    "language": {
+      "title": "Language",
+      "description": "The selected language is applied immediately and persisted for the next launch.",
+      "english": "English",
+      "spanish": "Spanish"
+    },
+    "layout": {
+      "title": "Layout",
+      "description": "Keep the navigation compact on small windows.",
+      "collapseSidebar": "Collapse sidebar"
+    },
+    "reset": {
+      "title": "Reset preferences",
+      "description": "Restore the default language, color scheme and layout.",
+      "action": "Reset preferences"
+    }
+  },
+  "error": {
+    "title": "Something went wrong",
+    "description": "The interface hit an unexpected error. Try the action again."
+  },
+  "notFound": {
+    "title": "Page not found",
+    "description": "The requested screen does not exist in this application.",
+    "backHome": "Back to home"
+  },
+  "validation": {
+    "required": "This field is required"
+  }
+}

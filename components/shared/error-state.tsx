@@ -1,0 +1,36 @@
+"use client";
+
+import { Alert, Button, Group } from "@mantine/core";
+import { TriangleAlert as TriangleAlertIcon } from "lucide-react";
+
+type ErrorStateProps = {
+  title: string;
+  description?: string;
+  retryLabel?: string;
+  onRetry?: () => void;
+};
+
+export function ErrorState({
+  title,
+  description,
+  retryLabel,
+  onRetry,
+}: ErrorStateProps) {
+  return (
+    <Alert
+      color="red"
+      variant="light"
+      title={title}
+      icon={<TriangleAlertIcon size={18} />}
+    >
+      <Group justify="space-between" align="center" gap="md" wrap="wrap">
+        {description ? <span>{description}</span> : null}
+        {retryLabel && onRetry ? (
+          <Button size="xs" variant="light" color="red" onClick={onRetry}>
+            {retryLabel}
+          </Button>
+        ) : null}
+      </Group>
+    </Alert>
+  );
+}

@@ -1,0 +1,5 @@
+# Keep executable entry points usable on Unix even when edited on Windows.
+.githooks/* text eol=lf
+*.sh text eol=lf
+src-tauri/gen/android/gradlew text eol=lf
+*.bat text eol=crlf

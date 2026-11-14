@@ -1,0 +1,13 @@
+# Dependencies, build output, and generated contracts
+node_modules/
+.next/
+out/
+build/
+src-tauri/target/
+src-tauri/gen/
+next-env.d.ts
+package-lock.json
+
+# Agent resources have their own validators and include upstream snapshots.
+.agents/
+AGENTS.md
