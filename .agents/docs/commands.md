@@ -25,13 +25,23 @@ native apps. Fix/format commands below modify source files.
 
 | Command | Purpose / requirements |
 | --- | --- |
-| `npm run check:all` | Agent checks, Prettier, ESLint, types, rustfmt and Clippy; requires frontend and native toolchains. Fails on any failed check or warning diagnostic. No application builds. |
+| `npm run check:all` | Agent/project validators, validation-tool tests, Prettier, ESLint, types, rustfmt and Clippy; requires Node/npm, Git and native toolchains. Fails on any failed check or warning diagnostic. No application builds. |
 | `npm run check:quality` | ESLint, Prettier, rustfmt and Clippy only, with the same zero-warning policy; excludes build, types and agent checks. |
 | `node scripts/check-all.mjs [--quality-only]` | Runner behind the two aggregate commands. Executes all selected checks sequentially, streams their output and reports each result. Recognizes npm/Cargo/Prettier/Next.js/Node.js warning markers, including warnings accompanied by exit code 0. Requires npm and the selected checks' toolchains; writes only their generated declarations/caches. |
-| `npm run check:agents` | Run all three agent-resource validators. |
-| `npm run check:agent-resources` | Check documentation links and rule/skill indexes. |
+| `npm run check:agents` | Run agent-resource, skill, ADR and Mantine reference-integrity validators. |
+| `npm run check:agent-resources` | Check local documentation links/anchors and rule/skill/documentation indexes. |
 | `npm run check:skills` | Check skill names, metadata and resource structure. |
 | `npm run check:adrs` | Check ADR fields, relationships and index consistency. |
+| `npm run check:mantine-references` | Verify stored Mantine reference hashes, source relationships and catalogs; read-only and offline. |
+| `npm run check:commands` | Compare this inventory with npm scripts and documented aliases; read-only. |
+| `npm run check:i18n` | Compare supported locale namespaces, message keys, nonempty strings and interpolation variables; requires the installed TypeScript API. |
+| `npm run check:architecture` | Inspect static-export configuration and application import boundaries with the installed TypeScript API; no application execution/build. |
+| `npm run check:tauri-config` | Check app identity, native project synchronization, icons and capability references; no SDK or build needed. |
+| `npm run check:validation-policy` | Check mandatory gate steps, approved commands/lifecycles, strict lint flags and hook/CI wiring; read-only. |
+| `npm run check:tracked-files` | Inspect the Git index for prohibited generated artifacts; requires Git and never modifies staging. |
+| `npm run check:commit-message -- <message-file>` | Validate an existing UTF-8 message file as Conventional Commits without scope; used by `commit-msg`, not pre-commit. Read-only. |
+| `npm run test:validation` | Run Node's built-in tests for validators, warning handling, hooks and receipts; requires Git/npm. Creates and removes isolated fixtures under ignored `node_modules/.cache/validation-fixtures/`; creates no commits and runs no application builds. |
+| `node scripts/check-project.mjs <validator>` | Shared CLI for `commands`, `i18n`, `architecture`, `tauri-config`, `validation-policy` and `tracked-files`; same prerequisites as their npm commands. |
 | `npm run typecheck` | Generate Next.js declarations (`next typegen`), then run TypeScript 7 without emitting JS. Writes `.next/types/`, `next-env.d.ts` and type-check caches; no prior build required. |
 | `npm run lint` | Run ESLint; fail on warnings. |
 | `npm run lint:fix` | Apply available ESLint fixes; modifies files. |

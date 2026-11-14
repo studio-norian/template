@@ -38,7 +38,7 @@ ownership or provider boundaries. Manifests/lockfiles own versions; consult
 - Desktop/mobile projects and testing builds are configured; production is out of scope.
 - Local commit checks and receipt-based CI are implemented (ADR-0001).
 - Web and macOS ARM64 builds verified; other targets/hosted CI remain unverified.
-  No JavaScript test runner is configured.
+  Node-based validator regression tests are configured; application/E2E suites are pending.
 
 ## Navigation Map
 
@@ -94,6 +94,7 @@ or integrations in this starter.
 | [Stack integration](.agents/docs/stack-integration.md) | A feature crosses library ownership/runtime boundaries. |
 | [Platform compatibility](.agents/docs/platform-compatibility.md) | Changing dependencies/native features or assessing platform support. |
 | [Testing builds](.agents/docs/build-distribution.md) | Packaging, native scaffolding, workflows, identity or development signing. |
+| [Project validators](.agents/docs/validators.md) | Validator contracts, hook placement, coverage limits and isolated tooling tests. |
 
 ## Decisions Index (ADR)
 

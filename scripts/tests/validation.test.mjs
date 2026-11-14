@@ -1,0 +1,527 @@
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import fs from "node:fs";
+import path from "node:path";
+import { createHash } from "node:crypto";
+import { execFileSync, spawnSync } from "node:child_process";
+import { projectRoot, json } from "../validation/common.mjs";
+import { validate as commands } from "../validation/commands.mjs";
+import { validate as i18n } from "../validation/i18n.mjs";
+import { validate as architecture } from "../validation/architecture.mjs";
+import { validate as tauri } from "../validation/tauri-config.mjs";
+import { validate as policy } from "../validation/policy.mjs";
+import {
+  validate as tracked,
+  validatePaths,
+} from "../validation/tracked-files.mjs";
+import { validateMessage } from "../check-commit-message.mjs";
+import { anchors } from "../../.agents/scripts/markdown-anchors.mjs";
+import { checkLibrarySnapshot } from "../../.agents/skills/use-mantine/scripts/check-references.mjs";
+
+// Git exports index/worktree variables while running real hooks. Never let those
+// point fixture Git commands back at the user's repository or staged content.
+const env = Object.fromEntries(
+  Object.entries(process.env).filter(([key]) => !key.startsWith("GIT_")),
+);
+function fixture(t) {
+  const directory = path.join(
+    projectRoot,
+    "node_modules/.cache/validation-fixtures",
+  );
+  fs.mkdirSync(directory, { recursive: true });
+  const root = fs.mkdtempSync(path.join(directory, "case-"));
+  t.after(() => fs.rmSync(root, { recursive: true, force: true }));
+  return root;
+}
+function write(root, file, value) {
+  const target = path.join(root, file);
+  fs.mkdirSync(path.dirname(target), { recursive: true });
+  fs.writeFileSync(
+    target,
+    typeof value === "string" ? value : JSON.stringify(value),
+  );
+}
+function copy(root, file) {
+  fs.mkdirSync(path.dirname(path.join(root, file)), { recursive: true });
+  fs.cpSync(path.join(projectRoot, file), path.join(root, file), {
+    recursive: true,
+  });
+}
+function node(root, file, args = [], extraEnv = {}) {
+  return spawnSync(process.execPath, [file, ...args], {
+    cwd: root,
+    env: { ...env, ...extraEnv },
+    encoding: "utf8",
+    timeout: 20_000,
+  });
+}
+function git(root, ...args) {
+  return execFileSync("git", args, { cwd: root, env, encoding: "utf8" }).trim();
+}
+function hook(root, name, args = [], extraEnv = {}) {
+  return spawnSync("git", ["hook", "run", name, "--", ...args], {
+    cwd: root,
+    env: { ...env, ...extraEnv },
+    encoding: "utf8",
+    timeout: 20_000,
+  });
+}
+function rejects(result, pattern) {
+  assert.ok(
+    result.some((error) => pattern.test(error)),
+    JSON.stringify(result),
+  );
+}
+
+test("command inventory accepts real aliases and rejects missing, stale and false aliases", (t) => {
+  const root = fixture(t);
+  write(root, "package.json", {
+    scripts: { dev: "next dev", "web:dev": "npm run dev --" },
+  });
+  const docs =
+    "| `npm run dev` | Develop |\n| `npm run web:dev` | Alias of `dev`. |\n";
+  write(root, ".agents/docs/commands.md", docs);
+  assert.deepEqual(commands(root), []);
+  write(
+    root,
+    ".agents/docs/commands.md",
+    docs.replace("Alias of `dev`", "Alias of `gone`"),
+  );
+  rejects(commands(root), /not an alias/);
+  write(root, ".agents/docs/commands.md", "| `npm run old` | Removed |\n");
+  rejects(commands(root), /no longer exists/);
+  rejects(commands(root), /needs a row/);
+  write(root, "package.json", { scripts: { dev: "npm run gone" } });
+  rejects(commands(root), /missing script gone/);
+});
+
+test("translations enforce shape, interpolation, escaping, nonempty values and namespaces", (t) => {
+  const root = fixture(t);
+  write(
+    root,
+    "lib/i18n/index.ts",
+    'export const supportedLanguages = ["en", "es"] as const; export const defaultLanguage = "en";',
+  );
+  write(root, "lib/i18n/locales/en/common.json", {
+    welcome: "Hello {{name}}",
+    nested: { total: "{{count, number}}" },
+  });
+  write(root, "lib/i18n/locales/es/common.json", {
+    welcome: "Hola {{name}}",
+    nested: { total: "{{ count, number }}" },
+  });
+  assert.deepEqual(i18n(root), []);
+  write(root, "lib/i18n/locales/es/common.json", {
+    welcome: "Hola {{- name}}",
+    nested: { total: "" },
+    extra: "Otro",
+  });
+  rejects(i18n(root), /interpolation/);
+  rejects(i18n(root), /empty/);
+  rejects(i18n(root), /extra differs/);
+  write(root, "lib/i18n/locales/es/other.json", { key: "Texto" });
+  rejects(i18n(root), /en\/other.json: missing namespace/);
+  write(root, "lib/i18n/locales/fr/common.json", { welcome: "Bonjour" });
+  rejects(i18n(root), /not registered/);
+});
+
+test("architecture follows transitive client imports and ignores type-only imports/comments", (t) => {
+  const root = fixture(t);
+  write(
+    root,
+    "next.config.ts",
+    'const config = { output: "export", images: { unoptimized: true } }; export default config;',
+  );
+  write(
+    root,
+    "app/page.tsx",
+    '"use client"; import "@/lib/first"; import type { Stats } from "node:fs"; export { type Dirent } from "node:fs"; // use server',
+  );
+  write(root, "lib/first.ts", 'export { value } from "./second";');
+  write(root, "lib/second.ts", "export const value = 1;");
+  write(
+    root,
+    "lib/platform/runtime.ts",
+    'import { isTauri } from "@tauri-apps/api/core";',
+  );
+  assert.deepEqual(architecture(root), []);
+  write(
+    root,
+    "lib/second.ts",
+    'import fs from "node:fs"; export const value = fs;',
+  );
+  rejects(architecture(root), /lib\/second.ts: node:fs is reachable/);
+  write(root, "lib/second.ts", 'export { value } from "../extra.js";');
+  write(root, "extra.ts", 'import fs from "node:fs"; export const value = fs;');
+  rejects(architecture(root), /extra.ts: node:fs is reachable/);
+  write(root, "lib/native.ts", 'import("@tauri-apps/plugin-sql");');
+  rejects(architecture(root), /lib\/platform adapter/);
+  write(
+    root,
+    "app/action.ts",
+    'export async function save() { "use server"; }',
+  );
+  rejects(architecture(root), /Server Actions/);
+  write(root, "proxy.ts", "export function proxy() {}");
+  rejects(architecture(root), /request middleware/);
+});
+
+test("architecture permits static GET and rejects runtime routes and image optimization", (t) => {
+  const root = fixture(t);
+  write(
+    root,
+    "next.config.ts",
+    'export default { output: "export", images: { unoptimized: true } };',
+  );
+  write(
+    root,
+    "app/data/route.ts",
+    'export const dynamic = "force-static"; export function GET() { return Response.json({ok:true}); }',
+  );
+  assert.deepEqual(architecture(root), []);
+  write(root, "app/data/route.ts", "export function POST() {}");
+  rejects(architecture(root), /force-static/);
+  rejects(architecture(root), /only static GET/);
+  write(
+    root,
+    "next.config.ts",
+    'export default { output: "standalone", images: { unoptimized: false } };',
+  );
+  rejects(architecture(root), /output/);
+  rejects(architecture(root), /unoptimized/);
+});
+
+test("Tauri identity permits debug suffix/minor-version differences and catches native drift", (t) => {
+  const root = fixture(t);
+  for (const file of [
+    "package.json",
+    "src-tauri/Cargo.toml",
+    "src-tauri/tauri.conf.json",
+    "src-tauri/tauri.macos.conf.json",
+    "src-tauri/icons",
+    "src-tauri/capabilities",
+    "src-tauri/gen/android/app/build.gradle.kts",
+    "src-tauri/gen/apple/project.yml",
+    "src-tauri/gen/apple/app_iOS/Info.plist",
+    "src-tauri/gen/apple/app.xcodeproj/project.pbxproj",
+  ])
+    copy(root, file);
+  assert.deepEqual(tauri(root), []);
+  const android = "src-tauri/gen/android/app/build.gradle.kts";
+  write(
+    root,
+    android,
+    fs
+      .readFileSync(path.join(root, android), "utf8")
+      .replace(
+        'applicationIdSuffix = ".debug"',
+        'applicationIdSuffix = ".wrong"',
+      ),
+  );
+  rejects(tauri(root), /debug applicationIdSuffix/);
+  const plist = "src-tauri/gen/apple/app_iOS/Info.plist";
+  write(
+    root,
+    plist,
+    fs
+      .readFileSync(path.join(root, plist), "utf8")
+      .replaceAll("0.1.0", "0.2.0"),
+  );
+  rejects(tauri(root), /Info.plist: align CFBundle/);
+  const config = json(root, "src-tauri/tauri.conf.json");
+  config.bundle.icon.push("icons/missing.png");
+  config.version = "9.0.0";
+  write(root, "src-tauri/tauri.conf.json", config);
+  rejects(tauri(root), /missing icon/);
+  rejects(tauri(root), /application version/);
+  const cap = json(root, "src-tauri/capabilities/default.json");
+  cap.windows = ["missing"];
+  cap.permissions.push("unknown:default");
+  write(root, "src-tauri/capabilities/default.json", cap);
+  rejects(tauri(root), /unknown static window/);
+  rejects(tauri(root), /no declared Rust plugin/);
+});
+
+test("validation policy rejects omissions, builds through aliases/lifecycle, relaxed flags and automatic packaging", (t) => {
+  const root = fixture(t);
+  for (const file of [
+    "package.json",
+    "scripts",
+    ".githooks",
+    ".github/workflows",
+    ".agents/scripts",
+    ".agents/skills/use-mantine/scripts/check-references.mjs",
+  ])
+    copy(root, file);
+  // Only existence is needed for the compiler command; no dependency installation.
+  write(root, "node_modules/@typescript/native/bin/tsc", "");
+  assert.deepEqual(policy(root), []);
+  const pkg = json(root, "package.json");
+  pkg.scripts.pretypecheck = "npm run hidden";
+  pkg.scripts.hidden = "npm run build";
+  pkg.scripts.lint = "eslint . --max-warnings 2";
+  write(root, "package.json", pkg);
+  rejects(policy(root), /next build/);
+  rejects(policy(root), /max-warnings 0/);
+  const checks = json(root, "scripts/validation/checks.json");
+  checks.all = checks.all.filter((name) => name !== "test:validation");
+  write(root, "scripts/validation/checks.json", checks);
+  rejects(policy(root), /restore mandatory check test:validation/);
+  write(
+    root,
+    ".github/workflows/builds.yml",
+    "on:\n  push:\n  workflow_dispatch:\njobs:\n",
+  );
+  rejects(policy(root), /workflow_dispatch-only/);
+  write(root, ".githooks/commit-msg", "#!/bin/sh\nexit 0\n");
+  rejects(policy(root), /propagate failures/);
+});
+
+test("tracked-file validator allows native source projects and rejects staged generated files", (t) => {
+  assert.deepEqual(
+    validatePaths([
+      "src-tauri/gen/android/gradle/wrapper/gradle-wrapper.jar",
+      "src-tauri/gen/apple/app.xcodeproj/project.pbxproj",
+      "src-tauri/icons/icon.png",
+    ]),
+    [],
+  );
+  for (const file of [
+    "node_modules/a.js",
+    "out/index.html",
+    "src-tauri/target/debug/app",
+    "src-tauri/gen/schemas/desktop-schema.json",
+    "src-tauri/gen/android/app/build/out.apk",
+    "src-tauri/gen/apple/Externals/libapp.a",
+    "next-env.d.ts",
+  ])
+    assert.equal(validatePaths([file]).length, 1, file);
+  const root = fixture(t);
+  git(root, "init", "-q", "--template=");
+  write(root, "out/index.html", "generated");
+  git(root, "add", "--", "out/index.html");
+  rejects(tracked(root, env), /generated artifact is in the Git index/);
+});
+
+test("commit messages accept unscoped Conventional Commits and reject scope/default merge/revert subjects", () => {
+  for (const subject of [
+    "feat: add items",
+    "fix!: change storage",
+    "revert: undo settings",
+    "docs: update guide\n\nLocal-Validation: v1 hash",
+    "# comment\n\nci: update checks",
+  ])
+    assert.deepEqual(validateMessage(subject), [], subject);
+  for (const subject of [
+    "",
+    "feat(items): add items",
+    "fix: ",
+    "Merge branch main",
+    'Revert "feat: add items"',
+    "fixup! fix: items",
+  ])
+    assert.equal(validateMessage(subject).length, 1, subject);
+});
+
+test("Markdown anchors support duplicate headings, Unicode, explicit IDs and exclude fences", () => {
+  const result = anchors(
+    '# Hello `World`\n## Hello World\n## Español\n<a id="custom"></a>\n```md\n# Fake\n```\nSetext\n------\n',
+  );
+  for (const id of [
+    "hello-world",
+    "hello-world-1",
+    "español",
+    "custom",
+    "setext",
+  ])
+    assert.ok(result.has(id), id);
+  assert.ok(!result.has("fake"));
+});
+
+test("resource validator catches broken anchors and missing documentation index entries", (t) => {
+  const root = fixture(t);
+  copy(root, ".agents/scripts");
+  write(
+    root,
+    "README.md",
+    "# Readme\n[Guide](.agents/docs/guide.md#details)\n",
+  );
+  write(
+    root,
+    "AGENTS.md",
+    "# Context\n## Documentation Index\n| [Guide](.agents/docs/guide.md) | Read for details |\n",
+  );
+  write(root, ".agents/docs/guide.md", "# Guide\n## Details\n");
+  assert.equal(
+    node(root, ".agents/scripts/check-agent-resources.mjs").status,
+    0,
+  );
+  write(root, ".agents/docs/guide.md", "# Guide\n## Renamed\n");
+  const broken = node(root, ".agents/scripts/check-agent-resources.mjs");
+  assert.equal(broken.status, 1);
+  assert.match(broken.stderr, /missing heading\/anchor/);
+  write(root, ".agents/docs/extra.md", "# Extra\n");
+  assert.match(
+    node(root, ".agents/scripts/check-agent-resources.mjs").stderr,
+    /missing entry in root Documentation Index/,
+  );
+});
+
+test("reference integrity detects modified stored source even if metadata stays intact", () => {
+  const body = "# Reference\nOriginal source.\n";
+  const entry = {
+    sha256: "original",
+    storedSha256: createHash("sha256").update(body).digest("hex"),
+  };
+  const page = `<!-- Source -->\n<!-- SHA-256 of original: original -->\n\n${body}`;
+  assert.deepEqual(checkLibrarySnapshot(page, entry), []);
+  assert.ok(
+    checkLibrarySnapshot(
+      page.replace("Original source.", "Modified source."),
+      entry,
+    ).includes("stored body hash mismatch"),
+  );
+});
+
+test("aggregate runner fails exit-zero diagnostics on both streams and continues every selected check", (t) => {
+  const root = fixture(t);
+  copy(root, "scripts/check-all.mjs");
+  write(root, "scripts/validation/checks.json", {
+    all: ["first", "second"],
+    quality: ["first"],
+  });
+  write(
+    root,
+    "mock-npm.mjs",
+    `import fs from 'node:fs'; fs.appendFileSync('calls', process.argv[3]+'\\n'); if(process.argv[3]==='first'){const stream=process.env.STREAM==='stdout'?process.stdout:process.stderr;const text=process.env.TEXT;stream.write(text.slice(0,3));setImmediate(()=>{stream.write(text.slice(3));process.exitCode=Number(process.env.EXIT);});}`,
+  );
+  for (const [text, exit, expected] of [
+    ["Checking app\n", 0, 0],
+    ["0 warnings\n", 0, 0],
+    ["warning: manifest\n", 0, 1],
+    ["npm warn engine\n", 0, 1],
+    ["[warn] config", 0, 1],
+    [" ⚠ next config\n", 0, 1],
+    ["(node:123) [DEP0040] DeprecationWarning: API\n", 0, 1],
+    ["\u001b[33mwarning:\u001b[0m manifest\n", 0, 1],
+    ["progress\rwarning: config\r", 0, 1],
+    ["failure\n", 2, 1],
+  ]) {
+    for (const stream of ["stdout", "stderr"]) {
+      write(root, "calls", "");
+      const result = node(root, "scripts/check-all.mjs", [], {
+        npm_execpath: path.join(root, "mock-npm.mjs"),
+        TEXT: text,
+        EXIT: String(exit),
+        STREAM: stream,
+      });
+      assert.equal(result.status, expected, result.stdout + result.stderr);
+      assert.equal(
+        fs.readFileSync(path.join(root, "calls"), "utf8"),
+        "first\nsecond\n",
+      );
+    }
+  }
+  assert.equal(node(root, "scripts/check-all.mjs", ["--unknown"]).status, 1);
+});
+
+function hookFixture(t) {
+  const root = fixture(t);
+  git(root, "init", "-q", "--template=");
+  for (const file of [
+    "scripts/pre-commit.mjs",
+    "scripts/prepare-commit-msg.mjs",
+    "scripts/check-all.mjs",
+    "scripts/install-hooks.mjs",
+    "scripts/check-commit-message.mjs",
+    "scripts/validation/common.mjs",
+    ".githooks",
+  ])
+    copy(root, file);
+  write(root, "scripts/validation/checks.json", {
+    all: ["fixture"],
+    quality: ["fixture"],
+  });
+  write(root, "package.json", {
+    scripts: {
+      "check:all": "node scripts/check-all.mjs",
+      fixture: "node fixture-check.mjs",
+    },
+  });
+  write(
+    root,
+    "fixture-check.mjs",
+    `import fs from 'node:fs';import {execFileSync} from 'node:child_process';const mode=process.env.MODE;if(mode==='warn')console.warn('warning: fixture diagnostic');if(mode==='error')process.exitCode=2;if(mode==='index'||mode==='working'){fs.writeFileSync('watched.txt','changed');if(mode==='index')execFileSync('git',['add','--','watched.txt']);}if(mode==='untracked')fs.writeFileSync('unexpected.txt','new');`,
+  );
+  write(root, "watched.txt", "original");
+  assert.equal(node(root, "scripts/install-hooks.mjs").status, 0);
+  git(root, "add", "--", ".");
+  return root;
+}
+
+test("real pre-commit hook blocks warnings, errors, dirty work and index mutation without receipts", (t) => {
+  for (const mode of [
+    "warn",
+    "error",
+    "index",
+    "working",
+    "untracked",
+    "missing-tool",
+  ]) {
+    const root = hookFixture(t);
+    if (mode === "missing-tool") {
+      const pkg = json(root, "package.json");
+      pkg.scripts.fixture = "node missing-tool.mjs";
+      write(root, "package.json", pkg);
+      git(root, "add", "--", "package.json");
+    }
+    const result = hook(root, "pre-commit", [], { MODE: mode });
+    assert.notEqual(result.status, 0, mode + result.stdout + result.stderr);
+    assert.ok(
+      !fs.existsSync(
+        path.join(
+          root,
+          git(root, "rev-parse", "--git-path", "local-validation"),
+        ),
+      ),
+      mode,
+    );
+  }
+  const root = hookFixture(t);
+  write(root, "watched.txt", "unstaged");
+  assert.match(hook(root, "pre-commit").stderr, /Commit blocked/);
+});
+
+test("real receipt hooks bind success to the staged tree, consume once and drop obsolete receipts", (t) => {
+  const root = hookFixture(t);
+  const run = () => {
+    const result = hook(root, "pre-commit", [], { MODE: "ok" });
+    assert.equal(result.status, 0, result.stdout + result.stderr);
+  };
+  const message = ".git/COMMIT_EDITMSG";
+  run();
+  const tree = git(root, "write-tree");
+  write(root, message, "feat: fixture\n");
+  assert.equal(hook(root, "prepare-commit-msg", [message]).status, 0);
+  assert.match(
+    fs.readFileSync(path.join(root, message), "utf8"),
+    new RegExp(`Local-Validation: v1 ${tree}`),
+  );
+  assert.equal(hook(root, "commit-msg", [message]).status, 0);
+  assert.equal(hook(root, "prepare-commit-msg", [message]).status, 0);
+  assert.doesNotMatch(
+    fs.readFileSync(path.join(root, message), "utf8"),
+    /Local-Validation/,
+  );
+  run();
+  write(root, "watched.txt", "new staged tree");
+  git(root, "add", "--", "watched.txt");
+  assert.equal(hook(root, "prepare-commit-msg", [message]).status, 0);
+  assert.doesNotMatch(
+    fs.readFileSync(path.join(root, message), "utf8"),
+    /Local-Validation/,
+  );
+  write(root, message, "feat(scope): forbidden\n");
+  assert.equal(hook(root, "commit-msg", [message]).status, 1);
+  assert.equal(git(root, "config", "--get", "core.hooksPath"), ".githooks");
+});

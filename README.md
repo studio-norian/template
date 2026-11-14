@@ -76,8 +76,8 @@ architecture options, universal macOS output and signing details.
 
 ## Local commits and continuous integration
 
-The pre-commit hook runs formatting, lint, TypeScript, Rust checks and
-agent-resource validation. **Any failed check or warning blocks the commit.**
+The pre-commit hook runs project/documentation validators, tooling regression tests,
+formatting, lint, TypeScript and Rust checks. **Any failed check or warning blocks the commit.**
 The shared validation runner reports every check and rejects warning diagnostics
 even when the tool exits successfully. ESLint also rejects unused disable comments.
 
@@ -103,6 +103,8 @@ The lightweight mark check still uses some runner time. See [ADR-0001](.agents/a
 for the reasoning. Agents must not bypass hooks or fabricate marks.
 
 Use commit messages such as `feat: add search` or `fix: restore settings` (no scope).
+The `commit-msg` hook enforces this format. See [validator coverage](.agents/docs/validators.md)
+for individual checks and their limits.
 To enforce checks before merging, require PRs and the `Validate` check in GitHub
 branch rules, where your plan supports them.
 
@@ -147,7 +149,8 @@ use the platform adapters when accessing native features.
 **Verified locally:** web export, project quality checks and macOS ARM64 debug
 `.app`/`.dmg` packaging. Android/iOS projects are generated, but their builds and
 runtime behavior, Windows/Linux, universal macOS and hosted workflows still need
-verification in their target environments. No JavaScript test runner is configured.
+verification in their target environments. Node-based tooling tests are configured;
+application unit/component and E2E suites are still pending.
 
 ## More detail
 

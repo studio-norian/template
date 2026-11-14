@@ -8,10 +8,14 @@ external documentation cannot define their project-specific validation rules.
 
 | Command | Implementation and responsibility |
 | --- | --- |
-| `npm run check:agent-resources` | `check-agent-resources.mjs`: local Markdown targets and root index coverage. |
+| `npm run check:agent-resources` | `check-agent-resources.mjs`: local Markdown targets/anchors and root index coverage. |
 | `npm run check:skills` | `check-skills.mjs`: IDs, exact filenames, simple frontmatter, resources, and placeholders. |
 | `npm run check:adrs` | `check-adrs.mjs`: decision fields, names, statuses, indexes, and replacement links. |
-| `npm run check:agents` | All three sequentially; stops on the first failure. |
+| `npm run check:mantine-references` | Existing Mantine snapshot hash, catalog and source integrity audit. |
+| `npm run check:agents` | All four sequentially; stops on the first failure. |
+
+Project contract validators and Node-based regression tests are documented in
+[validator coverage](../../../docs/validators.md). They also run in `check:all`.
 
 The scripts use Node.js built-ins and `check-utils.mjs`, resolve paths from their
 own location, and do not modify source. Exit 0 means success; 1 reports errors
@@ -29,14 +33,14 @@ are excluded; examples and templates have documented exceptions.
    verification rule requiring valid and invalid isolated fixtures.
 5. Verify skill runtime loading separately when available. Valid files alone do
    not establish runtime discovery. These tools do not validate remote URLs,
-   heading anchors, source accuracy, ADR approval, or formatting.
+   upstream snapshot fragments, source accuracy, ADR approval, or formatting.
 
 Use `make-skill` for authoring workflow and the root documentation/ADR rules for
 their respective policies. Do not add test frameworks just to run these scripts.
 
 ## Sources
 
-- Project authority: root `README.md`, `.agents/rules/verification.md`, and the four
+- Project authority: root `README.md`, `.agents/rules/verification.md`, and the
   implementation files under `.agents/scripts/` (inspect before changing behavior).
 - [Official Node.js documentation](https://nodejs.org/api/) for APIs used by the
   validators; consult the installed Node version when modifying scripts.

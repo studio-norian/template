@@ -24,9 +24,12 @@ if (current.stdout.trim() && current.stdout.trim() !== ".githooks") {
 }
 chmodSync(".githooks/pre-commit", 0o755);
 chmodSync(".githooks/prepare-commit-msg", 0o755);
+chmodSync(".githooks/commit-msg", 0o755);
 const result = git(["config", "--local", "core.hooksPath", ".githooks"]);
 if (result.status !== 0) {
   console.error(result.stderr || result.error);
   process.exit(1);
 }
-console.log("Installed pre-commit hook for this checkout.");
+console.log(
+  "Installed validation, receipt and commit-message hooks for this checkout.",
+);

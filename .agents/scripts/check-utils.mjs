@@ -1,6 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { anchors, withoutFences } from "./markdown-anchors.mjs";
 
 export const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
 export const read = (file) => fs.readFileSync(path.join(root, file), "utf8");
@@ -9,7 +10,8 @@ const ignored = new Set([".git", "node_modules", ".next", "out", "target", "gen"
 export function files(directory = ".") {
   if (!exists(directory)) return [];
   return fs.readdirSync(path.join(root, directory), { withFileTypes: true }).flatMap((entry) => {
-    const file = path.join(directory, entry.name);
+    // Keep logical resource paths portable for Markdown links and index matching.
+    const file = path.posix.join(directory, entry.name);
     if (entry.isSymbolicLink() || ignored.has(entry.name)) return [];
     return entry.isDirectory() ? files(file) : [file];
   });
@@ -24,7 +26,9 @@ export function check(name, action) {
   process.exitCode = errors.length ? 1 : 0;
 }
 
-export const prose = (text) => text.replace(/^(`{3,}|~{3,})[^\n]*\n[\s\S]*?^\1\s*$/gm, "");
+export const prose = withoutFences;
+const anchorCache = new Map();
+const upstreamSnapshot = (file) => /\.agents\/skills\/use-mantine\/references\/(?:upstream|ui)\//.test(file.replaceAll("\\", "/"));
 export function checkLinks(file, text, fail) {
   const body = prose(text).replace(/`+[^`\n]*`+/g, "");
   const targets = [
@@ -32,13 +36,19 @@ export function checkLinks(file, text, fail) {
     ...[...body.matchAll(/^\s*\[[^\]]+\]:\s*<?([^\s>]+)>?/gm)].map((m) => m[1]),
   ];
   for (const target of targets) {
-    if (/^(?:[a-z][a-z\d+.-]*:|#|\/\/)/i.test(target)) continue;
-    let local;
-    try { local = decodeURIComponent(target.split(/[?#]/)[0]); }
+    if (/^(?:[a-z][a-z\d+.-]*:|\/\/)/i.test(target)) continue;
+    let local, fragment;
+    try {
+      local = decodeURIComponent(target.split(/[?#]/)[0]);
+      fragment = decodeURIComponent(target.includes("#") ? target.slice(target.indexOf("#") + 1) : "");
+    }
     catch { fail(file, `invalid URL encoding: ${target}`); continue; }
-    if (!local) continue;
-    const resolved = path.resolve(root, path.dirname(file), local);
-    if (!fs.existsSync(resolved)) fail(file, `missing link target: ${target}`);
+    const resolved = local ? path.resolve(root, path.dirname(file), local) : path.resolve(root, file);
+    if (!fs.existsSync(resolved)) { fail(file, `missing link target: ${target}`); continue; }
+    if (fragment && resolved.endsWith(".md") && !upstreamSnapshot(file) && !upstreamSnapshot(resolved)) {
+      if (!anchorCache.has(resolved)) anchorCache.set(resolved, anchors(fs.readFileSync(resolved, "utf8")));
+      if (!anchorCache.get(resolved).has(fragment)) fail(file, `missing heading/anchor: ${target}; update the link or target heading`);
+    }
   }
 }
 

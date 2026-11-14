@@ -1,6 +1,13 @@
 {
   "all": [
     "check:agents",
+    "check:commands",
+    "check:i18n",
+    "check:architecture",
+    "check:tauri-config",
+    "check:validation-policy",
+    "check:tracked-files",
+    "test:validation",
     "format:check",
     "lint",
     "typecheck",
