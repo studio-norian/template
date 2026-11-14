@@ -1,0 +1,4722 @@
+{
+  "retrieved": "2026-11-13",
+  "repository": "mantinedev/ui.mantine.dev",
+  "revision": "963b955c5cef4bcc6008d40a0431e46ef771c254",
+  "categories": [
+    {
+      "group": "Application UI",
+      "slug": "navbars",
+      "title": "Navbars"
+    },
+    {
+      "group": "Application UI",
+      "slug": "headers",
+      "title": "Headers"
+    },
+    {
+      "group": "Application UI",
+      "slug": "footers",
+      "title": "Footers"
+    },
+    {
+      "group": "Application UI",
+      "slug": "grids",
+      "title": "Grids"
+    },
+    {
+      "group": "Application UI",
+      "slug": "users",
+      "title": "User info and controls"
+    },
+    {
+      "group": "Application UI",
+      "slug": "inputs",
+      "title": "Inputs"
+    },
+    {
+      "group": "Application UI",
+      "slug": "buttons",
+      "title": "Buttons"
+    },
+    {
+      "group": "Application UI",
+      "slug": "sliders",
+      "title": "Sliders"
+    },
+    {
+      "group": "Application UI",
+      "slug": "dropzones",
+      "title": "Dropzones"
+    },
+    {
+      "group": "Application UI",
+      "slug": "app-cards",
+      "title": "Application cards"
+    },
+    {
+      "group": "Application UI",
+      "slug": "stats",
+      "title": "Stats"
+    },
+    {
+      "group": "Application UI",
+      "slug": "tables",
+      "title": "Tables"
+    },
+    {
+      "group": "Application UI",
+      "slug": "dnd",
+      "title": "Drag'n'Drop"
+    },
+    {
+      "group": "Application UI",
+      "slug": "carousels",
+      "title": "Carousels"
+    },
+    {
+      "group": "Page sections",
+      "slug": "hero",
+      "title": "Hero headers"
+    },
+    {
+      "group": "Page sections",
+      "slug": "features",
+      "title": "Features section"
+    },
+    {
+      "group": "Page sections",
+      "slug": "authentication",
+      "title": "Authentication"
+    },
+    {
+      "group": "Page sections",
+      "slug": "faq",
+      "title": "Frequently asked questions"
+    },
+    {
+      "group": "Page sections",
+      "slug": "contact",
+      "title": "Contact us section"
+    },
+    {
+      "group": "Page sections",
+      "slug": "error-pages",
+      "title": "Error pages"
+    },
+    {
+      "group": "Page sections",
+      "slug": "banners",
+      "title": "Banners"
+    },
+    {
+      "group": "Blog UI",
+      "slug": "article-cards",
+      "title": "Article cards"
+    },
+    {
+      "group": "Blog UI",
+      "slug": "toc",
+      "title": "Table of contents"
+    },
+    {
+      "group": "Blog UI",
+      "slug": "comments",
+      "title": "Comments"
+    }
+  ],
+  "sourceDependencies": {
+    "@dnd-kit/core": "^6.3.1",
+    "@dnd-kit/sortable": "^10.0.0",
+    "@dnd-kit/utilities": "^3.2.2",
+    "@mantine/carousel": "9.7.3",
+    "@mantine/code-highlight": "9.7.3",
+    "@mantine/core": "9.7.3",
+    "@mantine/dropzone": "9.7.3",
+    "@mantine/form": "9.7.3",
+    "@mantine/hooks": "9.7.3",
+    "@mantine/spotlight": "9.7.3",
+    "@mantinex/dev-icons": "^2.0.0",
+    "@mantinex/mantine-header": "^2.0.0",
+    "@mantinex/mantine-logo": "^2.0.0",
+    "@mantinex/mantine-meta": "^2.0.0",
+    "@next/bundle-analyzer": "^16.1.5",
+    "@tabler/icons-react": "^3.36.1",
+    "dayjs": "^1.11.19",
+    "embla-carousel": "^8.6.0",
+    "embla-carousel-react": "^8.6.0",
+    "next": "16.4.1",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "shiki": "^4.0.0"
+  },
+  "entries": [
+    {
+      "name": "ActionsGrid",
+      "slug": "actions-grid",
+      "group": "Application UI",
+      "category": "app-cards",
+      "title": "Card with actions grid",
+      "attributes": {
+        "title": "Card with actions grid",
+        "category": "app-cards",
+        "canvas": {
+          "center": true,
+          "maxWidth": 420
+        }
+      },
+      "packages": [
+        "@mantine/core",
+        "@tabler/icons-react"
+      ],
+      "externalAssets": [],
+      "files": [
+        {
+          "path": "lib/ActionsGrid/ActionsGrid.tsx",
+          "relative": "ActionsGrid.tsx",
+          "binary": false,
+          "sha256": "d18ae0d70431185e2429e0d9db7a203d253087bfc4a3cf892ef9853d3a005ebc"
+        },
+        {
+          "path": "lib/ActionsGrid/ActionsGrid.module.css",
+          "relative": "ActionsGrid.module.css",
+          "binary": false,
+          "sha256": "ed629437f5c26fb0a965b1d1ae90c0a961a287bfb8dfc7311d7ced080345298a"
+        }
+      ],
+      "relatedPatterns": []
+    },
+    {
+      "name": "ActionToggle",
+      "slug": "action-toggle",
+      "group": "Application UI",
+      "category": "buttons",
+      "title": "Color scheme toggle",
+      "attributes": {
+        "title": "Color scheme toggle",
+        "category": "buttons",
+        "canvas": {
+          "center": true
+        }
+      },
+      "packages": [
+        "@mantine/core",
+        "@tabler/icons-react",
+        "clsx"
+      ],
+      "externalAssets": [],
+      "files": [
+        {
+          "path": "lib/ActionToggle/ActionToggle.tsx",
+          "relative": "ActionToggle.tsx",
+          "binary": false,
+          "sha256": "601c8aa4d41715ba0b43480a38f4ff976c7d593b54a3b6973f3f6338893b1c66"
+        },
+        {
+          "path": "lib/ActionToggle/ActionToggle.module.css",
+          "relative": "ActionToggle.module.css",
+          "binary": false,
+          "sha256": "118673a3bd47e89f61f45cb2d98000594b689586b366a5f97f251caab595f7a7"
+        }
+      ],
+      "relatedPatterns": []
+    },
+    {
+      "name": "ArticleCard",
+      "slug": "article-card",
+      "group": "Blog UI",
+      "category": "article-cards",
+      "title": "Article card with image",
+      "attributes": {
+        "title": "Article card with image",
+        "category": "article-cards",
+        "dimmed": true,
+        "canvas": {
+          "center": true,
+          "maxWidth": 320
+        }
+      },
+      "packages": [
+        "@mantine/core",
+        "@tabler/icons-react"
+      ],
+      "externalAssets": [
+        "https://i.imgur.com/Cij5vdL.png",
+        "https://raw.githubusercontent.com/mantinedev/mantine/master/.demo/avatars/avatar-1.png",
+        "https://mantine.dev"
+      ],
+      "files": [
+        {
+          "path": "lib/ArticleCard/ArticleCard.tsx",
+          "relative": "ArticleCard.tsx",
+          "binary": false,
+          "sha256": "235d693ec53fc7315cedec5f28148a5db07d0e8fc250b2eba246d769fa49f2ac"
+        },
+        {
+          "path": "lib/ArticleCard/ArticleCard.module.css",
+          "relative": "ArticleCard.module.css",
+          "binary": false,
+          "sha256": "7be460dd6cc55de59be4b42ff9ea7f9061654675b39f5cf0e5ce71bc5e7cf2de"
+        }
+      ],
+      "relatedPatterns": []
+    },
+    {
+      "name": "ArticleCardFooter",
+      "slug": "article-card-footer",
+      "group": "Blog UI",
+      "category": "article-cards",
+      "title": "Article card with footer",
+      "attributes": {
+        "title": "Article card with footer",
+        "category": "article-cards",
+        "dimmed": true,
+        "canvas": {
+          "center": true,
+          "maxWidth": 320
+        }
+      },
+      "packages": [
+        "@mantine/core",
+        "@tabler/icons-react"
+      ],
+      "externalAssets": [
+        "https://images.unsplash.com/photo-1483794344563-d27a8d18014e?ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&q=80&w=500",
+        "https://raw.githubusercontent.com/mantinedev/mantine/master/.demo/avatars/avatar-7.png",
+        "https://mantine.dev"
+      ],
+      "files": [
+        {
+          "path": "lib/ArticleCardFooter/ArticleCardFooter.tsx",
+          "relative": "ArticleCardFooter.tsx",
+          "binary": false,
+          "sha256": "9380a306630cb35e6a486e2937dcea17a9a3e41230b0cc54eaf9c94454f3f191"
+        },
+        {
+          "path": "lib/ArticleCardFooter/ArticleCardFooter.module.css",
+          "relative": "ArticleCardFooter.module.css",
+          "binary": false,
+          "sha256": "f3d3dea1ec260a5807ae9bccd130cdf475f53e3c0b6b1c5fcf28f682a3044534"
+        }
+      ],
+      "relatedPatterns": []
+    },
+    {
+      "name": "ArticleCardImage",
+      "slug": "article-card-image",
+      "group": "Blog UI",
+      "category": "article-cards",
+      "title": "Card with background image",
+      "attributes": {
+        "title": "Card with background image",
+        "category": "article-cards",
+        "canvas": {
+          "center": true,
+          "maxWidth": 320
+        }
+      },
+      "packages": [
+        "@mantine/core"
+      ],
+      "externalAssets": [
+        "https://mantine.dev",
+        "https://images.unsplash.com/photo-1508193638397-1c4234db14d8?ixlib=rb-1.2.1&ixid=MnwxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8&auto=format&fit=crop&w=400&q=80"
+      ],
+      "files": [
+        {
+          "path": "lib/ArticleCardImage/ArticleCardImage.tsx",
+          "relative": "ArticleCardImage.tsx",
+          "binary": false,
+          "sha256": "8c6046f7516336f0beeb2845fbdec8c9f9f6a12179db7f62070fee30f59e37b7"
+        },
+        {
+          "path": "lib/ArticleCardImage/ArticleCardImage.module.css",
+          "relative": "ArticleCardImage.module.css",
+          "binary": false,
+          "sha256": "bc1450a10392309228107b9ecb2154f481222c6cefe7ac8ac7a5861691d54b71"
+        }
+      ],
+      "relatedPatterns": []
+    },
+    {
+      "name": "ArticleCardVertical",
+      "slug": "article-card-vertical",
+      "group": "Blog UI",
+      "category": "article-cards",
+      "title": "Vertical article card",
+      "attributes": {
+        "title": "Vertical article card",
+        "category": "article-cards",
+        "dimmed": true,
+        "responsive": true,
+        "canvas": {
+          "center": true,
+          "maxWidth": 520
+        }
+      },
+      "packages": [
+        "@mantine/core"
+      ],
+      "externalAssets": [
+        "https://raw.githubusercontent.com/mantinedev/mantine/master/.demo/avatars/avatar-8.png",
+        "https://images.unsplash.com/photo-1602080858428-57174f9431cf?ixlib=rb-1.2.1&ixid=MnwxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8&auto=format&fit=crop&w=400&q=80"
+      ],
+      "files": [
+        {
+          "path": "lib/ArticleCardVertical/ArticleCardVertical.tsx",
+          "relative": "ArticleCardVertical.tsx",
+          "binary": false,
+          "sha256": "088b117f2186e1c1c247d6227e348e2e15a2ede1ee81de83fd1216346d24ddd5"
+        },
+        {
+          "path": "lib/ArticleCardVertical/ArticleCardVertical.module.css",
+          "relative": "ArticleCardVertical.module.css",
+          "binary": false,
+          "sha256": "fd8011b9fbd2d4dfe692e122f667c52d1e8d0f642792909f85ac87bb8238e209"
+        }
+      ],
+      "relatedPatterns": []
+    },
+    {
+      "name": "ArticlesCardsGrid",
+      "slug": "articles-cards-grid",
+      "group": "Blog UI",
+      "category": "article-cards",
+      "title": "Articles cards grid",
+      "attributes": {
+        "title": "Articles cards grid",
+        "category": "article-cards",
+        "changelog": "september-2022",
+        "responsive": true,
+        "canvas": {
+          "center": false
+        }
+      },
+      "packages": [
+        "@mantine/core"
+      ],
+      "externalAssets": [
+        "https://images.unsplash.com/photo-1527004013197-933c4bb611b3?ixlib=rb-1.2.1&ixid=MnwxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8&auto=format&fit=crop&w=720&q=80",
+        "https://images.unsplash.com/photo-1448375240586-882707db888b?ixlib=rb-1.2.1&ixid=MnwxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8&auto=format&fit=crop&w=720&q=80",
+        "https://images.unsplash.com/photo-1507525428034-b723cf961d3e?ixlib=rb-1.2.1&ixid=MnwxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8&auto=format&fit=crop&w=720&q=80",
+        "https://images.unsplash.com/photo-1519681393784-d120267933ba?ixlib=rb-1.2.1&ixid=MnwxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8&auto=format&fit=crop&w=720&q=80"
+      ],
+      "files": [
+        {
+          "path": "lib/ArticlesCardsGrid/ArticlesCardsGrid.tsx",
+          "relative": "ArticlesCardsGrid.tsx",
+          "binary": false,
+          "sha256": "9e3bdf3f2e1cf50c4e775fecf453c778fbb7c4034b1ed3d0b3d60751733f56b6"
+        },
+        {
+          "path": "lib/ArticlesCardsGrid/ArticlesCardsGrid.module.css",
+          "relative": "ArticlesCardsGrid.module.css",
+          "binary": false,
+          "sha256": "e502a555a137da35c0892da4fa3d6883e4017e6cd2c883f29fc5c3c68ada16be"
+        }
+      ],
+      "relatedPatterns": []
+    },
+    {
+      "name": "AuthenticationForm",
+      "slug": "authentication-form",
+      "group": "Page sections",
+      "category": "authentication",
+      "title": "Authentication form",
+      "attributes": {
+        "title": "Authentication form",
+        "category": "authentication",
+        "dimmed": true,
+        "canvas": {
+          "center": true,
+          "maxWidth": 420
+        }
+      },
+      "packages": [
+        "@mantine/core",
+        "@mantine/form",
+        "@mantine/hooks",
+        "@mantinex/dev-icons"
+      ],
+      "externalAssets": [
+        "http://www.w3.org/2000/svg"
+      ],
+      "files": [
+        {
+          "path": "lib/AuthenticationForm/AuthenticationForm.tsx",
+          "relative": "AuthenticationForm.tsx",
+          "binary": false,
+          "sha256": "e68fda24713c8ca048583c53ba7670fc4c34441497a1ed482785a8e7b24f9433"
+        },
+        {
+          "path": "lib/AuthenticationForm/GoogleButton.tsx",
+          "relative": "GoogleButton.tsx",
+          "binary": false,
+          "sha256": "ca860684e499c267b5bbb80171d8104de7806fdcbfd23d932c52553bda93c3cc"
+        },
+        {
+          "path": "lib/AuthenticationForm/TwitterButton.tsx",
+          "relative": "TwitterButton.tsx",
+          "binary": false,
+          "sha256": "f507d0a2f4a0f7b6e93e0b7425e240832df0e8df159ef991b50ca93b9bd9d8b5"
+        }
+      ],
+      "relatedPatterns": []
+    },
+    {
+      "name": "AuthenticationImage",
+      "slug": "authentication-image",
+      "group": "Page sections",
+      "category": "authentication",
+      "title": "Authentication page with image",
+      "attributes": {
+        "title": "Authentication page with image",
+        "category": "authentication",
+        "responsive": true,
+        "canvas": {
+          "center": false
+        }
+      },
+      "packages": [
+        "@mantine/core"
+      ],
+      "externalAssets": [
+        "https://images.unsplash.com/photo-1484242857719-4b9144542727?ixid=MnwxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8&auto=format&fit=crop&w=1280&q=80"
+      ],
+      "files": [
+        {
+          "path": "lib/AuthenticationImage/AuthenticationImage.tsx",
+          "relative": "AuthenticationImage.tsx",
+          "binary": false,
+          "sha256": "c43a743bc08efc761640be5dd399bf88b24936d26627b014725bae16ee722269"
+        },
+        {
+          "path": "lib/AuthenticationImage/AuthenticationImage.module.css",
+          "relative": "AuthenticationImage.module.css",
+          "binary": false,
+          "sha256": "a8e2d95f829fb663fbc64ec693477954a1cbd560d219608b8c3beafbf95b772a"
+        }
+      ],
+      "relatedPatterns": []
+    },
+    {
+      "name": "AuthenticationTitle",
+      "slug": "authentication-title",
+      "group": "Page sections",
+      "category": "authentication",
+      "title": "Authentication form with title",
+      "attributes": {
+        "title": "Authentication form with title",
+        "category": "authentication",
+        "dimmed": true,
+        "canvas": {
+          "center": false
+        }
+      },
+      "packages": [
+        "@mantine/core"
+      ],
+      "externalAssets": [],
+      "files": [
+        {
+          "path": "lib/AuthenticationTitle/AuthenticationTitle.tsx",
+          "relative": "AuthenticationTitle.tsx",
+          "binary": false,
+          "sha256": "8229fe6f3eb9f08073c9980241896f1eae564ac88d7dd9f8fe74c1921e25135f"
+        },
+        {
+          "path": "lib/AuthenticationTitle/AuthenticationTitle.module.css",
+          "relative": "AuthenticationTitle.module.css",
+          "binary": false,
+          "sha256": "76cb193a50f50b31d866a00af3c14e0126fa9feca5dbdf882ecd191db1ed6837"
+        }
+      ],
+      "relatedPatterns": []
+    },
+    {
+      "name": "AutocompleteLoading",
+      "slug": "autocomplete-loading",
+      "group": "Application UI",
+      "category": "inputs",
+      "title": "Autocomplete async data",
+      "attributes": {
+        "title": "Autocomplete async data",
+        "category": "inputs",
+        "canvas": {
+          "center": true,
+          "maxWidth": 420
+        }
+      },
+      "packages": [
+        "@mantine/core",
+        "react"
+      ],
+      "externalAssets": [],
+      "files": [
+        {
+          "path": "lib/AutocompleteLoading/AutocompleteLoading.tsx",
+          "relative": "AutocompleteLoading.tsx",
+          "binary": false,
+          "sha256": "0071d0a5618a25c20688c1d1f448d3e49e28c127e3c38d78ee3119c22454e13a"
+        }
+      ],
+      "relatedPatterns": []
+    },
+    {
+      "name": "BadgeCard",
+      "slug": "badge-card",
+      "group": "Application UI",
+      "category": "app-cards",
+      "title": "Card with badges",
+      "attributes": {
+        "title": "Card with badges",
+        "category": "app-cards",
+        "dimmed": true,
+        "canvas": {
+          "center": true,
+          "maxWidth": 370
+        }
+      },
+      "packages": [
+        "@mantine/core",
+        "@tabler/icons-react"
+      ],
+      "externalAssets": [
+        "https://images.unsplash.com/photo-1437719417032-8595fd9e9dc6?ixlib=rb-1.2.1&ixid=MnwxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8&auto=format&fit=crop&w=600&q=80"
+      ],
+      "files": [
+        {
+          "path": "lib/BadgeCard/BadgeCard.tsx",
+          "relative": "BadgeCard.tsx",
+          "binary": false,
+          "sha256": "c9b8f3e8f169845242ab141b6580f685de1d0cf0450655ee08fca4138139f9cd"
+        },
+        {
+          "path": "lib/BadgeCard/BadgeCard.module.css",
+          "relative": "BadgeCard.module.css",
+          "binary": false,
+          "sha256": "8ede10b1500bc1107db1c6a96f48e74da2e4df4154e73546c09f3bc8f5e40974"
+        }
+      ],
+      "relatedPatterns": []
+    },
+    {
+      "name": "ButtonCopy",
+      "slug": "button-copy",
+      "group": "Application UI",
+      "category": "buttons",
+      "title": "Copy to clipboard button",
+      "attributes": {
+        "title": "Copy to clipboard button",
+        "category": "buttons",
+        "canvas": {
+          "center": true,
+          "maxWidth": 240
+        }
+      },
+      "packages": [
+        "@mantine/core",
+        "@mantine/hooks",
+        "@tabler/icons-react"
+      ],
+      "externalAssets": [
+        "https://www.youtube.com/watch?v=dQw4w9WgXcQ"
+      ],
+      "files": [
+        {
+          "path": "lib/ButtonCopy/ButtonCopy.tsx",
+          "relative": "ButtonCopy.tsx",
+          "binary": false,
+          "sha256": "53e369e88d022d89cd36480250051af6efa1b9fd090a5e26573d9da3f2c272e3"
+        }
+      ],
+      "relatedPatterns": []
+    },
+    {
+      "name": "ButtonMenu",
+      "slug": "button-menu",
+      "group": "Application UI",
+      "category": "buttons",
+      "title": "Button with menu",
+      "attributes": {
+        "title": "Button with menu",
+        "category": "buttons",
+        "canvas": {
+          "center": true,
+          "maxWidth": 120
+        }
+      },
+      "packages": [
+        "@mantine/core",
+        "@tabler/icons-react"
+      ],
+      "externalAssets": [],
+      "files": [
+        {
+          "path": "lib/ButtonMenu/ButtonMenu.tsx",
+          "relative": "ButtonMenu.tsx",
+          "binary": false,
+          "sha256": "6f6844b4aef864705b9dddfbf096f575af5aeedf5d2001a79fb2fa61cd1f21af"
+        }
+      ],
+      "relatedPatterns": []
+    },
+    {
+      "name": "ButtonProgress",
+      "slug": "button-progress",
+      "group": "Application UI",
+      "category": "buttons",
+      "title": "Button with loading progress",
+      "attributes": {
+        "title": "Button with loading progress",
+        "category": "buttons",
+        "canvas": {
+          "center": true,
+          "maxWidth": 220
+        }
+      },
+      "packages": [
+        "@mantine/core",
+        "@mantine/hooks",
+        "react"
+      ],
+      "externalAssets": [],
+      "files": [
+        {
+          "path": "lib/ButtonProgress/ButtonProgress.tsx",
+          "relative": "ButtonProgress.tsx",
+          "binary": false,
+          "sha256": "151cfeb277f0fa483024674a8f931f33a149f444152f05f1fc2cd63e2df3a8c0"
+        },
+        {
+          "path": "lib/ButtonProgress/ButtonProgress.module.css",
+          "relative": "ButtonProgress.module.css",
+          "binary": false,
+          "sha256": "871adfe8204bce1db33b86809919039a96da0f8a5f553e4559fc4f15fee5bf0b"
+        }
+      ],
+      "relatedPatterns": []
+    },
+    {
+      "name": "CardGradient",
+      "slug": "card-gradient",
+      "group": "Blog UI",
+      "category": "article-cards",
+      "title": "Card with gradient border",
+      "attributes": {
+        "title": "Card with gradient border",
+        "category": "article-cards",
+        "dimmed": true,
+        "canvas": {
+          "center": true,
+          "maxWidth": 360
+        }
+      },
+      "packages": [
+        "@mantine/core",
+        "@tabler/icons-react"
+      ],
+      "externalAssets": [],
+      "files": [
+        {
+          "path": "lib/CardGradient/CardGradient.tsx",
+          "relative": "CardGradient.tsx",
+          "binary": false,
+          "sha256": "69726afa41d6c9153d133848e00d954eacfbace55efbedd2155847bff04b95c1"
+        },
+        {
+          "path": "lib/CardGradient/CardGradient.module.css",
+          "relative": "CardGradient.module.css",
+          "binary": false,
+          "sha256": "9da81f112cde3571edb7e45083cd5126804339a57921dfa1b707df1f09b69050"
+        }
+      ],
+      "relatedPatterns": []
+    },
+    {
+      "name": "CardsCarousel",
+      "slug": "cards-carousel",
+      "group": "Application UI",
+      "category": "carousels",
+      "title": "Carousel with cards",
+      "attributes": {
+        "title": "Carousel with cards",
+        "category": "carousels",
+        "changelog": "september-2022",
+        "responsive": true,
+        "canvas": {
+          "center": true,
+          "maxWidth": 820
+        }
+      },
+      "packages": [
+        "@mantine/carousel",
+        "@mantine/core",
+        "@mantine/hooks"
+      ],
+      "externalAssets": [
+        "https://images.unsplash.com/photo-1508193638397-1c4234db14d8?ixlib=rb-1.2.1&ixid=MnwxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8&auto=format&fit=crop&w=400&q=80",
+        "https://images.unsplash.com/photo-1559494007-9f5847c49d94?ixlib=rb-1.2.1&ixid=MnwxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8&auto=format&fit=crop&w=400&q=80",
+        "https://images.unsplash.com/photo-1608481337062-4093bf3ed404?ixlib=rb-1.2.1&ixid=MnwxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8&auto=format&fit=crop&w=400&q=80",
+        "https://images.unsplash.com/photo-1507272931001-fc06c17e4f43?ixlib=rb-1.2.1&ixid=MnwxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8&auto=format&fit=crop&w=400&q=80",
+        "https://images.unsplash.com/photo-1510798831971-661eb04b3739?ixlib=rb-1.2.1&ixid=MnwxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8&auto=format&fit=crop&w=400&q=80",
+        "https://images.unsplash.com/photo-1582721478779-0ae163c05a60?ixlib=rb-1.2.1&ixid=MnwxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8&auto=format&fit=crop&w=400&q=80"
+      ],
+      "files": [
+        {
+          "path": "lib/CardsCarousel/CardsCarousel.tsx",
+          "relative": "CardsCarousel.tsx",
+          "binary": false,
+          "sha256": "36675806d5b278b2897ce6309e984a12a5cce770579faf8cd52d5415872e71c9"
+        },
+        {
+          "path": "lib/CardsCarousel/CardsCarousel.module.css",
+          "relative": "CardsCarousel.module.css",
+          "binary": false,
+          "sha256": "22c0f284e29ae86f82294f539fd59b0e13db6a96dd551e8af889a6fe4f27b4db"
+        }
+      ],
+      "relatedPatterns": []
+    },
+    {
+      "name": "CardWithStats",
+      "slug": "card-with-stats",
+      "group": "Application UI",
+      "category": "app-cards",
+      "title": "Card with stats",
+      "attributes": {
+        "title": "Card with stats",
+        "category": "app-cards",
+        "dimmed": true,
+        "canvas": {
+          "center": true,
+          "maxWidth": 320
+        }
+      },
+      "packages": [
+        "@mantine/core"
+      ],
+      "externalAssets": [
+        "https://images.unsplash.com/photo-1581889470536-467bdbe30cd0?ixlib=rb-1.2.1&ixid=MnwxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8&auto=format&fit=crop&w=720&q=80"
+      ],
+      "files": [
+        {
+          "path": "lib/CardWithStats/CardWithStats.tsx",
+          "relative": "CardWithStats.tsx",
+          "binary": false,
+          "sha256": "692238aa8f02795471272879acf56fa5ca7db07b6d56c4365dd4ac43ef02e5fc"
+        },
+        {
+          "path": "lib/CardWithStats/CardWithStats.module.css",
+          "relative": "CardWithStats.module.css",
+          "binary": false,
+          "sha256": "1471cc700b4d0181c08fa1c324db7c7896fb92e4848bfb17e24ccf199f91db81"
+        }
+      ],
+      "relatedPatterns": []
+    },
+    {
+      "name": "CarouselCard",
+      "slug": "carousel-card",
+      "group": "Application UI",
+      "category": "carousels",
+      "title": "Card with carousel",
+      "attributes": {
+        "title": "Card with carousel",
+        "category": "carousels",
+        "changelog": "september-2022",
+        "canvas": {
+          "center": true,
+          "maxWidth": 350
+        }
+      },
+      "packages": [
+        "@mantine/carousel",
+        "@mantine/core",
+        "@tabler/icons-react"
+      ],
+      "externalAssets": [
+        "https://images.unsplash.com/photo-1598928506311-c55ded91a20c?ixlib=rb-1.2.1&ixid=MnwxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8&auto=format&fit=crop&w=720&q=80",
+        "https://images.unsplash.com/photo-1567767292278-a4f21aa2d36e?ixlib=rb-1.2.1&ixid=MnwxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8&auto=format&fit=crop&w=720&q=80",
+        "https://images.unsplash.com/photo-1605774337664-7a846e9cdf17?ixlib=rb-1.2.1&ixid=MnwxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8&auto=format&fit=crop&w=720&q=80",
+        "https://images.unsplash.com/photo-1554995207-c18c203602cb?ixlib=rb-1.2.1&ixid=MnwxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8&auto=format&fit=crop&w=720&q=80",
+        "https://images.unsplash.com/photo-1616486029423-aaa4789e8c9a?ixlib=rb-1.2.1&ixid=MnwxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8&auto=format&fit=crop&w=720&q=80"
+      ],
+      "files": [
+        {
+          "path": "lib/CarouselCard/CarouselCard.tsx",
+          "relative": "CarouselCard.tsx",
+          "binary": false,
+          "sha256": "ff21b3a3ecbcb4373b050cd463dd538e5050324b7340dcbcbbbcfdf474a021d9"
+        },
+        {
+          "path": "lib/CarouselCard/CarouselCard.module.css",
+          "relative": "CarouselCard.module.css",
+          "binary": false,
+          "sha256": "86b82d090a7131331b8d8817b49a302d4a8a11746c5a03fee8f9365bf1920f93"
+        }
+      ],
+      "relatedPatterns": []
+    },
+    {
+      "name": "CheckboxCard",
+      "slug": "checkbox-card",
+      "group": "Application UI",
+      "category": "inputs",
+      "title": "Card with checkbox",
+      "attributes": {
+        "title": "Card with checkbox",
+        "category": "inputs",
+        "canvas": {
+          "center": true,
+          "maxWidth": 400
+        }
+      },
+      "packages": [
+        "@mantine/core",
+        "react"
+      ],
+      "externalAssets": [],
+      "files": [
+        {
+          "path": "lib/CheckboxCard/CheckboxCard.tsx",
+          "relative": "CheckboxCard.tsx",
+          "binary": false,
+          "sha256": "09c4e9a1bf54591705e096d5b7f4e7024b102f1d74ee427d4d6bd8b2f0b10131"
+        },
+        {
+          "path": "lib/CheckboxCard/CheckboxCard.module.css",
+          "relative": "CheckboxCard.module.css",
+          "binary": false,
+          "sha256": "f5967e45bc34f5060d22bff824ed4f85da8cea99ce3a1a91cc7d64ecb4861845"
+        }
+      ],
+      "relatedPatterns": []
+    },
+    {
+      "name": "CommentHtml",
+      "slug": "comment-html",
+      "group": "Blog UI",
+      "category": "comments",
+      "title": "Comment with html content",
+      "attributes": {
+        "title": "Comment with html content",
+        "category": "comments",
+        "canvas": {
+          "center": true,
+          "maxWidth": 380
+        }
+      },
+      "packages": [
+        "@mantine/core"
+      ],
+      "externalAssets": [
+        "https://raw.githubusercontent.com/mantinedev/mantine/master/.demo/avatars/avatar-2.png",
+        "https://heroku.com/",
+        "https://www.digitalocean.com/"
+      ],
+      "files": [
+        {
+          "path": "lib/CommentHtml/CommentHtml.tsx",
+          "relative": "CommentHtml.tsx",
+          "binary": false,
+          "sha256": "07d19c8066ff16544942b7dce6bc780f9801da80a23b73df3f9b253c199df2de"
+        },
+        {
+          "path": "lib/CommentHtml/CommentHtml.module.css",
+          "relative": "CommentHtml.module.css",
+          "binary": false,
+          "sha256": "bb84fa1c635fa7215534873edf839313b15773179243c59d68683d7a61c94b54"
+        }
+      ],
+      "relatedPatterns": []
+    },
+    {
+      "name": "CommentSimple",
+      "slug": "comment-simple",
+      "group": "Blog UI",
+      "category": "comments",
+      "title": "Comment",
+      "attributes": {
+        "title": "Comment",
+        "category": "comments",
+        "canvas": {
+          "center": true,
+          "maxWidth": 380
+        }
+      },
+      "packages": [
+        "@mantine/core"
+      ],
+      "externalAssets": [
+        "https://raw.githubusercontent.com/mantinedev/mantine/master/.demo/avatars/avatar-1.png"
+      ],
+      "files": [
+        {
+          "path": "lib/CommentSimple/CommentSimple.tsx",
+          "relative": "CommentSimple.tsx",
+          "binary": false,
+          "sha256": "54672345d8971785961d49093046c0f4337b32288246ea752bf4f365f7f31df9"
+        }
+      ],
+      "relatedPatterns": []
+    },
+    {
+      "name": "ContactUs",
+      "slug": "contact-us",
+      "group": "Page sections",
+      "category": "contact",
+      "title": "Contact us form",
+      "attributes": {
+        "title": "Contact us form",
+        "category": "contact",
+        "responsive": true,
+        "canvas": {
+          "center": true,
+          "maxWidth": 1000
+        }
+      },
+      "packages": [
+        "@mantine/core",
+        "@tabler/icons-react"
+      ],
+      "externalAssets": [],
+      "files": [
+        {
+          "path": "lib/ContactUs/ContactUs.tsx",
+          "relative": "ContactUs.tsx",
+          "binary": false,
+          "sha256": "ce66f1ea39f59de3e4e21c5890da39458985919deda59a8ec044be1edd4dfbcf"
+        },
+        {
+          "path": "lib/ContactUs/ContactIcons.module.css",
+          "relative": "ContactIcons.module.css",
+          "binary": false,
+          "sha256": "4fb3e0be65fa4630918ceb710aa8f0c16b702e1bd0ccc25eec6ab6bd33846458"
+        },
+        {
+          "path": "lib/ContactUs/ContactIcons.tsx",
+          "relative": "ContactIcons.tsx",
+          "binary": false,
+          "sha256": "cbc94c806be641eeb812269dca7a536f0ec14f6299090ba1cb24ac358f0c2f51"
+        },
+        {
+          "path": "lib/ContactUs/ContactUs.module.css",
+          "relative": "ContactUs.module.css",
+          "binary": false,
+          "sha256": "6dc9b126ca7a4b3990674ea0035ca74aac791d00d67eb5266e1622d5a8081353"
+        }
+      ],
+      "relatedPatterns": []
+    },
+    {
+      "name": "ContainedInputs",
+      "slug": "contained-inputs",
+      "group": "Application UI",
+      "category": "inputs",
+      "title": "Inputs with label inside input",
+      "attributes": {
+        "title": "Inputs with label inside input",
+        "category": "inputs",
+        "canvas": {
+          "center": true,
+          "maxWidth": 420
+        }
+      },
+      "packages": [
+        "@mantine/core"
+      ],
+      "externalAssets": [],
+      "files": [
+        {
+          "path": "lib/ContainedInputs/ContainedInputs.tsx",
+          "relative": "ContainedInputs.tsx",
+          "binary": false,
+          "sha256": "a690e2241daa5d2e8e491b3e6e26d0293db202cafc49e142c1c72e916e84b341"
+        },
+        {
+          "path": "lib/ContainedInputs/ContainedInput.module.css",
+          "relative": "ContainedInput.module.css",
+          "binary": false,
+          "sha256": "b33141419d84a635400240bb0759a1b7ec36c4a462b35fd5bec10766f40b5a27"
+        }
+      ],
+      "relatedPatterns": []
+    },
+    {
+      "name": "CookiesBanner",
+      "slug": "cookies-banner",
+      "group": "Page sections",
+      "category": "banners",
+      "title": "Cookies banner",
+      "attributes": {
+        "title": "Cookies banner",
+        "category": "banners",
+        "dimmed": true,
+        "canvas": {
+          "center": true,
+          "maxWidth": 420
+        }
+      },
+      "packages": [
+        "@mantine/core"
+      ],
+      "externalAssets": [],
+      "files": [
+        {
+          "path": "lib/CookiesBanner/CookiesBanner.tsx",
+          "relative": "CookiesBanner.tsx",
+          "binary": false,
+          "sha256": "989160f8ae9508ae70d9ccdef86c327e2ec2e43083c1c047b5278e090177ec7f"
+        }
+      ],
+      "relatedPatterns": []
+    },
+    {
+      "name": "CurrencyInput",
+      "slug": "currency-input",
+      "group": "Application UI",
+      "category": "inputs",
+      "title": "Number input with currency select",
+      "attributes": {
+        "title": "Number input with currency select",
+        "category": "inputs",
+        "canvas": {
+          "center": true,
+          "maxWidth": 420
+        }
+      },
+      "packages": [
+        "@mantine/core"
+      ],
+      "externalAssets": [],
+      "files": [
+        {
+          "path": "lib/CurrencyInput/CurrencyInput.tsx",
+          "relative": "CurrencyInput.tsx",
+          "binary": false,
+          "sha256": "398c52b6b335f5ece37c6487594aa60e863400ccc57b2211ab0036f8eaf6e2db"
+        }
+      ],
+      "relatedPatterns": []
+    },
+    {
+      "name": "CustomSwitch",
+      "slug": "custom-switch",
+      "group": "Application UI",
+      "category": "inputs",
+      "title": "Custom switch",
+      "attributes": {
+        "title": "Custom switch",
+        "category": "inputs",
+        "changelog": "september-2022",
+        "canvas": {
+          "center": true
+        }
+      },
+      "packages": [
+        "@mantine/core"
+      ],
+      "externalAssets": [],
+      "files": [
+        {
+          "path": "lib/CustomSwitch/CustomSwitch.tsx",
+          "relative": "CustomSwitch.tsx",
+          "binary": false,
+          "sha256": "ac0c69cb828becee32140f153754218c7869a7cb2a90daa4682be06a444d375d"
+        },
+        {
+          "path": "lib/CustomSwitch/CustomSwitch.module.css",
+          "relative": "CustomSwitch.module.css",
+          "binary": false,
+          "sha256": "98fa58cd60757cd59707e4a09e524f8adbbb21fdd858b2a918522264a725d5a3"
+        }
+      ],
+      "relatedPatterns": []
+    },
+    {
+      "name": "DndList",
+      "slug": "dnd-list",
+      "group": "Application UI",
+      "category": "dnd",
+      "title": "Drag'n'drop list",
+      "attributes": {
+        "title": "Drag'n'drop list",
+        "category": "dnd",
+        "canvas": {
+          "center": true,
+          "maxWidth": 420
+        }
+      },
+      "packages": [
+        "@dnd-kit/core",
+        "@dnd-kit/sortable",
+        "@dnd-kit/utilities",
+        "@mantine/core",
+        "@mantine/hooks",
+        "clsx"
+      ],
+      "externalAssets": [],
+      "files": [
+        {
+          "path": "lib/DndList/DndList.tsx",
+          "relative": "DndList.tsx",
+          "binary": false,
+          "sha256": "d9cb7c47e626e3a7a162d35c1a6efd1575d46ff1ad3682efdc268b771e53d8ea"
+        },
+        {
+          "path": "lib/DndList/DndList.module.css",
+          "relative": "DndList.module.css",
+          "binary": false,
+          "sha256": "5cd77184c93b53c90154b2941c2bdde63226c356902e5792123fd9addabe70ad"
+        }
+      ],
+      "relatedPatterns": []
+    },
+    {
+      "name": "DndListHandle",
+      "slug": "dnd-list-handle",
+      "group": "Application UI",
+      "category": "dnd",
+      "title": "Drag'n'drop list with handle",
+      "attributes": {
+        "title": "Drag'n'drop list with handle",
+        "category": "dnd",
+        "canvas": {
+          "center": true,
+          "maxWidth": 420
+        }
+      },
+      "packages": [
+        "@dnd-kit/core",
+        "@dnd-kit/sortable",
+        "@dnd-kit/utilities",
+        "@mantine/core",
+        "@mantine/hooks",
+        "@tabler/icons-react",
+        "clsx"
+      ],
+      "externalAssets": [],
+      "files": [
+        {
+          "path": "lib/DndListHandle/DndListHandle.tsx",
+          "relative": "DndListHandle.tsx",
+          "binary": false,
+          "sha256": "8d7d4d81e2929d65c4e93189b48acde65255e815c55bb1d6a6e0801ff162aced"
+        },
+        {
+          "path": "lib/DndListHandle/DndListHandle.module.css",
+          "relative": "DndListHandle.module.css",
+          "binary": false,
+          "sha256": "9a996bc03389f7f62c2624ca0e43cc012362f77f5c8b8824d3a1a61a8afe1481"
+        }
+      ],
+      "relatedPatterns": []
+    },
+    {
+      "name": "DndTable",
+      "slug": "dnd-table",
+      "group": "Application UI",
+      "category": "dnd",
+      "title": "Drag'n'drop table",
+      "attributes": {
+        "title": "Drag'n'drop table",
+        "category": "dnd",
+        "canvas": {
+          "center": true,
+          "maxWidth": 420
+        }
+      },
+      "packages": [
+        "@dnd-kit/core",
+        "@dnd-kit/sortable",
+        "@dnd-kit/utilities",
+        "@mantine/core",
+        "@mantine/hooks",
+        "@tabler/icons-react"
+      ],
+      "externalAssets": [],
+      "files": [
+        {
+          "path": "lib/DndTable/DndTable.tsx",
+          "relative": "DndTable.tsx",
+          "binary": false,
+          "sha256": "0fc121f1258c5899d7e3abfd897beae21411389373b75531bcb6893db505bd66"
+        },
+        {
+          "path": "lib/DndTable/DndTable.module.css",
+          "relative": "DndTable.module.css",
+          "binary": false,
+          "sha256": "d82692b57b5af929a61f731077f6a52ad2c3d4f1d56b9954e34b27b86444d92e"
+        }
+      ],
+      "relatedPatterns": []
+    },
+    {
+      "name": "DoubleHeader",
+      "slug": "double-header",
+      "group": "Application UI",
+      "category": "headers",
+      "title": "Header with multiple layers",
+      "attributes": {
+        "title": "Header with multiple layers",
+        "category": "headers",
+        "responsive": true,
+        "canvas": {
+          "center": false
+        }
+      },
+      "packages": [
+        "@mantine/core",
+        "@mantine/hooks",
+        "@mantinex/mantine-logo",
+        "react"
+      ],
+      "externalAssets": [],
+      "files": [
+        {
+          "path": "lib/DoubleHeader/DoubleHeader.tsx",
+          "relative": "DoubleHeader.tsx",
+          "binary": false,
+          "sha256": "18242dfa2d1519bb870974a2b9df87758982e66273ae8dc6b96db2e35de4239b"
+        },
+        {
+          "path": "lib/DoubleHeader/DoubleHeader.module.css",
+          "relative": "DoubleHeader.module.css",
+          "binary": false,
+          "sha256": "52387b97dbec55f91962ecf581dc7ef40cddf90221b24b94bc676aabedc73efc"
+        }
+      ],
+      "relatedPatterns": []
+    },
+    {
+      "name": "DoubleNavbar",
+      "slug": "double-navbar",
+      "group": "Application UI",
+      "category": "navbars",
+      "title": "Navbar with 2 sections",
+      "attributes": {
+        "title": "Navbar with 2 sections",
+        "category": "navbars",
+        "canvas": {
+          "center": false
+        }
+      },
+      "packages": [
+        "@mantine/core",
+        "@mantinex/mantine-logo",
+        "@tabler/icons-react",
+        "react"
+      ],
+      "externalAssets": [],
+      "files": [
+        {
+          "path": "lib/DoubleNavbar/DoubleNavbar.tsx",
+          "relative": "DoubleNavbar.tsx",
+          "binary": false,
+          "sha256": "a7c9c8e8a5bc5890ede17a9fcc5c82a81d2b929d8f35f0749668ba912e6c3cf2"
+        },
+        {
+          "path": "lib/DoubleNavbar/DoubleNavbar.module.css",
+          "relative": "DoubleNavbar.module.css",
+          "binary": false,
+          "sha256": "e602eee780042d2122497c0f82a1c3418bb452f169e018b5e4dc3e03b2db5fe8"
+        }
+      ],
+      "relatedPatterns": []
+    },
+    {
+      "name": "DropzoneButton",
+      "slug": "dropzone-button",
+      "group": "Application UI",
+      "category": "dropzones",
+      "title": "Dropzone with button",
+      "attributes": {
+        "title": "Dropzone with button",
+        "category": "dropzones",
+        "canvas": {
+          "center": true,
+          "maxWidth": 420
+        }
+      },
+      "packages": [
+        "@mantine/core",
+        "@mantine/dropzone",
+        "@tabler/icons-react",
+        "react"
+      ],
+      "externalAssets": [],
+      "files": [
+        {
+          "path": "lib/DropzoneButton/DropzoneButton.tsx",
+          "relative": "DropzoneButton.tsx",
+          "binary": false,
+          "sha256": "be183ce6bf5e5296b0825bb5418175e830fbf52c042dc0678e7dec0101d950bc"
+        },
+        {
+          "path": "lib/DropzoneButton/DropzoneButton.module.css",
+          "relative": "DropzoneButton.module.css",
+          "binary": false,
+          "sha256": "918dbfaf84e3df0a37af512376cdf6478e3d801ea9e7630fbb835e0bf283c9ee"
+        }
+      ],
+      "relatedPatterns": []
+    },
+    {
+      "name": "EmailBanner",
+      "slug": "email-banner",
+      "group": "Page sections",
+      "category": "banners",
+      "title": "Email banner",
+      "attributes": {
+        "title": "Email banner",
+        "category": "banners",
+        "responsive": true,
+        "dimmed": true,
+        "canvas": {
+          "center": true,
+          "maxWidth": 980
+        }
+      },
+      "packages": [
+        "@mantine/core"
+      ],
+      "externalAssets": [
+        "http://www.w3.org/2000/svg"
+      ],
+      "files": [
+        {
+          "path": "lib/EmailBanner/EmailBanner.tsx",
+          "relative": "EmailBanner.tsx",
+          "binary": false,
+          "sha256": "926e0f7f494df47abffedc2bdf7145aa9bb668f666ccabec0fbe60b4d47969fd"
+        },
+        {
+          "path": "lib/EmailBanner/EmailBanner.module.css",
+          "relative": "EmailBanner.module.css",
+          "binary": false,
+          "sha256": "30b6ffcc04df8194a9486984cba2c92194b8d68a5c5a8ac7dca32665c6bcd697"
+        },
+        {
+          "path": "lib/EmailBanner/image.svg",
+          "relative": "image.svg",
+          "binary": false,
+          "sha256": "aa726a20b1579629a0b35926f5e52c843b535a7d5e99dad97c7f60d96fa7e100"
+        }
+      ],
+      "relatedPatterns": []
+    },
+    {
+      "name": "FaqSimple",
+      "slug": "faq-simple",
+      "group": "Page sections",
+      "category": "faq",
+      "title": "FAQ simple",
+      "attributes": {
+        "title": "FAQ simple",
+        "category": "faq",
+        "canvas": {
+          "center": false
+        }
+      },
+      "packages": [
+        "@mantine/core"
+      ],
+      "externalAssets": [],
+      "files": [
+        {
+          "path": "lib/FaqSimple/FaqSimple.tsx",
+          "relative": "FaqSimple.tsx",
+          "binary": false,
+          "sha256": "b580616abe302262f21796d6da17e3d182f44ded2bc0b8006c6b75d3aea44473"
+        },
+        {
+          "path": "lib/FaqSimple/FaqSimple.module.css",
+          "relative": "FaqSimple.module.css",
+          "binary": false,
+          "sha256": "c769838fe86087bde7c96a1d277df67a35c13852de5d7a78493ac4013ea7e9de"
+        }
+      ],
+      "relatedPatterns": []
+    },
+    {
+      "name": "FaqWithBg",
+      "slug": "faq-with-bg",
+      "group": "Page sections",
+      "category": "faq",
+      "title": "Faq with background",
+      "attributes": {
+        "title": "Faq with background",
+        "category": "faq",
+        "responsive": true,
+        "canvas": {
+          "center": false
+        }
+      },
+      "packages": [
+        "@mantine/core",
+        "@tabler/icons-react"
+      ],
+      "externalAssets": [],
+      "files": [
+        {
+          "path": "lib/FaqWithBg/FaqWithBg.tsx",
+          "relative": "FaqWithBg.tsx",
+          "binary": false,
+          "sha256": "f65bb480b075f5be9c77fc546edd0171e1a8807b6e8dce9de8dc6b9626f4dfb2"
+        },
+        {
+          "path": "lib/FaqWithBg/FaqWithBg.module.css",
+          "relative": "FaqWithBg.module.css",
+          "binary": false,
+          "sha256": "5006040c0ea1a7b78fb64e3cc9c5e905462fc69e3d8f20a2756997304f64b336"
+        }
+      ],
+      "relatedPatterns": []
+    },
+    {
+      "name": "FaqWithHeader",
+      "slug": "faq-with-header",
+      "group": "Page sections",
+      "category": "faq",
+      "title": "Faq page header",
+      "attributes": {
+        "title": "Faq page header",
+        "category": "faq",
+        "responsive": true,
+        "canvas": {
+          "center": false
+        }
+      },
+      "packages": [
+        "@mantine/core",
+        "@tabler/icons-react"
+      ],
+      "externalAssets": [
+        "https://images.unsplash.com/photo-1508780709619-79562169bc64?ixid=MnwxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8&ixlib=rb-1.2.1&auto=format&fit=crop&w=600&q=80",
+        "https://images.unsplash.com/photo-1516321318423-f06f85e504b3?ixlib=rb-1.2.1&ixid=MnwxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8&auto=format&fit=crop&w=600&q=80",
+        "https://images.unsplash.com/photo-1543286386-713bdd548da4?ixid=MnwxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8&ixlib=rb-1.2.1&auto=format&fit=crop&w=600&q=80"
+      ],
+      "files": [
+        {
+          "path": "lib/FaqWithHeader/FaqWithHeader.tsx",
+          "relative": "FaqWithHeader.tsx",
+          "binary": false,
+          "sha256": "c598c8f2cc007cd904afca8b933c5783fba2f31c22ed15484394c06df397cc37"
+        },
+        {
+          "path": "lib/FaqWithHeader/ContactIcons.module.css",
+          "relative": "ContactIcons.module.css",
+          "binary": false,
+          "sha256": "8f3e5dc488c8a6edc368bdacf49eba0eccbf871e51e1f18131b3c89f63ad2af7"
+        },
+        {
+          "path": "lib/FaqWithHeader/ContactIcons.tsx",
+          "relative": "ContactIcons.tsx",
+          "binary": false,
+          "sha256": "037b6c31203b506ccd3aecb21f84bfbe2f0230df86334a1a49d68519c4225443"
+        },
+        {
+          "path": "lib/FaqWithHeader/FaqWithHeader.module.css",
+          "relative": "FaqWithHeader.module.css",
+          "binary": false,
+          "sha256": "88bb4d682126e6ff17534355c34bb32c34b72ac94f17612d51dcf9da2822005c"
+        }
+      ],
+      "relatedPatterns": []
+    },
+    {
+      "name": "FaqWithImage",
+      "slug": "faq-with-image",
+      "group": "Page sections",
+      "category": "faq",
+      "title": "Faq with image",
+      "attributes": {
+        "title": "Faq with image",
+        "category": "faq",
+        "responsive": true,
+        "canvas": {
+          "center": false
+        }
+      },
+      "packages": [
+        "@mantine/core"
+      ],
+      "externalAssets": [
+        "http://www.w3.org/2000/svg"
+      ],
+      "files": [
+        {
+          "path": "lib/FaqWithImage/FaqWithImage.tsx",
+          "relative": "FaqWithImage.tsx",
+          "binary": false,
+          "sha256": "996d47c0138cf8f82f256f84a46544d5dc74e9c2ed39a7714c065e4648250763"
+        },
+        {
+          "path": "lib/FaqWithImage/FaqWithImage.module.css",
+          "relative": "FaqWithImage.module.css",
+          "binary": false,
+          "sha256": "75059bee5416f975f655d29d1091f0946848c4a42bb4764729c5e8d0db7290b2"
+        },
+        {
+          "path": "lib/FaqWithImage/image.svg",
+          "relative": "image.svg",
+          "binary": false,
+          "sha256": "56827c034ee6e17e49435be8e6e4ffddc55af43afe694bd03b0cd7a2d13ab593"
+        }
+      ],
+      "relatedPatterns": []
+    },
+    {
+      "name": "FeaturesAsymmetrical",
+      "slug": "features-asymmetrical",
+      "group": "Page sections",
+      "category": "features",
+      "title": "Features with icons",
+      "attributes": {
+        "title": "Features with icons",
+        "category": "features",
+        "responsive": true,
+        "canvas": {
+          "center": false
+        }
+      },
+      "packages": [
+        "@mantine/core",
+        "@tabler/icons-react"
+      ],
+      "externalAssets": [],
+      "files": [
+        {
+          "path": "lib/FeaturesAsymmetrical/FeaturesAsymmetrical.tsx",
+          "relative": "FeaturesAsymmetrical.tsx",
+          "binary": false,
+          "sha256": "bb24cecd61c71db057b3e97da244e019c312ec8b9815152e6a8c5c4de0792c4e"
+        },
+        {
+          "path": "lib/FeaturesAsymmetrical/FeaturesAsymmetrical.module.css",
+          "relative": "FeaturesAsymmetrical.module.css",
+          "binary": false,
+          "sha256": "b316f804fbc2039ec2afa43bcfaad1d563fdb38c650c801af645ce74066d2aae"
+        }
+      ],
+      "relatedPatterns": []
+    },
+    {
+      "name": "FeaturesCard",
+      "slug": "features-card",
+      "group": "Application UI",
+      "category": "app-cards",
+      "title": "Card with icon features",
+      "attributes": {
+        "title": "Card with icon features",
+        "category": "app-cards",
+        "author": "rtivital",
+        "dimmed": true,
+        "canvas": {
+          "center": true,
+          "maxWidth": 320
+        }
+      },
+      "packages": [
+        "@mantine/core",
+        "@tabler/icons-react"
+      ],
+      "externalAssets": [
+        "https://i.imgur.com/ZL52Q2D.png"
+      ],
+      "files": [
+        {
+          "path": "lib/FeaturesCard/FeaturesCard.tsx",
+          "relative": "FeaturesCard.tsx",
+          "binary": false,
+          "sha256": "53a4c8327353a3cf63372db404a07ebd5186847cacd88abc000820c3a2890dc7"
+        },
+        {
+          "path": "lib/FeaturesCard/FeaturesCard.module.css",
+          "relative": "FeaturesCard.module.css",
+          "binary": false,
+          "sha256": "3ebeb965db92fde5e5153d039045691c5215d5f60f6fa8edf3ccb87da773af11"
+        }
+      ],
+      "relatedPatterns": []
+    },
+    {
+      "name": "FeaturesCards",
+      "slug": "features-cards",
+      "group": "Page sections",
+      "category": "features",
+      "title": "Features with cards",
+      "attributes": {
+        "title": "Features with cards",
+        "category": "features",
+        "changelog": "september-2022",
+        "responsive": true,
+        "canvas": {
+          "center": false
+        }
+      },
+      "packages": [
+        "@mantine/core",
+        "@tabler/icons-react"
+      ],
+      "externalAssets": [],
+      "files": [
+        {
+          "path": "lib/FeaturesCards/FeaturesCards.tsx",
+          "relative": "FeaturesCards.tsx",
+          "binary": false,
+          "sha256": "6e0a25130082370d51877ce49613a710a433ac5b18ae1d66118da6ed12a66e22"
+        },
+        {
+          "path": "lib/FeaturesCards/FeaturesCards.module.css",
+          "relative": "FeaturesCards.module.css",
+          "binary": false,
+          "sha256": "b12beba6cec7af8f7c2ba56e85a8a4b685b69041d9d7e302d0e05c8874b6dc7e"
+        }
+      ],
+      "relatedPatterns": []
+    },
+    {
+      "name": "FeaturesGrid",
+      "slug": "features-grid",
+      "group": "Page sections",
+      "category": "features",
+      "title": "Features with monotone icons",
+      "attributes": {
+        "title": "Features with monotone icons",
+        "category": "features",
+        "responsive": true,
+        "canvas": {
+          "center": false
+        }
+      },
+      "packages": [
+        "@mantine/core",
+        "@tabler/icons-react"
+      ],
+      "externalAssets": [],
+      "files": [
+        {
+          "path": "lib/FeaturesGrid/FeaturesGrid.tsx",
+          "relative": "FeaturesGrid.tsx",
+          "binary": false,
+          "sha256": "718d3e753ece46b16e81c315fb8bb84f41be11110bdef68348a8c5b80d88e296"
+        },
+        {
+          "path": "lib/FeaturesGrid/FeaturesGrid.module.css",
+          "relative": "FeaturesGrid.module.css",
+          "binary": false,
+          "sha256": "2c7abec5cebc40dc83739e54b7d507cf1765e6d502b76c42adb8deebe18783cb"
+        }
+      ],
+      "relatedPatterns": []
+    },
+    {
+      "name": "FeaturesImages",
+      "slug": "features-images",
+      "group": "Page sections",
+      "category": "features",
+      "title": "Features with image icons",
+      "attributes": {
+        "title": "Features with image icons",
+        "category": "features",
+        "responsive": true,
+        "canvas": {
+          "center": false
+        }
+      },
+      "packages": [
+        "@mantine/core"
+      ],
+      "externalAssets": [
+        "http://www.w3.org/2000/svg"
+      ],
+      "files": [
+        {
+          "path": "lib/FeaturesImages/FeaturesImages.tsx",
+          "relative": "FeaturesImages.tsx",
+          "binary": false,
+          "sha256": "b9ccf90a8bbe6d0e669d1fe4799548d3d0036481e7084b993de85502d88e6dc5"
+        },
+        {
+          "path": "lib/FeaturesImages/FeaturesImages.module.css",
+          "relative": "FeaturesImages.module.css",
+          "binary": false,
+          "sha256": "b8d479727a4b74b3a419eb95cc7d01efba88a61d62b2a95c2363313966a9ab6c"
+        },
+        {
+          "path": "lib/FeaturesImages/images/accountants.svg",
+          "relative": "images/accountants.svg",
+          "binary": false,
+          "sha256": "155a9fb42432ee2092230a7855b36c8da0bd6214babb5fc92edcfb5a025fe8bc"
+        },
+        {
+          "path": "lib/FeaturesImages/images/auditors.svg",
+          "relative": "images/auditors.svg",
+          "binary": false,
+          "sha256": "e69dbf0072de0bb2b3de686860af133bbb5422fb3e438dcd90833655d7bbdd37"
+        },
+        {
+          "path": "lib/FeaturesImages/images/index.ts",
+          "relative": "images/index.ts",
+          "binary": false,
+          "sha256": "1b8dce16e025ade0661d89fd3affe8f6169dfd9c09d1c8aaa2d5a587c93b8928"
+        },
+        {
+          "path": "lib/FeaturesImages/images/lawyers.svg",
+          "relative": "images/lawyers.svg",
+          "binary": false,
+          "sha256": "184a3d6e792f6692507cb8dcef0f926157886a4295b7164ca6072dc3bfa02905"
+        },
+        {
+          "path": "lib/FeaturesImages/images/others.svg",
+          "relative": "images/others.svg",
+          "binary": false,
+          "sha256": "86403ba26460ecec8f637718192bf544d92b1f61162d843970c3584bcced9a42"
+        }
+      ],
+      "relatedPatterns": []
+    },
+    {
+      "name": "FeaturesTitle",
+      "slug": "features-title",
+      "group": "Page sections",
+      "category": "features",
+      "title": "Features with title",
+      "attributes": {
+        "title": "Features with title",
+        "category": "features",
+        "responsive": true,
+        "canvas": {
+          "center": true,
+          "maxWidth": 1060
+        }
+      },
+      "packages": [
+        "@mantine/core",
+        "@tabler/icons-react"
+      ],
+      "externalAssets": [],
+      "files": [
+        {
+          "path": "lib/FeaturesTitle/FeaturesTitle.tsx",
+          "relative": "FeaturesTitle.tsx",
+          "binary": false,
+          "sha256": "cab93738cb1b61e384137ebdca4b69f361deb6da794424ddf656793c7acc65ec"
+        },
+        {
+          "path": "lib/FeaturesTitle/FeaturesTitle.module.css",
+          "relative": "FeaturesTitle.module.css",
+          "binary": false,
+          "sha256": "10d6d19a9e6152233f9c19c26c427b4117850fff22eeee2b34b3d1cdc5e8984d"
+        }
+      ],
+      "relatedPatterns": []
+    },
+    {
+      "name": "FloatingLabelInput",
+      "slug": "floating-label-input",
+      "group": "Application UI",
+      "category": "inputs",
+      "title": "Input with floating label",
+      "attributes": {
+        "title": "Input with floating label",
+        "category": "inputs",
+        "canvas": {
+          "center": true,
+          "maxWidth": 420
+        }
+      },
+      "packages": [
+        "@mantine/core",
+        "react"
+      ],
+      "externalAssets": [],
+      "files": [
+        {
+          "path": "lib/FloatingLabelInput/FloatingLabelInput.tsx",
+          "relative": "FloatingLabelInput.tsx",
+          "binary": false,
+          "sha256": "e3ad1cba165e12b76ea86733c5d789af3eee6b6b037791c44c765e32e08e63fe"
+        },
+        {
+          "path": "lib/FloatingLabelInput/FloatingLabelInput.module.css",
+          "relative": "FloatingLabelInput.module.css",
+          "binary": false,
+          "sha256": "98fb79f86bef6c0ea02001f5ffbfe442c0adfd29aa6bd9de134a9f5226db8cf2"
+        }
+      ],
+      "relatedPatterns": []
+    },
+    {
+      "name": "FooterCentered",
+      "slug": "footer-centered",
+      "group": "Application UI",
+      "category": "footers",
+      "title": "Footer with centered links",
+      "attributes": {
+        "title": "Footer with centered links",
+        "category": "footers",
+        "responsive": true,
+        "canvas": {
+          "center": false
+        }
+      },
+      "packages": [
+        "@mantine/core",
+        "@mantinex/mantine-logo",
+        "@tabler/icons-react"
+      ],
+      "externalAssets": [],
+      "files": [
+        {
+          "path": "lib/FooterCentered/FooterCentered.tsx",
+          "relative": "FooterCentered.tsx",
+          "binary": false,
+          "sha256": "e60e86beec05a993f7581edd160f2335af444188fba68dd997d857a8185389d1"
+        },
+        {
+          "path": "lib/FooterCentered/FooterCentered.module.css",
+          "relative": "FooterCentered.module.css",
+          "binary": false,
+          "sha256": "b2a8f624cf07c228f3fa94882916f089c9a7b3726781b0ce8b0f8726cbe9857c"
+        }
+      ],
+      "relatedPatterns": []
+    },
+    {
+      "name": "FooterLinks",
+      "slug": "footer-links",
+      "group": "Application UI",
+      "category": "footers",
+      "title": "Footer with links",
+      "attributes": {
+        "title": "Footer with links",
+        "category": "footers",
+        "responsive": true,
+        "canvas": {
+          "center": false
+        }
+      },
+      "packages": [
+        "@mantine/core",
+        "@mantinex/mantine-logo",
+        "@tabler/icons-react"
+      ],
+      "externalAssets": [],
+      "files": [
+        {
+          "path": "lib/FooterLinks/FooterLinks.tsx",
+          "relative": "FooterLinks.tsx",
+          "binary": false,
+          "sha256": "a7c7e84450055e0a8d3b759c20ec1b9cd676695d997fdded7d2fca12474c8913"
+        },
+        {
+          "path": "lib/FooterLinks/FooterLinks.module.css",
+          "relative": "FooterLinks.module.css",
+          "binary": false,
+          "sha256": "fc7ee7512c274b72d87fe8ec7132a7e2e0075904f41c233ddd1a174424a9b606"
+        }
+      ],
+      "relatedPatterns": []
+    },
+    {
+      "name": "FooterSimple",
+      "slug": "footer-simple",
+      "group": "Application UI",
+      "category": "footers",
+      "title": "Simple footer",
+      "attributes": {
+        "title": "Simple footer",
+        "category": "footers",
+        "responsive": true,
+        "canvas": {
+          "center": false
+        }
+      },
+      "packages": [
+        "@mantine/core",
+        "@mantinex/mantine-logo"
+      ],
+      "externalAssets": [],
+      "files": [
+        {
+          "path": "lib/FooterSimple/FooterSimple.tsx",
+          "relative": "FooterSimple.tsx",
+          "binary": false,
+          "sha256": "b4d31e4ea8f36c2eb5c769c3883f19e6f20fd36ab1000c869a195e9ed471e957"
+        },
+        {
+          "path": "lib/FooterSimple/FooterSimple.module.css",
+          "relative": "FooterSimple.module.css",
+          "binary": false,
+          "sha256": "d7bfab2e64e35cf24069a5d24a2b468db55247b7e6d8d2477447f5b06dca6523"
+        }
+      ],
+      "relatedPatterns": []
+    },
+    {
+      "name": "FooterSocial",
+      "slug": "footer-social",
+      "group": "Application UI",
+      "category": "footers",
+      "title": "Footer with social icons",
+      "attributes": {
+        "title": "Footer with social icons",
+        "category": "footers",
+        "responsive": true,
+        "canvas": {
+          "center": false
+        }
+      },
+      "packages": [
+        "@mantine/core",
+        "@mantinex/mantine-logo",
+        "@tabler/icons-react"
+      ],
+      "externalAssets": [],
+      "files": [
+        {
+          "path": "lib/FooterSocial/FooterSocial.tsx",
+          "relative": "FooterSocial.tsx",
+          "binary": false,
+          "sha256": "536d7fdfef12b1f9aa87ffd3b712d147d6800223d60f9e345e4d63132dbebb88"
+        },
+        {
+          "path": "lib/FooterSocial/FooterSocial.module.css",
+          "relative": "FooterSocial.module.css",
+          "binary": false,
+          "sha256": "d7bfab2e64e35cf24069a5d24a2b468db55247b7e6d8d2477447f5b06dca6523"
+        }
+      ],
+      "relatedPatterns": []
+    },
+    {
+      "name": "ForgotPassword",
+      "slug": "forgot-password",
+      "group": "Page sections",
+      "category": "authentication",
+      "title": "Forgot password",
+      "attributes": {
+        "title": "Forgot password",
+        "category": "authentication",
+        "author": "rtivital",
+        "dimmed": true,
+        "responsive": true,
+        "dependencies": [
+          "/core/container/",
+          "/core/title/",
+          "/core/anchor/",
+          "/core/button/",
+          "/core/text-input/",
+          "/core/paper/",
+          "@tabler/icons-react"
+        ],
+        "canvas": {
+          "center": false
+        }
+      },
+      "packages": [
+        "@mantine/core",
+        "@tabler/icons-react"
+      ],
+      "externalAssets": [],
+      "files": [
+        {
+          "path": "lib/ForgotPassword/ForgotPassword.tsx",
+          "relative": "ForgotPassword.tsx",
+          "binary": false,
+          "sha256": "d4d83433f5e9eb3c053321f4b4f40b98d001a974c134881ea1ab88735f9b3d3d"
+        },
+        {
+          "path": "lib/ForgotPassword/ForgotPassword.module.css",
+          "relative": "ForgotPassword.module.css",
+          "binary": false,
+          "sha256": "e71e2cd1564bf567423343474cba1b03c71d4bd8e2022957f67fa21eba9501f7"
+        }
+      ],
+      "relatedPatterns": []
+    },
+    {
+      "name": "ForgotPasswordInput",
+      "slug": "forgot-password-input",
+      "group": "Application UI",
+      "category": "inputs",
+      "title": "Forgot password on input label",
+      "attributes": {
+        "title": "Forgot password on input label",
+        "category": "inputs",
+        "canvas": {
+          "center": true,
+          "maxWidth": 420
+        }
+      },
+      "packages": [
+        "@mantine/core"
+      ],
+      "externalAssets": [],
+      "files": [
+        {
+          "path": "lib/ForgotPasswordInput/ForgotPasswordInput.tsx",
+          "relative": "ForgotPasswordInput.tsx",
+          "binary": false,
+          "sha256": "99960eee1e10d97534f589f88ebd2b127cc39561119587e5fb73907619f12e29"
+        }
+      ],
+      "relatedPatterns": []
+    },
+    {
+      "name": "GetInTouch",
+      "slug": "get-in-touch",
+      "group": "Page sections",
+      "category": "contact",
+      "title": "Get in touch form",
+      "attributes": {
+        "title": "Get in touch form",
+        "category": "contact",
+        "responsive": true,
+        "canvas": {
+          "center": true,
+          "maxWidth": 800
+        }
+      },
+      "packages": [
+        "@mantine/core",
+        "@tabler/icons-react"
+      ],
+      "externalAssets": [
+        "http://www.w3.org/2000/svg"
+      ],
+      "files": [
+        {
+          "path": "lib/GetInTouch/GetInTouch.tsx",
+          "relative": "GetInTouch.tsx",
+          "binary": false,
+          "sha256": "a58fde046bd093daaf92b6f2f2921ef0861ecb7338673dc3034939762f155098"
+        },
+        {
+          "path": "lib/GetInTouch/bg.svg",
+          "relative": "bg.svg",
+          "binary": false,
+          "sha256": "6d128185be20ebf742d6226495d86e4a76fa3458c6a4078affe3da75956c808c"
+        },
+        {
+          "path": "lib/GetInTouch/ContactIcons.module.css",
+          "relative": "ContactIcons.module.css",
+          "binary": false,
+          "sha256": "4fb3e0be65fa4630918ceb710aa8f0c16b702e1bd0ccc25eec6ab6bd33846458"
+        },
+        {
+          "path": "lib/GetInTouch/ContactIcons.tsx",
+          "relative": "ContactIcons.tsx",
+          "binary": false,
+          "sha256": "cbc94c806be641eeb812269dca7a536f0ec14f6299090ba1cb24ac358f0c2f51"
+        },
+        {
+          "path": "lib/GetInTouch/GetInTouch.module.css",
+          "relative": "GetInTouch.module.css",
+          "binary": false,
+          "sha256": "4d1d0db7563cc72a8f08647c6e666e8dedfd6e66b6f475973d6ae3c58db32563"
+        }
+      ],
+      "relatedPatterns": []
+    },
+    {
+      "name": "GetInTouchSimple",
+      "slug": "get-in-touch-simple",
+      "group": "Page sections",
+      "category": "contact",
+      "title": "Get in touch form",
+      "attributes": {
+        "title": "Get in touch form",
+        "category": "contact",
+        "responsive": true,
+        "canvas": {
+          "center": true,
+          "maxWidth": 620
+        }
+      },
+      "packages": [
+        "@mantine/core",
+        "@mantine/form"
+      ],
+      "externalAssets": [],
+      "files": [
+        {
+          "path": "lib/GetInTouchSimple/GetInTouchSimple.tsx",
+          "relative": "GetInTouchSimple.tsx",
+          "binary": false,
+          "sha256": "4ef6c1adb8aa9c194f2267c1320a8d0b7f0203ffb63dd7243bcdbcf8eb5a5d32"
+        }
+      ],
+      "relatedPatterns": []
+    },
+    {
+      "name": "GradientSegmentedControl",
+      "slug": "gradient-segmented-control",
+      "group": "Application UI",
+      "category": "inputs",
+      "title": "Gradient segmented control",
+      "attributes": {
+        "title": "Gradient segmented control",
+        "category": "inputs",
+        "changelog": "september-2022",
+        "canvas": {
+          "center": true,
+          "maxWidth": 420
+        }
+      },
+      "packages": [
+        "@mantine/core"
+      ],
+      "externalAssets": [],
+      "files": [
+        {
+          "path": "lib/GradientSegmentedControl/GradientSegmentedControl.tsx",
+          "relative": "GradientSegmentedControl.tsx",
+          "binary": false,
+          "sha256": "c36a03185ee40168ad37abd6a93ef1c82885f84fcc4782ea77037483bf0c55aa"
+        },
+        {
+          "path": "lib/GradientSegmentedControl/GradientSegmentedControl.module.css",
+          "relative": "GradientSegmentedControl.module.css",
+          "binary": false,
+          "sha256": "b3182885ee58928f09dc55c36ed5ef6580159bac873e6cd92bfbef3cfb981f0f"
+        }
+      ],
+      "relatedPatterns": []
+    },
+    {
+      "name": "GridAsymmetrical",
+      "slug": "grid-asymmetrical",
+      "group": "Application UI",
+      "category": "grids",
+      "title": "Grid with asymmetrical columns",
+      "attributes": {
+        "title": "Grid with asymmetrical columns",
+        "category": "grids",
+        "responsive": true,
+        "canvas": {
+          "center": false
+        }
+      },
+      "packages": [
+        "@mantine/core"
+      ],
+      "externalAssets": [],
+      "files": [
+        {
+          "path": "lib/GridAsymmetrical/GridAsymmetrical.tsx",
+          "relative": "GridAsymmetrical.tsx",
+          "binary": false,
+          "sha256": "23d57f86614104b05816523d1f4e2f2fa30da2ff96c95334a00d617617fcb9fc"
+        }
+      ],
+      "relatedPatterns": []
+    },
+    {
+      "name": "HeaderMegaMenu",
+      "slug": "header-mega-menu",
+      "group": "Application UI",
+      "category": "headers",
+      "title": "Header with mega menu",
+      "attributes": {
+        "title": "Header with mega menu",
+        "category": "headers",
+        "responsive": true,
+        "changelog": "september-2022",
+        "canvas": {
+          "center": false
+        }
+      },
+      "packages": [
+        "@mantine/core",
+        "@mantine/hooks",
+        "@mantinex/mantine-logo",
+        "@tabler/icons-react"
+      ],
+      "externalAssets": [],
+      "files": [
+        {
+          "path": "lib/HeaderMegaMenu/HeaderMegaMenu.tsx",
+          "relative": "HeaderMegaMenu.tsx",
+          "binary": false,
+          "sha256": "532e5a637f847d47c1cbef020330558b6f82f9c9ed45e956ed6677cda0aed00f"
+        },
+        {
+          "path": "lib/HeaderMegaMenu/HeaderMegaMenu.module.css",
+          "relative": "HeaderMegaMenu.module.css",
+          "binary": false,
+          "sha256": "ef8cd60afc4f40703e59b622636f2f598795a2e652c5c7bfcadf87545bffb37a"
+        }
+      ],
+      "relatedPatterns": []
+    },
+    {
+      "name": "HeaderMenu",
+      "slug": "header-menu",
+      "group": "Application UI",
+      "category": "headers",
+      "title": "Header with menus",
+      "attributes": {
+        "title": "Header with menus",
+        "category": "headers",
+        "responsive": true,
+        "canvas": {
+          "center": false
+        }
+      },
+      "packages": [
+        "@mantine/core",
+        "@mantine/hooks",
+        "@mantinex/mantine-logo",
+        "@tabler/icons-react"
+      ],
+      "externalAssets": [],
+      "files": [
+        {
+          "path": "lib/HeaderMenu/HeaderMenu.tsx",
+          "relative": "HeaderMenu.tsx",
+          "binary": false,
+          "sha256": "67ed81ed91086d5fb8629bc25db32c71f33a543fca0c7c99cdcedbdd3cb62b7f"
+        },
+        {
+          "path": "lib/HeaderMenu/HeaderMenu.module.css",
+          "relative": "HeaderMenu.module.css",
+          "binary": false,
+          "sha256": "c67d5143f2e66bf0f254b3f7ce0ec128acf8821815ec8905f092be205a9a5857"
+        }
+      ],
+      "relatedPatterns": []
+    },
+    {
+      "name": "HeaderSearch",
+      "slug": "header-search",
+      "group": "Application UI",
+      "category": "headers",
+      "title": "Header with search",
+      "attributes": {
+        "title": "Header with search",
+        "category": "headers",
+        "responsive": true,
+        "canvas": {
+          "center": false
+        }
+      },
+      "packages": [
+        "@mantine/core",
+        "@mantine/hooks",
+        "@mantinex/mantine-logo",
+        "@tabler/icons-react"
+      ],
+      "externalAssets": [],
+      "files": [
+        {
+          "path": "lib/HeaderSearch/HeaderSearch.tsx",
+          "relative": "HeaderSearch.tsx",
+          "binary": false,
+          "sha256": "3c81f84775f4690b4364ab6ef35261a4c33ce5fc38e2e5f32be1fb55babbfa97"
+        },
+        {
+          "path": "lib/HeaderSearch/HeaderSearch.module.css",
+          "relative": "HeaderSearch.module.css",
+          "binary": false,
+          "sha256": "51996af7b16545e12df4b61ce64824a9e183a2591d37e307579dcd8fb77a8a39"
+        }
+      ],
+      "relatedPatterns": []
+    },
+    {
+      "name": "HeaderSimple",
+      "slug": "header-simple",
+      "group": "Application UI",
+      "category": "headers",
+      "title": "Simple header",
+      "attributes": {
+        "title": "Simple header",
+        "category": "headers",
+        "responsive": true,
+        "canvas": {
+          "center": false
+        }
+      },
+      "packages": [
+        "@mantine/core",
+        "@mantine/hooks",
+        "@mantinex/mantine-logo",
+        "react"
+      ],
+      "externalAssets": [],
+      "files": [
+        {
+          "path": "lib/HeaderSimple/HeaderSimple.tsx",
+          "relative": "HeaderSimple.tsx",
+          "binary": false,
+          "sha256": "65b02f7fe6e382158f3a14ba061eaf6be810c73e8d9c5880834221cfb65a9d85"
+        },
+        {
+          "path": "lib/HeaderSimple/HeaderSimple.module.css",
+          "relative": "HeaderSimple.module.css",
+          "binary": false,
+          "sha256": "0e711deda137006eb1f78b8a909166803c683f30e88df1cb0f464aaf04765daf"
+        }
+      ],
+      "relatedPatterns": []
+    },
+    {
+      "name": "HeaderTabs",
+      "slug": "header-tabs",
+      "group": "Application UI",
+      "category": "headers",
+      "title": "Header with tabs",
+      "attributes": {
+        "title": "Header with tabs",
+        "category": "headers",
+        "responsive": true,
+        "canvas": {
+          "center": false
+        }
+      },
+      "packages": [
+        "@mantine/core",
+        "@mantine/hooks",
+        "@mantinex/mantine-logo",
+        "@tabler/icons-react",
+        "clsx",
+        "react"
+      ],
+      "externalAssets": [
+        "https://raw.githubusercontent.com/mantinedev/mantine/master/.demo/avatars/avatar-5.png"
+      ],
+      "files": [
+        {
+          "path": "lib/HeaderTabs/HeaderTabs.tsx",
+          "relative": "HeaderTabs.tsx",
+          "binary": false,
+          "sha256": "2cb92957cfb8b5aca9c98daefbade69afae2e334c9bb5e1c4ac6ac5b64fced15"
+        },
+        {
+          "path": "lib/HeaderTabs/HeaderTabs.module.css",
+          "relative": "HeaderTabs.module.css",
+          "binary": false,
+          "sha256": "0d5953098490ec86f85b6a9cdc351b87a7570dcd357edad8e566e06b881ae5d1"
+        }
+      ],
+      "relatedPatterns": []
+    },
+    {
+      "name": "HeroBullets",
+      "slug": "hero-bullets",
+      "group": "Page sections",
+      "category": "hero",
+      "title": "Hero with bullets",
+      "attributes": {
+        "title": "Hero with bullets",
+        "category": "hero",
+        "responsive": true,
+        "canvas": {
+          "center": false
+        }
+      },
+      "packages": [
+        "@mantine/core",
+        "@tabler/icons-react"
+      ],
+      "externalAssets": [
+        "http://www.w3.org/2000/svg",
+        "http://www.w3.org/1999/xlink"
+      ],
+      "files": [
+        {
+          "path": "lib/HeroBullets/HeroBullets.tsx",
+          "relative": "HeroBullets.tsx",
+          "binary": false,
+          "sha256": "e69e9fc11ec621b9c9b48325ac5cd4b0492b12fc4b0d6abcf9f337652631f451"
+        },
+        {
+          "path": "lib/HeroBullets/HeroBullets.module.css",
+          "relative": "HeroBullets.module.css",
+          "binary": false,
+          "sha256": "36ecdf8d3f1528ccc0f3bbd53fb42dd329bf24c5d5c84c5e53bdb9bad158c011"
+        },
+        {
+          "path": "lib/HeroBullets/image.svg",
+          "relative": "image.svg",
+          "binary": false,
+          "sha256": "a49f5bc2a6584f76cdd010a3e4c5960fc9645f1e294af21cd51769a7e1b1dfad"
+        }
+      ],
+      "relatedPatterns": []
+    },
+    {
+      "name": "HeroContentLeft",
+      "slug": "hero-content-left",
+      "group": "Page sections",
+      "category": "hero",
+      "title": "Hero with content on left",
+      "attributes": {
+        "title": "Hero with content on left",
+        "category": "hero",
+        "responsive": true,
+        "canvas": {
+          "center": false
+        }
+      },
+      "packages": [
+        "@mantine/core"
+      ],
+      "externalAssets": [
+        "https://images.unsplash.com/photo-1519389950473-47ba0277781c?ixlib=rb-1.2.1&ixid=MnwxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8&auto=format&fit=crop&w=1770&q=80"
+      ],
+      "files": [
+        {
+          "path": "lib/HeroContentLeft/HeroContentLeft.tsx",
+          "relative": "HeroContentLeft.tsx",
+          "binary": false,
+          "sha256": "f00c25452e66e5a2ceaa61c89b0e20002230893b8e18cd4d72d2730670c69646"
+        },
+        {
+          "path": "lib/HeroContentLeft/HeroContentLeft.module.css",
+          "relative": "HeroContentLeft.module.css",
+          "binary": false,
+          "sha256": "5e9161289afe90baf0a75657036bc7dfdee3919c8c94b65c8209e0b6cefbc672"
+        }
+      ],
+      "relatedPatterns": []
+    },
+    {
+      "name": "HeroImageBackground",
+      "slug": "hero-image-background",
+      "group": "Page sections",
+      "category": "hero",
+      "title": "Hero with background image",
+      "attributes": {
+        "title": "Hero with background image",
+        "category": "hero",
+        "responsive": true,
+        "canvas": {
+          "center": false
+        }
+      },
+      "packages": [
+        "@mantine/core",
+        "clsx"
+      ],
+      "externalAssets": [
+        "https://images.unsplash.com/photo-1573164713988-8665fc963095?ixid=MnwxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8&auto=format&fit=crop&w=980&q=80"
+      ],
+      "files": [
+        {
+          "path": "lib/HeroImageBackground/HeroImageBackground.tsx",
+          "relative": "HeroImageBackground.tsx",
+          "binary": false,
+          "sha256": "cbf83cee486f27af0e40aa6acd049b4463fcdc9245a538a9315ef902505ef71a"
+        },
+        {
+          "path": "lib/HeroImageBackground/HeroImageBackground.module.css",
+          "relative": "HeroImageBackground.module.css",
+          "binary": false,
+          "sha256": "e86fbff4ec9fa13f753237ed30acd71a98e2b43a00c733567de426c9ed1e3b26"
+        }
+      ],
+      "relatedPatterns": []
+    },
+    {
+      "name": "HeroImageRight",
+      "slug": "hero-image-right",
+      "group": "Page sections",
+      "category": "hero",
+      "title": "Hero with image on the right",
+      "attributes": {
+        "title": "Hero with image on the right",
+        "category": "hero",
+        "responsive": true,
+        "canvas": {
+          "center": false
+        }
+      },
+      "packages": [
+        "@mantine/core"
+      ],
+      "externalAssets": [
+        "https://images.unsplash.com/photo-1451187580459-43490279c0fa?ixlib=rb-1.2.1&ixid=MnwxMjA3fDB8MHxwaG90by1wYWdlfHx8&auto=format&fit=crop&w=1080&q=80"
+      ],
+      "files": [
+        {
+          "path": "lib/HeroImageRight/HeroImageRight.tsx",
+          "relative": "HeroImageRight.tsx",
+          "binary": false,
+          "sha256": "5341fbcd64b4dac621c67eadefdb5fee9fb49a70fa2154c1409527c1bcf245b6"
+        },
+        {
+          "path": "lib/HeroImageRight/HeroImageRight.module.css",
+          "relative": "HeroImageRight.module.css",
+          "binary": false,
+          "sha256": "881416f5bb4f1ef709f0d48a863037dc870026eb22e0e918f7142ad8d5e4867f"
+        }
+      ],
+      "relatedPatterns": []
+    },
+    {
+      "name": "HeroText",
+      "slug": "hero-text",
+      "group": "Page sections",
+      "category": "hero",
+      "title": "Hero section with text",
+      "attributes": {
+        "title": "Hero section with text",
+        "category": "hero",
+        "responsive": true,
+        "canvas": {
+          "center": false
+        }
+      },
+      "packages": [
+        "@mantine/core"
+      ],
+      "externalAssets": [
+        "http://www.w3.org/2000/svg"
+      ],
+      "files": [
+        {
+          "path": "lib/HeroText/HeroText.tsx",
+          "relative": "HeroText.tsx",
+          "binary": false,
+          "sha256": "b5f2a0dc60baf7373d9f1ffa3bcb3257d5b3701ca6c770789b6f87c5f4c30716"
+        },
+        {
+          "path": "lib/HeroText/Dots.tsx",
+          "relative": "Dots.tsx",
+          "binary": false,
+          "sha256": "155c62928256a63e84217f3fad337964138b57fd02fbc132611acd5214f9ae4a"
+        },
+        {
+          "path": "lib/HeroText/HeroText.module.css",
+          "relative": "HeroText.module.css",
+          "binary": false,
+          "sha256": "712ae8f9d063d4ce9336cc9e8457bd12ceea310dbee68d79e129f188e13f1242"
+        }
+      ],
+      "relatedPatterns": []
+    },
+    {
+      "name": "HeroTitle",
+      "slug": "hero-title",
+      "group": "Page sections",
+      "category": "hero",
+      "title": "Hero section with gradient text",
+      "attributes": {
+        "title": "Hero section with gradient text",
+        "category": "hero",
+        "responsive": true,
+        "canvas": {
+          "center": false
+        }
+      },
+      "packages": [
+        "@mantine/core",
+        "@mantinex/dev-icons"
+      ],
+      "externalAssets": [
+        "https://github.com/mantinedev/mantine"
+      ],
+      "files": [
+        {
+          "path": "lib/HeroTitle/HeroTitle.tsx",
+          "relative": "HeroTitle.tsx",
+          "binary": false,
+          "sha256": "6309221464b1a8ac2667348f866fec072b0dbbd2294c185195994af51e9423ff"
+        },
+        {
+          "path": "lib/HeroTitle/HeroTitle.module.css",
+          "relative": "HeroTitle.module.css",
+          "binary": false,
+          "sha256": "5e294ba54ee56eaac70de305432de0394aae1204a2e7834805b9ebf64ac9ea44"
+        }
+      ],
+      "relatedPatterns": []
+    },
+    {
+      "name": "ImageActionBanner",
+      "slug": "image-action-banner",
+      "group": "Page sections",
+      "category": "banners",
+      "title": "Banner with image and action",
+      "attributes": {
+        "title": "Banner with image and action",
+        "category": "banners",
+        "canvas": {
+          "center": true,
+          "maxWidth": 480
+        }
+      },
+      "packages": [
+        "@mantine/core"
+      ],
+      "externalAssets": [
+        "https://images.unsplash.com/photo-1596394516093-501ba68a0ba6?ixid=MnwxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8&ixlib=rb-1.2.1&auto=format&fit=crop&w=800&q=80"
+      ],
+      "files": [
+        {
+          "path": "lib/ImageActionBanner/ImageActionBanner.tsx",
+          "relative": "ImageActionBanner.tsx",
+          "binary": false,
+          "sha256": "a56dda5edd9529988b12898e159be7c613a258d012a1ffb73ffaf1569141bd6f"
+        },
+        {
+          "path": "lib/ImageActionBanner/ImageActionBanner.module.css",
+          "relative": "ImageActionBanner.module.css",
+          "binary": false,
+          "sha256": "683e383d68e260d5ed421412a69d72e10dd7700a02a6ad16aa8ac66313addb65"
+        }
+      ],
+      "relatedPatterns": []
+    },
+    {
+      "name": "ImageCard",
+      "slug": "image-card",
+      "group": "Blog UI",
+      "category": "article-cards",
+      "title": "Card with image as background",
+      "attributes": {
+        "title": "Card with image as background",
+        "category": "article-cards",
+        "canvas": {
+          "center": true,
+          "maxWidth": 320
+        }
+      },
+      "packages": [
+        "@mantine/core",
+        "@tabler/icons-react"
+      ],
+      "externalAssets": [
+        "https://mantine.dev/",
+        "https://images.unsplash.com/photo-1530122037265-a5f1f91d3b99?ixid=MnwxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8&ixlib=rb-1.2.1&auto=format&fit=crop&w=800&q=80"
+      ],
+      "files": [
+        {
+          "path": "lib/ImageCard/ImageCard.tsx",
+          "relative": "ImageCard.tsx",
+          "binary": false,
+          "sha256": "f915d097d58c97e2d800e6745c7e0522af136f43dc33dcd5b850764e810a5a72"
+        },
+        {
+          "path": "lib/ImageCard/ImageCard.module.css",
+          "relative": "ImageCard.module.css",
+          "binary": false,
+          "sha256": "f7d1207eadfbc63d7b3c31b75a5ee5c22cafe2840ad4e08315d3290ad5b6c49c"
+        }
+      ],
+      "relatedPatterns": []
+    },
+    {
+      "name": "ImageCheckboxes",
+      "slug": "image-checkboxes",
+      "group": "Application UI",
+      "category": "inputs",
+      "title": "Checkbox with image",
+      "attributes": {
+        "title": "Checkbox with image",
+        "category": "inputs",
+        "canvas": {
+          "center": true,
+          "maxWidth": 1080
+        }
+      },
+      "packages": [
+        "@mantine/core",
+        "@mantine/hooks"
+      ],
+      "externalAssets": [],
+      "files": [
+        {
+          "path": "lib/ImageCheckboxes/ImageCheckboxes.tsx",
+          "relative": "ImageCheckboxes.tsx",
+          "binary": false,
+          "sha256": "172177fc4fa090bada929f155b1c9f9a710367479d81a38a2265564d1f714906"
+        },
+        {
+          "path": "lib/ImageCheckboxes/icons/city.png",
+          "relative": "icons/city.png",
+          "binary": true,
+          "sha256": "0c18a3104d188dd66f1d0bb5cc9e21322d4af2f5dda1a72465e7f7f5e6a096a9"
+        },
+        {
+          "path": "lib/ImageCheckboxes/icons/index.ts",
+          "relative": "icons/index.ts",
+          "binary": false,
+          "sha256": "a747753e203a99f0b43a37c963ee78e12bd3c5ddf282f9e8ebf8bca176268fb4"
+        },
+        {
+          "path": "lib/ImageCheckboxes/icons/mountain.png",
+          "relative": "icons/mountain.png",
+          "binary": true,
+          "sha256": "8205a32924a84062b998a12b1bf86259ccdcccdf22a9150f94a0bc929849bbec"
+        },
+        {
+          "path": "lib/ImageCheckboxes/icons/sea.png",
+          "relative": "icons/sea.png",
+          "binary": true,
+          "sha256": "242455f130f10d0256d3775150142779a155b71a1b4a6dfb8f611997ff07340e"
+        },
+        {
+          "path": "lib/ImageCheckboxes/icons/winter.png",
+          "relative": "icons/winter.png",
+          "binary": true,
+          "sha256": "ff8a9cd2f51c32fc06d11e08ae00720fe4fb27b9ef4390f23c375ee1a0a18f65"
+        },
+        {
+          "path": "lib/ImageCheckboxes/ImageCheckboxes.module.css",
+          "relative": "ImageCheckboxes.module.css",
+          "binary": false,
+          "sha256": "67a13cab2d2a20cc1ba538007062ce40d5258bceb8defc937264e1210061fec0"
+        }
+      ],
+      "relatedPatterns": []
+    },
+    {
+      "name": "InputTooltip",
+      "slug": "input-tooltip",
+      "group": "Application UI",
+      "category": "inputs",
+      "title": "Inputs with tooltip",
+      "attributes": {
+        "title": "Inputs with tooltip",
+        "category": "inputs",
+        "canvas": {
+          "center": true,
+          "maxWidth": 420
+        }
+      },
+      "packages": [
+        "@mantine/core",
+        "@tabler/icons-react",
+        "react"
+      ],
+      "externalAssets": [],
+      "files": [
+        {
+          "path": "lib/InputTooltip/InputTooltip.tsx",
+          "relative": "InputTooltip.tsx",
+          "binary": false,
+          "sha256": "880b030d4f1a31a6b18e2fe8bc4240010c84116e9d1da553335dc9e5dee23a82"
+        }
+      ],
+      "relatedPatterns": []
+    },
+    {
+      "name": "InputValidation",
+      "slug": "input-validation",
+      "group": "Application UI",
+      "category": "inputs",
+      "title": "Input with custom validation styles",
+      "attributes": {
+        "title": "Input with custom validation styles",
+        "category": "inputs",
+        "canvas": {
+          "center": true,
+          "maxWidth": 420
+        }
+      },
+      "packages": [
+        "@mantine/core",
+        "@tabler/icons-react"
+      ],
+      "externalAssets": [],
+      "files": [
+        {
+          "path": "lib/InputValidation/InputValidation.tsx",
+          "relative": "InputValidation.tsx",
+          "binary": false,
+          "sha256": "653971f26bc95758a2823d3ce12a56a27a039d65e92813a174d194755523bcd2"
+        },
+        {
+          "path": "lib/InputValidation/InputValidation.module.css",
+          "relative": "InputValidation.module.css",
+          "binary": false,
+          "sha256": "a6faa9fcb51a14000ecabb6ac62e08c3c22d19c660f8ec86a09f40a8b0eba7c7"
+        }
+      ],
+      "relatedPatterns": []
+    },
+    {
+      "name": "InputWithButton",
+      "slug": "input-with-button",
+      "group": "Application UI",
+      "category": "inputs",
+      "title": "Input with contained button",
+      "attributes": {
+        "title": "Input with contained button",
+        "category": "inputs",
+        "canvas": {
+          "center": true,
+          "maxWidth": 520
+        }
+      },
+      "packages": [
+        "@mantine/core",
+        "@tabler/icons-react"
+      ],
+      "externalAssets": [],
+      "files": [
+        {
+          "path": "lib/InputWithButton/InputWithButton.tsx",
+          "relative": "InputWithButton.tsx",
+          "binary": false,
+          "sha256": "cbbd945d460155503fcd32b5d68042a2d0142a7700021dd9a5bb3c2162458f19"
+        }
+      ],
+      "relatedPatterns": []
+    },
+    {
+      "name": "LanguagePicker",
+      "slug": "language-picker",
+      "group": "Application UI",
+      "category": "inputs",
+      "title": "Language picker",
+      "attributes": {
+        "title": "Language picker",
+        "category": "inputs",
+        "canvas": {
+          "center": true,
+          "maxWidth": 220
+        }
+      },
+      "packages": [
+        "@mantine/core",
+        "@tabler/icons-react",
+        "react"
+      ],
+      "externalAssets": [],
+      "files": [
+        {
+          "path": "lib/LanguagePicker/LanguagePicker.tsx",
+          "relative": "LanguagePicker.tsx",
+          "binary": false,
+          "sha256": "3ee9c4ac85ab107ac30689d9c8a43e9e9c9fcbfea8e64600d54a195f549650fe"
+        },
+        {
+          "path": "lib/LanguagePicker/images/english.png",
+          "relative": "images/english.png",
+          "binary": true,
+          "sha256": "abe9ceed67c831b1ac95ad2db3c8b81cf5b98904dc9d49fb22a1832ebbbeb5de"
+        },
+        {
+          "path": "lib/LanguagePicker/images/french.png",
+          "relative": "images/french.png",
+          "binary": true,
+          "sha256": "bb0faca6e0b02a6931cef6b2e59a5512f5733ef18753c6d2f587c9c507ec425e"
+        },
+        {
+          "path": "lib/LanguagePicker/images/german.png",
+          "relative": "images/german.png",
+          "binary": true,
+          "sha256": "65fd7c6f02a5c20d196983bffd48778b2a04004a6c6618c49547aeba37f7c802"
+        },
+        {
+          "path": "lib/LanguagePicker/images/index.ts",
+          "relative": "images/index.ts",
+          "binary": false,
+          "sha256": "718e5d302fa8e14b6bb38a502fc31199bc1ab42a476b7f218991f3c1c07e27d5"
+        },
+        {
+          "path": "lib/LanguagePicker/images/italian.png",
+          "relative": "images/italian.png",
+          "binary": true,
+          "sha256": "171ee8ab6bbed585015542b5705e850f9c71a96b3403e2e35d0d1c3c642e851e"
+        },
+        {
+          "path": "lib/LanguagePicker/images/polish.png",
+          "relative": "images/polish.png",
+          "binary": true,
+          "sha256": "6e60c806b7d11d1ed05b706ae62dcac1ffbfbaa08b19fc49cd963f1236fe6aa3"
+        },
+        {
+          "path": "lib/LanguagePicker/LanguagePicker.module.css",
+          "relative": "LanguagePicker.module.css",
+          "binary": false,
+          "sha256": "2d5b84136a204c534b55bb48133ec1013e9545240d194db41840acc8dc2f5cca"
+        }
+      ],
+      "relatedPatterns": []
+    },
+    {
+      "name": "LeadGrid",
+      "slug": "lead-grid",
+      "group": "Application UI",
+      "category": "grids",
+      "title": "Grid with leading item",
+      "attributes": {
+        "title": "Grid with leading item",
+        "category": "grids",
+        "responsive": true,
+        "canvas": {
+          "center": false
+        }
+      },
+      "packages": [
+        "@mantine/core"
+      ],
+      "externalAssets": [],
+      "files": [
+        {
+          "path": "lib/LeadGrid/LeadGrid.tsx",
+          "relative": "LeadGrid.tsx",
+          "binary": false,
+          "sha256": "461b9384eb70ac769194c3205b8b4ce187466ee0187f38e3458d70060172b091"
+        }
+      ],
+      "relatedPatterns": []
+    },
+    {
+      "name": "NavbarLinksGroup",
+      "slug": "navbar-links-group",
+      "group": "Application UI",
+      "category": "navbars",
+      "title": "Collapsible links group",
+      "attributes": {
+        "title": "Collapsible links group",
+        "category": "navbars",
+        "canvas": {
+          "center": true,
+          "maxWidth": 320
+        }
+      },
+      "packages": [
+        "@mantine/core",
+        "@tabler/icons-react",
+        "react"
+      ],
+      "externalAssets": [],
+      "files": [
+        {
+          "path": "lib/NavbarLinksGroup/NavbarLinksGroup.tsx",
+          "relative": "NavbarLinksGroup.tsx",
+          "binary": false,
+          "sha256": "acc7ab977805a999cf8d10e81e8587ed91b352aaad0988b06290430601aff264"
+        },
+        {
+          "path": "lib/NavbarLinksGroup/NavbarLinksGroup.module.css",
+          "relative": "NavbarLinksGroup.module.css",
+          "binary": false,
+          "sha256": "a578749c84ae199335b226610c267f160641fad4bf94e0f476f729d831fe19d0"
+        }
+      ],
+      "relatedPatterns": []
+    },
+    {
+      "name": "NavbarMinimal",
+      "slug": "navbar-minimal",
+      "group": "Application UI",
+      "category": "navbars",
+      "title": "Navbar with tooltips",
+      "attributes": {
+        "title": "Navbar with tooltips",
+        "category": "navbars",
+        "canvas": {
+          "center": false
+        }
+      },
+      "packages": [
+        "@mantine/core",
+        "@mantinex/mantine-logo",
+        "@tabler/icons-react",
+        "react"
+      ],
+      "externalAssets": [],
+      "files": [
+        {
+          "path": "lib/NavbarMinimal/NavbarMinimal.tsx",
+          "relative": "NavbarMinimal.tsx",
+          "binary": false,
+          "sha256": "a4f4db42c6c61c6f66a1feeb04667af8547cc38e603a00d3ff2ea39df03b0da8"
+        },
+        {
+          "path": "lib/NavbarMinimal/NavbarMinimal.module.css",
+          "relative": "NavbarMinimal.module.css",
+          "binary": false,
+          "sha256": "b4458b7e4ab9933548709535ca899bc2df732df95f409906a040447c4bef35ce"
+        }
+      ],
+      "relatedPatterns": []
+    },
+    {
+      "name": "NavbarMinimalColored",
+      "slug": "navbar-minimal-colored",
+      "group": "Application UI",
+      "category": "navbars",
+      "title": "Navbar with tooltips",
+      "attributes": {
+        "title": "Navbar with tooltips",
+        "category": "navbars",
+        "canvas": {
+          "center": false
+        }
+      },
+      "packages": [
+        "@mantine/core",
+        "@mantinex/mantine-logo",
+        "@tabler/icons-react",
+        "react"
+      ],
+      "externalAssets": [],
+      "files": [
+        {
+          "path": "lib/NavbarMinimalColored/NavbarMinimalColored.tsx",
+          "relative": "NavbarMinimalColored.tsx",
+          "binary": false,
+          "sha256": "0fa7efa3585472a4b3fa586f37ebdb0b48a73cf59649ef1b03dfd1857518798f"
+        },
+        {
+          "path": "lib/NavbarMinimalColored/NavbarMinimalColored.module.css",
+          "relative": "NavbarMinimalColored.module.css",
+          "binary": false,
+          "sha256": "b13d52f028203917780a694dd33e8856084285212f95fb4ee6a3271b9b030b72"
+        }
+      ],
+      "relatedPatterns": []
+    },
+    {
+      "name": "NavbarNested",
+      "slug": "navbar-nested",
+      "group": "Application UI",
+      "category": "navbars",
+      "title": "Navbar with nested links",
+      "attributes": {
+        "title": "Navbar with nested links",
+        "category": "navbars",
+        "canvas": {
+          "center": false
+        }
+      },
+      "packages": [
+        "@mantine/core",
+        "@tabler/icons-react"
+      ],
+      "externalAssets": [
+        "http://www.w3.org/2000/svg"
+      ],
+      "files": [
+        {
+          "path": "lib/NavbarNested/NavbarNested.tsx",
+          "relative": "NavbarNested.tsx",
+          "binary": false,
+          "sha256": "2cb48a9527e568cd8f64be20b8c1b6c2be01ced4e879dbea344dd4e313d1aa3f"
+        },
+        {
+          "path": "lib/NavbarNested/Logo.tsx",
+          "relative": "Logo.tsx",
+          "binary": false,
+          "sha256": "a0a650aba5e1a874330b1b5b67ce45e60c6a7f4b0879c6382bf564c4dba1e58f"
+        },
+        {
+          "path": "lib/NavbarNested/NavbarNested.module.css",
+          "relative": "NavbarNested.module.css",
+          "binary": false,
+          "sha256": "a956630f391e28a18231fb0e8c427968c542425ba64208d316455d00db862038"
+        }
+      ],
+      "relatedPatterns": [
+        "NavbarLinksGroup",
+        "UserButton"
+      ]
+    },
+    {
+      "name": "NavbarSearch",
+      "slug": "navbar-search",
+      "group": "Application UI",
+      "category": "navbars",
+      "title": "Navbar with search",
+      "attributes": {
+        "title": "Navbar with search",
+        "category": "navbars",
+        "canvas": {
+          "center": false
+        }
+      },
+      "packages": [
+        "@mantine/core",
+        "@tabler/icons-react"
+      ],
+      "externalAssets": [],
+      "files": [
+        {
+          "path": "lib/NavbarSearch/NavbarSearch.tsx",
+          "relative": "NavbarSearch.tsx",
+          "binary": false,
+          "sha256": "26d71068b953c7fb7cf3fbc268b67bb7dacc8178d9eda5d7f45c4b714fa069d0"
+        },
+        {
+          "path": "lib/NavbarSearch/NavbarSearch.module.css",
+          "relative": "NavbarSearch.module.css",
+          "binary": false,
+          "sha256": "9105a70e116cfa44b467f084c2bc6e5057a2cef666be0477a35be4885a64826a"
+        }
+      ],
+      "relatedPatterns": [
+        "UserButton"
+      ]
+    },
+    {
+      "name": "NavbarSegmented",
+      "slug": "navbar-segmented",
+      "group": "Application UI",
+      "category": "navbars",
+      "title": "Navbar with SegmentedControl",
+      "attributes": {
+        "title": "Navbar with SegmentedControl",
+        "category": "navbars",
+        "canvas": {
+          "center": false
+        }
+      },
+      "packages": [
+        "@mantine/core",
+        "@tabler/icons-react",
+        "react"
+      ],
+      "externalAssets": [],
+      "files": [
+        {
+          "path": "lib/NavbarSegmented/NavbarSegmented.tsx",
+          "relative": "NavbarSegmented.tsx",
+          "binary": false,
+          "sha256": "0b1cac44079c2f86c64d18f02f47b5215c99f3a7e5ce7d8a61117c37ad80f01a"
+        },
+        {
+          "path": "lib/NavbarSegmented/NavbarSegmented.module.css",
+          "relative": "NavbarSegmented.module.css",
+          "binary": false,
+          "sha256": "2373f7df8664d0cec7f5f7546a4706786139e263d4842280f8a4dd76831dab8d"
+        }
+      ],
+      "relatedPatterns": []
+    },
+    {
+      "name": "NavbarSimple",
+      "slug": "navbar-simple",
+      "group": "Application UI",
+      "category": "navbars",
+      "title": "Simple navbar",
+      "attributes": {
+        "title": "Simple navbar",
+        "category": "navbars",
+        "canvas": {
+          "center": false
+        }
+      },
+      "packages": [
+        "@mantine/core",
+        "@mantinex/mantine-logo",
+        "@tabler/icons-react",
+        "react"
+      ],
+      "externalAssets": [],
+      "files": [
+        {
+          "path": "lib/NavbarSimple/NavbarSimple.tsx",
+          "relative": "NavbarSimple.tsx",
+          "binary": false,
+          "sha256": "31a9c3b20124cb19c1a5b4fbe2643d62dbceb1a9215f24759b2498b3040d5780"
+        },
+        {
+          "path": "lib/NavbarSimple/NavbarSimple.module.css",
+          "relative": "NavbarSimple.module.css",
+          "binary": false,
+          "sha256": "1496aa6645a592df41c4ad1df0112eb554500342afc5edadec78c5abed0a6f3d"
+        }
+      ],
+      "relatedPatterns": []
+    },
+    {
+      "name": "NavbarSimpleColored",
+      "slug": "navbar-simple-colored",
+      "group": "Application UI",
+      "category": "navbars",
+      "title": "Simple navbar",
+      "attributes": {
+        "title": "Simple navbar",
+        "category": "navbars",
+        "canvas": {
+          "center": false
+        }
+      },
+      "packages": [
+        "@mantine/core",
+        "@mantinex/mantine-logo",
+        "@tabler/icons-react",
+        "react"
+      ],
+      "externalAssets": [],
+      "files": [
+        {
+          "path": "lib/NavbarSimpleColored/NavbarSimpleColored.tsx",
+          "relative": "NavbarSimpleColored.tsx",
+          "binary": false,
+          "sha256": "1ee110a689f24b91c9f9230e0cf868d2f93265017f5357058c10f95cb45f6a95"
+        },
+        {
+          "path": "lib/NavbarSimpleColored/NavbarSimpleColored.module.css",
+          "relative": "NavbarSimpleColored.module.css",
+          "binary": false,
+          "sha256": "06fc5bd963e2cee36d6499d6dbd6ee1b618b2dca83058347c0b6ace613daee58"
+        }
+      ],
+      "relatedPatterns": []
+    },
+    {
+      "name": "NotFoundImage",
+      "slug": "not-found-image",
+      "group": "Page sections",
+      "category": "error-pages",
+      "title": "404 page with image",
+      "attributes": {
+        "title": "404 page with image",
+        "category": "error-pages",
+        "responsive": true,
+        "canvas": {
+          "center": false
+        }
+      },
+      "packages": [
+        "@mantine/core"
+      ],
+      "externalAssets": [
+        "http://www.w3.org/2000/svg"
+      ],
+      "files": [
+        {
+          "path": "lib/NotFoundImage/NotFoundImage.tsx",
+          "relative": "NotFoundImage.tsx",
+          "binary": false,
+          "sha256": "bef2824cbb5f54fcd57aa9c91ed17cd7c6be9552da3f520c616e400fa968c008"
+        },
+        {
+          "path": "lib/NotFoundImage/image.svg",
+          "relative": "image.svg",
+          "binary": false,
+          "sha256": "a41b489e9217bce2f6fab14456bcfac5ea71926866760b409b66e97859818e93"
+        },
+        {
+          "path": "lib/NotFoundImage/NotFoundImage.module.css",
+          "relative": "NotFoundImage.module.css",
+          "binary": false,
+          "sha256": "4829cc57da93063952286a9f0fbd02010afbf1a5baaff1db4415b6767a0dade5"
+        }
+      ],
+      "relatedPatterns": []
+    },
+    {
+      "name": "NotFoundTitle",
+      "slug": "not-found-title",
+      "group": "Page sections",
+      "category": "error-pages",
+      "title": "404 page",
+      "attributes": {
+        "title": "404 page",
+        "category": "error-pages",
+        "responsive": true,
+        "canvas": {
+          "center": false
+        }
+      },
+      "packages": [
+        "@mantine/core"
+      ],
+      "externalAssets": [],
+      "files": [
+        {
+          "path": "lib/NotFoundTitle/NotFoundTitle.tsx",
+          "relative": "NotFoundTitle.tsx",
+          "binary": false,
+          "sha256": "418c6d1eb335a784109e52c9375e191a9185a8ef749d7e8984389c80b4bb689d"
+        },
+        {
+          "path": "lib/NotFoundTitle/NotFoundTitle.module.css",
+          "relative": "NotFoundTitle.module.css",
+          "binary": false,
+          "sha256": "03336817d1bc05a64d101b83820f3b4e7cabc53087c1108005e6707c45b98c72"
+        }
+      ],
+      "relatedPatterns": []
+    },
+    {
+      "name": "NothingFoundBackground",
+      "slug": "nothing-found-background",
+      "group": "Page sections",
+      "category": "error-pages",
+      "title": "404 as background image",
+      "attributes": {
+        "title": "404 as background image",
+        "category": "error-pages",
+        "responsive": true,
+        "canvas": {
+          "center": false
+        }
+      },
+      "packages": [
+        "@mantine/core"
+      ],
+      "externalAssets": [
+        "http://www.w3.org/2000/svg"
+      ],
+      "files": [
+        {
+          "path": "lib/NothingFoundBackground/NothingFoundBackground.tsx",
+          "relative": "NothingFoundBackground.tsx",
+          "binary": false,
+          "sha256": "944c4d0e66a057402ded0f552f284faf3f2b3c864cac03b08c3261fc4edf0342"
+        },
+        {
+          "path": "lib/NothingFoundBackground/Illustration.tsx",
+          "relative": "Illustration.tsx",
+          "binary": false,
+          "sha256": "ac2b4cacf4e938197ba75cf012febbf6464f162ce6c4304e482143b71d49cd3f"
+        },
+        {
+          "path": "lib/NothingFoundBackground/NothingFoundBackground.module.css",
+          "relative": "NothingFoundBackground.module.css",
+          "binary": false,
+          "sha256": "01c1bdd5addfd7a1965c215ccb43a843247db7dd27b74ce3d552ad04358cc0e3"
+        }
+      ],
+      "relatedPatterns": []
+    },
+    {
+      "name": "PasswordStrength",
+      "slug": "password-strength",
+      "group": "Application UI",
+      "category": "inputs",
+      "title": "Password with strength meter",
+      "attributes": {
+        "title": "Password with strength meter",
+        "category": "inputs",
+        "canvas": {
+          "center": true,
+          "maxWidth": 320
+        }
+      },
+      "packages": [
+        "@mantine/core",
+        "@mantine/hooks",
+        "@tabler/icons-react"
+      ],
+      "externalAssets": [],
+      "files": [
+        {
+          "path": "lib/PasswordStrength/PasswordStrength.tsx",
+          "relative": "PasswordStrength.tsx",
+          "binary": false,
+          "sha256": "9a9d193950bfb846c41922b0ce8e9a7df4e6d63b3c20a628ea3aa50b3529e507"
+        }
+      ],
+      "relatedPatterns": []
+    },
+    {
+      "name": "ProgressCard",
+      "slug": "progress-card",
+      "group": "Application UI",
+      "category": "stats",
+      "title": "Progress card",
+      "attributes": {
+        "title": "Progress card",
+        "category": "stats",
+        "changelog": "september-2022",
+        "dimmed": true,
+        "canvas": {
+          "center": true,
+          "maxWidth": 380
+        }
+      },
+      "packages": [
+        "@mantine/core"
+      ],
+      "externalAssets": [],
+      "files": [
+        {
+          "path": "lib/ProgressCard/ProgressCard.tsx",
+          "relative": "ProgressCard.tsx",
+          "binary": false,
+          "sha256": "418722beeac1dc3b493104ed633105bcb8d2cf6b9243bcc0af3d478884b8a522"
+        }
+      ],
+      "relatedPatterns": []
+    },
+    {
+      "name": "ProgressCardColored",
+      "slug": "progress-card-colored",
+      "group": "Application UI",
+      "category": "stats",
+      "title": "Progress card with color",
+      "attributes": {
+        "title": "Progress card with color",
+        "category": "stats",
+        "changelog": "september-2022",
+        "dimmed": true,
+        "canvas": {
+          "center": true,
+          "maxWidth": 380
+        }
+      },
+      "packages": [
+        "@mantine/core"
+      ],
+      "externalAssets": [],
+      "files": [
+        {
+          "path": "lib/ProgressCardColored/ProgressCardColored.tsx",
+          "relative": "ProgressCardColored.tsx",
+          "binary": false,
+          "sha256": "5376313b9cf94f5b602bdd11e2a1d3f7f7cab3c81ab30ff5f8034d766f9d18cd"
+        },
+        {
+          "path": "lib/ProgressCardColored/ProgressCardColored.module.css",
+          "relative": "ProgressCardColored.module.css",
+          "binary": false,
+          "sha256": "bae27ad0eaa396889c537866e2e5bbb8559330f9c3c99c527c8747ed9404e0b9"
+        }
+      ],
+      "relatedPatterns": []
+    },
+    {
+      "name": "ServerError",
+      "slug": "server-error",
+      "group": "Page sections",
+      "category": "error-pages",
+      "title": "500 page",
+      "attributes": {
+        "title": "500 page",
+        "category": "error-pages",
+        "responsive": true,
+        "canvas": {
+          "center": false
+        }
+      },
+      "packages": [
+        "@mantine/core"
+      ],
+      "externalAssets": [],
+      "files": [
+        {
+          "path": "lib/ServerError/ServerError.tsx",
+          "relative": "ServerError.tsx",
+          "binary": false,
+          "sha256": "b383e19d98e7539e95c2fced43e96225c8a689e7068a6372d088f5930a68c29c"
+        },
+        {
+          "path": "lib/ServerError/ServerError.module.css",
+          "relative": "ServerError.module.css",
+          "binary": false,
+          "sha256": "eb67aee24e3bb120c83c756b8fb41b3da9b2fa60d02526ad788efb6ad34c856e"
+        }
+      ],
+      "relatedPatterns": []
+    },
+    {
+      "name": "ServerOverload",
+      "slug": "server-overload",
+      "group": "Page sections",
+      "category": "error-pages",
+      "title": "503 page",
+      "attributes": {
+        "title": "503 page",
+        "category": "error-pages",
+        "responsive": true,
+        "canvas": {
+          "center": false
+        }
+      },
+      "packages": [
+        "@mantine/core"
+      ],
+      "externalAssets": [
+        "http://www.w3.org/2000/svg"
+      ],
+      "files": [
+        {
+          "path": "lib/ServerOverload/ServerOverload.tsx",
+          "relative": "ServerOverload.tsx",
+          "binary": false,
+          "sha256": "5ffe549b749d3205422482ef16fd13123fa931478b6a40c60a6307119ed65e5e"
+        },
+        {
+          "path": "lib/ServerOverload/Illustration.tsx",
+          "relative": "Illustration.tsx",
+          "binary": false,
+          "sha256": "25b564fd932499db4e765a631a76c6d4803f80f3f762f807d65a8c38db7f03e8"
+        },
+        {
+          "path": "lib/ServerOverload/ServerOverload.module.css",
+          "relative": "ServerOverload.module.css",
+          "binary": false,
+          "sha256": "c5b2482beccac09063c994137c3b50026cd1cebbaff3942034be9c17e8b08bc1"
+        }
+      ],
+      "relatedPatterns": []
+    },
+    {
+      "name": "SliderHover",
+      "slug": "slider-hover",
+      "group": "Application UI",
+      "category": "sliders",
+      "title": "Slider with thumb visible on hover",
+      "attributes": {
+        "title": "Slider with thumb visible on hover",
+        "category": "sliders",
+        "canvas": {
+          "center": true,
+          "maxWidth": 420
+        }
+      },
+      "packages": [
+        "@mantine/core",
+        "@mantine/hooks"
+      ],
+      "externalAssets": [],
+      "files": [
+        {
+          "path": "lib/SliderHover/SliderHover.tsx",
+          "relative": "SliderHover.tsx",
+          "binary": false,
+          "sha256": "1c1102b0b3e1b10e43cd6c6dad0b6b62aed09810b270d8e2d8208edd7580a4a0"
+        }
+      ],
+      "relatedPatterns": []
+    },
+    {
+      "name": "SliderIcon",
+      "slug": "slider-icon",
+      "group": "Application UI",
+      "category": "sliders",
+      "title": "Slider with icon thumb",
+      "attributes": {
+        "title": "Slider with icon thumb",
+        "category": "sliders",
+        "canvas": {
+          "center": true,
+          "maxWidth": 420
+        }
+      },
+      "packages": [
+        "@mantine/core",
+        "@tabler/icons-react"
+      ],
+      "externalAssets": [],
+      "files": [
+        {
+          "path": "lib/SliderIcon/SliderIcon.tsx",
+          "relative": "SliderIcon.tsx",
+          "binary": false,
+          "sha256": "6c526d5933fbbc163035996a3935b49edb99cd3547a16412e242c5a2c2d72d14"
+        }
+      ],
+      "relatedPatterns": []
+    },
+    {
+      "name": "SliderInput",
+      "slug": "slider-input",
+      "group": "Application UI",
+      "category": "sliders",
+      "title": "NumberInput with slider",
+      "attributes": {
+        "title": "NumberInput with slider",
+        "category": "sliders",
+        "canvas": {
+          "center": true,
+          "maxWidth": 420
+        }
+      },
+      "packages": [
+        "@mantine/core",
+        "react"
+      ],
+      "externalAssets": [],
+      "files": [
+        {
+          "path": "lib/SliderInput/SliderInput.tsx",
+          "relative": "SliderInput.tsx",
+          "binary": false,
+          "sha256": "7246976354177cf4966d00b7aef9b353cf1fc5d6eb7aba2e08cfaa2033a20cd8"
+        },
+        {
+          "path": "lib/SliderInput/SliderInput.module.css",
+          "relative": "SliderInput.module.css",
+          "binary": false,
+          "sha256": "3882570d4ab80289faaa87abd3f61f61c83a0d1a7225ea293de4abc37aab460b"
+        }
+      ],
+      "relatedPatterns": []
+    },
+    {
+      "name": "SliderLabel",
+      "slug": "slider-label",
+      "group": "Application UI",
+      "category": "sliders",
+      "title": "Range slider with labels",
+      "attributes": {
+        "title": "Range slider with labels",
+        "category": "sliders",
+        "canvas": {
+          "center": true,
+          "maxWidth": 420
+        }
+      },
+      "packages": [
+        "@mantine/core"
+      ],
+      "externalAssets": [],
+      "files": [
+        {
+          "path": "lib/SliderLabel/SliderLabel.tsx",
+          "relative": "SliderLabel.tsx",
+          "binary": false,
+          "sha256": "a2e203b10d4fc01d1c57e1e20f757a8b1a39c3e3a2af1d7b48ed9e7ddd494722"
+        },
+        {
+          "path": "lib/SliderLabel/SliderLabel.module.css",
+          "relative": "SliderLabel.module.css",
+          "binary": false,
+          "sha256": "45b0c5da8b3f7c74bea707ce2afea3b5c136260be678f28fea45be36479700a7"
+        }
+      ],
+      "relatedPatterns": []
+    },
+    {
+      "name": "SliderMarks",
+      "slug": "slider-marks",
+      "group": "Application UI",
+      "category": "sliders",
+      "title": "Slider with marks",
+      "attributes": {
+        "title": "Slider with marks",
+        "category": "sliders",
+        "canvas": {
+          "center": true,
+          "maxWidth": 420
+        }
+      },
+      "packages": [
+        "@mantine/core",
+        "@tabler/icons-react"
+      ],
+      "externalAssets": [],
+      "files": [
+        {
+          "path": "lib/SliderMarks/SliderMarks.tsx",
+          "relative": "SliderMarks.tsx",
+          "binary": false,
+          "sha256": "7bf30e5dc7cb39dce3c217ae972f40936ca7cd563d83c52577fb9cf37d5ff3fd"
+        },
+        {
+          "path": "lib/SliderMarks/SliderMarks.module.css",
+          "relative": "SliderMarks.module.css",
+          "binary": false,
+          "sha256": "0dff1464d7243b870d7eb726757391233cff9f1f57549b529fd2c66d0412b58e"
+        }
+      ],
+      "relatedPatterns": []
+    },
+    {
+      "name": "SliderWhite",
+      "slug": "slider-white",
+      "group": "Application UI",
+      "category": "sliders",
+      "title": "Slider with white thumb",
+      "attributes": {
+        "title": "Slider with white thumb",
+        "category": "sliders",
+        "canvas": {
+          "center": true,
+          "maxWidth": 420
+        }
+      },
+      "packages": [
+        "@mantine/core",
+        "@tabler/icons-react"
+      ],
+      "externalAssets": [],
+      "files": [
+        {
+          "path": "lib/SliderWhite/SliderWhite.tsx",
+          "relative": "SliderWhite.tsx",
+          "binary": false,
+          "sha256": "6f4f832a459785091dded4861442d39022cd2ba5092ae23a686f60086d5d9fef"
+        },
+        {
+          "path": "lib/SliderWhite/SliderWhite.module.css",
+          "relative": "SliderWhite.module.css",
+          "binary": false,
+          "sha256": "511aff0873955eb0ec0d31c9d727c170e1f5396d187adb9ddcf1741c0e0953dd"
+        }
+      ],
+      "relatedPatterns": []
+    },
+    {
+      "name": "SocialButtons",
+      "slug": "social-buttons",
+      "group": "Application UI",
+      "category": "buttons",
+      "title": "Social buttons",
+      "attributes": {
+        "title": "Social buttons",
+        "category": "buttons",
+        "canvas": {
+          "center": true
+        }
+      },
+      "packages": [
+        "@mantine/core",
+        "@mantinex/dev-icons"
+      ],
+      "externalAssets": [
+        "https://twitter.com/mantinedev",
+        "http://www.w3.org/2000/svg"
+      ],
+      "files": [
+        {
+          "path": "lib/SocialButtons/SocialButtons.tsx",
+          "relative": "SocialButtons.tsx",
+          "binary": false,
+          "sha256": "a19e3dc49beb3a742308d324d30e9a4928eacc047663b78a7a05bdb0f9ccc3df"
+        },
+        {
+          "path": "lib/SocialButtons/FacebookIcon.tsx",
+          "relative": "FacebookIcon.tsx",
+          "binary": false,
+          "sha256": "c41e03830344a3f0ba8d94a41fd3da78174634a188665c205eced8a616ae5e55"
+        },
+        {
+          "path": "lib/SocialButtons/GoogleIcon.tsx",
+          "relative": "GoogleIcon.tsx",
+          "binary": false,
+          "sha256": "74839d921ed840df52452d00780ecf18e5d1466c56b647805f5512d9b5738425"
+        },
+        {
+          "path": "lib/SocialButtons/SocialButtons.module.css",
+          "relative": "SocialButtons.module.css",
+          "binary": false,
+          "sha256": "cc669430c5dcef26fca6303ee0a76941eabd6e0b22357a9290a90ddc02908bec"
+        }
+      ],
+      "relatedPatterns": []
+    },
+    {
+      "name": "SplitButton",
+      "slug": "split-button",
+      "group": "Application UI",
+      "category": "buttons",
+      "title": "Split button",
+      "attributes": {
+        "title": "Split button",
+        "category": "buttons",
+        "canvas": {
+          "center": true,
+          "maxWidth": 120
+        }
+      },
+      "packages": [
+        "@mantine/core",
+        "@tabler/icons-react"
+      ],
+      "externalAssets": [],
+      "files": [
+        {
+          "path": "lib/SplitButton/SplitButton.tsx",
+          "relative": "SplitButton.tsx",
+          "binary": false,
+          "sha256": "09443847b0cf800054cf62a87453e811dfbdc6d8f06cd710c40499cfbcfad589"
+        },
+        {
+          "path": "lib/SplitButton/SplitButton.module.css",
+          "relative": "SplitButton.module.css",
+          "binary": false,
+          "sha256": "b53b3f21206009ab7d8a8b95a9aa1c782d87156a1ab5fcdce64b455f2c2082c9"
+        }
+      ],
+      "relatedPatterns": []
+    },
+    {
+      "name": "StatsCard",
+      "slug": "stats-card",
+      "group": "Application UI",
+      "category": "stats",
+      "title": "Card with progress",
+      "attributes": {
+        "title": "Card with progress",
+        "category": "stats",
+        "dimmed": true,
+        "canvas": {
+          "center": true,
+          "maxWidth": 320
+        }
+      },
+      "packages": [
+        "@mantine/core",
+        "@tabler/icons-react"
+      ],
+      "externalAssets": [],
+      "files": [
+        {
+          "path": "lib/StatsCard/StatsCard.tsx",
+          "relative": "StatsCard.tsx",
+          "binary": false,
+          "sha256": "8e939c9c9be096736b5cab5fb6fcfee504ea44e54660f9e73625f657fbae0598"
+        },
+        {
+          "path": "lib/StatsCard/StatsCard.module.css",
+          "relative": "StatsCard.module.css",
+          "binary": false,
+          "sha256": "c9718cbe3c8c8f3bb8021b47eeeadbdb7e1dc44120d0fe30bbad1df9c1860822"
+        }
+      ],
+      "relatedPatterns": []
+    },
+    {
+      "name": "StatsControls",
+      "slug": "stats-controls",
+      "group": "Application UI",
+      "category": "stats",
+      "title": "Stats with controls",
+      "attributes": {
+        "title": "Stats with controls",
+        "category": "stats",
+        "responsive": true,
+        "canvas": {
+          "center": true,
+          "maxWidth": 500
+        }
+      },
+      "packages": [
+        "@mantine/core",
+        "@tabler/icons-react",
+        "dayjs",
+        "react"
+      ],
+      "externalAssets": [],
+      "files": [
+        {
+          "path": "lib/StatsControls/StatsControls.tsx",
+          "relative": "StatsControls.tsx",
+          "binary": false,
+          "sha256": "8ac9e50452e4bc50eddb964bf5208a09326c90a9b65a35dc05ff40a98926ea2a"
+        },
+        {
+          "path": "lib/StatsControls/StatsControls.module.css",
+          "relative": "StatsControls.module.css",
+          "binary": false,
+          "sha256": "308e677a35504570a3b6cfbfcb5aa508c38c72f9dcae5d81062cafad50a35ed3"
+        }
+      ],
+      "relatedPatterns": []
+    },
+    {
+      "name": "StatsGrid",
+      "slug": "stats-grid",
+      "group": "Application UI",
+      "category": "stats",
+      "title": "Stats grid",
+      "attributes": {
+        "title": "Stats grid",
+        "category": "stats",
+        "responsive": true,
+        "dimmed": true,
+        "canvas": {
+          "center": false
+        }
+      },
+      "packages": [
+        "@mantine/core",
+        "@tabler/icons-react"
+      ],
+      "externalAssets": [],
+      "files": [
+        {
+          "path": "lib/StatsGrid/StatsGrid.tsx",
+          "relative": "StatsGrid.tsx",
+          "binary": false,
+          "sha256": "4de93c593e1d2dd010198c73e06817550bd0da9dfe791c23b6c70745faf561b8"
+        },
+        {
+          "path": "lib/StatsGrid/StatsGrid.module.css",
+          "relative": "StatsGrid.module.css",
+          "binary": false,
+          "sha256": "374c11d002bc0a673a010ff30631e99f05b929f65ffcd77bee5f7b1fbf20714c"
+        }
+      ],
+      "relatedPatterns": []
+    },
+    {
+      "name": "StatsGridIcons",
+      "slug": "stats-grid-icons",
+      "group": "Application UI",
+      "category": "stats",
+      "title": "Stats grid with diff icons",
+      "attributes": {
+        "title": "Stats grid with diff icons",
+        "category": "stats",
+        "responsive": true,
+        "dimmed": true,
+        "canvas": {
+          "center": false
+        }
+      },
+      "packages": [
+        "@mantine/core",
+        "@tabler/icons-react"
+      ],
+      "externalAssets": [],
+      "files": [
+        {
+          "path": "lib/StatsGridIcons/StatsGridIcons.tsx",
+          "relative": "StatsGridIcons.tsx",
+          "binary": false,
+          "sha256": "f135462d679bd18aef0fb906fc4e6342392cfa0463f668d02ef1635367ecfe71"
+        },
+        {
+          "path": "lib/StatsGridIcons/StatsGridIcons.module.css",
+          "relative": "StatsGridIcons.module.css",
+          "binary": false,
+          "sha256": "004515e89f0d1d66e77c16a9d0809b5550df1d17bcca0c96cc969a11d9e190f0"
+        }
+      ],
+      "relatedPatterns": []
+    },
+    {
+      "name": "StatsGroup",
+      "slug": "stats-group",
+      "group": "Application UI",
+      "category": "stats",
+      "title": "Grouped stats",
+      "attributes": {
+        "title": "Grouped stats",
+        "category": "stats",
+        "responsive": true,
+        "canvas": {
+          "center": true,
+          "maxWidth": 920
+        }
+      },
+      "packages": [
+        "@mantine/core"
+      ],
+      "externalAssets": [],
+      "files": [
+        {
+          "path": "lib/StatsGroup/StatsGroup.tsx",
+          "relative": "StatsGroup.tsx",
+          "binary": false,
+          "sha256": "6972ade24ee7d6c46c9162123c30d48442dda016780cfe9e2e05d130a08c8041"
+        },
+        {
+          "path": "lib/StatsGroup/StatsGroup.module.css",
+          "relative": "StatsGroup.module.css",
+          "binary": false,
+          "sha256": "57c031bd745437d9b7ce7681004125b422ce394370296c1dacbe5461c0b469bf"
+        }
+      ],
+      "relatedPatterns": []
+    },
+    {
+      "name": "StatsRing",
+      "slug": "stats-ring",
+      "group": "Application UI",
+      "category": "stats",
+      "title": "Stats with ring progress",
+      "attributes": {
+        "title": "Stats with ring progress",
+        "category": "stats",
+        "responsive": true,
+        "dimmed": true,
+        "canvas": {
+          "center": true,
+          "maxWidth": 840
+        }
+      },
+      "packages": [
+        "@mantine/core",
+        "@tabler/icons-react"
+      ],
+      "externalAssets": [],
+      "files": [
+        {
+          "path": "lib/StatsRing/StatsRing.tsx",
+          "relative": "StatsRing.tsx",
+          "binary": false,
+          "sha256": "254f83cbd362c1311537f880f78065ae2d72784b54c662e9125c24472ebc9b43"
+        }
+      ],
+      "relatedPatterns": []
+    },
+    {
+      "name": "StatsRingCard",
+      "slug": "stats-ring-card",
+      "group": "Application UI",
+      "category": "app-cards",
+      "title": "Stats card with progress",
+      "attributes": {
+        "title": "Stats card with progress",
+        "category": "app-cards",
+        "responsive": true,
+        "dimmed": true,
+        "canvas": {
+          "center": true,
+          "maxWidth": 420
+        }
+      },
+      "packages": [
+        "@mantine/core"
+      ],
+      "externalAssets": [],
+      "files": [
+        {
+          "path": "lib/StatsRingCard/StatsRingCard.tsx",
+          "relative": "StatsRingCard.tsx",
+          "binary": false,
+          "sha256": "dc11013f75c5de6920941fb08f8c8bf6c468e4fc3f4bb160034319c3fe380e88"
+        },
+        {
+          "path": "lib/StatsRingCard/StatsRingCard.module.css",
+          "relative": "StatsRingCard.module.css",
+          "binary": false,
+          "sha256": "9ff0147186d6ac1bda6b28ee46fcaca06472ae5ee2c18efd5ba837dc359229b8"
+        }
+      ],
+      "relatedPatterns": []
+    },
+    {
+      "name": "StatsSegments",
+      "slug": "stats-segments",
+      "group": "Application UI",
+      "category": "stats",
+      "title": "Stats with segments",
+      "attributes": {
+        "title": "Stats with segments",
+        "category": "stats",
+        "responsive": true,
+        "dimmed": true,
+        "canvas": {
+          "center": true,
+          "maxWidth": 440
+        }
+      },
+      "packages": [
+        "@mantine/core",
+        "@tabler/icons-react"
+      ],
+      "externalAssets": [],
+      "files": [
+        {
+          "path": "lib/StatsSegments/StatsSegments.tsx",
+          "relative": "StatsSegments.tsx",
+          "binary": false,
+          "sha256": "1a33aa64d7dc20dc148c2560451014420636949a699bb7dadc8c12e69043628e"
+        },
+        {
+          "path": "lib/StatsSegments/StatsSegments.module.css",
+          "relative": "StatsSegments.module.css",
+          "binary": false,
+          "sha256": "1cbb399ad0c4cd5146c86f7a1f3f1a685c5f768d89eb2036f6ef0274267b6461"
+        }
+      ],
+      "relatedPatterns": []
+    },
+    {
+      "name": "Subgrid",
+      "slug": "subgrid",
+      "group": "Application UI",
+      "category": "grids",
+      "title": "Grid with vertical items",
+      "attributes": {
+        "title": "Grid with vertical items",
+        "category": "grids",
+        "responsive": true,
+        "canvas": {
+          "center": false
+        }
+      },
+      "packages": [
+        "@mantine/core"
+      ],
+      "externalAssets": [],
+      "files": [
+        {
+          "path": "lib/Subgrid/Subgrid.tsx",
+          "relative": "Subgrid.tsx",
+          "binary": false,
+          "sha256": "af9857fe63243f3cea87538be78734986d900ff08f79db38c51ddf54c6d28d9f"
+        }
+      ],
+      "relatedPatterns": []
+    },
+    {
+      "name": "SwitchesCard",
+      "slug": "switches-card",
+      "group": "Application UI",
+      "category": "app-cards",
+      "title": "Card with switches",
+      "attributes": {
+        "title": "Card with switches",
+        "category": "app-cards",
+        "responsive": true,
+        "dimmed": true,
+        "canvas": {
+          "center": true,
+          "maxWidth": 540
+        }
+      },
+      "packages": [
+        "@mantine/core"
+      ],
+      "externalAssets": [],
+      "files": [
+        {
+          "path": "lib/SwitchesCard/SwitchesCard.tsx",
+          "relative": "SwitchesCard.tsx",
+          "binary": false,
+          "sha256": "353e431aeccc1f5bcd90c3a8951bb5c0855629381dce0394aa0934db84c60d10"
+        },
+        {
+          "path": "lib/SwitchesCard/SwitchesCard.module.css",
+          "relative": "SwitchesCard.module.css",
+          "binary": false,
+          "sha256": "296c43f698214842820ef0918ccd5908b9d1717edeb0495fd76fcdf219c40cff"
+        }
+      ],
+      "relatedPatterns": []
+    },
+    {
+      "name": "TableOfContents",
+      "slug": "table-of-contents",
+      "group": "Blog UI",
+      "category": "toc",
+      "title": "Table of contents",
+      "attributes": {
+        "title": "Table of contents",
+        "category": "toc",
+        "canvas": {
+          "center": true,
+          "maxWidth": 280
+        }
+      },
+      "packages": [
+        "@mantine/core",
+        "@tabler/icons-react",
+        "clsx"
+      ],
+      "externalAssets": [],
+      "files": [
+        {
+          "path": "lib/TableOfContents/TableOfContents.tsx",
+          "relative": "TableOfContents.tsx",
+          "binary": false,
+          "sha256": "5bf5392e568d1003aec583a668f40c4b33b25da4224e0a6a16796ae8569ed938"
+        },
+        {
+          "path": "lib/TableOfContents/TableOfContents.module.css",
+          "relative": "TableOfContents.module.css",
+          "binary": false,
+          "sha256": "d251f299cc71f46fa4652add13f474860610313ffceba79103105b9fdb30c216"
+        }
+      ],
+      "relatedPatterns": []
+    },
+    {
+      "name": "TableOfContentsFloating",
+      "slug": "table-of-contents-floating",
+      "group": "Blog UI",
+      "category": "toc",
+      "title": "Table of contents indicator",
+      "attributes": {
+        "title": "Table of contents indicator",
+        "category": "toc",
+        "canvas": {
+          "center": true,
+          "maxWidth": 280
+        }
+      },
+      "packages": [
+        "@mantine/core",
+        "@tabler/icons-react",
+        "clsx",
+        "react"
+      ],
+      "externalAssets": [],
+      "files": [
+        {
+          "path": "lib/TableOfContentsFloating/TableOfContentsFloating.tsx",
+          "relative": "TableOfContentsFloating.tsx",
+          "binary": false,
+          "sha256": "536e728789d042d12e14991126dfc6280e1170b5ca3c6ab23bcdc9bdbb479e99"
+        },
+        {
+          "path": "lib/TableOfContentsFloating/TableOfContentsFloating.module.css",
+          "relative": "TableOfContentsFloating.module.css",
+          "binary": false,
+          "sha256": "d453050ebc5f124bd5f43f7d51d2fbdffc775e242377a26eaa42d5081fbaf266"
+        }
+      ],
+      "relatedPatterns": []
+    },
+    {
+      "name": "TableReviews",
+      "slug": "table-reviews",
+      "group": "Application UI",
+      "category": "tables",
+      "title": "Table with progress",
+      "attributes": {
+        "title": "Table with progress",
+        "category": "tables",
+        "canvas": {
+          "center": true,
+          "maxWidth": 920
+        }
+      },
+      "packages": [
+        "@mantine/core"
+      ],
+      "externalAssets": [],
+      "files": [
+        {
+          "path": "lib/TableReviews/TableReviews.tsx",
+          "relative": "TableReviews.tsx",
+          "binary": false,
+          "sha256": "a276d480465b0e52260458c3e11d27f18a67f5c49b2e48baaca2f5064adae5cb"
+        },
+        {
+          "path": "lib/TableReviews/TableReviews.module.css",
+          "relative": "TableReviews.module.css",
+          "binary": false,
+          "sha256": "6eb0274a278ff2790ccd753aad0340df4ab4bcd62a115bdaf17964de1153f471"
+        }
+      ],
+      "relatedPatterns": []
+    },
+    {
+      "name": "TableScrollArea",
+      "slug": "table-scroll-area",
+      "group": "Application UI",
+      "category": "tables",
+      "title": "Table with sticky header",
+      "attributes": {
+        "title": "Table with sticky header",
+        "category": "tables",
+        "canvas": {
+          "center": true,
+          "maxWidth": 920
+        }
+      },
+      "packages": [
+        "@mantine/core",
+        "clsx",
+        "react"
+      ],
+      "externalAssets": [],
+      "files": [
+        {
+          "path": "lib/TableScrollArea/TableScrollArea.tsx",
+          "relative": "TableScrollArea.tsx",
+          "binary": false,
+          "sha256": "88a1913dd687f4466fe55dc8867db1a1998f6654289f4ce66db49775f3076c21"
+        },
+        {
+          "path": "lib/TableScrollArea/TableScrollArea.module.css",
+          "relative": "TableScrollArea.module.css",
+          "binary": false,
+          "sha256": "89ff682cd2c703047df7fef674404c38c82663335ec7283262da4530e91901c9"
+        }
+      ],
+      "relatedPatterns": []
+    },
+    {
+      "name": "TableSelection",
+      "slug": "table-selection",
+      "group": "Application UI",
+      "category": "tables",
+      "title": "Table with selection",
+      "attributes": {
+        "title": "Table with selection",
+        "category": "tables",
+        "canvas": {
+          "center": true,
+          "maxWidth": 800
+        }
+      },
+      "packages": [
+        "@mantine/core",
+        "clsx",
+        "react"
+      ],
+      "externalAssets": [
+        "https://raw.githubusercontent.com/mantinedev/mantine/master/.demo/avatars/avatar-1.png",
+        "https://raw.githubusercontent.com/mantinedev/mantine/master/.demo/avatars/avatar-7.png",
+        "https://raw.githubusercontent.com/mantinedev/mantine/master/.demo/avatars/avatar-2.png",
+        "https://raw.githubusercontent.com/mantinedev/mantine/master/.demo/avatars/avatar-3.png",
+        "https://raw.githubusercontent.com/mantinedev/mantine/master/.demo/avatars/avatar-10.png"
+      ],
+      "files": [
+        {
+          "path": "lib/TableSelection/TableSelection.tsx",
+          "relative": "TableSelection.tsx",
+          "binary": false,
+          "sha256": "ef9a5987799e6cd98143d898ef1dc97ff583318ec85eaa82c93893729c69870a"
+        },
+        {
+          "path": "lib/TableSelection/TableSelection.module.css",
+          "relative": "TableSelection.module.css",
+          "binary": false,
+          "sha256": "6cd0736c4c039fb1685b4a00d8f8c3a0ec0c825dded87aea95d993fa18a6e73d"
+        }
+      ],
+      "relatedPatterns": []
+    },
+    {
+      "name": "TableSort",
+      "slug": "table-sort",
+      "group": "Application UI",
+      "category": "tables",
+      "title": "Table with search and sort",
+      "attributes": {
+        "title": "Table with search and sort",
+        "category": "tables",
+        "canvas": {
+          "center": true,
+          "maxWidth": 920
+        }
+      },
+      "packages": [
+        "@mantine/core",
+        "@tabler/icons-react",
+        "react"
+      ],
+      "externalAssets": [],
+      "files": [
+        {
+          "path": "lib/TableSort/TableSort.tsx",
+          "relative": "TableSort.tsx",
+          "binary": false,
+          "sha256": "fa5c7217555ea966468e215aed7ac79c95f91d6b6e2726b64e2f85ffe1dd4443"
+        },
+        {
+          "path": "lib/TableSort/TableSort.module.css",
+          "relative": "TableSort.module.css",
+          "binary": false,
+          "sha256": "9590358c5663b903dacbd38b6300a412f97f503d94568fbc6299d7a66043219e"
+        }
+      ],
+      "relatedPatterns": []
+    },
+    {
+      "name": "TaskCard",
+      "slug": "task-card",
+      "group": "Application UI",
+      "category": "app-cards",
+      "title": "Tasks card",
+      "attributes": {
+        "title": "Tasks card",
+        "category": "app-cards",
+        "dimmed": true,
+        "changelog": "september-2022",
+        "canvas": {
+          "center": true,
+          "maxWidth": 360
+        }
+      },
+      "packages": [
+        "@mantine/core",
+        "@mantinex/mantine-logo",
+        "@tabler/icons-react"
+      ],
+      "externalAssets": [
+        "https://raw.githubusercontent.com/mantinedev/mantine/master/.demo/avatars/avatar-2.png",
+        "https://raw.githubusercontent.com/mantinedev/mantine/master/.demo/avatars/avatar-4.png",
+        "https://raw.githubusercontent.com/mantinedev/mantine/master/.demo/avatars/avatar-7.png"
+      ],
+      "files": [
+        {
+          "path": "lib/TaskCard/TaskCard.tsx",
+          "relative": "TaskCard.tsx",
+          "binary": false,
+          "sha256": "e227040ad30d38fecfa5424c5b6d0be0dd143a386e1215bba80741059705ba75"
+        }
+      ],
+      "relatedPatterns": []
+    },
+    {
+      "name": "UserButton",
+      "slug": "user-button",
+      "group": "Application UI",
+      "category": "users",
+      "title": "User button",
+      "attributes": {
+        "title": "User button",
+        "category": "users",
+        "canvas": {
+          "center": true,
+          "maxWidth": 320
+        }
+      },
+      "packages": [
+        "@mantine/core",
+        "@tabler/icons-react"
+      ],
+      "externalAssets": [
+        "https://raw.githubusercontent.com/mantinedev/mantine/master/.demo/avatars/avatar-8.png"
+      ],
+      "files": [
+        {
+          "path": "lib/UserButton/UserButton.tsx",
+          "relative": "UserButton.tsx",
+          "binary": false,
+          "sha256": "7317c3b56409b856ffc89333ffdbdf6bea025ded8a169c1ba2926385bcf6a777"
+        },
+        {
+          "path": "lib/UserButton/UserButton.module.css",
+          "relative": "UserButton.module.css",
+          "binary": false,
+          "sha256": "4c7460be18f75e6ec5e9dba87393f303d42302ef1d6f10f9a837caa53e1825ac"
+        }
+      ],
+      "relatedPatterns": []
+    },
+    {
+      "name": "UserCardImage",
+      "slug": "user-card-image",
+      "group": "Application UI",
+      "category": "users",
+      "title": "User card with image",
+      "attributes": {
+        "title": "User card with image",
+        "category": "users",
+        "dimmed": true,
+        "canvas": {
+          "center": true,
+          "maxWidth": 300
+        }
+      },
+      "packages": [
+        "@mantine/core"
+      ],
+      "externalAssets": [
+        "https://images.unsplash.com/photo-1488590528505-98d2b5aba04b?ixlib=rb-1.2.1&ixid=MnwxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8&auto=format&fit=crop&w=500&q=80",
+        "https://raw.githubusercontent.com/mantinedev/mantine/master/.demo/avatars/avatar-9.png"
+      ],
+      "files": [
+        {
+          "path": "lib/UserCardImage/UserCardImage.tsx",
+          "relative": "UserCardImage.tsx",
+          "binary": false,
+          "sha256": "8f8de1c1aa9c17453d886d50e10937908164c18f478a36cc4c17fcb24bed5c58"
+        },
+        {
+          "path": "lib/UserCardImage/UserCardImage.module.css",
+          "relative": "UserCardImage.module.css",
+          "binary": false,
+          "sha256": "4bd4888e17fd50d812c6087b28a36d5c71347c3b5f4699dc7fd66d083063031b"
+        }
+      ],
+      "relatedPatterns": []
+    },
+    {
+      "name": "UserInfoAction",
+      "slug": "user-info-action",
+      "group": "Application UI",
+      "category": "users",
+      "title": "User card with action",
+      "attributes": {
+        "title": "User card with action",
+        "category": "users",
+        "dimmed": true,
+        "canvas": {
+          "center": true,
+          "maxWidth": 320
+        }
+      },
+      "packages": [
+        "@mantine/core"
+      ],
+      "externalAssets": [
+        "https://raw.githubusercontent.com/mantinedev/mantine/master/.demo/avatars/avatar-8.png"
+      ],
+      "files": [
+        {
+          "path": "lib/UserInfoAction/UserInfoAction.tsx",
+          "relative": "UserInfoAction.tsx",
+          "binary": false,
+          "sha256": "85d8c11084da7dea7b0354d9373f75b5e387a66c76b9cae582ac30077d0c4aa3"
+        }
+      ],
+      "relatedPatterns": []
+    },
+    {
+      "name": "UserInfoIcons",
+      "slug": "user-info-icons",
+      "group": "Application UI",
+      "category": "users",
+      "title": "User info with icons",
+      "attributes": {
+        "title": "User info with icons",
+        "category": "users",
+        "canvas": {
+          "center": true,
+          "maxWidth": 320
+        }
+      },
+      "packages": [
+        "@mantine/core",
+        "@tabler/icons-react"
+      ],
+      "externalAssets": [
+        "https://raw.githubusercontent.com/mantinedev/mantine/master/.demo/avatars/avatar-2.png"
+      ],
+      "files": [
+        {
+          "path": "lib/UserInfoIcons/UserInfoIcons.tsx",
+          "relative": "UserInfoIcons.tsx",
+          "binary": false,
+          "sha256": "8fe8a869a236a7421c496b2eeaafad228541594cb18d344e2ac2b5d17ec0e080"
+        },
+        {
+          "path": "lib/UserInfoIcons/UserInfoIcons.module.css",
+          "relative": "UserInfoIcons.module.css",
+          "binary": false,
+          "sha256": "ba04f91087b8ae78bfcd302c5143866a4bea5921db4c1255027ac503dc3faf38"
+        }
+      ],
+      "relatedPatterns": []
+    },
+    {
+      "name": "UserMenu",
+      "slug": "user-menu",
+      "group": "Application UI",
+      "category": "users",
+      "title": "User menu",
+      "attributes": {
+        "title": "User menu",
+        "category": "users",
+        "canvas": {
+          "center": false
+        }
+      },
+      "packages": [
+        "@mantine/core",
+        "@tabler/icons-react"
+      ],
+      "externalAssets": [
+        "https://raw.githubusercontent.com/mantinedev/mantine/master/.demo/avatars/avatar-7.png"
+      ],
+      "files": [
+        {
+          "path": "lib/UserMenu/UserMenu.tsx",
+          "relative": "UserMenu.tsx",
+          "binary": false,
+          "sha256": "b97e2d67a47d4d45c133e68ec2193e9138f593b060bd0e8d3c4d4bbbba175528"
+        }
+      ],
+      "relatedPatterns": []
+    },
+    {
+      "name": "UsersRolesTable",
+      "slug": "users-roles-table",
+      "group": "Application UI",
+      "category": "users",
+      "title": "Table with roles select",
+      "attributes": {
+        "title": "Table with roles select",
+        "category": "users",
+        "canvas": {
+          "center": true,
+          "maxWidth": 800
+        }
+      },
+      "packages": [
+        "@mantine/core"
+      ],
+      "externalAssets": [
+        "https://raw.githubusercontent.com/mantinedev/mantine/master/.demo/avatars/avatar-9.png",
+        "https://raw.githubusercontent.com/mantinedev/mantine/master/.demo/avatars/avatar-6.png",
+        "https://raw.githubusercontent.com/mantinedev/mantine/master/.demo/avatars/avatar-10.png",
+        "https://raw.githubusercontent.com/mantinedev/mantine/master/.demo/avatars/avatar-2.png",
+        "https://raw.githubusercontent.com/mantinedev/mantine/master/.demo/avatars/avatar-3.png"
+      ],
+      "files": [
+        {
+          "path": "lib/UsersRolesTable/UsersRolesTable.tsx",
+          "relative": "UsersRolesTable.tsx",
+          "binary": false,
+          "sha256": "fae227c0daa6cb2fee5d437f13db67ca58943ea783b633875d7abf64af4b4585"
+        }
+      ],
+      "relatedPatterns": []
+    },
+    {
+      "name": "UsersStack",
+      "slug": "users-stack",
+      "group": "Application UI",
+      "category": "users",
+      "title": "Users stack",
+      "attributes": {
+        "title": "Users stack",
+        "category": "users",
+        "canvas": {
+          "center": true,
+          "maxWidth": 800
+        }
+      },
+      "packages": [
+        "@mantine/core",
+        "@tabler/icons-react"
+      ],
+      "externalAssets": [
+        "https://raw.githubusercontent.com/mantinedev/mantine/master/.demo/avatars/avatar-1.png",
+        "https://raw.githubusercontent.com/mantinedev/mantine/master/.demo/avatars/avatar-5.png",
+        "https://raw.githubusercontent.com/mantinedev/mantine/master/.demo/avatars/avatar-3.png",
+        "https://raw.githubusercontent.com/mantinedev/mantine/master/.demo/avatars/avatar-2.png"
+      ],
+      "files": [
+        {
+          "path": "lib/UsersStack/UsersStack.tsx",
+          "relative": "UsersStack.tsx",
+          "binary": false,
+          "sha256": "8a48bc070e55e5dc422ddb951528a2d78638a29ed02218934139085379fe0da2"
+        }
+      ],
+      "relatedPatterns": []
+    },
+    {
+      "name": "UsersTable",
+      "slug": "users-table",
+      "group": "Application UI",
+      "category": "users",
+      "title": "Table with users",
+      "attributes": {
+        "title": "Table with users",
+        "category": "users",
+        "canvas": {
+          "center": true,
+          "maxWidth": 800
+        }
+      },
+      "packages": [
+        "@mantine/core",
+        "@tabler/icons-react"
+      ],
+      "externalAssets": [
+        "https://raw.githubusercontent.com/mantinedev/mantine/master/.demo/avatars/avatar-1.png",
+        "https://raw.githubusercontent.com/mantinedev/mantine/master/.demo/avatars/avatar-7.png",
+        "https://raw.githubusercontent.com/mantinedev/mantine/master/.demo/avatars/avatar-2.png",
+        "https://raw.githubusercontent.com/mantinedev/mantine/master/.demo/avatars/avatar-3.png",
+        "https://raw.githubusercontent.com/mantinedev/mantine/master/.demo/avatars/avatar-10.png"
+      ],
+      "files": [
+        {
+          "path": "lib/UsersTable/UsersTable.tsx",
+          "relative": "UsersTable.tsx",
+          "binary": false,
+          "sha256": "ab0ffa99db68d70ad9e59965fd75957bb3b013fc70c8d15f87f232040e8ba401"
+        }
+      ],
+      "relatedPatterns": []
+    }
+  ]
+}

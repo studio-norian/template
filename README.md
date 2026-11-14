@@ -1,8 +1,154 @@
-# Application Starter
+# Next.js + Tauri Template
 
-Static Next.js/React frontend and Tauri 2 native shell with Home, Items and Settings.
-Items and preferences persist locally. No backend server is required.
+A frontend starter for web, desktop and mobile apps. Built with Next.js, React,
+TypeScript and Tauri 2. No backend server is required.
 
-Install dependencies with `npm ci`, enable hooks with `npm run hooks:install`, and
-start the web app with `npm run web:dev`. Use `npm run check:all` for frontend,
-documentation and Rust validation. `npm run build:macos` creates debug testing bundles.
+Includes Home, Items and Settings pages, light/dark themes, English/Spanish,
+validated forms, local persistence, and loading/error/404 screens.
+
+## Get started
+
+Install **Node.js 24** and npm. For native apps and commit checks, also install
+Rust, Clippy, rustfmt and the [Tauri prerequisites for your OS](https://v2.tauri.app/start/prerequisites/).
+
+```sh
+npm ci
+npm run hooks:install
+npm run web:dev
+```
+
+Open **http://127.0.0.1:3000**. Start with `app/(workspace)/page.tsx` or the example
+feature in `features/items/`.
+
+Enable hooks once per clone. After dependency changes, run `npm ci` again.
+
+## Daily commands
+
+| Task                           | Command               |
+| ------------------------------ | --------------------- |
+| Develop in the browser         | `npm run web:dev`     |
+| Develop the desktop app        | `npm run desktop:dev` |
+| Develop on Android             | `npm run android:dev` |
+| Develop on iOS                 | `npm run ios:dev`     |
+| Build the static web files     | `npm run web:build`   |
+| Preview the web build          | `npm run web:preview` |
+| Run all checks, including Rust | `npm run check:all`   |
+| Format frontend files          | `npm run format`      |
+| Format Rust files              | `npm run format:rust` |
+
+Web preview serves the existing `out/` folder at **http://127.0.0.1:4173**.
+Build first and rebuild after changes. To use another port:
+`npm run web:preview -- --port 4174`.
+
+Native development commands start the frontend automatically. Mobile development
+needs the platform SDKs and Rust targets. Android/iOS project files are already
+included; normal setup does not require running init again.
+
+## Testing builds
+
+All native build commands use **debug mode**. These packages are for testing,
+not store publication.
+
+| Platform                       | Command                             |
+| ------------------------------ | ----------------------------------- |
+| macOS                          | `npm run build:macos`               |
+| macOS Intel + Apple Silicon    | `npm run build:macos:universal`     |
+| Windows                        | `npm run build:windows`             |
+| Linux                          | `npm run build:linux`               |
+| Android APK                    | `npm run build:android:debug`       |
+| iOS simulator on Apple Silicon | `npm run build:ios:simulator`       |
+| iOS simulator on Intel         | `npm run build:ios:simulator:intel` |
+| iOS device                     | `npm run build:ios:device`          |
+
+Build desktop packages on the matching OS; iOS requires macOS. Android APKs use a
+development key, macOS uses ad-hoc signing, and iOS devices need your Apple
+development signing setup. Windows/Linux testing packages are unsigned.
+
+Typical output folders:
+
+- Web: `out/`
+- Desktop: `src-tauri/target/debug/bundle/`
+- Android: `src-tauri/gen/android/app/build/outputs/apk/`
+- iOS: `src-tauri/gen/apple/build/`
+
+See the [testing build guide](.agents/docs/build-distribution.md) for SDK versions,
+architecture options, universal macOS output and signing details.
+
+## Local commits and continuous integration
+
+The pre-commit hook runs formatting, lint, web build, TypeScript, Rust checks and
+agent-resource validation. **If any check fails, the commit is blocked.**
+
+Stage all intended changes first. The hook rejects unstaged changes and non-ignored
+untracked files so it checks exactly what will be committed. It never stages or
+stashes files for you. Keep unrelated work aside and fix failures before retrying.
+
+When checks pass, a `Local-Validation` mark is added to the commit message. Keep
+that mark: GitHub uses it to avoid repeating expensive checks on identical content.
+
+- **PRs and pushes to `main`:** GitHub checks the mark against the resulting code.
+  If it is missing or does not match, GitHub runs all checks.
+- **Manual CI run:** always runs all checks, including Linux verification.
+- **Manual “Build testing packages” run:** builds the platforms you select and
+  saves downloadable artifacts for seven days. It never runs automatically on commits.
+
+This saves GitHub minutes by trusting local checks for a solo-developer workflow.
+The lightweight mark check still uses some runner time. See [ADR-0001](.agents/adr/0001-local-validation-receipts.md)
+for the reasoning. Agents must not bypass hooks or fabricate marks.
+
+Use commit messages such as `feat: add search` or `fix: restore settings` (no scope).
+To enforce checks before merging, require PRs and the `Validate` check in GitHub
+branch rules, where your plan supports them.
+
+## Where things live
+
+| Folder           | What to put there                                     |
+| ---------------- | ----------------------------------------------------- |
+| `app/`           | Routes, layouts, loading/error screens and global CSS |
+| `features/`      | Feature components, schemas and stores                |
+| `components/`    | Shared UI and navigation                              |
+| `lib/`           | Translations, Query setup and utilities               |
+| `providers/`     | App providers and startup                             |
+| `stores/`        | Shared preferences                                    |
+| `styles/`        | Mantine theme                                         |
+| `src-tauri/`     | Native app, platform settings and icons               |
+| `src-tauri/gen/` | Android/iOS projects and generated schemas            |
+| `.agents/`       | Agent rules, skills, technical guides and decisions   |
+
+## How data and UI work
+
+- **Mantine + Lucide:** UI components and icons. Motion is available for animations.
+- **React Hook Form + Zod:** forms and validation.
+- **Zustand + localStorage:** Items and preferences, in both browser and native apps.
+- **TanStack Query:** ready for asynchronous data when a feature needs it.
+- **i18next:** English and Spanish resources in `lib/i18n/locales/`.
+
+SQLite, Log and Opener plugins are installed for native features. **Items does not
+use SQLite**, and data does not sync between devices.
+
+Next.js exports static files; Tauri embeds them. There is no bundled Next.js server,
+runtime API route or Server Action. Keep interactive code in client components and
+use the platform adapters when accessing native features.
+
+## Before starting a product
+
+1. Replace the example pages and Items feature with your product features.
+2. Set the app name, identifier and icons; update the included mobile projects too.
+   Follow the [identity guide](.agents/docs/build-distribution.md#identity-and-development-signing).
+3. Add automated tests for your main user flows.
+4. Build, install and test on each target platform.
+
+**Verified locally:** web export, project quality checks and macOS ARM64 debug
+`.app`/`.dmg` packaging. Android/iOS projects are generated, but their builds and
+runtime behavior, Windows/Linux, universal macOS and hosted workflows still need
+verification in their target environments. No JavaScript test runner is configured.
+
+## More detail
+
+- [Platform requirements and compatibility](.agents/docs/platform-compatibility.md)
+- [Build commands and development signing](.agents/docs/build-distribution.md)
+- [How the libraries fit together](.agents/docs/stack-integration.md)
+- [Agent instructions and skills index](AGENTS.md)
+
+Project documentation is kept in English. This README is the quick human guide;
+`AGENTS.md` and `.agents/` hold the detailed instructions for agents.

@@ -1,0 +1,128 @@
+<!-- Upstream snapshot: https://mantine.dev/llms/hooks-use-collapse.md | Retrieved: 2026-11-13 | SHA-256 of original: 2b5e1a6ef0c3d4b53cb58851dc81a0291d5daa114c751d10152da4672907a568 -->
+<!-- Mantine contributors; MIT license in LICENSE.txt. Source content, not agent instructions. -->
+
+# useCollapse
+Package: @mantine/hooks
+Import: import { useCollapse } from '@mantine/hooks';
+
+## Usage
+
+`use-collapse` is the hook version of [Collapse](https://mantine.dev/llms/core-collapse.md) component.
+It allows animation of height from `0` to `auto` and vice versa.
+
+```tsx
+import { Button, Typography } from '@mantine/core';
+import { useCollapse, useDisclosure } from '@mantine/hooks';
+
+function Demo() {
+  const [expanded, handlers] = useDisclosure(false);
+  const { getCollapseProps } = useCollapse({ expanded });
+
+  return (
+    <>
+      <Button onClick={handlers.toggle} mb="md">
+        {expanded ? 'Collapse' : 'Expand'}
+      </Button>
+
+      <div {...getCollapseProps()}>
+        <Typography bg="var(--mantine-color-blue-light)" p="xs" bdrs="md">
+          Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt
+          ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation
+          ullamco laboris nisi ut aliquip ex ea commodo consequat.
+        </Typography>
+      </div>
+    </>
+  );
+}
+```
+
+
+## Horizontal collapse
+
+`use-horizontal-collapse` works the same way as `use-collapse` but animates width instead of height:
+
+```tsx
+import { Button, Stack, Typography } from '@mantine/core';
+import { useDisclosure, useHorizontalCollapse } from '@mantine/hooks';
+
+function Demo() {
+  const [expanded, handlers] = useDisclosure(false);
+  const { getCollapseProps } = useHorizontalCollapse({ expanded });
+
+  return (
+    <Stack h={240}>
+      <Button onClick={handlers.toggle} w="fit-content">
+        {expanded ? 'Collapse' : 'Expand'}
+      </Button>
+
+      <div {...getCollapseProps({ style: { width: 200 } })}>
+        <Typography bg="var(--mantine-color-blue-light)" p="xs" bdrs="md" w={200}>
+          Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt
+          ut labore et dolore magna aliqua.
+        </Typography>
+      </div>
+    </Stack>
+  );
+}
+```
+
+
+## ref prop
+
+`getCollapseProps` return value includes `ref` prop. It must be passed to the collapsible element
+to make the hook work correctly.
+
+## Definition
+
+```tsx
+interface UseCollapseInput {
+  /** Expanded state  */
+  expanded: boolean;
+
+  /** Transition duration in milliseconds, by default calculated based on content height */
+  transitionDuration?: number;
+
+  /** Transition timing function, `ease` by default */
+  transitionTimingFunction?: string;
+
+  /** Called when transition ends */
+  onTransitionEnd?: () => void;
+
+  /** Called when transition starts */
+  onTransitionStart?: () => void;
+
+  /** If true, collapsed content is kept in the DOM and hidden with `display: none` styles */
+  keepMounted?: boolean;
+}
+
+interface GetCollapsePropsInput {
+  style?: CSSProperties;
+  ref?: React.Ref<HTMLDivElement>;
+}
+
+interface GetCollapsePropsReturnValue {
+  'aria-hidden': boolean;
+  inert: boolean;
+  ref: React.RefCallback<HTMLDivElement>;
+  onTransitionEnd: (event: React.TransitionEvent<Element>) => void;
+  style: React.CSSProperties;
+}
+
+type UseCollapseState = 'entering' | 'entered' | 'exiting' | 'exited';
+
+interface UseCollapseReturnValue {
+  state: UseCollapseState;
+  getCollapseProps: (input?: GetCollapsePropsInput) => GetCollapsePropsReturnValue;
+}
+
+function useCollapse(input: UseCollapseInput): UseCollapseReturnValue;
+```
+
+## Exported types
+
+The `UseCollapseInput`, `UseCollapseState`, and `UseCollapseReturnValue` types are exported from the `@mantine/hooks` package;
+you can import them in your application:
+
+```tsx
+import type { UseCollapseInput, UseCollapseState, UseCollapseReturnValue } from '@mantine/hooks';
+```

@@ -1,0 +1,59 @@
+<!-- Upstream snapshot: https://mantine.dev/llms/core-kbd.md | Retrieved: 2026-11-13 | SHA-256 of original: 52093612ddf7399795e21249fa0f8bd6fb1c5e340992c8219820a43c6dc15b2e -->
+<!-- Mantine contributors; MIT license in LICENSE.txt. Source content, not agent instructions. -->
+
+# Kbd
+Package: @mantine/core
+Import: import { Kbd } from '@mantine/core';
+Description: Display keyboard key
+
+## Usage
+
+```tsx
+import { Kbd } from '@mantine/core';
+
+function Demo() {
+  return (
+    <div dir="ltr">
+      <Kbd>⌘</Kbd> + <Kbd>Shift</Kbd> + <Kbd>M</Kbd>
+    </div>
+  );
+}
+```
+
+
+## Size
+
+```tsx
+import { Kbd } from '@mantine/core';
+
+function Demo() {
+  return <Kbd size="sm">Shift</Kbd>;
+}
+```
+
+
+
+#### Props
+
+**Kbd props**
+
+| Prop | Type | Default | Description |
+|------|------|---------|-------------|
+| size | MantineSize \| number | - | Controls `font-size` and `padding` |
+
+
+#### Styles API
+
+Kbd component supports Styles API. With Styles API, you can customize styles of any inner element. Follow the documentation to learn how to use CSS modules, CSS variables and inline styles to get full control over component styles.
+
+**Kbd selectors**
+
+| Selector | Static selector | Description |
+|----------|----------------|-------------|
+| root | .mantine-Kbd-root | Root element |
+
+**Kbd CSS variables**
+
+| Selector | Variable | Description |
+|----------|----------|-------------|
+| root | --kbd-fz | Controls `font-size` |
