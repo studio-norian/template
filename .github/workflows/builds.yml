@@ -1,0 +1,159 @@
+name: Build testing packages
+
+on:
+  workflow_dispatch:
+    inputs:
+      platform:
+        description: Platform to build (all runs every job)
+        type: choice
+        default: web
+        options: [web, windows, linux, macos, android, ios, all]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: builds-${{ github.ref }}-${{ inputs.platform }}
+  cancel-in-progress: true
+
+jobs:
+  desktop:
+    if: contains(fromJSON('["windows","linux","macos","all"]'), inputs.platform)
+    strategy:
+      fail-fast: false
+      matrix:
+        platform: ${{ fromJSON(inputs.platform == 'all' && '["windows","linux","macos"]' || format('["{0}"]', inputs.platform)) }}
+    runs-on: ${{ fromJSON('{"windows":"windows-latest","linux":"ubuntu-24.04","macos":"macos-15"}')[matrix.platform] }}
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        if: inputs.platform == matrix.platform || inputs.platform == 'all'
+      - uses: actions/setup-node@v4
+        if: inputs.platform == matrix.platform || inputs.platform == 'all'
+        with:
+          node-version: "24"
+          cache: npm
+      - name: Install Linux libraries
+        if: matrix.platform == 'linux' && (inputs.platform == 'linux' || inputs.platform == 'all')
+        run: |
+          sudo apt-get update
+          sudo apt-get install --no-install-recommends -y libwebkit2gtk-4.1-dev build-essential curl wget file libxdo-dev libssl-dev librsvg2-dev libayatana-appindicator3-dev patchelf rpm
+      - name: Set up Rust
+        if: inputs.platform == matrix.platform || inputs.platform == 'all'
+        run: |
+          rustup toolchain install 1.100.0 --profile minimal
+          rustup override set 1.100.0
+      - name: Set up universal macOS targets
+        if: matrix.platform == 'macos' && (inputs.platform == 'macos' || inputs.platform == 'all')
+        run: rustup target add aarch64-apple-darwin x86_64-apple-darwin
+      - uses: actions/cache@v4
+        if: inputs.platform == matrix.platform || inputs.platform == 'all'
+        with:
+          path: |
+            ~/.cargo/registry
+            ~/.cargo/git
+            src-tauri/target
+          key: packages-${{ runner.os }}-${{ runner.arch }}-1.100.0-${{ hashFiles('src-tauri/Cargo.lock') }}
+      - run: npm ci
+        if: inputs.platform == matrix.platform || inputs.platform == 'all'
+      - run: npm run ${{ matrix.platform == 'macos' && 'build:macos:universal' || format('build:{0}', matrix.platform) }}
+        if: inputs.platform == matrix.platform || inputs.platform == 'all'
+        env:
+          APPIMAGE_EXTRACT_AND_RUN: "1"
+      - uses: actions/upload-artifact@v4
+        if: inputs.platform == matrix.platform || inputs.platform == 'all'
+        with:
+          name: ${{ matrix.platform }}-packages
+          path: |
+            src-tauri/target/debug/bundle/**/*.exe
+            src-tauri/target/debug/bundle/**/*.msi
+            src-tauri/target/debug/bundle/**/*.deb
+            src-tauri/target/debug/bundle/**/*.rpm
+            src-tauri/target/debug/bundle/**/*.AppImage
+            src-tauri/target/universal-apple-darwin/debug/bundle/**/*.dmg
+          if-no-files-found: error
+          retention-days: 7
+
+  web:
+    if: inputs.platform == 'web' || inputs.platform == 'all'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+          cache: npm
+      - run: npm ci
+      - run: npm run build:web
+      - uses: actions/upload-artifact@v4
+        with:
+          name: web-static
+          path: out/
+          if-no-files-found: error
+          retention-days: 7
+
+  android:
+    if: inputs.platform == 'android' || inputs.platform == 'all'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+          cache: npm
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+          cache: gradle
+      - uses: android-actions/setup-android@v3
+      - name: Set up Android and Rust
+        run: |
+          sdkmanager "platforms;android-37.0" "build-tools;37.0.0" "ndk;27.1.12297006" "platform-tools"
+          echo "NDK_HOME=$ANDROID_HOME/ndk/27.1.12297006" >> "$GITHUB_ENV"
+          rustup toolchain install 1.100.0 --profile minimal
+          rustup override set 1.100.0
+          rustup target add aarch64-linux-android armv7-linux-androideabi i686-linux-android x86_64-linux-android
+      - run: npm ci
+      - name: Build installable debug APKs
+        run: npm run build:android:debug -- --ci
+      - uses: actions/upload-artifact@v4
+        with:
+          name: android-packages
+          path: |
+            src-tauri/gen/android/app/build/outputs/apk/**/*.apk
+          if-no-files-found: error
+          retention-days: 7
+
+  ios:
+    if: inputs.platform == 'ios' || inputs.platform == 'all'
+    runs-on: macos-15
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+          cache: npm
+      - name: Set up Rust
+        run: |
+          rustup toolchain install 1.100.0 --profile minimal
+          rustup override set 1.100.0
+          rustup target add aarch64-apple-ios aarch64-apple-ios-sim x86_64-apple-ios
+      - run: npm ci
+      - name: Build simulator archive
+        run: |
+          if [ "$(uname -m)" = "arm64" ]; then
+            npm run build:ios:simulator -- --ci
+          else
+            npm run build:ios:simulator:intel -- --ci
+          fi
+          tar -czf ios-simulator.tar.gz -C src-tauri/gen/apple build
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ios-archives
+          path: ios-*.tar.gz
+          if-no-files-found: error
+          retention-days: 7
