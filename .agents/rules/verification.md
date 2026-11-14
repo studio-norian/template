@@ -9,8 +9,11 @@ Use [Project Commands](../docs/commands.md) for executable commands and prerequi
 That inventory owns command descriptions; this file owns when checks are required.
 
 ## Required Checks
-- For frontend changes, run build and type-check.
-- For native changes, also verify the desktop build when prerequisites are available.
+- For frontend changes, run type-check; its script generates Next.js declarations
+  without building the app, including on a fresh checkout.
+- Builds are explicit tasks: run web exports or native packaging only when requested,
+  through their build commands or the manual build workflow. Do not include them in
+  commit hooks, `check:all`, or validation CI. Rust checks may write compiler caches.
 - For frontend/tooling changes, run lint and formatting checks; for Rust changes,
   also run rustfmt and Clippy. No JavaScript test runner is configured. Report
   blockers and unverified checks explicitly.

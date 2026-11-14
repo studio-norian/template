@@ -15,6 +15,10 @@ trailer bound to the exact validated Git tree. GitHub checks this receipt and sk
 expensive validation only when it matches the resulting tree. Missing or mismatched
 receipts trigger full CI validation; manual dispatch always forces the full gate.
 
+The user clarified that builds are command-driven tasks, outside this gate. Local
+hooks and validation CI run static checks, including Rust; web exports and native
+packages belong to explicit build commands or the separate manual build workflow.
+
 ## Context
 
 The user is currently the sole developer and expects projects to use free GitHub

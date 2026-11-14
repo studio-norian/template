@@ -49,8 +49,8 @@ tests or prove native UI behavior. Tauri platform libraries/SDKs must be availab
 `-D warnings` rejects compiler warnings as well as Clippy warnings. New Rust versions
 can add diagnostics; record the active version when reproducing a failure.
 Cargo manifest diagnostics are separate from rustc/Clippy flags: an unused-dependency
-manifest warning can still appear while this command exits successfully. Report such
-warnings separately rather than calling an exit-zero check “warning-free”.
+manifest warning can still appear while this command exits successfully. The
+`check:all`/`check:quality` runner rejects these diagnostics even with exit code 0.
 Current official docs recommend `CARGO_BUILD_WARNINGS=deny` with Cargo 1.97+ to
 avoid cache invalidation from warning flags. This repository keeps the portable
 `-- -D warnings` form to support its Rust 1.90 minimum and Windows npm scripts.

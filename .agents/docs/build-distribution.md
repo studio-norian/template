@@ -9,6 +9,9 @@ for host requirements and runtime baselines.
 
 ## Commands and output
 
+Builds run only through explicit commands or the manual build workflow. The commit
+hook and validation CI run checks without generating web exports or native packages.
+
 Run from the root after `npm ci`. All native build scripts pass `--debug`. Tauri
 still runs the normal Next.js static export to embed the web assets; this is not a
 deployment. Desktop builds default to the host architecture.

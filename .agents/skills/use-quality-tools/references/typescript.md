@@ -2,10 +2,9 @@
 
 ## Project Setup and Compatibility
 
-`npm run typecheck` runs the explicitly addressed native `tsc --noEmit` using
-`tsconfig.json`. Next.js handles
-application output. The configuration includes generated Next.js types, so run
-`npm run build` before the type-check on a fresh checkout.
+`npm run typecheck` runs `next typegen`, then the explicitly addressed native
+`tsc --noEmit` using `tsconfig.json`. Type generation creates Next.js declarations
+and `next-env.d.ts` without building the app, so a fresh checkout needs no prior build.
 
 This repository follows Microsoft's official side-by-side arrangement:
 
@@ -27,7 +26,6 @@ the alias with native TypeScript until consuming tools support its API.
 ```sh
 node node_modules/@typescript/native/bin/tsc --version
 node -p "require('typescript').version"
-npm run build
 npm run typecheck
 ```
 
@@ -39,7 +37,7 @@ inspection. It does not validate external data at runtime or replace tests.
 
 1. Read the first relevant diagnostic, follow its source/import chain, and inspect
    the actual types rather than introducing casts or blanket `any`.
-2. For missing Next.js generated types, run the build/type generation workflow;
+2. For missing Next.js generated types, rerun `npm run typecheck` for type generation;
    do not hand-edit `.next/` or `next-env.d.ts`.
 3. For framework errors, load the relevant Next.js/Tauri skill and version-matched
    guide. Preserve static-export constraints.

@@ -7,6 +7,11 @@ export default defineConfig([
   ...nextVitals,
   ...nextTs,
   {
+    linterOptions: {
+      reportUnusedDisableDirectives: "error",
+    },
+  },
+  {
     files: [".agents/**/*.mjs"],
     rules: {
       // Snapshot scripts omit source bodies through object rest destructuring.

@@ -48,8 +48,9 @@ per tool; summaries describe this project's setup, not every upstream feature.
    keep exceptions narrow and explain their reason. Preserve reference snapshots.
 4. **Verify:** Run the affected check again, then required project checks. For a
    full quality request use `npm run check:quality`; separately run build/type-check
-   or agent checks when the change requires them. The aggregate stops at the first
-   failure and requires Rust/Tauri prerequisites.
+   or agent checks when the change requires them. The aggregate runs every selected
+   check and fails on errors or warning diagnostics, including tools that return 0.
+   It requires Rust/Tauri prerequisites.
 5. **Report:** Name changed paths, checks actually completed, remaining diagnostics,
    excluded coverage, and environment blockers. Do not silently suppress failures.
 

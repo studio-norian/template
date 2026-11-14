@@ -6,10 +6,11 @@ Sources: [testing](https://nextjs.org/docs/app/guides/testing),
 
 ## Choose meaningful checks
 
-Follow root verification rules. This starter requires frontend build and type-check;
-on a fresh checkout build first to generate framework types. It has no installed
-lint or test runner. Do not claim `next build` performed linting, and do not add a
-framework without the decision required by project rules.
+Follow root verification rules. `npm run typecheck` generates framework types without
+a build, including on a fresh checkout. ESLint is configured; no JavaScript test
+runner is installed. Builds are explicit tasks outside hooks and validation CI.
+Do not claim `next build` performed linting, and do not add a test framework without
+the decision required by project rules.
 
 For documentation-only changes run resource checks and review references. For code,
 test behavior proportional to the change: exported routing, user interaction,

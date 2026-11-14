@@ -19,18 +19,20 @@ Maintain this inventory as required by the [core rules](../rules/core.md).
 
 ## Validation and formatting
 
-Checks do not intentionally rewrite source files; builds/checkers may generate
-artifacts and caches. Fix/format commands below modify source files.
+Checks do not intentionally rewrite source files. Type-checking generates Next.js
+declarations; checkers may write caches, but do not export the web app or package
+native apps. Fix/format commands below modify source files.
 
 | Command | Purpose / requirements |
 | --- | --- |
-| `npm run check:all` | Agent checks, Prettier, ESLint, web build, types, rustfmt and Clippy; requires frontend and native toolchains. |
-| `npm run check:quality` | ESLint, Prettier, rustfmt and Clippy only; excludes build, types and agent checks. |
+| `npm run check:all` | Agent checks, Prettier, ESLint, types, rustfmt and Clippy; requires frontend and native toolchains. Fails on any failed check or warning diagnostic. No application builds. |
+| `npm run check:quality` | ESLint, Prettier, rustfmt and Clippy only, with the same zero-warning policy; excludes build, types and agent checks. |
+| `node scripts/check-all.mjs [--quality-only]` | Runner behind the two aggregate commands. Executes all selected checks sequentially, streams their output and reports each result. Recognizes npm/Cargo/Prettier/Next.js/Node.js warning markers, including warnings accompanied by exit code 0. Requires npm and the selected checks' toolchains; writes only their generated declarations/caches. |
 | `npm run check:agents` | Run all three agent-resource validators. |
 | `npm run check:agent-resources` | Check documentation links and rule/skill indexes. |
 | `npm run check:skills` | Check skill names, metadata and resource structure. |
 | `npm run check:adrs` | Check ADR fields, relationships and index consistency. |
-| `npm run typecheck` | Run TypeScript 7 without emitting JS; run build first on a fresh checkout. |
+| `npm run typecheck` | Generate Next.js declarations (`next typegen`), then run TypeScript 7 without emitting JS. Writes `.next/types/`, `next-env.d.ts` and type-check caches; no prior build required. |
 | `npm run lint` | Run ESLint; fail on warnings. |
 | `npm run lint:fix` | Apply available ESLint fixes; modifies files. |
 | `npm run format:check` | Check Prettier formatting. |

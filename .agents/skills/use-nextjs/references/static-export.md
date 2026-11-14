@@ -53,7 +53,7 @@ different controls; read its compatibility before changing flags.
    emitted route with client state/query handling rather than an unknown export path.
 5. Keep assets reachable under actual hosting/base-path semantics. Trailing slash,
    route-file resolution, and deep-link support need runtime verification.
-6. Run build then type-check as required; inspect `out/` and test direct loads,
+6. When the export build is requested, inspect `out/` and test direct loads,
    client navigation, missing paths, assets, and reload in the intended runtime.
 
 An HTML shell with Suspense is not sufficient if it still needs server completion.

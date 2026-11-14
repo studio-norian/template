@@ -134,6 +134,6 @@ actual target tested and the remaining blockers.
    mobile fallback.
 4. Check Rust MSRV (currently 1.90), React/Next peer ranges and bundle-size impact.
 5. Add capabilities with the narrowest permission and explicit platforms when needed.
-6. Run frontend build/typecheck/lint; run desktop and target builds when toolchains
-   are available; exercise the real WebView/device.
+6. Run frontend typecheck/lint and applicable Rust checks. When builds are explicitly
+   requested and toolchains are available, build and exercise the real WebView/device.
 7. Record unverified platforms instead of claiming universal runtime support.

@@ -20,8 +20,17 @@ explicitly stated otherwise.
   The hook must pass all local checks, including Rust. Do not bypass it, disable it,
   or skip checks unless the user explicitly authorizes an exception. Resolve failures
   before committing; never automatically stage or stash unrelated work to satisfy it.
+- If the validation hook fails, immediately inspect its diagnostics and attempt to
+  fix the error or warning within the authorized scope, without waiting for another
+  user instruction. Rerun the affected check, stage only the intended corrections,
+  and retry the authorized commit through the complete hook. Continue until all
+  checks pass without warnings; if progress requires unavailable access, an external
+  dependency or a user decision, report the specific blocker and keep the commit blocked.
 - Let the hooks generate `Local-Validation` trailers only after successful checks.
   Never fabricate a receipt or copy one to different content to skip CI.
+- Every check in the commit gate must pass with zero warning diagnostics. A warning
+  blocks the commit even if its tool exits successfully. Fix the cause; do not hide
+  output, weaken checks or add blanket suppressions to obtain a passing result.
 - Whenever adding a project command (npm script or reusable CLI entry point),
   register its invocation, purpose, prerequisites and side effects in
   `.agents/docs/commands.md` in the same change. Keep aliases explicit;

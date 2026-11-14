@@ -54,8 +54,8 @@ are project-root-relative; Cargo commands use `src-tauri/` unless a manifest pat
    together. Validate external input in native code; handle pending/failure/cancellation
    and dispose listeners/resources. Use the least access that accomplishes the task.
 5. **Verify.** Follow root verification rules. Check Rust compilation and meaningful
-   native tests where appropriate, web build/type-check for frontend changes, and the
-   required desktop build for native changes when prerequisites exist. Exercise the
+   native tests where appropriate and type-check for frontend changes. Run desktop
+   builds only when explicitly requested and prerequisites exist. Exercise the
    actual command/plugin/window in Tauri; browser mocks alone do not prove native support.
    For packaging, install/launch the emitted artifact on the target platform when possible.
 6. **Report.** State changed paths, behavior/platform coverage, checks performed,

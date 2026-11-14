@@ -51,9 +51,9 @@ server-hosted reference topics do not override this starter's static deployment.
    interaction boundaries narrow, handle pending/error/empty states, and give data
    a deliberate freshness policy. Use installed tooling; additions follow project rules.
 5. **Verify.** Run the checks required for the affected files. In this repository,
-   use `npm run build` and `npm run typecheck` for applicable frontend changes,
-   following the verification rules for order and any extra requirements. Inspect
-   export artifacts and exercise the changed route in its intended runtime. Do not
+   use `npm run typecheck` for applicable frontend changes and follow the verification
+   rules for other checks. When a build is explicitly requested, inspect export
+   artifacts and exercise the changed route in its intended runtime. Do not
    mistake development success for production or native-runtime verification.
 6. **Report.** State changed paths, resulting behavior, checks actually run, and any
    remaining blocker. Distinguish browser, exported-site, and desktop observations.

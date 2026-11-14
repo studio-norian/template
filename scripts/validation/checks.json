@@ -1,0 +1,11 @@
+{
+  "all": [
+    "check:agents",
+    "format:check",
+    "lint",
+    "typecheck",
+    "format:rust:check",
+    "lint:rust"
+  ],
+  "quality": ["lint", "format:check", "format:rust:check", "lint:rust"]
+}

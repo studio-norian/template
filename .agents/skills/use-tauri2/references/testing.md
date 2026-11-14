@@ -12,10 +12,10 @@ Sources: [tests](https://v2.tauri.app/develop/tests/),
 - Native E2E validates WebView + Rust + platform integration in the real app.
 - Installed-artifact checks validate packaging, resources, signing and launch behavior.
 
-Follow root verification requirements. This project has no frontend test runner;
+Follow root verification requirements. This project has no application test runner;
 new tools require the project decision. Use existing checks for small reversible
-changes and add tests only where they meaningfully validate behavior. Native changes
-require the configured desktop build when prerequisites exist, not just cargo check.
+changes and add tests only where they meaningfully validate behavior. Native builds
+run only when explicitly requested; static checks do not prove native behavior.
 
 ## Rust and IPC
 

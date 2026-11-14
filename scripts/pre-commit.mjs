@@ -28,7 +28,7 @@ requireStagedTree();
 const before = git(["write-tree"]);
 if (before.status !== 0) process.exit(1);
 console.log(
-  "Running all local checks, including the web build and Rust checks...",
+  "Running documentation, formatting, lint, TypeScript and Rust checks...",
 );
 const result = spawnSync("npm run check:all", {
   stdio: "inherit",

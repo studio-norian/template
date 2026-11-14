@@ -76,8 +76,14 @@ architecture options, universal macOS output and signing details.
 
 ## Local commits and continuous integration
 
-The pre-commit hook runs formatting, lint, web build, TypeScript, Rust checks and
-agent-resource validation. **If any check fails, the commit is blocked.**
+The pre-commit hook runs formatting, lint, TypeScript, Rust checks and
+agent-resource validation. **Any failed check or warning blocks the commit.**
+The shared validation runner reports every check and rejects warning diagnostics
+even when the tool exits successfully. ESLint also rejects unused disable comments.
+
+Web exports and native packages are generated only by explicit build commands or
+the manual build workflow, never by the commit hook or validation CI. Type-checking
+generates Next.js declarations without a build; Clippy may write compilation caches.
 
 Stage all intended changes first. The hook rejects unstaged changes and non-ignored
 untracked files so it checks exactly what will be committed. It never stages or
