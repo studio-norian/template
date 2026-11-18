@@ -434,6 +434,22 @@ test("resource validator catches broken anchors and missing documentation index 
     node(root, ".agents/scripts/check-agent-resources.mjs").status,
     0,
   );
+  const index = fs.readFileSync(path.join(root, "AGENTS.md"), "utf8");
+  for (const condition of ["", "TODO"]) {
+    write(root, "AGENTS.md", index.replace("Read for details", condition));
+    const invalid = node(root, ".agents/scripts/check-agent-resources.mjs");
+    assert.equal(invalid.status, 1);
+    assert.match(invalid.stderr, /concrete read condition/);
+  }
+  write(
+    root,
+    "AGENTS.md",
+    `${index}| [Guide](.agents/docs/guide.md) | Another trigger |\n`,
+  );
+  const duplicate = node(root, ".agents/scripts/check-agent-resources.mjs");
+  assert.equal(duplicate.status, 1);
+  assert.match(duplicate.stderr, /duplicate entry in root Documentation Index/);
+  write(root, "AGENTS.md", index);
   write(root, ".agents/docs/guide.md", "# Guide\n## Renamed\n");
   const broken = node(root, ".agents/scripts/check-agent-resources.mjs");
   assert.equal(broken.status, 1);

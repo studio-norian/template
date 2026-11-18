@@ -5,11 +5,23 @@ files; Tauri embeds them without a backend server. No product-specific domain ye
 
 ## Start Here
 
-1. Read `.agents/rules/core.md` before acting, then the applicable rules below.
-2. Use the navigation map to find the implementation. Load only relevant skills,
-   guides and accepted ADRs; follow their version-specific references.
-3. For commands, consult `.agents/docs/commands.md`. For required checks, consult
-   `.agents/rules/verification.md`. Report only checks actually performed.
+1. Read `.agents/rules/core.md`, then select rules using their **Read when** conditions.
+2. Locate the task's source with the navigation map and targeted searches. Read any
+   scoped `AGENTS.md` files applying to the files being changed.
+3. Choose the skill matching the task's responsibility from its description below;
+   load its `SKILL.md`, then only the references it routes to for this task. Add a
+   companion skill only when its contract is involved. Follow the selective-loading
+   procedure in core rules; do not preload `.agents/` or entire reference catalogs.
+4. Consult current-state docs and accepted ADRs only when their conditions match.
+   Before running project commands, read `.agents/docs/commands.md`; select required
+   checks from `.agents/rules/verification.md`.
+5. Execute within the requested scope, address check failures, and report actual
+   changes, results and blockers. Update affected context/indexes when facts change.
+
+Skill loaders depend on the agent harness. If no loader is available, read the indexed
+`SKILL.md` directly and resolve its links relative to that file. Resource validation
+runs through `check:agents` and the existing commit/CI gate; it checks structure and
+links, not whether a model selected the right context or every documented claim is true.
 
 ## Rules Index
 

@@ -21,6 +21,14 @@ Read when creating or updating documentation, rules, skills, templates, or index
 - Give each rule one authoritative home. Reference it from workflows instead of
   duplicating it. Rules define constraints, skills define procedures, and ADRs
   preserve significant decision rationale.
+- `.agents/docs/` documents the actual current project: implemented behavior,
+  installed/configured integrations, existing commands, ownership and known limits.
+  Verify claims against source/configuration; distinguish configured support from
+  executed verification. Date environment-specific verification and audit evidence.
+  Describe missing capabilities as current gaps, not promised future work. Keep
+  proposals, hypothetical architectures and reusable implementation recipes in
+  skills or decision records as appropriate. Replace obsolete state descriptions
+  rather than accumulating a chronological log in current-state guides.
 - Keep `AGENTS.md` as the entry point (context, short status, navigation/indexes).
   Put command inventories, library integration details, compatibility explanations
   and build procedures in `.agents/docs/`. README is a practical summary with links.
@@ -28,6 +36,11 @@ Read when creating or updating documentation, rules, skills, templates, or index
   preserve their attribution and hashes instead of rewriting them to remove overlap.
 - Update root context and affected indexes when project facts or resources
   change. Each index entry must state its path and when to read it.
+- Optimize agent resources for progressive disclosure: concise entry points, explicit
+  task triggers, scoped reference links and one authoritative home per fact/procedure.
+  Keep detailed examples and upstream catalogs behind topic indexes. Describe scripts'
+  prerequisites, effects and completion evidence so agents can execute them without
+  guessing. Do not claim automatic context selection is guaranteed by Markdown files.
 - Follow `.agents/rules/adr.md` before creating or modifying decision records.
 - For documentation-only changes, review accuracy, English, scope, local links,
   and obsolete references; application builds are unnecessary.

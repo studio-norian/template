@@ -67,10 +67,23 @@ boundary. Receipt trust remains the accepted [ADR-0001](../adr/0001-local-valida
   merge/revert subjects fail; write a compliant subject. Bodies and validation trailers
   are preserved. Git's default `#` comment/scissors convention is supported.
 - **Markdown:** validate authored local Markdown heading fragments, duplicate heading
-  suffixes and explicit HTML IDs, plus the documentation index. Remote URLs are not
+  suffixes and explicit HTML IDs, plus root resource indexes. Indexed resources must
+  have one routing row and a nonempty, non-placeholder read condition. Remote URLs are not
   fetched. Mantine upstream/UI snapshots retain source-specific anchors and hashes;
   their fragment syntax is excluded from local heading validation. Integrity is checked
   separately without rewriting the snapshots.
+
+## Agent context automation
+
+Root `AGENTS.md` indexes rules, skills, current-state docs and ADRs with read conditions.
+Skill definitions route to topic references; the core rules define selective loading
+and scoped autonomous execution. A harness can load advertised skills, or an agent
+can read their indexed definitions directly. No custom context-selection service is
+configured: choosing relevant resources remains the agent's responsibility.
+
+`check:agents` validates resource structure, links and index coverage. It is included
+in the local commit gate and receipt-aware CI. These checks do not establish semantic
+accuracy of every document, optimal context selection or adherence by every agent.
 
 ## Verification and maintenance
 

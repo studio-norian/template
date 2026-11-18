@@ -54,10 +54,12 @@ export function checkLinks(file, text, fail) {
 
 export function checkIndexed(file, section, fail, expected = []) {
   const index = read("AGENTS.md").split(new RegExp(`^## ${section}[^\\n]*$`, "m"))[1]?.split(/^## /m)[0] ?? "";
-  const row = index.split("\n").find((line) => line.startsWith("|") && line.includes(`](${file})`));
+  const rows = index.split("\n").filter((line) => line.startsWith("|") && line.includes(`](${file})`));
+  const row = rows[0];
   if (!row) { fail(file, `missing entry in root ${section}`); return; }
+  if (rows.length > 1) fail(file, `duplicate entry in root ${section}; keep one routing entry`);
   const cells = row.split("|").slice(1, -1).map((cell) => cell.trim());
-  if (!cells.at(-1)) fail(file, "index entry needs a read condition");
+  if (!cells.at(-1) || placeholder.test(cells.at(-1))) fail(file, "index entry needs a concrete read condition");
   for (const value of expected) if (!cells.includes(value)) fail(file, `index must include ${value}`);
 }
 

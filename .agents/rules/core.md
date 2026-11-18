@@ -43,3 +43,22 @@ explicitly stated otherwise.
   unperformed checks as passing.
 - Do not store secrets or session logs in project agent resources.
 - Load only rules, skills, references, docs, and ADRs relevant to the task.
+
+## Selective Context and Autonomous Execution
+
+- Start from the root indexes and the requested outcome, not a recursive read of
+  `.agents/`. Search the owning source directory first; widen only when evidence
+  crosses a boundary. Exclude dependency/generated trees from broad searches unless
+  the task specifically needs their implementation or version-matched documentation.
+- Load a skill's entry point before its references. Use topic indexes to select pages;
+  do not load entire catalogs or linked dependency skills merely because they exist.
+  Reuse context already loaded unless it changed or the next step needs more detail.
+- Read component-local instructions before changing that component. Follow ancestor
+  instructions and keep local context scoped; do not copy repository-wide rules into it.
+- Treat source/configuration as evidence of current implementation, skills as reusable
+  procedures, docs as current project facts and ADRs as decision rationale. Resolve a
+  discrepancy before relying on it; update stale owned guidance within the task's scope.
+- Continue the authorized task through implementation and required verification using
+  documented commands. Ask only when a missing decision/access or unresolved ambiguity
+  affects the outcome. Autonomy does not authorize unrelated edits, dependencies,
+  builds, commits or pushes beyond the user's request and project rules.
