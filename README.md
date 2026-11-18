@@ -8,7 +8,7 @@ validated forms, local persistence, and loading/error/404 screens.
 
 ## Get started
 
-Install **Node.js 24** and npm. For native apps and commit checks, also install
+Install **Node.js 24.15+ (24.x)** and npm. For native apps and commit checks, also install
 Rust, Clippy, rustfmt and the [Tauri prerequisites for your OS](https://v2.tauri.app/start/prerequisites/).
 
 ```sh
@@ -76,7 +76,7 @@ architecture options, universal macOS output and signing details.
 
 ## Local commits and continuous integration
 
-The pre-commit hook runs project/documentation validators, tooling regression tests,
+The pre-commit hook runs project/documentation validators, tooling and unit/component tests,
 formatting, lint, TypeScript and Rust checks. **Any failed check or warning blocks the commit.**
 The shared validation runner reports every check and rejects warning diagnostics
 even when the tool exits successfully. ESLint also rejects unused disable comments.
@@ -149,8 +149,10 @@ use the platform adapters when accessing native features.
 **Verified locally:** web export, project quality checks and macOS ARM64 debug
 `.app`/`.dmg` packaging. Android/iOS projects are generated, but their builds and
 runtime behavior, Windows/Linux, universal macOS and hosted workflows still need
-verification in their target environments. Node-based tooling tests are configured;
-application unit/component and E2E suites are still pending.
+verification in their target environments. Node-based tooling tests and Vitest
+unit/component tests are configured; E2E suites are still pending.
+Run `npm run test:unit` once or `npm run test:unit:watch` while developing.
+See the [unit testing guide](.agents/docs/unit-testing.md) for test placement and helpers.
 
 ## More detail
 

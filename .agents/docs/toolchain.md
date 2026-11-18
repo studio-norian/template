@@ -15,7 +15,8 @@ a second live dependency table: manifests and lockfiles are the source of truth.
 | Local CLI version output | Actual tools installed on the developer's machine. |
 
 Paths above are project-root-relative. Keep direct dependency pins exact. The
-development baseline is Node.js 24; localization dependencies require Node.js 22+.
+development baseline is Node.js 24.15+ (24.x). The test toolchain requires the
+Node engine range in `package.json` (including Node 22.22.2+ on the 22.x line).
 Rust's declared minimum is 1.90; the verified local/CI baseline is 1.100.0. Native
 SDK and target requirements are in [testing builds](build-distribution.md) and
 [platform compatibility](platform-compatibility.md).
@@ -51,6 +52,14 @@ is configured. Recheck upstream compatibility on the next tooling update; passin
 the quality gate does not mean the dependency audit is clean.
 
 ### Installed integrations
+
+Vitest, jsdom and React Testing Library are installed for unit/component tests.
+Vite and its React plugin only transform tests; Next.js remains the application
+bundler. See [unit testing](unit-testing.md). On 2026-11-18, npm audit reported
+18 entries (6 moderate, 12 high), including picomatch ReDoS
+([GHSA-fc5q-39xc-vjpf](https://github.com/advisories/GHSA-fc5q-39xc-vjpf)) in
+lint/test dependency chains. No forced downgrade/override was applied. npm also
+blocked the optional fsevents install script; the one-shot suite works without it.
 
 The approved UI/state/form/localization libraries are installed; use
 [stack integration](stack-integration.md) for ownership and runtime boundaries.

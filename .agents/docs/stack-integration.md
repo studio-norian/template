@@ -46,6 +46,7 @@ decisions without loading every skill or duplicating every library's documentati
 | New native command/event | use-tauri2 | use-specta only when typed generated bindings are part of the feature. |
 | Rendering/routing/provider boundary | use-nextjs | Only the library whose provider or prerender behavior is changing. |
 | Tool diagnostics | use-quality-tools | A framework/library skill when the failure concerns its API. |
+| Unit/component test design and diagnosis | use-vitest | The skill for the tested component, state owner or runtime boundary when its contract changes. |
 | Repository operation | use-git | Git is not a required step in ordinary code or documentation edits. |
 | Firebase-backed feature | use-firebase | use-tanstack-query for application cache/mutations; RHF/Zod for drafts; use-nextjs/use-tauri2 when runtime boundaries change. |
 

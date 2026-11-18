@@ -7,10 +7,14 @@
 - `eslint.config.mjs` composes Next.js Core Web Vitals and TypeScript recommended
   configurations, a scoped agent-script rule, and Prettier's conflict-disabling config.
 - ESLint handles correctness and framework conventions; Prettier handles layout.
-  `eslint-config-prettier` disables conflicting rules, but does not run Prettier.
+   `eslint-config-prettier` disables conflicting rules, but does not run Prettier.
 - ESLint ignores generated web/native output and skill reference examples. Agent
   scripts are linted; `ignoreRestSiblings` permits intentional property omission
   through object destructuring in those scripts.
+- The local `project/component-privacy` rule rejects direct imports of another
+  component's `private/` modules. See [component privacy](../../use-mantine/references/component-structure.md#enforced-private-imports)
+  for ownership, supported import forms and resolution limits. Its regression tests
+  use the real ESLint configuration in `scripts/tests/validation.test.mjs`.
 
 ## Commands (Repository Root)
 

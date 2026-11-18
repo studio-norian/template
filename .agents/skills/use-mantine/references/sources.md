@@ -8,7 +8,7 @@ copyright/licensing is preserved in [LICENSE.txt](upstream/LICENSE.txt).
 
 ## Resource structure and scope
 
-- **34 task guides** are original operational synthesis, not a claim that every
+- **35 task guides** are original operational synthesis, not a claim that every
   source example was compiled or executed.
 - **351 individual upstream pages** preserve the official Markdown content, with
   root-relative website links made absolute and retrieval/source/hash/attribution
@@ -22,7 +22,7 @@ copyright/licensing is preserved in [LICENSE.txt](upstream/LICENSE.txt).
   CSS, helper files and local assets come from a pinned official repository revision.
   See [adaptation/provenance](ui-patterns.md) and [UI manifest](ui/manifest.json).
 - [Index](index.md) routes agents to the relevant guide and source instead of loading
-  the entire collection. There are 512 Markdown reference files: 34 task guides,
+  the entire collection. There are 513 Markdown reference files: 35 task guides,
   index, two catalogs, this source guide, 351 library pages and 123 UI patterns.
 
 | Requested area | Snapshot coverage |

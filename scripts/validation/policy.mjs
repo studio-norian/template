@@ -14,6 +14,7 @@ export function validate(root) {
     "check:validation-policy",
     "check:tracked-files",
     "test:validation",
+    "test:unit",
     "format:check",
     "lint",
     "typecheck",
@@ -91,7 +92,10 @@ export function validate(root) {
     for (const command of scripts[name].split(/\s*&&\s*/)) {
       const alias = command.match(/^npm run ([\w:-]+)$/)?.[1];
       if (alias) visit(alias);
-      else if (!allowed.test(command))
+      else if (
+        !allowed.test(command) &&
+        !(name === "test:unit" && command === "vitest run")
+      )
         fail(
           "package.json",
           `${name} invokes unapproved gate command ${JSON.stringify(command)}; keep builds/fixes/network work outside validation and explicitly review new check commands`,

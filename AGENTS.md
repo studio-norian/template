@@ -38,7 +38,7 @@ ownership or provider boundaries. Manifests/lockfiles own versions; consult
 - Desktop/mobile projects and testing builds are configured; production is out of scope.
 - Local commit checks and receipt-based CI are implemented (ADR-0001).
 - Web and macOS ARM64 builds verified; other targets/hosted CI remain unverified.
-  Node-based validator regression tests are configured; application/E2E suites are pending.
+  Node-based tooling and Vitest unit/component tests are configured; E2E suites are pending.
 
 ## Navigation Map
 
@@ -52,6 +52,7 @@ ownership or provider boundaries. Manifests/lockfiles own versions; consult
 | `src-tauri/` | Rust shell, capabilities, icons and platform configuration overlays. |
 | `src-tauri/gen/android/`, `src-tauri/gen/apple/` | Included native project sources; generated outputs are ignored separately. |
 | `scripts/`, `.githooks/` | Project tooling, web preview, local validation and commit receipts. |
+| `testing/`, `vitest.config.mts` | Shared unit/component test setup and rendering helpers; tests live in source-local `testing/` directories. |
 | `.github/workflows/` | Receipt-based validation and manual testing builds. |
 | `.agents/rules/`, `.agents/docs/`, `.agents/adr/` | Scoped rules, technical guides and architectural decisions. |
 | `.agents/skills/` | Reusable skills and selectively loaded references. |
@@ -71,10 +72,11 @@ or integrations in this starter.
 | --- | --- | --- |
 | `make-skill` | [.agents/skills/make-skill/SKILL.md](.agents/skills/make-skill/SKILL.md) | Authoring, reviewing or troubleshooting skills. |
 | `use-quality-tools` | [.agents/skills/use-quality-tools/SKILL.md](.agents/skills/use-quality-tools/SKILL.md) | Lint, formatting, types, native checks or agent validators. |
+| `use-vitest` | [.agents/skills/use-vitest/SKILL.md](.agents/skills/use-vitest/SKILL.md) | Unit/component tests, React hooks/interactions, mocks, timers, isolation, test configuration or diagnostics. |
 | `use-git` | [.agents/skills/use-git/SKILL.md](.agents/skills/use-git/SKILL.md) | Git operations, history or troubleshooting. |
 | `use-nextjs` | [.agents/skills/use-nextjs/SKILL.md](.agents/skills/use-nextjs/SKILL.md) | Next.js routing, rendering, configuration or debugging. |
 | `use-tauri2` | [.agents/skills/use-tauri2/SKILL.md](.agents/skills/use-tauri2/SKILL.md) | Native APIs, IPC, permissions, plugins, mobile or packaging. |
-| `use-mantine` | [.agents/skills/use-mantine/SKILL.md](.agents/skills/use-mantine/SKILL.md) | UI components, themes, styling or Mantine UI patterns. |
+| `use-mantine` | [.agents/skills/use-mantine/SKILL.md](.agents/skills/use-mantine/SKILL.md) | UI component structure/public APIs/colocated docs, themes, styling or Mantine UI patterns. |
 | `use-lucide-icons` | [.agents/skills/use-lucide-icons/SKILL.md](.agents/skills/use-lucide-icons/SKILL.md) | Icon selection, styling, accessibility or migration. |
 | `use-motion` | [.agents/skills/use-motion/SKILL.md](.agents/skills/use-motion/SKILL.md) | Animations, gestures, transitions or motion performance. |
 | `use-i18next` | [.agents/skills/use-i18next/SKILL.md](.agents/skills/use-i18next/SKILL.md) | Translations, language selection, localization or RTL. |
@@ -95,6 +97,7 @@ or integrations in this starter.
 | [Platform compatibility](.agents/docs/platform-compatibility.md) | Changing dependencies/native features or assessing platform support. |
 | [Testing builds](.agents/docs/build-distribution.md) | Packaging, native scaffolding, workflows, identity or development signing. |
 | [Project validators](.agents/docs/validators.md) | Validator contracts, hook placement, coverage limits and isolated tooling tests. |
+| [Unit and component testing](.agents/docs/unit-testing.md) | Vitest commands, test placement, providers, isolation and runtime limits. |
 
 ## Decisions Index (ADR)
 

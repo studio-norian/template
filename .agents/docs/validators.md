@@ -46,6 +46,13 @@ boundary. Receipt trust remains the accepted [ADR-0001](../adr/0001-local-valida
   Extraction targets the committed TOML/Gradle/YAML/plist/Xcode shapes, not arbitrary
   executable configuration. Dynamic windows/custom permission namespaces require a
   deliberate validator update. No installed app, signing or platform support is proven.
+- **Component privacy (ESLint):** `project/component-privacy` blocks direct imports
+  of project `private/` modules from outside their owning directory. It covers relative
+  paths and `@/*`, static/type imports, re-exports, literal dynamic imports and require
+  calls. Internal tests/stories may access their own component's private modules.
+  See [component structure](../skills/use-mantine/references/component-structure.md#enforced-private-imports)
+  for resolution limits and the public barrel contract. Regression cases run in
+  `test:validation`; enforcement runs in `lint` and the existing aggregate gate.
 - **Validation policy:** require the mandatory profile, approved leaf commands, npm
   aliases and implicit pre/post lifecycle checks, strict ESLint/Clippy flags, propagating
   hook failures, validation CI invocation and manual-only build workflow. New gate
@@ -73,6 +80,7 @@ stream, missing tools, staged/working-tree changes and one-use tree-bound receip
 Fixture Git processes clear inherited `GIT_*` variables so a real pre-commit run
 cannot redirect fixture operations into the developer's index. No commits are created.
 
-These are tooling regression tests. Application unit/component/E2E suites are still
-pending the testing-stack decision. Add a failure fixture when extending a validator,
+These are tooling regression tests. Application unit/component tests use the separate
+[Vitest suite](unit-testing.md), also in `check:all`; E2E remains deferred.
+Add a failure fixture when extending a validator,
 document its scope, register commands and keep the aggregate policy synchronized.

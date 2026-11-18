@@ -8,6 +8,7 @@
     "check:validation-policy",
     "check:tracked-files",
     "test:validation",
+    "test:unit",
     "format:check",
     "lint",
     "typecheck",

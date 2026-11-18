@@ -19,6 +19,7 @@ Sources are Mantine 9.8-era documentation; inspect installed versions before cod
 | [Responsive and RTL](responsive.md) | Window/container queries, breakpoints, scaling, RTL and performance. |
 | [Style integrations](style-integrations.md) | PostCSS, Sass, Emotion, Vanilla Extract and StyleX. |
 | [Custom components and utilities](custom-components.md) | Polymorphism, controlled state, refs, factories and helper functions. |
+| [Project component structure](component-structure.md) | Creating or reorganizing React component packages, public APIs, styles/constants, colocated human/agent docs and optional stories/tests. |
 | [Interface construction](interface-workflow.md) | Designing complete screens, composition, states, accessibility and visual consistency. |
 | [Mantine UI adaptation](ui-patterns.md) | Selecting/copying complete gallery patterns, helper files, CSS/assets, versions and refresh. |
 | [Application UI patterns](ui-application.md) | Navbars, headers, footers, grids, users, inputs, buttons, sliders, dropzones, cards, stats, tables, drag/drop and carousels. |
@@ -51,4 +52,4 @@ many pages document multiple hooks, compound components or helpers.
 
 The separate Mantine UI catalog adds 123 patterns across 24 categories: Application
 UI 82, Page Sections 30 and Blog UI 11. Its pinned source version is recorded separately
-from library docs. There are 34 authored task guides and 512 Markdown references total.
+from library docs. There are 35 authored task guides and 513 Markdown references total.

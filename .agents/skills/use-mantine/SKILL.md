@@ -1,6 +1,6 @@
 ---
 name: use-mantine
-description: Build, style, explain, debug, and migrate Mantine interfaces. Use for Next.js setup, themes, styling, accessibility, all core components/hooks, forms and extensions, plus Mantine UI Application UI, Page Sections and Blog UI composition patterns.
+description: Build, organize, style, explain, debug, and migrate Mantine interfaces and project React component packages. Use for component file structure, public APIs, colocated documentation, Next.js setup, themes, styling, accessibility, core components/hooks, forms, extensions and Mantine UI patterns.
 ---
 
 # Use Mantine
@@ -40,6 +40,9 @@ do not preload either collection. [Sources](references/sources.md) explains
 version-sensitive behavior, generated metadata limitations, provenance and refresh.
 Paths are skill-relative; application commands/paths are project-root-relative.
 For multi-library features read [stack integration](../../docs/stack-integration.md).
+For creating or reorganizing a project React component, read
+[component structure](references/component-structure.md) before choosing files,
+public exports, documentation, hooks, helpers, stories or tests.
 
 ## Evidence and Quality Bar
 

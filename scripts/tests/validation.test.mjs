@@ -4,6 +4,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { createHash } from "node:crypto";
 import { execFileSync, spawnSync } from "node:child_process";
+import { ESLint } from "eslint";
 import { projectRoot, json } from "../validation/common.mjs";
 import { validate as commands } from "../validation/commands.mjs";
 import { validate as i18n } from "../validation/i18n.mjs";
@@ -23,6 +24,83 @@ import { checkLibrarySnapshot } from "../../.agents/skills/use-mantine/scripts/c
 const env = Object.fromEntries(
   Object.entries(process.env).filter(([key]) => !key.startsWith("GIT_")),
 );
+
+test("ESLint enforces private component ownership for relative, alias and TypeScript imports", async () => {
+  const eslint = new ESLint({ cwd: projectRoot });
+  const owner = "components/shared/example";
+  const target = `@/${owner}/private/helpers/value`;
+  const violations = async (code, file) => {
+    const [result] = await eslint.lintText(code, {
+      filePath: path.join(projectRoot, file),
+    });
+    assert.ok(
+      !result.messages.some((message) => message.fatal),
+      JSON.stringify(result.messages),
+    );
+    return result.messages.filter(
+      (message) => message.ruleId === "project/component-privacy",
+    );
+  };
+  for (const code of [
+    `import { value } from "${target}";`,
+    `import type { Value } from "${target}";`,
+    `export { value } from "${target}";`,
+    `export * from "${target}";`,
+    `const value = import("${target}");`,
+    `const value = import(\`${target}\`);`,
+    `const value = require("${target}");`,
+    `type Value = import("${target}").Value;`,
+    `import value = require("${target}");`,
+    'import "../components/shared/example/private";',
+  ])
+    assert.equal((await violations(code, "app/example.ts")).length, 1, code);
+  for (const file of [
+    `${owner}/example.tsx`,
+    `${owner}/public/hooks/use-example.ts`,
+    `${owner}/testing/example.test.ts`,
+    `${owner}/private/hooks/use-internal.ts`,
+  ]) {
+    assert.equal(
+      (await violations(`import "${target}";`, file)).length,
+      0,
+      file,
+    );
+  }
+  assert.equal(
+    (await violations(`import "${target}";`, `${owner}-other/index.ts`)).length,
+    1,
+  );
+  assert.equal(
+    (
+      await violations(
+        'import "../example/private/helpers/value";',
+        "components/shared/other/index.ts",
+      )
+    ).length,
+    1,
+  );
+  assert.equal(
+    (
+      await violations(
+        'import "./subcomponents/child/private/value";',
+        `${owner}/example.tsx`,
+      )
+    ).length,
+    1,
+  );
+  for (const source of [
+    `@/${owner}`,
+    `@/${owner}/public/helpers/format-value`,
+    "some-package/private/value",
+    `@/${owner}/private/../public/value`,
+  ]) {
+    assert.equal(
+      (await violations(`import "${source}";`, "app/example.ts")).length,
+      0,
+      source,
+    );
+  }
+});
 function fixture(t) {
   const directory = path.join(
     projectRoot,
