@@ -108,6 +108,33 @@ for individual checks and their limits.
 To enforce checks before merging, require PRs and the `Validate` check in GitHub
 branch rules, where your plan supports them.
 
+## Development factory
+
+In OpenCode V2, run `/factory <task, issue or error>` for the complete pipeline:
+spec → isolated TDD implementation → security, UX, UI and consistency reviews →
+unanimous approval → validated commit, push and integration into `main`.
+
+Each run has its own ID, branch, worktree and evidence. Reviews can run in parallel;
+main integration is serialized. This command authorizes publication of the scoped task.
+It requires OpenCode Go access, subagent/browser tools and the project's check prerequisites.
+The workflow is configured; a complete model-driven publication run remains unverified.
+See the [factory guide](.agents/docs/development-factory.md) for setup and limitations.
+
+Publication also needs a live, explicitly verified long-lived coordinator OS process
+PID for the integration lease. On this macOS/OpenCode setup, locate the persistent CLI
+service with `pgrep -fl 'opencode-cli serve'` and confirm the chosen PID with
+`ps -p <pid> -o pid=,ppid=,lstart=,command=` and `kill -0 <pid>`; record that output.
+Never pass `$$`, a shell/helper PID or a child-session ID such as `ses_...`. If no
+unique stable process can be identified, do not lock or publish: report the blocker.
+See the [publication contract](.agents/skills/development-factory/references/publication.md#coordinator-owner-pid-on-macos)
+and documented exceptional manual lock recovery.
+
+Control model costs in `.opencode/factory-models.json`: choose each agent's `tier`
+(`low`, `medium`, `high`), edit its three catalog choices, or set `modelOverride`.
+Apply with `node scripts/configure-factory-models.mjs --write`. All profiles initially
+use DeepSeek V4.1 Flash; Luna is also available in the low-cost catalog. Distinct
+builder/security models are recommended, not required; fresh review sessions remain mandatory.
+
 ## Where things live
 
 | Folder           | What to put there                                     |

@@ -14,6 +14,8 @@ export function validate(root) {
     "check:validation-policy",
     "check:tracked-files",
     "test:validation",
+    "test:factory",
+    "test:models",
     "test:unit",
     "format:check",
     "lint",
@@ -53,6 +55,19 @@ export function validate(root) {
       "test:validation must execute the validation regression suite",
     );
   if (
+    scripts["test:models"] !==
+    "node --test scripts/tests/model-evaluation.test.mjs"
+  )
+    fail(
+      "package.json",
+      "test:models must execute model evaluation regressions",
+    );
+  if (scripts["test:factory"] !== "node --test scripts/tests/factory.test.mjs")
+    fail(
+      "package.json",
+      "test:factory must execute the factory regression suite",
+    );
+  if (
     scripts["check:all"] !== "node scripts/check-all.mjs" ||
     scripts["check:quality"] !== "node scripts/check-all.mjs --quality-only"
   )
@@ -73,7 +88,7 @@ export function validate(root) {
       "lint:rust must use --locked --all-targets -- -D warnings",
     );
   const allowed =
-    /^(?:eslint \. --max-warnings 0|prettier \. --check|next typegen|node node_modules\/@typescript\/native\/bin\/tsc --noEmit|cargo fmt --manifest-path src-tauri\/Cargo.toml --all -- --check|cargo clippy --manifest-path src-tauri\/Cargo.toml --locked --all-targets -- -D warnings|node --test scripts\/tests\/validation\.test\.mjs|node (?:\.agents\/scripts\/check-[\w-]+\.mjs|\.agents\/skills\/use-mantine\/scripts\/check-references\.mjs|scripts\/check-project\.mjs [\w-]+))$/;
+    /^(?:eslint \. --max-warnings 0|prettier \. --check|next typegen|node node_modules\/@typescript\/native\/bin\/tsc --noEmit|cargo fmt --manifest-path src-tauri\/Cargo.toml --all -- --check|cargo clippy --manifest-path src-tauri\/Cargo.toml --locked --all-targets -- -D warnings|node --test scripts\/tests\/(?:validation|factory)\.test\.mjs|node (?:\.agents\/scripts\/check-[\w-]+\.mjs|\.agents\/skills\/use-mantine\/scripts\/check-references\.mjs|scripts\/check-project\.mjs [\w-]+))$/;
   const visiting = new Set();
   const visited = new Set();
   function visit(name) {
@@ -94,7 +109,11 @@ export function validate(root) {
       if (alias) visit(alias);
       else if (
         !allowed.test(command) &&
-        !(name === "test:unit" && command === "vitest run")
+        !(name === "test:unit" && command === "vitest run") &&
+        !(
+          name === "test:models" &&
+          command === "node --test scripts/tests/model-evaluation.test.mjs"
+        )
       )
         fail(
           "package.json",

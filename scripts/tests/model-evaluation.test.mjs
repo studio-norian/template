@@ -1,0 +1,237 @@
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import { summarizeTrial } from "../evaluate-factory-models.mjs";
+import fs from "node:fs";
+import { configureModels } from "../configure-factory-models.mjs";
+
+const settings = JSON.parse(
+  fs.readFileSync(
+    new URL("../../.opencode/factory-models.json", import.meta.url),
+    "utf8",
+  ),
+);
+const openCodeConfig = JSON.parse(
+  fs.readFileSync(
+    new URL("../../.opencode/opencode.json", import.meta.url),
+    "utf8",
+  ),
+);
+
+test("factory cost tiers resolve per agent and preserve permissions and unrelated configuration", () => {
+  const selection = structuredClone(settings);
+  selection.agents["factory-builder"].tier = "medium";
+  selection.agents["factory-security"].models.low = "luna";
+  selection.agents["factory-ui"].modelOverride =
+    "opencode-go/gemini-4-argon#low";
+  selection.agents["factory-coordinator"].tier = "high";
+  const result = configureModels(selection, openCodeConfig);
+  assert.equal(
+    result.agents["factory-builder"].model,
+    "opencode-go/deepseek-v4-pro#high",
+  );
+  assert.equal(
+    result.agents["factory-security"].model,
+    "opencode-go/gpt-6-luna#high",
+  );
+  assert.equal(
+    result.agents["factory-ui"].model,
+    "opencode-go/gemini-4-argon#low",
+  );
+  assert.equal(
+    result.commands.factory.model,
+    result.agents["factory-coordinator"].model,
+  );
+  assert.deepEqual(
+    result.agents["factory-security"].permissions,
+    openCodeConfig.agents["factory-security"].permissions,
+  );
+  assert.equal(
+    result.commands.factory.template,
+    openCodeConfig.commands.factory.template,
+  );
+  assert.deepEqual(
+    openCodeConfig,
+    JSON.parse(
+      fs.readFileSync(
+        new URL("../../.opencode/opencode.json", import.meta.url),
+        "utf8",
+      ),
+    ),
+  );
+});
+
+test("factory model settings reject unknown tiers, missing roles and invalid overrides", () => {
+  for (const mutate of [
+    (value) => {
+      value.agents["factory-builder"].tier = "hight";
+    },
+    (value) => {
+      delete value.agents["factory-ui"];
+    },
+    (value) => {
+      value.agents["factory-ui"].modelOverride = "invalid";
+    },
+    (value) => {
+      value.agents["factory-ui"].models.high = "missing";
+    },
+  ]) {
+    const selection = structuredClone(settings);
+    mutate(selection);
+    assert.throws(() => configureModels(selection, openCodeConfig));
+  }
+});
+
+test("checked-in OpenCode models match the editable factory cost settings", () => {
+  assert.deepEqual(configureModels(settings, openCodeConfig), openCodeConfig);
+});
+
+const entry = {
+  role: "security",
+  sessionId: "ses_fixture",
+  model: "opencode-go/example#high",
+  caseIds: ["bad", "safe"],
+  prices: { input: 1, output: 2, cacheRead: 0.1, cacheWrite: 1.2 },
+};
+const session = {
+  id: "ses_fixture",
+  outcome: "succeeded",
+  model: { providerID: "opencode-go", id: "example", variant: "high" },
+  time: { created: 1000, idle: 4000 },
+  cost: 0,
+  tokens: {
+    input: 100,
+    output: 50,
+    reasoning: 10,
+    cache: { read: 500, write: 0 },
+  },
+};
+const cases = [
+  { id: "bad", role: "security", expectedVerdict: "revise" },
+  { id: "safe", role: "security", expectedVerdict: "pass" },
+];
+const answer = {
+  role: "security",
+  cases: [
+    { id: "bad", verdict: "revise" },
+    { id: "safe", verdict: "pass" },
+  ],
+};
+
+test("model evaluation distinguishes reported zero cost from a catalog estimate", () => {
+  const result = summarizeTrial(entry, session, answer, cases);
+  assert.equal(result.elapsedMs, 3000);
+  assert.equal(result.correctVerdicts, 2);
+  assert.equal(result.reportedCostUsd, 0);
+  assert.equal(result.catalogEstimateUsd, 0.00025);
+  assert.match(result.costNote, /not an invoice/);
+});
+
+test("model evaluation rejects active sessions, silent model changes and missing cases", () => {
+  assert.throws(
+    () =>
+      summarizeTrial(entry, { ...session, outcome: undefined }, answer, cases),
+    /completed/,
+  );
+  assert.throws(
+    () =>
+      summarizeTrial(
+        entry,
+        { ...session, model: { ...session.model, id: "other" } },
+        answer,
+        cases,
+      ),
+    /model/,
+  );
+  assert.throws(
+    () =>
+      summarizeTrial(
+        entry,
+        session,
+        { ...answer, cases: answer.cases.slice(0, 1) },
+        cases,
+      ),
+    /case/,
+  );
+});
+
+test("model evaluation counts false positives and failures instead of averaging them away", () => {
+  const result = summarizeTrial(
+    entry,
+    session,
+    {
+      ...answer,
+      cases: [
+        { id: "bad", verdict: "pass" },
+        { id: "safe", verdict: "revise" },
+      ],
+    },
+    cases,
+  );
+  assert.equal(result.correctVerdicts, 0);
+  assert.equal(result.falsePositives, 1);
+  assert.equal(result.missedDefects, 1);
+});
+
+test("model evaluation rejects invalid verdicts and cross-role cases", () => {
+  for (const verdict of [undefined, "banana", "approve"]) {
+    assert.throws(
+      () =>
+        summarizeTrial(
+          entry,
+          session,
+          { ...answer, cases: [{ id: "bad", verdict }, answer.cases[1]] },
+          cases,
+        ),
+      /verdict/,
+    );
+  }
+  assert.throws(
+    () =>
+      summarizeTrial(
+        entry,
+        session,
+        answer,
+        cases.map((item) => ({ ...item, role: "approver" })),
+      ),
+    /role/,
+  );
+  assert.throws(
+    () =>
+      summarizeTrial(
+        { ...entry, role: "builder" },
+        session,
+        { ...answer, role: "builder" },
+        cases,
+      ),
+    /role/,
+  );
+});
+
+test("model evaluation rejects malformed timing, tokens and prices", () => {
+  for (const time of [{ idle: 4000 }, { created: 5000, idle: 4000 }]) {
+    assert.throws(
+      () => summarizeTrial(entry, { ...session, time }, answer, cases),
+      /time/,
+    );
+  }
+  assert.throws(
+    () =>
+      summarizeTrial(
+        entry,
+        { ...session, tokens: { ...session.tokens, input: -1 } },
+        answer,
+        cases,
+      ),
+    /telemetry/,
+  );
+  assert.throws(
+    () =>
+      summarizeTrial(
+        { ...entry, prices: { input: 1 } },
+        session,
+        answer,
+        cases,
+      ),
+    /price/,
+  );
+});

@@ -25,7 +25,7 @@ native apps. Fix/format commands below modify source files.
 
 | Command | Purpose / requirements |
 | --- | --- |
-| `npm run check:all` | Agent/project validators, validation-tool tests, Prettier, ESLint, types, rustfmt and Clippy; requires Node/npm, Git and native toolchains. Fails on any failed check or warning diagnostic. No application builds. |
+| `npm run check:all` | Agent/project validators, validation/factory regressions, application unit/component tests, Prettier, ESLint, types, rustfmt and Clippy; requires Node/npm, Git and native toolchains. Fails on any failed check or warning diagnostic. No application builds. |
 | `npm run check:quality` | ESLint, Prettier, rustfmt and Clippy only, with the same zero-warning policy; excludes build, types and agent checks. |
 | `node scripts/check-all.mjs [--quality-only]` | Runner behind the two aggregate commands. Executes all selected checks sequentially, streams their output and reports each result. Recognizes npm/Cargo/Prettier/Next.js/Node.js warning markers, including warnings accompanied by exit code 0. Requires npm and the selected checks' toolchains; writes only their generated declarations/caches. |
 | `npm run check:agents` | Run agent-resource, skill, ADR and Mantine reference-integrity validators. |
@@ -41,6 +41,8 @@ native apps. Fix/format commands below modify source files.
 | `npm run check:tracked-files` | Inspect the Git index for prohibited generated artifacts; requires Git and never modifies staging. |
 | `npm run check:commit-message -- <message-file>` | Validate an existing UTF-8 message file as Conventional Commits without scope; used by `commit-msg`, not pre-commit. Read-only. |
 | `npm run test:validation` | Run Node's built-in tests for validators, warning handling, hooks and receipts; requires Git/npm. Creates and removes isolated fixtures under ignored `node_modules/.cache/validation-fixtures/`; creates no commits and runs no application builds. |
+| `npm run test:factory` | Run Node's factory state/contract regressions; requires Node/Git. Creates and removes isolated Git repositories, synthetic commits and worktrees under ignored `node_modules/.cache/factory-fixtures/`; never changes project refs or publishes. Included in `check:all`. |
+| `npm run test:models` | Run Node's model-evaluation metric and identity regressions; offline, no model calls or file writes. Included in `check:all`. |
 | `npm run test:unit` | Run Vitest unit/component tests once using jsdom, React Testing Library and user-event; discovers `testing/*.{test,spec}.{ts,tsx}` recursively under application source roots. May write ignored dependency caches; no app build or native runtime. Included in `check:all`. |
 | `npm run test:unit:watch` | Watch the same Vitest suite and rerun affected tests during development; stop with Ctrl+C. Same prerequisites and cache effects as `test:unit`. |
 | `node scripts/check-project.mjs <validator>` | Shared CLI for `commands`, `i18n`, `architecture`, `tauri-config`, `validation-policy` and `tracked-files`; same prerequisites as their npm commands. |
@@ -52,6 +54,49 @@ native apps. Fix/format commands below modify source files.
 | `npm run lint:rust` | Run locked Clippy on all crate targets with warnings denied; requires native dependencies. |
 | `npm run format:rust:check` | Check Rust formatting; requires rustfmt. |
 | `npm run format:rust` | Apply rustfmt; modifies Rust files. |
+
+## Development factory
+
+`node scripts/configure-factory-models.mjs --write` applies the per-agent cost tiers
+and explicit overrides from `.opencode/factory-models.json` to the existing OpenCode
+agent models and `/factory` command model, preserving prompts/permissions and unrelated
+configuration. Requires Node and installed Prettier for writing; formats and edits
+`.opencode/opencode.json`, makes no API/model calls.
+Use `node scripts/configure-factory-models.mjs --check` for a read-only synchronization
+check. Model selection tests are included in `test:models` and the complete gate.
+
+The helper requires Node.js and Git in an existing repository with a HEAD commit.
+Run from that repository or one of its linked worktrees. Input/report file arguments
+are resolved from the explicit working directory; keep generated reports in the run's
+artifact directory. It strips `GIT_*` environment overrides. Publication verification
+uses `git ls-remote` against every configured push URL and requires remote access;
+`capture` executes the planned command, whose own side effects and prerequisites apply.
+The helper itself never creates delivery commits, pushes or merges. See [current setup](development-factory.md) and
+the skill's [artifact contract](../skills/development-factory/references/artifacts.md).
+
+| Command | Purpose / requirements |
+| --- | --- |
+| `/factory <input>` | OpenCode prompt command, not a shell command. Selects the coordinator and authorizes the scoped full pipeline including validated publication; requires Go models, subagents and browser/computer tools for UI work. |
+| `node scripts/evaluate-factory-models.mjs <manifest.json> <new-output.json> <opencode-cli>` | Collect explicit completed review-calibration sessions once through an authenticated OpenCode CLI. Manifest contains `casesPath` and `trials` with role, sessionId, exact model, caseIds, optional explicit caseAliases and per-million-token prices. Validates identity/completion, scores verdicts, records final text/timing/tokens, and exclusively creates output. No polling or model invocation; keep output under ignored `.factory/benchmarks/`. Omits reasoning/native payloads. Catalog estimates are not invoices; specification/build quality requires separate manual and held-out assessment. |
+| `node .agents/skills/development-factory/scripts/factory.mjs help` | Print helper usage; read-only, no repository needed. |
+| `node .agents/skills/development-factory/scripts/factory.mjs init <input-file> <slug>` | Copy input and allocate UUID/base HEAD/state under the Git common directory. Slug is lowercase kebab-case. |
+| `node .agents/skills/development-factory/scripts/factory.mjs plan <id> <spec.json>` | Validate and record a versioned spec/models in a build round. A changed hash archives/resets capture slots; an identical hash preserves them. Writes state/artifacts. |
+| `node .agents/skills/development-factory/scripts/factory.mjs prepare <id>` | Create isolated branch/worktree from recorded base; requires clean baseline and ignored `.factory/`. Repeated calls verify/reuse the same prepared run. |
+| `node .agents/skills/development-factory/scripts/factory.mjs status <id>` | Read the last atomically saved run state and inspect worktree identity without taking the mutation lock; remains available during command contention and recovery. |
+| `node .agents/skills/development-factory/scripts/factory.mjs capture <id> <task-id\|gate> <red\|green\|check\|post-push> -- <executable> <args...>` | Execute an exact planned argument array in the prepared worktree, without a shell. Writes durable intent, immutable stdout/stderr/hash records and task progress. Gate captures require `npm run check:all`; post-push requires recorded pushed SHA. Child failures are recorded in `exitCode`, not propagated as the helper's exit status. Not a sandbox. |
+| `node .agents/skills/development-factory/scripts/factory.mjs candidate <id> <report.json>` | Freeze a staged tree with historical RED/GREEN plus required runtime `verificationCaptureId` for a passing final task check after GREEN. Runtime/structural final checks must match final tree/HEAD before and after. Rejects unstaged/untracked work; changes status to reviewing. |
+| `node .agents/skills/development-factory/scripts/factory.mjs review <id> <role> <report.json>` | Record one security/ux/ui/consistency report for the current candidate. Rejects stale identity, reused sessions and invalid evidence. |
+| `node .agents/skills/development-factory/scripts/factory.mjs decide <id> <approver.json>` | Consume all four current reports; approve, return to a new build round or record blocked status. |
+| `node .agents/skills/development-factory/scripts/factory.mjs invalidate <id> <reason>` | Archive a reviewing/approved candidate and return to a new build round after code/spec/main/check changes; never rewrites Git. |
+| `node .agents/skills/development-factory/scripts/factory.mjs block <id> <reason>` | Record an operational blocker and preserve evidence; does not cancel processes or remove work. |
+| `node .agents/skills/development-factory/scripts/factory.mjs resume <id> <reason>` | Explicitly resume a blocked run into a new build round, preserving history. |
+| `node .agents/skills/development-factory/scripts/factory.mjs assert-approved <id>` | Verify unanimous current approval and unchanged pre-commit tree/HEAD; no publication side effects. |
+| `node .agents/skills/development-factory/scripts/factory.mjs verify-commit <id> <sha>` | Verify full post-commit HEAD/tree and frozen parents, or exact already-committed candidate HEAD after re-review. Reports receipt-trailer presence as a boolean; publisher separately verifies genuine hook origin. |
+| `node .agents/skills/development-factory/scripts/factory.mjs publication <id> <committed\|pushed\|validated\|integrated> <full-sha> [lock-nonce\|hosted-checks.json]` | Record sequential verified publication stages after publisher Git writes. Requires exact receipt, frozen remote URLs, remote SHA observations and, for validated, a post-push capture plus declared hosted evidence. Final argument is required lock nonce for integrated, optional hosted report for validated only. Writes durable intent/results; network reads occur outside the command lock. |
+| `node .agents/skills/development-factory/scripts/factory.mjs lock <id> <coordinator-pid>` | Acquire the integration lease for an explicitly identified live, long-lived coordinator OS process PID; return its nonce. On macOS verify the persistent `opencode-cli serve` process with `ps -p <pid> -o pid=,ppid=,lstart=,command=` and `kill -0 <pid>` (see the [owner-PID procedure](../skills/development-factory/references/publication.md#coordinator-owner-pid-on-macos)); never use a shell/helper PID or a child-session ID such as `ses_...`. If no stable process is available, do not lock or publish. Fails if held and names `<git-common-dir>/factory/global-lock`. |
+| `node .agents/skills/development-factory/scripts/factory.mjs unlock <id> <nonce> <coordinator-pid>` | Release only the matching same-host lease at `<git-common-dir>/factory/global-lock` with its original still-live explicit coordinator PID. Refuses active integrated verification; ended/unknown owners require the documented exceptional manual recovery. |
+| `node .agents/skills/development-factory/scripts/factory.mjs recover-lock <id> <nonce> <reason>` | Recover a matching same-host dead-owner run-command lock under a recovery exclusion guard, preserving a journal. `<nonce>` must start with a letter or digit and contain only letters, digits and hyphens; `<reason>` must be a nonempty string. Refuses coordinator leases, active integrated verification, live/uncertain owners and malformed or unsafe target/archive/guard/journal metadata; never age-based. Malformed or unsafe run-command locks have no automatic path: preserve them and follow the [manual procedure](../skills/development-factory/references/artifacts.md#malformed-or-unsafe-run-command-lock). |
+| `node .agents/skills/development-factory/scripts/factory.mjs recover-capture <id> <capture-id> <nonce> <reason>` | Reconcile a dead same-host capture owner: revoke an unclaimed launch permit, or require its claimed worker/process group stopped. Reconcile completed evidence or atomically archive/hash-verify orphan output on retry. Claimed Windows/unknown process trees require manual recovery. Does not kill processes. |
 
 ## Native development and initialization
 

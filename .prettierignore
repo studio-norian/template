@@ -1,5 +1,6 @@
 # Dependencies, build output, and generated contracts
 node_modules/
+.factory/
 .next/
 out/
 build/

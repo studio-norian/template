@@ -3,7 +3,7 @@ import { execFileSync } from "node:child_process";
 export function validatePaths(paths) {
   const forbidden = [
     /(^|\/)(node_modules|\.next|coverage|\.vitest|playwright-report|test-results)\//,
-    /^(out|build|src-tauri\/target|src-tauri\/gen\/schemas)\//,
+    /^(\.factory|out|build|src-tauri\/target|src-tauri\/gen\/schemas)\//,
     /(^|\/)(next-env\.d\.ts|\.DS_Store)$|\.tsbuildinfo$/,
     /^src-tauri\/gen\/android\/(?:.*\/)?(build|\.gradle|\.cxx|\.tauri|\.externalNativeBuild|captures)\//,
     /^src-tauri\/gen\/android\/(?:.*\/)?(?:local\.properties|tauri\.properties|tauri\.settings\.gradle|tauri\.build\.gradle\.kts|proguard-tauri\.pro)$/,

@@ -48,7 +48,7 @@ ownership or provider boundaries. Manifests/lockfiles own versions; consult
 - Home, Items, Settings, localization and route fallbacks are implemented.
 - Items and preferences persist through Zustand/localStorage; no active database.
 - Desktop/mobile projects and testing builds are configured; production is out of scope.
-- Local commit checks and receipt-based CI are implemented (ADR-0001).
+- Local commit checks/receipt-based CI are implemented (ADR-0001); factory profiles and state tooling are configured.
 - Web and macOS ARM64 builds verified; other targets/hosted CI remain unverified.
   Node-based tooling and Vitest unit/component tests are configured; E2E suites are pending.
 
@@ -68,6 +68,8 @@ ownership or provider boundaries. Manifests/lockfiles own versions; consult
 | `.github/workflows/` | Receipt-based validation and manual testing builds. |
 | `.agents/rules/`, `.agents/docs/`, `.agents/adr/` | Scoped rules, technical guides and architectural decisions. |
 | `.agents/skills/` | Reusable skills and selectively loaded references. |
+| `.opencode/opencode.json` | OpenCode V2 factory profiles and `/factory` prompt command. |
+| `.opencode/factory-models.json` | Editable per-agent cost tiers/catalog/overrides; apply with `scripts/configure-factory-models.mjs --write`. |
 | `.agents/scripts/`, `.agents/templates/` | Agent-resource validators and authoring templates. |
 | `package.json`, `next.config.ts`, `tsconfig.json` | Frontend dependencies, scripts and configuration. |
 | `README.md` | Practical human setup and usage guide. |
@@ -83,6 +85,7 @@ or integrations in this starter.
 | Skill | Path | Load when |
 | --- | --- | --- |
 | `make-skill` | [.agents/skills/make-skill/SKILL.md](.agents/skills/make-skill/SKILL.md) | Authoring, reviewing or troubleshooting skills. |
+| `development-factory` | [.agents/skills/development-factory/SKILL.md](.agents/skills/development-factory/SKILL.md) | Explicit factory runs, repairs/resume, parallel orchestration or workflow maintenance. |
 | `use-quality-tools` | [.agents/skills/use-quality-tools/SKILL.md](.agents/skills/use-quality-tools/SKILL.md) | Lint, formatting, types, native checks or agent validators. |
 | `use-vitest` | [.agents/skills/use-vitest/SKILL.md](.agents/skills/use-vitest/SKILL.md) | Unit/component tests, React hooks/interactions, mocks, timers, isolation, test configuration or diagnostics. |
 | `use-git` | [.agents/skills/use-git/SKILL.md](.agents/skills/use-git/SKILL.md) | Git operations, history or troubleshooting. |
@@ -104,6 +107,7 @@ or integrations in this starter.
 | Document | Read when |
 | --- | --- |
 | [Project commands](.agents/docs/commands.md) | Running, adding, changing or removing project commands. |
+| [Development factory](.agents/docs/development-factory.md) | Running, resuming or maintaining the configured factory and its state/helper contracts. |
 | [Toolchain notes](.agents/docs/toolchain.md) | Checking dependency versions, setup baselines or upgrade compatibility. |
 | [Stack integration](.agents/docs/stack-integration.md) | A feature crosses library ownership/runtime boundaries. |
 | [Platform compatibility](.agents/docs/platform-compatibility.md) | Changing dependencies/native features or assessing platform support. |

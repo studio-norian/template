@@ -1,0 +1,17 @@
+{
+  "runId": "<status.id>",
+  "round": 1,
+  "specHash": "<status.specHash>",
+  "tree": "<candidate.tree>",
+  "head": "<candidate.head>",
+  "model": "<actual model matching spec.models.approver>",
+  "sessionId": "<actual approver child-session ID>",
+  "verdict": "blocked",
+  "reason": "<actual blocker; required for blocked decisions>",
+  "proof": [
+    { "description": "<assessment of all four reports, including positives and negatives>" }
+  ],
+  "repairs": [
+    { "findingIds": ["SEC-1"], "criteria": ["AC-1"], "action": "<deduplicated correction or prerequisite>" }
+  ]
+}

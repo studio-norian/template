@@ -1,0 +1,35 @@
+{
+  "stage": "validated",
+  "commitSha": "<exact committed SHA with exact Local-Validation tree receipt>",
+  "pushedSha": "<exact SHA observed at remote factory branch>",
+  "validatedSha": "<same SHA with captured post-push check:all evidence>",
+  "integratedSha": null,
+  "committedAt": "<actual ISO timestamp>",
+  "pushedAt": "<actual ISO timestamp>",
+  "validatedAt": "<actual ISO timestamp>",
+  "integratedAt": null,
+  "hostedChecks": {
+    "state": "not-configured",
+    "evidence": {
+      "path": "<path from the strict spec publication.hostedChecks declaration>",
+      "establishes": "<coordinator-inspected configuration fact>"
+    }
+  },
+  "history": [
+    {
+      "event": "intent",
+      "id": "<operation ID>",
+      "stage": "validated",
+      "sha": "<full SHA>",
+      "at": "<actual ISO timestamp>"
+    },
+    {
+      "event": "result",
+      "id": "<same operation ID>",
+      "stage": "validated",
+      "sha": "<full SHA>",
+      "outcome": "verified",
+      "at": "<actual ISO timestamp>"
+    }
+  ]
+}

@@ -18,6 +18,7 @@ import {
 import { validateMessage } from "../check-commit-message.mjs";
 import { anchors } from "../../.agents/scripts/markdown-anchors.mjs";
 import { checkLibrarySnapshot } from "../../.agents/skills/use-mantine/scripts/check-references.mjs";
+import { cleanCases, warningCases } from "./warning-cases.mjs";
 
 // Git exports index/worktree variables while running real hooks. Never let those
 // point fixture Git commands back at the user's repository or staged content.
@@ -334,6 +335,24 @@ test("validation policy rejects omissions, builds through aliases/lifecycle, rel
   // Only existence is needed for the compiler command; no dependency installation.
   write(root, "node_modules/@typescript/native/bin/tsc", "");
   assert.deepEqual(policy(root), []);
+  const factoryChecks = json(root, "scripts/validation/checks.json");
+  const originalChecks = structuredClone(factoryChecks);
+  factoryChecks.all = factoryChecks.all.filter(
+    (name) => name !== "test:factory",
+  );
+  write(root, "scripts/validation/checks.json", factoryChecks);
+  rejects(policy(root), /restore mandatory check test:factory/);
+  write(root, "scripts/validation/checks.json", originalChecks);
+  const factoryPackage = json(root, "package.json");
+  const originalPackage = structuredClone(factoryPackage);
+  factoryPackage.scripts["test:factory"] =
+    "node --test scripts/tests/validation.test.mjs";
+  write(root, "package.json", factoryPackage);
+  rejects(
+    policy(root),
+    /test:factory must execute the factory regression suite/,
+  );
+  write(root, "package.json", originalPackage);
   const pkg = json(root, "package.json");
   pkg.scripts.pretypecheck = "npm run hidden";
   pkg.scripts.hidden = "npm run build";
@@ -372,6 +391,7 @@ test("tracked-file validator allows native source projects and rejects staged ge
     "src-tauri/gen/android/app/build/out.apk",
     "src-tauri/gen/apple/Externals/libapp.a",
     "next-env.d.ts",
+    ".factory/worktrees/run/app/page.tsx",
   ])
     assert.equal(validatePaths([file]).length, 1, file);
   const root = fixture(t);
@@ -430,6 +450,11 @@ test("resource validator catches broken anchors and missing documentation index 
     "# Context\n## Documentation Index\n| [Guide](.agents/docs/guide.md) | Read for details |\n",
   );
   write(root, ".agents/docs/guide.md", "# Guide\n## Details\n");
+  write(
+    root,
+    ".factory/worktrees/other-run/README.md",
+    "[Unrelated run](missing.md)\n",
+  );
   assert.equal(
     node(root, ".agents/scripts/check-agent-resources.mjs").status,
     0,
@@ -480,6 +505,7 @@ test("reference integrity detects modified stored source even if metadata stays 
 test("aggregate runner fails exit-zero diagnostics on both streams and continues every selected check", (t) => {
   const root = fixture(t);
   copy(root, "scripts/check-all.mjs");
+  copy(root, "scripts/validation/warnings.mjs");
   write(root, "scripts/validation/checks.json", {
     all: ["first", "second"],
     quality: ["first"],
@@ -489,18 +515,12 @@ test("aggregate runner fails exit-zero diagnostics on both streams and continues
     "mock-npm.mjs",
     `import fs from 'node:fs'; fs.appendFileSync('calls', process.argv[3]+'\\n'); if(process.argv[3]==='first'){const stream=process.env.STREAM==='stdout'?process.stdout:process.stderr;const text=process.env.TEXT;stream.write(text.slice(0,3));setImmediate(()=>{stream.write(text.slice(3));process.exitCode=Number(process.env.EXIT);});}`,
   );
-  for (const [text, exit, expected] of [
-    ["Checking app\n", 0, 0],
-    ["0 warnings\n", 0, 0],
-    ["warning: manifest\n", 0, 1],
-    ["npm warn engine\n", 0, 1],
-    ["[warn] config", 0, 1],
-    [" ⚠ next config\n", 0, 1],
-    ["(node:123) [DEP0040] DeprecationWarning: API\n", 0, 1],
-    ["\u001b[33mwarning:\u001b[0m manifest\n", 0, 1],
-    ["progress\rwarning: config\r", 0, 1],
+  const cases = [
+    ...warningCases.map((text) => [text, 0, 1]),
+    ...cleanCases.map((text) => [text, 0, 0]),
     ["failure\n", 2, 1],
-  ]) {
+  ];
+  for (const [text, exit, expected] of cases) {
     for (const stream of ["stdout", "stderr"]) {
       write(root, "calls", "");
       const result = node(root, "scripts/check-all.mjs", [], {
@@ -526,6 +546,7 @@ function hookFixture(t) {
     "scripts/pre-commit.mjs",
     "scripts/prepare-commit-msg.mjs",
     "scripts/check-all.mjs",
+    "scripts/validation/warnings.mjs",
     "scripts/install-hooks.mjs",
     "scripts/check-commit-message.mjs",
     "scripts/validation/common.mjs",

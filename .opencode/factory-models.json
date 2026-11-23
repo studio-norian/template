@@ -1,0 +1,129 @@
+{
+  "schemaVersion": 1,
+  "pricingCheckedAt": "2026-11-20",
+  "pricingUnit": "USD per million tokens; base input/output, excluding cache and long-context tiers",
+  "catalog": {
+    "deepseek-flash": {
+      "model": "opencode-go/deepseek-v4.1-flash#high",
+      "input": 0.15,
+      "output": 0.6
+    },
+    "luna": {
+      "model": "opencode-go/gpt-6-luna#high",
+      "input": 0.1,
+      "output": 0.5
+    },
+    "deepseek-pro": {
+      "model": "opencode-go/deepseek-v4-pro#high",
+      "input": 0.66,
+      "output": 1.98
+    },
+    "qwen-max": {
+      "model": "opencode-go/qwen4-max#high",
+      "input": 1.5,
+      "output": 4.5
+    },
+    "kimi-pro": {
+      "model": "opencode-go/kimi-k3.1-pro#high",
+      "input": 2,
+      "output": 10
+    },
+    "gemini-argon": {
+      "model": "opencode-go/gemini-4-argon#high",
+      "input": 2,
+      "output": 10
+    }
+  },
+  "agents": {
+    "factory-coordinator": {
+      "tier": "low",
+      "modelOverride": null,
+      "models": {
+        "low": "deepseek-flash",
+        "medium": "qwen-max",
+        "high": "kimi-pro"
+      }
+    },
+    "factory-spec-writer": {
+      "tier": "low",
+      "modelOverride": null,
+      "models": {
+        "low": "deepseek-flash",
+        "medium": "qwen-max",
+        "high": "kimi-pro"
+      }
+    },
+    "factory-builder": {
+      "tier": "low",
+      "modelOverride": null,
+      "models": {
+        "low": "deepseek-flash",
+        "medium": "deepseek-pro",
+        "high": "kimi-pro"
+      }
+    },
+    "factory-security": {
+      "tier": "low",
+      "modelOverride": null,
+      "models": {
+        "low": "deepseek-flash",
+        "medium": "qwen-max",
+        "high": "gemini-argon"
+      }
+    },
+    "factory-ux": {
+      "tier": "low",
+      "modelOverride": null,
+      "models": {
+        "low": "deepseek-flash",
+        "medium": "qwen-max",
+        "high": "gemini-argon"
+      }
+    },
+    "factory-ui": {
+      "tier": "low",
+      "modelOverride": null,
+      "models": {
+        "low": "deepseek-flash",
+        "medium": "qwen-max",
+        "high": "gemini-argon"
+      }
+    },
+    "factory-consistency": {
+      "tier": "low",
+      "modelOverride": null,
+      "models": {
+        "low": "deepseek-flash",
+        "medium": "deepseek-pro",
+        "high": "kimi-pro"
+      }
+    },
+    "factory-verifier": {
+      "tier": "low",
+      "modelOverride": null,
+      "models": {
+        "low": "deepseek-flash",
+        "medium": "deepseek-pro",
+        "high": "kimi-pro"
+      }
+    },
+    "factory-publisher": {
+      "tier": "low",
+      "modelOverride": null,
+      "models": {
+        "low": "deepseek-flash",
+        "medium": "deepseek-pro",
+        "high": "kimi-pro"
+      }
+    },
+    "factory-approver": {
+      "tier": "low",
+      "modelOverride": null,
+      "models": {
+        "low": "deepseek-flash",
+        "medium": "qwen-max",
+        "high": "kimi-pro"
+      }
+    }
+  }
+}

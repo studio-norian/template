@@ -27,6 +27,8 @@
     "check:tracked-files": "node scripts/check-project.mjs tracked-files",
     "check:commit-message": "node scripts/check-commit-message.mjs",
     "test:validation": "node --test scripts/tests/validation.test.mjs",
+    "test:factory": "node --test scripts/tests/factory.test.mjs",
+    "test:models": "node --test scripts/tests/model-evaluation.test.mjs",
     "test:unit": "vitest run",
     "test:unit:watch": "vitest",
     "dev": "next dev --hostname 127.0.0.1 --port 3000",

@@ -1,0 +1,35 @@
+{
+  "id": "<immutable capture evidence ID>",
+  "runId": "<status.id>",
+  "round": 1,
+  "specHash": "<status.specHash>",
+  "target": "T-1 or gate",
+  "phase": "red",
+  "command": "<executable>",
+  "args": ["<argument>"],
+  "cwd": "<assigned run worktree>",
+  "startedAt": "<actual ISO timestamp>",
+  "completedAt": "<actual later ISO timestamp>",
+  "exitCode": 1,
+  "signal": null,
+  "error": null,
+  "before": {
+    "tree": "<git write-tree>",
+    "head": "<git rev-parse HEAD>",
+    "branch": "<git branch --show-current>",
+    "mergeHeads": []
+  },
+  "after": {
+    "tree": "<git write-tree>",
+    "head": "<git rev-parse HEAD>",
+    "branch": "<git branch --show-current>",
+    "mergeHeads": []
+  },
+  "stdoutPath": "artifacts/captures/<id>.stdout",
+  "stderrPath": "artifacts/captures/<id>.stderr",
+  "stdoutSha256": "<SHA-256 of exact stdout bytes>",
+  "stderrSha256": "<SHA-256 of exact stderr bytes>",
+  "warningCount": 0,
+  "recordPath": "artifacts/captures/<id>.json",
+  "sha256": "<SHA-256 of canonical capture record>"
+}

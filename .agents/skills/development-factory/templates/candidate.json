@@ -1,0 +1,23 @@
+{
+  "runId": "<status.id>",
+  "round": 1,
+  "specHash": "<status.specHash>",
+  "tree": "<git write-tree in run worktree>",
+  "head": "<git rev-parse HEAD in run worktree>",
+  "builderModel": "<actual model matching spec.models.builder>",
+  "builderSessionId": "<actual builder child-session ID>",
+  "tasks": [
+    {
+      "taskId": "T-1",
+      "red": {
+        "captureId": "<capture command ID for actual RED run>",
+        "reason": "behavior",
+        "assertion": "<exact expected-failure assertion visible in captured stderr/stdout>"
+      },
+      "green": {
+        "captureId": "<later capture command ID for same executable and args>"
+      },
+      "verificationCaptureId": "<final check capture ID run against the exact frozen candidate tree/HEAD>"
+    }
+  ]
+}

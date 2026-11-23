@@ -1,0 +1,82 @@
+{
+  "schemaVersion": 1,
+  "actor": "<specific user or agent role>",
+  "problem": "<observed current behavior and why it fails the actor>",
+  "outcome": "<observable desired outcome>",
+  "context": "<current implementation, constraints and relevant decisions>",
+  "contextEvidence": [
+    {
+      "path": "<existing repository-relative source/doc/ADR path>",
+      "establishes": "<specific verified fact or constraint>"
+    }
+  ],
+  "scope": ["<included outcome>"],
+  "nonGoals": ["<explicitly excluded outcome>"],
+  "assumptions": [],
+  "blockingQuestions": [],
+  "acceptanceCriteria": [
+    {
+      "id": "AC-OUTCOME",
+      "given": "<initial state>",
+      "when": "<actor action>",
+      "then": "<observable result>"
+    }
+  ],
+  "tasks": [
+    {
+      "id": "T-IMPLEMENT",
+      "description": "<one independently testable contract>",
+      "runtime": true,
+      "dependsOn": [],
+      "paths": ["<repository-relative source/test paths>"],
+      "criteria": ["AC-OUTCOME"],
+      "testPlan": {
+        "command": "<executable, not a shell command string>",
+        "args": ["<argument>"]
+      }
+    }
+  ],
+  "ux": {
+    "actor": "<audience>",
+    "steps": ["<observable flow step>"],
+    "recovery": ["<recovery path or why none applies>"],
+    "states": ["<empty/loading/error/success states or why none apply>"]
+  },
+  "uiRelevant": false,
+  "ui": {
+    "reason": "<direct and indirect impact assessment>",
+    "routes": [],
+    "viewports": [],
+    "states": []
+  },
+  "security": {
+    "boundaries": [
+      "<affected data, storage, native permissions or network boundary>"
+    ],
+    "checks": ["<specific trust/security verification>"]
+  },
+  "verification": ["<required project verification command>"],
+  "compatibility": "<platform/data migration constraints>",
+  "publication": {
+    "authorizedBy": "<invocation authority text>",
+    "remote": "<configured and inspected Git remote name>",
+    "target": "main",
+    "hostedChecks": {
+      "state": "not-configured",
+      "required": [],
+      "evidence": {
+        "path": "<existing repository-relative workflow/config path>",
+        "establishes": "<coordinator-inspected hosted check configuration fact>"
+      }
+    }
+  },
+  "models": {
+    "specWriter": "opencode-go/gpt-6-luna#high",
+    "builder": "opencode-go/gpt-6-luna#high",
+    "security": "opencode-go/claude-haiku-5-5#high",
+    "ux": "opencode-go/gpt-6-luna#medium",
+    "ui": "opencode-go/minimax-m3.1-flash#high",
+    "consistency": "opencode-go/gpt-6-luna#high",
+    "approver": "opencode-go/gpt-6-luna#high"
+  }
+}

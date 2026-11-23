@@ -1,7 +1,7 @@
 import { spawn } from "node:child_process";
 import { fileURLToPath } from "node:url";
-import { stripVTControlCharacters } from "node:util";
 import { readFileSync } from "node:fs";
+import { isWarningLine } from "./validation/warnings.mjs";
 
 const args = process.argv.slice(2);
 if (args.length > 1 || (args.length === 1 && args[0] !== "--quality-only")) {
@@ -14,10 +14,9 @@ const profiles = JSON.parse(
 );
 const checks = profiles[args.length ? "quality" : "all"];
 
-// CLI warning markers: npm, Cargo, Prettier, Next.js and Node.js.
-// Do not treat progress on stderr or a summary of zero warnings as a failure.
-const warning =
-  /^\s*(?:(?:npm\s+)?warn(?:ing)?(?:\[[^\]]+\])?(?::|\s|$)|\[warn(?:ing)?\]|⚠|\(node:\d+\)\s*(?:\[[^\]]+\]\s*)?\w*Warning:)/i;
+// CLI warning markers: npm, Cargo, Prettier, Next.js and Node.js, plus numeric
+// summaries. The shared parser keeps this gate aligned with factory captures and
+// does not treat progress on stderr or a zero-warning summary as a failure.
 const root = fileURLToPath(new URL("../", import.meta.url));
 
 async function runCheck(name) {
@@ -45,11 +44,11 @@ async function runCheck(name) {
       const lines = (pending + chunk).split(/\r?\n|\r/);
       pending = lines.pop();
       for (const line of lines) {
-        if (warning.test(stripVTControlCharacters(line))) warnings += 1;
+        if (isWarningLine(line)) warnings += 1;
       }
     });
     source.on("end", () => {
-      if (warning.test(stripVTControlCharacters(pending))) warnings += 1;
+      if (isWarningLine(pending)) warnings += 1;
     });
   }
 

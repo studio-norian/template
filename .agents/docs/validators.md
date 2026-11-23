@@ -8,11 +8,14 @@ owns commit authorization and zero-warning policy.
 
 `scripts/validation/checks.json` defines the aggregate check order. The shared runner
 executes every selected step, streams diagnostics and returns failure if any step
-fails or emits a recognized warning. Both pre-commit and validation CI use `check:all`.
+fails or emits a recognized warning. `scripts/validation/warnings.mjs` owns the
+warning-line contract shared with factory capture evidence, including nonzero
+numeric summaries such as `3 warnings generated` and `Warnings: 2`. Both pre-commit
+and validation CI use `check:all`.
 
 | Stage | Checks | Reason |
 | --- | --- | --- |
-| Pre-commit / validation CI | Agent resources, reference integrity, commands, i18n, architecture, Tauri configuration, validation policy, tracked files, validator tests, formatting, lint, types and Rust checks. | Local, deterministic checks of the intended source tree; no app builds or network audit. |
+| Pre-commit / validation CI | Agent resources, reference integrity, commands, i18n, architecture, Tauri configuration, validation policy, tracked files, validator/factory regressions, unit/component tests, formatting, lint, types and Rust checks. | Local, deterministic checks of the intended source tree; no app builds or network audit. |
 | Commit-msg | Conventional Commit subject without scope. | The final message exists at this stage. Invalid messages block completion even if pre-commit passed. |
 | Explicit build/E2E tasks | Web export, native packages and platform runtime tests. | Require the appropriate artifacts, SDKs and target runtime. |
 
@@ -60,7 +63,8 @@ boundary. Receipt trust remains the accepted [ADR-0001](../adr/0001-local-valida
   not an arbitrary JavaScript/shell security analyzer. Behavioral fixtures separately
   exercise the actual runner and hooks.
 - **Tracked files:** inspect Git's current index, including staged additions. Prohibit
-  known dependency/cache/export/package/native-generated paths while allowing native
+  known dependency/cache/export/package/native-generated paths and `.factory/` runtime
+  worktrees while allowing native
   project sources, icons and Gradle wrappers. It neither stages nor deletes files.
 - **Commit messages:** accept `feat`, `fix`, `docs`, `style`, `refactor`, `perf`, `test`,
   `build`, `ci`, `chore` and `revert`, optionally followed by `!`. Scopes and default
@@ -95,5 +99,8 @@ cannot redirect fixture operations into the developer's index. No commits are cr
 
 These are tooling regression tests. Application unit/component tests use the separate
 [Vitest suite](unit-testing.md), also in `check:all`; E2E remains deferred.
+The separate `test:factory` suite exercises the [development factory](development-factory.md)
+with isolated Git repositories, synthetic commits/worktrees, stale evidence and lock races.
+It also runs in the complete gate, without touching the project's refs or any remote.
 Add a failure fixture when extending a validator,
 document its scope, register commands and keep the aggregate policy synchronized.

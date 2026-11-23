@@ -1,0 +1,29 @@
+{
+  "runId": "<status.id>",
+  "round": 1,
+  "specHash": "<status.specHash>",
+  "tree": "<candidate.tree>",
+  "head": "<candidate.head>",
+  "role": "security",
+  "model": "<actual model matching spec.models.role>",
+  "builderSessionId": "<candidate.builderSessionId>",
+  "sessionId": "<fresh actual reviewer child-session ID>",
+  "verdict": "blocked",
+  "applicabilityReason": "<why this role applies or why no visual surface is affected>",
+  "positives": [],
+  "findings": [
+    {
+      "id": "SEC-1",
+      "criteria": ["AC-1"],
+      "severity": "blocker",
+      "description": "<actual finding or unavailable required verification>",
+      "path": "<affected path or runtime capability>",
+      "location": "<line/symbol/route>",
+      "reproduction": "<observed steps and result>",
+      "expectedCorrection": "<verifiable correction or missing prerequisite>"
+    }
+  ],
+  "proof": [
+    { "kind": "inspection", "description": "<actual inspected evidence and artifact reference>" }
+  ]
+}
