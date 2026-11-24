@@ -24,7 +24,7 @@ export function EmptyState({
         <ThemeIcon size={52} radius="xl" variant="light">
           {icon}
         </ThemeIcon>
-        <Title order={3} size="h4" ta="center">
+        <Title order={2} size="h4" ta="center">
           {title}
         </Title>
         {description ? (

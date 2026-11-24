@@ -60,6 +60,7 @@ export function SettingsPage() {
           </Stack>
 
           <SegmentedControl
+            aria-label={t("settings.appearance.title")}
             value={colorScheme}
             onChange={(value) => {
               if (value === "auto" || value === "light" || value === "dark") {

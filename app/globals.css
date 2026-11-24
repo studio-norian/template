@@ -10,3 +10,14 @@ body {
 * {
   box-sizing: border-box;
 }
+
+/* Keep secondary text readable on both body and card surfaces (WCAG AA). */
+:root[data-mantine-color-scheme="light"] {
+  --mantine-color-dimmed: var(--mantine-color-gray-7);
+  --mantine-color-placeholder: var(--mantine-color-gray-7);
+}
+
+:root[data-mantine-color-scheme="dark"] {
+  --mantine-color-dimmed: var(--mantine-color-dark-1);
+  --mantine-color-placeholder: var(--mantine-color-dark-1);
+}

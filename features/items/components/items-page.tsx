@@ -164,29 +164,27 @@ export function ItemsPage() {
         </Grid.Col>
       </Grid>
 
-      {deleteOpened ? (
-        <Modal
-          opened
-          onClose={() => setDeleteOpened(false)}
-          title={t("items.delete.title")}
-          centered
-        >
-          <Stack gap="md">
-            <Text>{t("items.delete.description")}</Text>
-            {deleteFailed ? (
-              <Alert color="red">{t("items.storageError")}</Alert>
-            ) : null}
-            <Button
-              color="red"
-              onClick={() => {
-                void handleDelete();
-              }}
-            >
-              {t("items.delete.confirm")}
-            </Button>
-          </Stack>
-        </Modal>
-      ) : null}
+      <Modal
+        opened={deleteOpened}
+        onClose={() => setDeleteOpened(false)}
+        title={t("items.delete.title")}
+        centered
+      >
+        <Stack gap="md">
+          <Text>{t("items.delete.description")}</Text>
+          {deleteFailed ? (
+            <Alert color="red">{t("items.storageError")}</Alert>
+          ) : null}
+          <Button
+            color="red"
+            onClick={() => {
+              void handleDelete();
+            }}
+          >
+            {t("items.delete.confirm")}
+          </Button>
+        </Stack>
+      </Modal>
     </Stack>
   );
 }

@@ -30,3 +30,9 @@ globalThis.ResizeObserver = class {
   disconnect = vi.fn();
 };
 HTMLElement.prototype.scrollIntoView = vi.fn();
+
+// Autosizing textareas subscribe to font loading; jsdom has no FontFaceSet.
+Object.defineProperty(document, "fonts", {
+  configurable: true,
+  value: new EventTarget(),
+});

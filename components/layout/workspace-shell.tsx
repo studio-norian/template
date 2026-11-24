@@ -65,7 +65,11 @@ export function WorkspaceShell({ children }: { children: ReactNode }) {
               hiddenFrom="sm"
               opened={mobileOpened}
               onClick={toggleMobile}
-              aria-label={t("nav.openNavigation")}
+              aria-label={t(
+                mobileOpened ? "nav.closeNavigation" : "nav.openNavigation",
+              )}
+              aria-expanded={mobileOpened}
+              aria-controls="workspace-navigation"
               size="sm"
             />
             <Burger
@@ -73,6 +77,8 @@ export function WorkspaceShell({ children }: { children: ReactNode }) {
               opened={!collapsed}
               onClick={toggleSidebar}
               aria-label={t("nav.toggleNavigation")}
+              aria-expanded={!collapsed}
+              aria-controls="workspace-navigation"
               size="sm"
             />
             <Group gap="xs" wrap="nowrap">
@@ -92,7 +98,11 @@ export function WorkspaceShell({ children }: { children: ReactNode }) {
         </Group>
       </AppShell.Header>
 
-      <AppShell.Navbar p="md">
+      <AppShell.Navbar
+        id="workspace-navigation"
+        p="md"
+        aria-label={t("nav.toggleNavigation")}
+      >
         <AppShell.Section grow>
           <ScrollArea h="100%" type="auto">
             <Stack gap={4}>
@@ -107,6 +117,7 @@ export function WorkspaceShell({ children }: { children: ReactNode }) {
                     label={t(item.labelKey)}
                     leftSection={<Icon size={18} />}
                     active={isActive(item.href)}
+                    aria-current={isActive(item.href) ? "page" : undefined}
                     onClick={closeMobile}
                     variant="light"
                   />
