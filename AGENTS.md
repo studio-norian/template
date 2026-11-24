@@ -85,9 +85,10 @@ Specta guidance does not install or configure that integration.
 | Skill | Path | Load when |
 | --- | --- | --- |
 | `make-skill` | [.agents/skills/make-skill/SKILL.md](.agents/skills/make-skill/SKILL.md) | Authoring, reviewing or troubleshooting skills. |
-| `development-factory` | [.agents/skills/development-factory/SKILL.md](.agents/skills/development-factory/SKILL.md) | Explicit factory runs, repairs/resume, parallel orchestration or workflow maintenance. |
+| `development-factory` | [.agents/skills/development-factory/SKILL.md](.agents/skills/development-factory/SKILL.md) | Factory runs, repairs/resume, parallel orchestration or workflow maintenance; activation is governed by core rules. |
 | `use-quality-tools` | [.agents/skills/use-quality-tools/SKILL.md](.agents/skills/use-quality-tools/SKILL.md) | Lint, formatting, types, native checks or agent validators. |
 | `use-vitest` | [.agents/skills/use-vitest/SKILL.md](.agents/skills/use-vitest/SKILL.md) | Unit/component tests, React hooks/interactions, mocks, timers, isolation, test configuration or diagnostics. |
+| `use-playwright` | [.agents/skills/use-playwright/SKILL.md](.agents/skills/use-playwright/SKILL.md) | Browser E2E/automation, fixtures, locators, authentication, network, accessibility/visual checks, traces, CI or Android WebView tests. |
 | `use-git` | [.agents/skills/use-git/SKILL.md](.agents/skills/use-git/SKILL.md) | Git operations, history or troubleshooting. |
 | `use-nextjs` | [.agents/skills/use-nextjs/SKILL.md](.agents/skills/use-nextjs/SKILL.md) | Next.js routing, rendering, configuration or debugging. |
 | `use-tauri2` | [.agents/skills/use-tauri2/SKILL.md](.agents/skills/use-tauri2/SKILL.md) | Native APIs, IPC, permissions, plugins, mobile or packaging. |

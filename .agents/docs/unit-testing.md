@@ -61,6 +61,9 @@ Sources: installed Next.js guide `node_modules/next/dist/docs/01-app/02-guides/t
 
 ## Browser E2E
 
+For Playwright authoring, configuration, debugging and official reference routing,
+load [use-playwright](../skills/use-playwright/SKILL.md).
+
 Run `npm run test:e2e:install` once, then `npm run test:e2e`. Playwright builds fresh
 static files and owns a localhost preview server on port 4183; it refuses an existing
 server to avoid testing stale output. Firebase is disabled for this local-data suite.

@@ -5,6 +5,9 @@ Always read before acting. Paths in rule files are project-root-relative unless
 explicitly stated otherwise.
 
 ## Rules
+- Use the development factory only when the current user prompt explicitly requests
+  it (including `/factory`). Ordinary development requests do not activate it, and
+  a previous factory run does not authorize starting or resuming one implicitly.
 - Create commits or push changes only when the user explicitly instructs it in
   a prompt. Never commit or push on the agent's own initiative.
 - All commit messages must follow Conventional Commits without a scope:
