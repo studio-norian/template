@@ -9,6 +9,7 @@ import { createQueryClient } from "@/lib/query/client";
 import { usePreferencesStore } from "@/stores/preferences";
 import { theme } from "@/styles/theme";
 import { LanguageSync } from "./language-sync";
+import { FirebaseProvider } from "./firebase-provider";
 
 export function AppProviders({ children }: { children: ReactNode }) {
   const [queryClient] = useState(createQueryClient);
@@ -47,8 +48,10 @@ export function AppProviders({ children }: { children: ReactNode }) {
       {ready ? (
         <I18nextProvider i18n={i18n}>
           <QueryClientProvider client={queryClient}>
-            <LanguageSync />
-            {children}
+            <FirebaseProvider>
+              <LanguageSync />
+              {children}
+            </FirebaseProvider>
           </QueryClientProvider>
         </I18nextProvider>
       ) : (

@@ -90,6 +90,8 @@ remote/native data. For asynchronous repository-backed data:
 
 ## Contract ownership and completion
 
+Firebase is opt-in through public environment configuration; see the implemented
+[Firebase integration](firebase.md) for services, session provider and authorization.
 Firebase Auth owns credentials/session; Firebase data SDKs own configured offline
 synchronization. Query adapters own the application result projection, with explicit
 listener cleanup and identity-scoped keys. Do not mirror Firebase records or tokens

@@ -45,12 +45,11 @@ ownership or provider boundaries. Manifests/lockfiles own versions; consult
 
 ## Current State
 
-- Home, Items, Settings, localization and route fallbacks are implemented.
-- Items and preferences persist through Zustand/localStorage; no active database.
-- Desktop/mobile projects and testing builds are configured; production is out of scope.
-- Local commit checks/receipt-based CI are implemented (ADR-0001); factory profiles and state tooling are configured.
-- Web and macOS ARM64 builds verified; other targets/hosted CI remain unverified.
-  Node-based tooling and Vitest unit/component tests are configured; E2E suites are pending.
+- Home, Items, Settings, localization and route fallbacks are implemented; data remains local.
+- Optional Firebase client/session and private rules are implemented; emulator authorization tests pass. Cloud setup is external.
+- All five Tauri platforms have build targets, native env and signing connections; manual artifact CI is configured.
+- Local validation/receipt-based CI (ADR-0001), factory tooling, unit tests and manual Playwright browser E2E are configured.
+- Web, macOS universal, Android and iOS simulator builds have local evidence; native flow coverage, other hosts, signing and hosted builds remain limited/unverified.
 
 ## Navigation Map
 
@@ -65,6 +64,7 @@ ownership or provider boundaries. Manifests/lockfiles own versions; consult
 | `src-tauri/gen/android/`, `src-tauri/gen/apple/` | Included native project sources; generated outputs are ignored separately. |
 | `scripts/`, `.githooks/` | Project tooling, web preview, local validation and commit receipts. |
 | `testing/`, `vitest.config.mts` | Shared unit/component test setup and rendering helpers; tests live in source-local `testing/` directories. |
+| `testing/e2e/`, `playwright.config.ts` | Browser E2E against a fresh static export; separate from the commit gate. |
 | `.github/workflows/` | Receipt-based validation and manual testing builds. |
 | `.agents/rules/`, `.agents/docs/`, `.agents/adr/` | Scoped rules, technical guides and architectural decisions. |
 | `.agents/skills/` | Reusable skills and selectively loaded references. |
@@ -78,9 +78,9 @@ ownership or provider boundaries. Manifests/lockfiles own versions; consult
 
 ## Skills Index
 
-Load the skill matching the task, then only its relevant references. Availability
-is not installation: Firebase and Specta guidance does not configure those services
-or integrations in this starter.
+Load the skill matching the task, then only its relevant references. Firebase client
+wiring is opt-in; read its project guide before changing services or authorization.
+Specta guidance does not install or configure that integration.
 
 | Skill | Path | Load when |
 | --- | --- | --- |
@@ -110,8 +110,10 @@ or integrations in this starter.
 | [Development factory](.agents/docs/development-factory.md) | Running, resuming or maintaining the configured factory and its state/helper contracts. |
 | [Toolchain notes](.agents/docs/toolchain.md) | Checking dependency versions, setup baselines or upgrade compatibility. |
 | [Stack integration](.agents/docs/stack-integration.md) | A feature crosses library ownership/runtime boundaries. |
+| [Firebase integration](.agents/docs/firebase.md) | Configuring Firebase, consuming client/session APIs, or changing rules/emulators. |
 | [Platform compatibility](.agents/docs/platform-compatibility.md) | Changing dependencies/native features or assessing platform support. |
 | [Testing builds](.agents/docs/build-distribution.md) | Packaging, native scaffolding, workflows, identity or development signing. |
+| [Native setup](.agents/docs/native-setup.md) | Connecting target toolchains, native environment, product identity or release signing. |
 | [Project validators](.agents/docs/validators.md) | Validator contracts, hook placement, coverage limits and isolated tooling tests. |
 | [Unit and component testing](.agents/docs/unit-testing.md) | Vitest commands, test placement, providers, isolation and runtime limits. |
 

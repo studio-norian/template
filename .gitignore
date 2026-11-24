@@ -1,5 +1,8 @@
 node_modules/
+playwright-report/
+test-results/
 .factory/
+.firebase/
 .next/
 out/
 *.tsbuildinfo

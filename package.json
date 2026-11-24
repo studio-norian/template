@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "engines": {
-    "node": "^22.22.2 || ^24.15.0 || >=26.0.0"
+    "node": "^24.15.0 || >=26.0.0"
   },
   "browserslist": [
     "chrome 111",
@@ -31,6 +31,12 @@
     "test:models": "node --test scripts/tests/model-evaluation.test.mjs",
     "test:unit": "vitest run",
     "test:unit:watch": "vitest",
+    "test:e2e": "playwright test",
+    "test:e2e:install": "playwright install chromium firefox webkit",
+    "test:e2e:report": "playwright show-report",
+    "firebase:emulators": "firebase emulators:start --project demo-template --only auth,firestore,storage,database",
+    "test:firebase:rules": "firebase emulators:exec --project demo-template --only auth,firestore,storage,database \"node --test firebase/testing/rules.test.mjs\"",
+    "firebase:deploy:rules": "firebase deploy --only firestore:rules,firestore:indexes,storage,database",
     "dev": "next dev --hostname 127.0.0.1 --port 3000",
     "web:dev": "npm run dev --",
     "web:build": "npm run build --",
@@ -46,24 +52,27 @@
     "format:rust": "cargo fmt --manifest-path src-tauri/Cargo.toml --all",
     "check:quality": "node scripts/check-all.mjs --quality-only",
     "tauri": "tauri",
-    "desktop:dev": "tauri dev",
-    "desktop:build": "tauri build --debug",
+    "native": "node scripts/native.mjs",
+    "native:identity": "node scripts/native-identity.mjs",
+    "test:native": "node --test scripts/tests/native.test.mjs",
+    "desktop:dev": "node scripts/native.mjs dev desktop",
+    "desktop:build": "node scripts/native.mjs build desktop",
     "build:web": "next build",
-    "build:macos": "tauri build --debug --bundles app,dmg",
-    "build:macos:universal": "tauri build --debug --target universal-apple-darwin --bundles app,dmg",
-    "build:windows": "tauri build --debug --no-sign --bundles nsis,msi",
-    "build:linux": "tauri build --debug --no-sign --bundles deb,rpm,appimage",
+    "build:macos": "node scripts/native.mjs build macos",
+    "build:macos:universal": "node scripts/native.mjs build macos:universal",
+    "build:windows": "node scripts/native.mjs build windows",
+    "build:linux": "node scripts/native.mjs build linux",
     "android:init": "tauri android init",
-    "build:android:debug": "tauri android build --debug --apk",
-    "build:android:apk": "tauri android build --debug --apk",
+    "build:android:debug": "node scripts/native.mjs build android",
+    "build:android:apk": "node scripts/native.mjs build android",
     "ios:init": "tauri ios init",
-    "build:ios:simulator": "tauri ios build --debug --target aarch64-sim --no-sign --archive-only",
-    "build:ios:simulator:intel": "tauri ios build --debug --target x86_64 --no-sign --archive-only",
-    "build:ios:device": "tauri ios build --debug --target aarch64 --export-method debugging",
-    "android:dev": "tauri android dev",
-    "android:build": "tauri android build --debug --apk",
-    "ios:dev": "tauri ios dev",
-    "ios:build": "tauri ios build --debug --export-method debugging"
+    "build:ios:simulator": "node scripts/native.mjs build ios:simulator",
+    "build:ios:simulator:intel": "node scripts/native.mjs build ios:simulator:intel",
+    "build:ios:device": "node scripts/native.mjs build ios:device",
+    "android:dev": "node scripts/native.mjs dev android",
+    "android:build": "node scripts/native.mjs build android",
+    "ios:dev": "node scripts/native.mjs dev ios",
+    "ios:build": "node scripts/native.mjs build ios:device"
   },
   "dependencies": {
     "@hookform/resolvers": "7.0.6",
@@ -74,6 +83,7 @@
     "@tauri-apps/plugin-log": "2.10.2",
     "@tauri-apps/plugin-opener": "2.7.3",
     "@tauri-apps/plugin-sql": "2.6.0",
+    "firebase": "13.4.0",
     "i18next": "27.1.1",
     "lucide-react": "1.72.0",
     "motion": "14.14.0",
@@ -85,7 +95,13 @@
     "zod": "4.6.7",
     "zustand": "5.1.0"
   },
+  "overrides": {
+    "@firebase/firestore": {
+      "@grpc/grpc-js": "1.14.7"
+    }
+  },
   "devDependencies": {
+    "@playwright/test": "1.65.1",
     "@tauri-apps/cli": "2.12.4",
     "@testing-library/dom": "10.4.2",
     "@testing-library/jest-dom": "7.0.1",
@@ -99,6 +115,7 @@
     "eslint": "9.39.5",
     "eslint-config-next": "16.4.6",
     "eslint-config-prettier": "10.1.8",
+    "firebase-tools": "15.37.0",
     "jsdom": "31.0.1",
     "prettier": "3.10.1",
     "typescript": "npm:@typescript/typescript6@6.0.2",

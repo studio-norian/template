@@ -134,6 +134,36 @@ function node(root, file, args = [], extraEnv = {}) {
     timeout: 20_000,
   });
 }
+test("agent resources ignore browser artifacts but still validate source links", (t) => {
+  const root = fixture(t);
+  copy(root, ".agents/scripts/check-utils.mjs");
+  copy(root, ".agents/scripts/markdown-anchors.mjs");
+  write(
+    root,
+    "test-results/failure/error-context.md",
+    "[generated](missing.md)",
+  );
+  write(root, "playwright-report/index.html", "generated");
+  write(root, "guide.md", "[broken](missing.md)");
+  write(
+    root,
+    "probe.mjs",
+    `
+    import assert from 'node:assert/strict';
+    import {files, checkLinks, read} from './.agents/scripts/check-utils.mjs';
+    const found = files();
+    assert.ok(found.includes('guide.md'));
+    assert.ok(!found.some(file => file.startsWith('test-results/') || file.startsWith('playwright-report/')));
+    const errors = [];
+    checkLinks('guide.md', read('guide.md'), (...args) => errors.push(args));
+    assert.equal(errors.length, 1);
+    checkLinks('guide.md', '[valid](guide.md)', () => { throw Error('valid link rejected'); });
+  `,
+  );
+  const result = node(root, "probe.mjs");
+  assert.equal(result.status, 0, result.stderr);
+});
+
 function git(root, ...args) {
   return execFileSync("git", args, { cwd: root, env, encoding: "utf8" }).trim();
 }

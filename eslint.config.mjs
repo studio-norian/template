@@ -41,6 +41,8 @@ export default defineConfig([
     ".factory/**",
     ".next/**",
     "out/**",
+    "playwright-report/**",
+    "test-results/**",
     "build/**",
     "next-env.d.ts",
     "src-tauri/target/**",

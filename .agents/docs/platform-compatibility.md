@@ -45,6 +45,9 @@ code. They inherit the baseline above:
 - TanStack Query, Zustand
 - i18next / react-i18next
 - Motion (`motion@14.14.0`)
+- Firebase modular Web SDK (opt-in): Auth, Firestore, Storage, Functions client and
+  optional RTDB. See [Firebase integration](firebase.md) for WebView/Auth limits;
+  unit/emulator tests do not establish native or cloud-provider runtime behavior.
 
 Motion uses modern Web Animations/ScrollTimeline where available and falls back to
 JavaScript. `AnimateView`/native View Transitions have additional WebView support
@@ -53,6 +56,9 @@ WebView but can be unavailable/limited in private or restricted contexts; the pe
 Zustand stores keep a browser-safe adapter and surface write failures to the caller.
 
 ## Build prerequisites by target
+
+Architecture targets, environment loading, identity synchronization and signing
+connections are documented in [native setup](native-setup.md).
 
 - **Windows:** Microsoft C++ Build Tools and Evergreen WebView2. The default
   `webviewInstallMode` downloads the bootstrapper. MSI builds also require the
@@ -109,19 +115,31 @@ Do not add a desktop-only plugin to a shared capability without gating it by
 
 ## Current verification status
 
-Verified on this macOS arm64 host:
+Verified locally on 2026-11-24 (macOS ARM64):
 
 - Next.js static build and TypeScript checks.
-- Desktop Rust compilation and macOS `.app`/`.dmg` release bundling.
-- Browser-level UI checks.
+- Desktop Rust compilation and macOS ARM64/universal `.app`/`.dmg` packaging;
+  universal binary contains arm64 and x86_64 and launches on this host.
+- Android universal debug APK built for all four ABIs; installed/launched on an
+  ARM64 emulator. Home rendering and system-bar insets visually checked; Items
+  create/reload/edit/delete passed against the real Android WebView using Playwright.
+- iOS ARM64 simulator archive built, installed and launched on iPhone 17/iOS 27.0;
+  Home rendering visually checked. Xcode architecture selection matches Rust.
+- 33 browser E2E cases across Chromium, Firefox and WebKit; see
+  [accessibility coverage](unit-testing.md#browser-e2e).
 
 Not verified here:
 
 - Windows runtime/build and WebView2 behavior.
 - Linux runtime/build and WebKitGTK version.
-- Android build/runtime (native project generated; host Rust targets still needed).
-- iOS build/runtime (native project generated; host Rust targets/signing still needed).
+- Intel iOS simulator artifacts, physical mobile devices, complete native CRUD/IPC
+  flows, keyboard/rotation behavior and screen-reader use.
+- macOS interactive automation (host Accessibility permission unavailable).
 - Installed-release launch, signing, notarization, and mobile store distribution.
+- Hosted workflows (local-only validation was selected).
+
+Android packaging succeeds with upstream Tauri/AGP/Kotlin/Java deprecation warnings;
+they are not suppressed. Xcode emits an ambiguous-destination warning during archive.
 
 Platform support in manifests/docs is not proof of runtime behavior. Report the
 actual target tested and the remaining blockers.

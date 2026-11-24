@@ -44,10 +44,29 @@ Native development commands start the frontend automatically. Mobile development
 needs the platform SDKs and Rust targets. Android/iOS project files are already
 included; normal setup does not require running init again.
 
+## Firebase (optional)
+
+Firebase Auth, Firestore, Storage, callable Functions and optional Realtime Database
+clients are wired through `FirebaseProvider`. To activate, copy `.env.example` to
+`.env.local`, fill your Firebase Web app values and set `NEXT_PUBLIC_FIREBASE_ENABLED=true`.
+Use `useFirebase()` for session state and `getFirebaseClient()` for SDK services.
+
+Enable Email/Password Auth and create the desired databases/bucket in Firebase first.
+Public environment variables identify the project; **permissions come from deployed
+Security Rules**, not env flags. The included rules restrict data/files to each user's
+UID namespace. Deploy them explicitly to your project after reviewing existing rules.
+
+See [Firebase setup and usage](.agents/docs/firebase.md) for exact paths, auth helpers,
+deployment, emulator values and Tauri limitations. `npm run firebase:emulators` starts
+local services; `npm run test:firebase:rules` checks real allowed/denied client access
+(Java 21+ required). Items/preferences remain local until a feature adopts Firebase.
+
 ## Testing builds
 
-All native build commands use **debug mode**. These packages are for testing,
-not store publication.
+Native build commands default to **debug mode**. Copy `.env.example` to
+`.env.local` for Firebase, SDK paths and signing inputs. Use `npm run native -- list`
+for all architecture targets and `npm run native -- doctor <target>` to check basic
+prerequisites. Explicit `--release` builds connect your signing credentials.
 
 | Platform                       | Command                             |
 | ------------------------------ | ----------------------------------- |
@@ -67,12 +86,15 @@ development signing setup. Windows/Linux testing packages are unsigned.
 Typical output folders:
 
 - Web: `out/`
-- Desktop: `src-tauri/target/debug/bundle/`
+- Desktop: `src-tauri/target/[target-triple/]debug/bundle/`
 - Android: `src-tauri/gen/android/app/build/outputs/apk/`
 - iOS: `src-tauri/gen/apple/build/`
 
 See the [testing build guide](.agents/docs/build-distribution.md) for SDK versions,
 architecture options, universal macOS output and signing details.
+See [native setup](.agents/docs/native-setup.md) for identity synchronization,
+APK/AAB/App Store export commands, release signing and CI Firebase variables.
+Compilation and runtime on other hosts still require their SDKs and verification.
 
 ## Local commits and continuous integration
 
@@ -168,23 +190,32 @@ use the platform adapters when accessing native features.
 ## Before starting a product
 
 1. Replace the example pages and Items feature with your product features.
-2. Set the app name, identifier and icons; update the included mobile projects too.
-   Follow the [identity guide](.agents/docs/build-distribution.md#identity-and-development-signing).
+2. Synchronize native identity with `npm run native:identity -- --name "My App" --identifier com.company.myapp --write`.
+   Update frontend names and icons; follow [native setup](.agents/docs/native-setup.md).
 3. Add automated tests for your main user flows.
 4. Build, install and test on each target platform.
 
-**Verified locally:** web export, project quality checks and macOS ARM64 debug
-`.app`/`.dmg` packaging. Android/iOS projects are generated, but their builds and
-runtime behavior, Windows/Linux, universal macOS and hosted workflows still need
-verification in their target environments. Node-based tooling tests and Vitest
-unit/component tests are configured; E2E suites are still pending.
+**Verified locally (2026-11-24):** web export, macOS universal packaging/launch,
+Android all-ABI APK and emulator CRUD, iOS ARM64 simulator packaging/launch,
+33 browser E2E cases and Firebase emulator authorization (5 tests).
+**Pending:** Windows/Linux, physical devices, distribution signing and hosted workflows.
+See [verification limits](.agents/docs/platform-compatibility.md#current-verification-status)
+for native coverage and build warnings.
+Firebase cloud resources and deployed rules still need project-specific setup.
 Run `npm run test:unit` once or `npm run test:unit:watch` while developing.
+Tests cover Items CRUD/recovery, preferences, keyboard/form accessibility, platform
+adapter contracts and Firebase. Native bridges are mocked.
+Run `npm run test:e2e:install` once, then `npm run test:e2e` for Playwright browser
+tests against a fresh static export (Chromium, Firefox and WebKit). The manual
+**Browser E2E** workflow runs the same suite; use `npm run test:e2e:report` for results.
 See the [unit testing guide](.agents/docs/unit-testing.md) for test placement and helpers.
 
 ## More detail
 
 - [Platform requirements and compatibility](.agents/docs/platform-compatibility.md)
 - [Build commands and development signing](.agents/docs/build-distribution.md)
+- [Native SDKs, identity and release signing](.agents/docs/native-setup.md)
+- [Firebase setup, APIs and authorization](.agents/docs/firebase.md)
 - [How the libraries fit together](.agents/docs/stack-integration.md)
 - [Agent instructions and skills index](AGENTS.md)
 

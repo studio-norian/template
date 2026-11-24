@@ -16,7 +16,12 @@ a second live dependency table: manifests and lockfiles are the source of truth.
 
 Paths above are project-root-relative. Keep direct dependency pins exact. The
 development baseline is Node.js 24.15+ (24.x). The test toolchain requires the
-Node engine range in `package.json` (including Node 22.22.2+ on the 22.x line).
+Node engine range in `package.json`. Firebase's installed SDK requires Node 24.12+;
+the repository uses Node 24.15+ (24.x) or 26+ and no longer declares Node 22 support.
+
+Firestore's Node transport pins an older `@grpc/grpc-js`; the scoped override in
+`package.json` selects patched 1.14.7 for GHSA-m9gg-hp2v-232j. It affects Node SDK/emulator
+tests, not the browser transport. Recheck this override when upgrading Firebase.
 Rust's declared minimum is 1.90; the verified local/CI baseline is 1.100.0. Native
 SDK and target requirements are in [testing builds](build-distribution.md) and
 [platform compatibility](platform-compatibility.md).
@@ -40,6 +45,12 @@ upstream compatibility before upgrades; these are not permanent version rules.
   SQL support does not mean the Items feature uses a database.
 
 ## Integration status
+
+Firebase Web SDK and Firebase CLI are installed; see [Firebase setup](firebase.md).
+On 2026-11-24, `npm audit --omit=dev` reports zero vulnerabilities after the scoped
+gRPC override. The full install reports 20 moderate development-tool entries; these
+are not a clean full audit. npm blocks unapproved optional install scripts, including
+Firebase utility/protobuf tooling and re2; no blanket script approval was added.
 
 ### Known dependency audit finding
 

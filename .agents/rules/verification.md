@@ -16,7 +16,8 @@ That inventory owns command descriptions; this file owns when checks are require
   commit hooks, `check:all`, or validation CI. Rust checks may write compiler caches.
 - For frontend/tooling changes, run lint and formatting checks; for Rust changes,
   also run rustfmt and Clippy. Run `npm run test:unit` for application logic/component
-  or test-configuration changes. E2E suites are not configured. Report
+   or test-configuration changes. Run `test:e2e` for E2E changes; it explicitly builds
+   the static app and stays outside the commit gate. Report
   blockers and unverified checks explicitly.
 - For validator changes, run `npm run check:agents` and `npm run test:validation`,
   including valid and invalid isolated fixtures for changed contracts. These Node.js

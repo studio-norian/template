@@ -55,6 +55,26 @@ native apps. Fix/format commands below modify source files.
 | `npm run format:rust:check` | Check Rust formatting; requires rustfmt. |
 | `npm run format:rust` | Apply rustfmt; modifies Rust files. |
 
+## Browser E2E
+
+| Command | Purpose / requirements |
+| --- | --- |
+| `npm run test:e2e:install` | Download Playwright Chromium, Firefox and WebKit to the user cache. On Linux append `-- --with-deps` to install OS libraries (requires system permissions). |
+| `npm run test:e2e` | Build a fresh static export with Firebase disabled, serve it on port 4183 and run isolated browser tests. Requires installed browsers and a free port; writes `.next/`, `out/`, `test-results/` and `playwright-report/`. Add `-- --project=chromium` for one browser. Separate from the no-build commit gate. |
+| `npm run test:e2e:report` | Serve the latest local HTML report; requires a previous E2E run and opens a browser. Stop with Ctrl+C. |
+
+## Firebase
+
+See [Firebase integration](firebase.md). Java 21+ is required for database/Storage emulators.
+
+| Command | Purpose / requirements |
+| --- | --- |
+| `npm run firebase:emulators` | Start localhost Auth, Firestore, Storage and RTDB emulators for `demo-template`; downloads binaries on first use and writes ignored logs/cache. Stop with Ctrl+C. |
+| `npm run test:firebase:rules` | Start demo emulators, run `node --test firebase/testing/rules.test.mjs`, then stop them. Requires Java, free ports and initial downloads; real client authorization tests, separate from the offline unit gate. |
+| `npm run firebase:deploy:rules -- --project <project-id>` | Deploy Firestore rules/indexes, Storage and RTDB rules to an explicit cloud project. Requires CLI login, enabled services and permission; replaces remote rules/index configuration, never automatic. |
+| `npx firebase login` | Authenticate the installed CLI using a browser; stores local CLI credentials for cloud operations. |
+| `npx firebase deploy --project <project-id> --only firestore:rules,firestore:indexes,storage` | Deploy only Firestore/Storage config when RTDB is absent; requires authenticated cloud permissions and replaces selected remote configuration. |
+
 ## Development factory
 
 `node scripts/configure-factory-models.mjs --write` applies the per-agent cost tiers
@@ -100,6 +120,17 @@ the skill's [artifact contract](../skills/development-factory/references/artifac
 
 ## Native development and initialization
 
+All runner-based native commands load `.env.local` (process env wins).
+See [native setup](native-setup.md) for signing and host prerequisites.
+
+| Command | Purpose / requirements |
+| --- | --- |
+| `npm run native -- <action> [target] [args]` | `list` lists targets; `doctor <target>` checks basic prerequisites without installation; `build <target> [--release]` packages with target SDKs and writes frontend/native artifacts; `dev <desktop\|android\|ios>` starts development. Release connects host signing env. |
+| `node scripts/native.mjs <action> [target] [args]` | Runner behind `native` and native aliases; same side effects and requirements. |
+| `npm run native:identity -- --name "My App" --identifier com.company.myapp [--write]` | Preview native identity synchronization; `--write` edits Tauri/Android/Apple files and moves MainActivity. No SDK required. |
+| `node scripts/native-identity.mjs --name "My App" --identifier com.company.myapp [--write]` | Direct identity CLI; same effects as the npm command. |
+| `npm run test:native` | Offline Node tests for host/signing/architecture plans and identity synchronization; no native builds. |
+
 Native development starts the frontend automatically. SDKs and Rust targets must
 be installed on the host. Mobile projects are included; init is for deliberate
 regeneration and may rewrite native projects or install host dependencies.
@@ -115,7 +146,8 @@ regeneration and may rewrite native projects or install host dependencies.
 
 ## Native testing builds
 
-All commands below use debug mode and build the static frontend before packaging.
+Commands below default to debug mode; append `-- --release` for release packaging.
+They build the static frontend before packaging.
 They write native build artifacts. Desktop packaging requires the matching OS;
 Android requires its SDK/NDK/Java; iOS requires macOS/Xcode. See the
 [testing build guide](build-distribution.md) for targets and output paths.
@@ -129,7 +161,7 @@ Android requires its SDK/NDK/Java; iOS requires macOS/Xcode. See the
 | `npm run build:linux` | Build unsigned debug DEB, RPM and AppImage packages. |
 | `npm run android:build` | Build development-signed debug APKs. |
 | `npm run build:android:debug` | Equivalent to `android:build`. |
-| `npm run build:android:apk` | Equivalent to `android:build`; produces debug APKs, not release APKs. |
+| `npm run build:android:apk` | Equivalent to `android:build`; debug APKs by default, signed release APKs with `-- --release`. |
 | `npm run ios:build` | Build debug iOS packages with the debugging export method; requires development signing for devices. |
 | `npm run build:ios:simulator` | Build unsigned Apple Silicon simulator archive. |
 | `npm run build:ios:simulator:intel` | Build unsigned Intel simulator archive. |
