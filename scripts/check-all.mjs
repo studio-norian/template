@@ -4,15 +4,24 @@ import { readFileSync } from "node:fs";
 import { isWarningLine } from "./validation/warnings.mjs";
 
 const args = process.argv.slice(2);
-if (args.length > 1 || (args.length === 1 && args[0] !== "--quality-only")) {
-  console.error("Usage: node scripts/check-all.mjs [--quality-only]");
+if (
+  args.length > 1 ||
+  (args.length === 1 && !["--quality-only", "--ci"].includes(args[0]))
+) {
+  console.error("Usage: node scripts/check-all.mjs [--quality-only | --ci]");
   process.exit(1);
 }
 
 const profiles = JSON.parse(
   readFileSync(new URL("./validation/checks.json", import.meta.url), "utf8"),
 );
-const checks = profiles[args.length ? "quality" : "all"];
+// CI's budget-saving exception is explicit; CI=true must never weaken local hooks.
+const checks =
+  args[0] === "--quality-only"
+    ? profiles.quality
+    : profiles.all.filter(
+        (name) => args[0] !== "--ci" || name !== "test:e2e:critical",
+      );
 
 // CLI warning markers: npm, Cargo, Prettier, Next.js and Node.js, plus numeric
 // summaries. The shared parser keeps this gate aligned with factory captures and

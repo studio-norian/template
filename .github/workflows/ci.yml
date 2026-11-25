@@ -58,4 +58,4 @@ jobs:
         if: steps.local.outputs.required == 'true'
       - name: Validate frontend and Rust
         if: steps.local.outputs.required == 'true'
-        run: npm run check:all
+        run: npm run check:ci

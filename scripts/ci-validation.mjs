@@ -24,7 +24,7 @@ const local =
 appendFileSync(process.env.GITHUB_OUTPUT, `required=${!local}\n`);
 const summary = local
   ? `Local validation receipt matches tree ${tree}. Expensive checks skipped.`
-  : "No matching local validation receipt (or manual run). Full checks required.";
+  : "No matching local validation receipt (or manual run). CI checks required; browser E2E remains local/manual.";
 console.log(summary);
 if (process.env.GITHUB_STEP_SUMMARY)
   appendFileSync(process.env.GITHUB_STEP_SUMMARY, `${summary}\n`);

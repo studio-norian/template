@@ -15,7 +15,8 @@
     "lint",
     "typecheck",
     "format:rust:check",
-    "lint:rust"
+    "lint:rust",
+    "test:e2e:critical"
   ],
   "quality": ["lint", "format:check", "format:rust:check", "lint:rust"]
 }

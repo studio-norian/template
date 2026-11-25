@@ -5,7 +5,7 @@ import path from "node:path";
 import { createHash } from "node:crypto";
 import { execFileSync, spawnSync } from "node:child_process";
 import { ESLint } from "eslint";
-import { projectRoot, json } from "../validation/common.mjs";
+import { projectRoot, json, read } from "../validation/common.mjs";
 import { validate as commands } from "../validation/commands.mjs";
 import { validate as i18n } from "../validation/i18n.mjs";
 import { validate as architecture } from "../validation/architecture.mjs";
@@ -368,6 +368,12 @@ test("validation policy rejects omissions, builds through aliases/lifecycle, rel
   const factoryChecks = json(root, "scripts/validation/checks.json");
   const originalChecks = structuredClone(factoryChecks);
   factoryChecks.all = factoryChecks.all.filter(
+    (name) => name !== "test:e2e:critical",
+  );
+  write(root, "scripts/validation/checks.json", factoryChecks);
+  rejects(policy(root), /restore mandatory check test:e2e:critical/);
+  factoryChecks.all = [...originalChecks.all];
+  factoryChecks.all = factoryChecks.all.filter(
     (name) => name !== "test:factory",
   );
   write(root, "scripts/validation/checks.json", factoryChecks);
@@ -383,7 +389,21 @@ test("validation policy rejects omissions, builds through aliases/lifecycle, rel
     /test:factory must execute the factory regression suite/,
   );
   write(root, "package.json", originalPackage);
+  factoryPackage.scripts["test:factory"] =
+    "node --test scripts/tests/factory.test.mjs";
+  write(root, "package.json", factoryPackage);
+  rejects(
+    policy(root),
+    /test:factory must execute the factory regression suite/,
+  );
+  write(root, "package.json", originalPackage);
   const pkg = json(root, "package.json");
+  pkg.scripts["test:e2e:critical"] =
+    "playwright test --project=chromium --workers=1 --pass-with-no-tests";
+  write(root, "package.json", pkg);
+  rejects(policy(root), /test:e2e:critical must execute/);
+  pkg.scripts["test:e2e:critical"] =
+    originalPackage.scripts["test:e2e:critical"];
   pkg.scripts.pretypecheck = "npm run hidden";
   pkg.scripts.hidden = "npm run build";
   pkg.scripts.lint = "eslint . --max-warnings 2";
@@ -402,6 +422,41 @@ test("validation policy rejects omissions, builds through aliases/lifecycle, rel
   rejects(policy(root), /workflow_dispatch-only/);
   write(root, ".githooks/commit-msg", "#!/bin/sh\nexit 0\n");
   rejects(policy(root), /propagate failures/);
+});
+
+test("local aggregate requires E2E even with CI env and only explicit CI profile omits it", (t) => {
+  const root = fixture(t);
+  copy(root, "scripts/check-all.mjs");
+  copy(root, "scripts/validation/warnings.mjs");
+  write(root, "scripts/validation/checks.json", {
+    all: ["fast", "test:e2e:critical"],
+    quality: ["fast"],
+  });
+  write(
+    root,
+    "mock-npm.mjs",
+    `import fs from 'node:fs'; const name = process.argv[3]; fs.appendFileSync('calls', name+'\\n'); if(name === 'test:e2e:critical') { console.error('browser assertion failed'); process.exitCode = 1; }`,
+  );
+  const runEnv = {
+    npm_execpath: path.join(root, "mock-npm.mjs"),
+    CI: "true",
+  };
+  write(root, "calls", "");
+  const local = node(root, "scripts/check-all.mjs", [], runEnv);
+  assert.equal(local.status, 1, local.stdout + local.stderr);
+  assert.equal(read(root, "calls"), "fast\ntest:e2e:critical\n");
+  assert.match(local.stdout, /FAIL: test:e2e:critical/);
+  for (const flag of ["--ci", "--quality-only"]) {
+    write(root, "calls", "");
+    const result = node(root, "scripts/check-all.mjs", [flag], runEnv);
+    assert.equal(result.status, 0, result.stdout + result.stderr);
+    assert.equal(read(root, "calls"), "fast\n");
+  }
+  assert.equal(
+    node(root, "scripts/check-all.mjs", ["--ci", "--quality-only"], runEnv)
+      .status,
+    1,
+  );
 });
 
 test("tracked-file validator allows native source projects and rejects staged generated files", (t) => {

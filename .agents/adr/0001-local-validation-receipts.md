@@ -1,11 +1,11 @@
 # ADR-0001: Local-first validation with tree-bound CI receipts
 
-- Status: accepted
+- Status: superseded
 - Date: 2026-11-13
 - Scope: Commit validation, agent behavior, and GitHub Actions execution policy
 - Authority: The user approved complete local hook validation including Rust, requested a local validation mark to avoid repeating checks on GitHub, and explicitly requested this accepted decision be recorded in an ADR.
 - Supersedes: none
-- Superseded by: none
+- Superseded by: [ADR-0002](0002-critical-e2e-local-gate.md)
 
 ## Decision
 

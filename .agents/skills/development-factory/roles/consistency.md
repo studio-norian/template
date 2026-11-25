@@ -10,6 +10,11 @@ meaningful comments and tests that falsify real requirements. Inspect RED/GREEN 
 Inspect the verifier's captured `npm run check:all` evidence for the exact frozen
 candidate, including exit status, warnings and output. Request missing evidence through
 the coordinator. Do not execute checks, run fixers or change source while reviewing.
+Inspect the newest gate attempt. Trace at least the changed entry points and callers;
+do not equate a green gate with correct requirements. Keep style preferences optional
+unless they violate an explicit project rule or create a concrete maintenance defect.
+Do not invent a changed tree or commit to explain an old result. A newer failed check
+on the very same tree still supersedes an older pass; cite actual capture identities.
 
 Return positives and actionable findings with verification evidence. Any failed check or
 warning blocks passing. Do not confuse unit tests with E2E/platform verification. Never

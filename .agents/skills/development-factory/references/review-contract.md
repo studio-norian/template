@@ -10,6 +10,11 @@ findings with severity/path/location/reproduction/expected correction, applicabi
 reason and verification evidence. All actionable findings block unanimity, including
 low severity. A tool failure is `blocked`, never `pass`. Informational observations
 without a requested correction belong in positives/notes, not concealed findings.
+Only an evidenced violation of the spec, a project rule or concrete correctness,
+security, accessibility or usability behavior is actionable. Personal style choices,
+speculative risks and out-of-scope enhancements are optional notes, not vetoes.
+Return each actionable finding with a stable ID, criterion IDs where applicable,
+actual impact and a minimal verifiable correction. Do not demand abstractions by default.
 
 ## Role boundaries
 
@@ -29,6 +34,8 @@ inspect any indirect UI consequences; they may pass with explicit evidence that 
 visual surface is unaffected. For UI-relevant work, source inspection alone cannot
 replace computer use. Use the browser skill before browser calls. Do not use application
 actions against external/live accounts when isolated fixtures are sufficient.
+Use [browser transport](browser-review.md) for direct use or reviewer-directed
+coordinator relay. Relay preserves independent assessment; record who executed actions.
 
 ## Approver
 
@@ -43,3 +50,13 @@ Approval applies only to the reviewed content. Hooks, formatters, conflict resol
 spec updates or any later source changes invalidate it. Review again before publishing
 the new tree. The CLI verifies supplied metadata; compare it with real harness/tool
 results because model identity and screenshot authenticity are not cryptographically proven.
+
+## Final report serialization
+
+Return only the JSON object matching [the review template](../templates/review.json),
+without prose, Markdown fences or extra metadata fields. Use the exact
+[computer-use proof shape](artifacts.md) for browser evidence: `kind: "computer-use"`,
+a string `viewport`, and singular `screenshot`/`screenshotSha256` per entry. Put
+additional measured observations and raw-artifact paths in `description`; do not invent
+alternate `browser`, `observed` or `screenshots` schemas. The coordinator binds actual
+session metadata when it is unavailable to the child, without changing the verdict.

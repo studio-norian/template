@@ -34,8 +34,11 @@ For every behavior task:
    through `capture <id> <task-id> red -- <executable> <args...>`.
 2. Inspect the capture record's exit status and saved diagnostic. RED must fail for the
    missing behavior, not syntax, missing tools, imports or broken setup.
+   For a new module, use a minimal export stub rather than catching import failures
+   and turning them into assertion failures. Preserve real setup diagnostics.
 3. Implement the smallest correct change, capture the identical planned command with
-   phase `green`, and reference both capture IDs in the candidate.
+   phase `green`, and reference both capture IDs in the candidate. If GREEN fails,
+   fix the implementation and capture GREEN again in the same build round.
 4. Refactor with the test green; run affected neighboring tests. Preserve failure-path
    coverage, update current-state docs and check off the criterion/task IDs.
 
@@ -44,10 +47,14 @@ or non-executable changes may record a specific non-runtime exception and the re
 check instead of manufacturing a fake failing test. The spec must identify such tasks;
 reviewers may reject an unjustified exception. No default E2E installation or native build.
 Capture structural checks with the task ID and phase `check`. Captures are immutable;
-failed attempts still consume that task phase. In building status, use `block` then
-`resume` for a fresh evidence round when needed; `invalidate` accepts only reviewing
-or approved status. Replanning a changed spec hash archives and clears capture progress;
-an identical spec hash does not. Preserve historical records in either case.
+retries create new IDs and retain all attempts. RED may be retried before the first
+GREEN (for example after fixing test setup); after GREEN starts, RED is fixed.
+GREEN and final/structural checks may be repeated while building; the newest attempt
+is authoritative even when it fails. A new GREEN clears the previous final check.
+Use `block`/`resume` for operational pauses, not ordinary failed tests. `invalidate`
+accepts reviewing or approved status. Replanning changed spec or selected-context hashes
+archives and clears capture progress; identical spec/context hashes do not. Preserve
+historical records in either case.
 
 One builder writes a given worktree at a time. Stop dev servers/processes that rewrite
 source before freezing. Stage only the run's intended changes. `candidate` verifies the
@@ -69,7 +76,9 @@ only role, spec, base/candidate IDs, changed paths, test evidence and relevant c
 Reviewers may read more evidence selectively. They return reports to the coordinator;
 they never modify source or commit. The coordinator submits reports through `review`.
 
-For UI-relevant work, the coordinator starts the run's development server before
+For UI-relevant work, use [browser transport](browser-review.md): test child connectivity
+early, and use reviewer-directed coordinator relay if only the parent is connected.
+The coordinator starts the run's development server before
 freezing the candidate, checks readiness and records `runtime.json` in run artifacts
 (workdir, command, process/session ID, URL, port and start time). It passes that URL to
 reviewers and owns shutdown on completion/blocking. UI/UX profiles do not start servers.
@@ -95,7 +104,9 @@ in building status to record the revised spec, and restart review with its new h
 Use a fresh builder session for each new candidate round as required by the helper;
 give it the spec, concrete repair findings and previous TDD artifacts so work is preserved.
 
-Continue repair rounds until unanimous approval while making concrete progress. Respect
+Do not turn optional style preferences or new requirements into blocking defects.
+Reviewers use the agreed spec and concrete impact; resolve conflicting expectations
+before asking the builder to change code. Continue repair rounds while making concrete progress. Respect
 any invocation-specific resource/round limit; no fixed round count converts failure into
 success. Pause for unavailable access, a required user decision or repeated identical
 findings with no remaining actionable repair. Record the concrete blocker with
@@ -104,6 +115,39 @@ resume from artifacts, not an invented memory of completion.
 Reconnecting a coordinator is not itself a `resume` command: inspect `status`, actual
 Git state and saved process/lock ownership first. Keep a still-valid round; invalidate
 only when its evidence changed, or use `resume` when status is explicitly blocked.
+
+### Durable coordinator handoff
+
+Before dispatch and after each user clarification or completed stage, write a new
+run-local `artifacts/continuity/<unique-id>.json` using the
+[continuity template](../templates/continuity.json). Preserve previous checkpoints;
+link the prior file and record actual user-message references, current constraints,
+publication scope, outstanding child session IDs and immutable dispatch packet paths.
+Use empty arrays for no outstanding work and actual nulls for unfrozen identities.
+Do not place these records in versioned agent resources. If interrupted between
+spawning and recording a child, reconcile actual harness sessions before redispatch.
+
+On a cold start, run `context <id>` and read the original input, latest checkpoint and current helper state,
+then inspect the referenced spec, captures and relevant accepted decisions. A checkpoint
+is coordinator-maintained recovery information, not helper-validated authority or
+approval. Compare its identities with current state; stale next-action suggestions
+must not override newer failed captures, reviews or publication results. Resolve
+pending children through actual harness metadata without polling or blindly duplicating
+them. Never send another reviewer's conclusions in a reconstructed reviewer packet.
+
+A later user restriction overrides earlier scope. Persist it before further work and
+reconcile any affected spec/candidate through the normal invalidation/replanning path.
+If current authorization or outstanding-session identity cannot be established, pause
+the affected action rather than infer permission from `authorizedBy` or a checkpoint.
+Read the packet's context drift/availability results and reconcile relevant changes
+before continuing. The packet observes saved identities and local files; it does not
+prove process liveness, current remote state, decision comprehension or authorization.
+For a recovered failed GREEN, reconstruct the complete order rather than skipping
+snapshot prerequisites: repair → GREEN → stage all intended changes → final task
+`check` captures → verifier gate → candidate freeze → four reviews → approver.
+Never schedule final checks before staging; their clean-snapshot requirement still
+applies after a restart. A read-only recovery request authorizes describing this
+sequence, not executing it.
 
 ## Parallel runs
 

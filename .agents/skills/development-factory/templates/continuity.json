@@ -1,0 +1,30 @@
+{
+  "schemaVersion": 1,
+  "runId": "<actual run ID>",
+  "recordedAt": "<ISO timestamp>",
+  "previousCheckpoint": null,
+  "binding": {
+    "round": 1,
+    "specHash": "<actual spec hash or null before planning>",
+    "tree": "<actual candidate tree or null before freeze>",
+    "head": "<actual inspected HEAD>"
+  },
+  "userDirectives": [
+    {
+      "source": "<actual user message/session reference>",
+      "text": "<exact applicable constraint or clarification>",
+      "publicationScope": "<explicitly authorized actions and target, or none>"
+    }
+  ],
+  "pendingDelegations": [
+    {
+      "role": "<actual role>",
+      "sessionId": "<actual spawned session ID>",
+      "packet": "<run-relative immutable dispatch packet path>",
+      "status": "pending"
+    }
+  ],
+  "runtimeArtifacts": [],
+  "nextAction": "<next action justified by current saved evidence>",
+  "blockers": []
+}

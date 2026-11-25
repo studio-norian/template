@@ -64,20 +64,36 @@ Sources: installed Next.js guide `node_modules/next/dist/docs/01-app/02-guides/t
 For Playwright authoring, configuration, debugging and official reference routing,
 load [use-playwright](../skills/use-playwright/SKILL.md).
 
-Run `npm run test:e2e:install` once, then `npm run test:e2e`. Playwright builds fresh
+For the local gate install Chromium once with `npx playwright install chromium`,
+then run `npm run test:e2e:critical` (also included in `npm run check:all`). For an
+explicit cross-browser run, install all engines with `npm run test:e2e:install`
+and run `npm run test:e2e`. Playwright builds fresh
 static files and owns a localhost preview server on port 4183; it refuses an existing
 server to avoid testing stale output. Firebase is disabled for this local-data suite.
 
-`testing/e2e/app.spec.ts` covers route navigation/404 recovery, Items CRUD and reload,
-keyboard validation/modal focus, persisted preferences, corrupt storage and mobile
-navigation. Each case has a fresh browser context; no retries hide failures.
+Follow the [critical E2E budget](../rules/verification.md#critical-e2e-budget): one
+essential journey per view, not a case per control, cosmetic change or input variant.
+`testing/e2e/app.spec.ts` owns four journeys:
+
+| View | Critical regression detected |
+| --- | --- |
+| Home | App boot or mobile navigation prevents reaching essential routes. |
+| Items | Corrupt storage blocks CRUD, edits disappear, or cancel/delete loses data; create/edit/delete must persist across reload. |
+| Settings | Preferences cannot recover, persist or reset, leaving the app in an unusable configuration. |
+| Not found | An invalid route traps the user instead of returning to a usable Home. |
+
+Dialogs/recovery states are steps in their owning view's journey. The suite no longer
+contains separate contrast/reflow scenarios; use targeted accessibility/UI inspection
+for those concerns, reserving E2E for accessibility failures that block a critical flow.
+Each case has a fresh browser context; `.only` is forbidden and no retries hide failures.
 Failures retain a trace and screenshot; use `npm run test:e2e:report` to inspect them.
 
 The manual **Browser E2E** workflow runs all three engines and uploads reports for
-seven days. It stays outside commit/receipt CI because it builds the app. Browser
+seven days. Automatic receipt-aware CI uses `check:ci` without E2E/export to conserve
+hosted compute; the local hook includes the four Chromium journeys. Browser
 engines and a small viewport do not verify Tauri IPC or physical mobile devices.
 
-Local verification (2026-11-24, macOS ARM64): all 33 Chromium/Firefox/WebKit cases
+Historical verification (2026-11-24, macOS ARM64, before suite consolidation): all 33 Chromium/Firefox/WebKit cases
 passed, including secondary-text contrast in both themes and reflow at 320px/200%
 text. Lighthouse reached 100 accessibility/best-practices/SEO on all three routes
 in both themes, including the active Items form. This is not a full WCAG or screen-reader audit.

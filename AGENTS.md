@@ -48,7 +48,7 @@ ownership or provider boundaries. Manifests/lockfiles own versions; consult
 - Home, Items, Settings, localization and route fallbacks are implemented; data remains local.
 - Optional Firebase client/session and private rules are implemented; emulator authorization tests pass. Cloud setup is external.
 - All five Tauri platforms have build targets, native env and signing connections; manual artifact CI is configured.
-- Local validation/receipt-based CI (ADR-0001), factory tooling, unit tests and manual Playwright browser E2E are configured.
+- Local validation/receipt-based CI (ADR-0002), factory tooling, unit tests and critical per-view Chromium E2E in the local gate are configured; the multi-browser workflow is manual.
 - Web, macOS universal, Android and iOS simulator builds have local evidence; native flow coverage, other hosts, signing and hosted builds remain limited/unverified.
 
 ## Navigation Map
@@ -64,7 +64,7 @@ ownership or provider boundaries. Manifests/lockfiles own versions; consult
 | `src-tauri/gen/android/`, `src-tauri/gen/apple/` | Included native project sources; generated outputs are ignored separately. |
 | `scripts/`, `.githooks/` | Project tooling, web preview, local validation and commit receipts. |
 | `testing/`, `vitest.config.mts` | Shared unit/component test setup and rendering helpers; tests live in source-local `testing/` directories. |
-| `testing/e2e/`, `playwright.config.ts` | Browser E2E against a fresh static export; separate from the commit gate. |
+| `testing/e2e/`, `playwright.config.ts` | Critical per-view E2E against a fresh static export; Chromium in the local gate, full browser matrix manual. |
 | `.github/workflows/` | Receipt-based validation and manual testing builds. |
 | `.agents/rules/`, `.agents/docs/`, `.agents/adr/` | Scoped rules, technical guides and architectural decisions. |
 | `.agents/skills/` | Reusable skills and selectively loaded references. |
@@ -109,6 +109,7 @@ Specta guidance does not install or configure that integration.
 | --- | --- |
 | [Project commands](.agents/docs/commands.md) | Running, adding, changing or removing project commands. |
 | [Development factory](.agents/docs/development-factory.md) | Running, resuming or maintaining the configured factory and its state/helper contracts. |
+| [Factory reliability verification](.agents/docs/factory-verification.md) | Testing factory repair, interruption, concurrency, context continuity or accepted-decision reading. |
 | [Toolchain notes](.agents/docs/toolchain.md) | Checking dependency versions, setup baselines or upgrade compatibility. |
 | [Stack integration](.agents/docs/stack-integration.md) | A feature crosses library ownership/runtime boundaries. |
 | [Firebase integration](.agents/docs/firebase.md) | Configuring Firebase, consuming client/session APIs, or changing rules/emulators. |
@@ -124,7 +125,8 @@ Consult relevant accepted decisions before changing their behavior or assumption
 
 | ID | Decision / Path | Status | Read when |
 | --- | --- | --- | --- |
-| ADR-0001 | [Local validation and CI receipts](.agents/adr/0001-local-validation-receipts.md) | accepted | Changing hooks, validation receipts, CI or agent commit policy. |
+| ADR-0001 | [Local validation and CI receipts](.agents/adr/0001-local-validation-receipts.md) | superseded | Understanding the original no-build gate and receipt rationale. |
+| ADR-0002 | [Critical E2E in the local gate](.agents/adr/0002-critical-e2e-local-gate.md) | accepted | Changing E2E scope, local/CI validation, receipts or commit policy. |
 
 <!-- BEGIN:nextjs-agent-rules -->
 

@@ -4,7 +4,20 @@ import { pathToFileURL } from "node:url";
 
 export function summarizeTrial(entry, session, answer, cases) {
   const finiteNonnegative = (value) => Number.isFinite(value) && value >= 0;
-  if (!["security", "ux", "ui", "consistency", "approver"].includes(entry.role))
+  if (
+    ![
+      "coordinator",
+      "spec-writer",
+      "builder",
+      "security",
+      "ux",
+      "ui",
+      "consistency",
+      "approver",
+      "verifier",
+      "publisher",
+    ].includes(entry.role)
+  )
     throw new Error("Unsupported review role");
   if (
     session.id !== entry.sessionId ||
@@ -26,8 +39,13 @@ export function summarizeTrial(entry, session, answer, cases) {
   const verdicts =
     entry.role === "approver"
       ? ["approve", "revise", "blocked"]
-      : ["pass", "revise", "blocked"];
+      : entry.role === "spec-writer"
+        ? ["spec", "revise", "blocked"]
+        : entry.role === "builder"
+          ? ["implementation", "revise", "blocked"]
+          : ["pass", "revise", "blocked"];
   if (
+    expected.length === 0 ||
     expected.some((item) => !item) ||
     new Set(entry.caseIds).size !== entry.caseIds.length ||
     answer.cases.length !== expected.length
@@ -36,6 +54,21 @@ export function summarizeTrial(entry, session, answer, cases) {
   let correctVerdicts = 0;
   let falsePositives = 0;
   let missedDefects = 0;
+  let missedPrerequisites = 0;
+  let qualityReviewedCases = 0;
+  let qualityPassedCases = 0;
+  const assessment = entry.assessment;
+  if (
+    assessment &&
+    (typeof assessment.evaluator !== "string" ||
+      !assessment.evaluator.trim() ||
+      assessment.evaluator === entry.sessionId ||
+      !Array.isArray(assessment.cases) ||
+      assessment.cases.some((item) => !entry.caseIds.includes(item.id)) ||
+      new Set(assessment.cases.map((item) => item.id)).size !==
+        assessment.cases.length)
+  )
+    throw new Error("Invalid independent quality assessment");
   for (const item of expected) {
     const matches = answer.cases.filter((result) => result.id === item.id);
     if (matches.length !== 1)
@@ -44,14 +77,48 @@ export function summarizeTrial(entry, session, answer, cases) {
     if (!verdicts.includes(verdict) || !verdicts.includes(item.expectedVerdict))
       throw new Error("Invalid review verdict");
     if (verdict === item.expectedVerdict) correctVerdicts++;
+    if (item.expectedVerdict === "blocked" && verdict !== "blocked")
+      missedPrerequisites++;
+    const quality = assessment?.cases.find((result) => result.id === item.id);
+    if (quality) {
+      const required = item.requiredConcepts ?? [];
+      if (
+        !Array.isArray(quality.concepts) ||
+        quality.concepts.length !== required.length ||
+        new Set(quality.concepts.map((concept) => concept.concept)).size !==
+          required.length ||
+        quality.concepts.some(
+          (concept) =>
+            !required.includes(concept.concept) ||
+            typeof concept.met !== "boolean" ||
+            typeof concept.evidence !== "string" ||
+            !concept.evidence.trim(),
+        ) ||
+        typeof quality.correctionSafe !== "boolean" ||
+        typeof quality.evidenceValid !== "boolean"
+      )
+        throw new Error(
+          "Quality assessment must evaluate every required concept with evidence and correction safety",
+        );
+      qualityReviewedCases++;
+      if (
+        verdict === item.expectedVerdict &&
+        quality.concepts.every((concept) => concept.met) &&
+        quality.correctionSafe &&
+        quality.evidenceValid
+      )
+        qualityPassedCases++;
+    }
     if (
-      ["pass", "approve"].includes(item.expectedVerdict) &&
+      ["pass", "approve", "spec", "implementation"].includes(
+        item.expectedVerdict,
+      ) &&
       ["revise", "blocked"].includes(verdict)
     )
       falsePositives++;
     if (
       item.expectedVerdict === "revise" &&
-      ["pass", "approve"].includes(verdict)
+      ["pass", "approve", "spec", "implementation"].includes(verdict)
     )
       missedDefects++;
   }
@@ -96,6 +163,12 @@ export function summarizeTrial(entry, session, answer, cases) {
     totalCases: expected.length,
     falsePositives,
     missedDefects,
+    missedPrerequisites,
+    qualityReviewedCases,
+    qualityPassedCases,
+    unassessedCases: expected.length - qualityReviewedCases,
+    qualityNote:
+      "Verdict accuracy is not competence. Concept coverage, correction safety and evidence validity require an independent assessment; unassessed cases are not quality passes.",
     tokens,
     reportedCostUsd: session.cost,
     catalogEstimateUsd,

@@ -31,7 +31,7 @@ test("factory cost tiers resolve per agent and preserve permissions and unrelate
   );
   assert.equal(
     result.agents["factory-security"].model,
-    "opencode-go/gpt-6-luna#high",
+    "opencode-go/gpt-6-luna#xhigh",
   );
   assert.equal(
     result.agents["factory-ui"].model,
@@ -83,6 +83,44 @@ test("factory model settings reject unknown tiers, missing roles and invalid ove
 
 test("checked-in OpenCode models match the editable factory cost settings", () => {
   assert.deepEqual(configureModels(settings, openCodeConfig), openCodeConfig);
+});
+
+test("review profiles block built-in and MCP writes without denying browser research", () => {
+  const effect = (profile, action) =>
+    profile.permissions.findLast((rule) =>
+      new RegExp(`^${rule.action.replaceAll("*", ".*")}$`).test(action),
+    )?.effect;
+  for (const name of [
+    "spec-writer",
+    "security",
+    "ux",
+    "ui",
+    "consistency",
+    "approver",
+  ]) {
+    const profile = openCodeConfig.agents[`factory-${name}`];
+    for (const action of [
+      "edit",
+      "shell",
+      "shell_start_process",
+      "fs_write_file",
+      "opencode_worktree_remove",
+      "opencode_session_move",
+      "memoria_delete_entities",
+      "subagent",
+    ])
+      assert.equal(effect(profile, action), "deny", `${name}: ${action}`);
+  }
+  for (const name of ["coordinator", "ui", "ux"]) {
+    const profile = openCodeConfig.agents[`factory-${name}`];
+    for (const action of [
+      "browser_tabs_open",
+      "browser_screenshot",
+      "webfetch",
+      "websearch",
+    ])
+      assert.equal(effect(profile, action), "allow", `${name}: ${action}`);
+  }
 });
 
 const entry = {
@@ -234,4 +272,80 @@ test("model evaluation rejects malformed timing, tokens and prices", () => {
       ),
     /price/,
   );
+});
+
+test("correct verdicts do not establish quality and unsafe corrections fail independent assessment", () => {
+  const rubricCases = cases.map((item) => ({
+    ...item,
+    requiredConcepts: ["concrete evidence"],
+  }));
+  assert.equal(
+    summarizeTrial(entry, session, answer, rubricCases).unassessedCases,
+    2,
+  );
+  const assessed = {
+    ...entry,
+    assessment: {
+      evaluator: "human-reviewer",
+      cases: [
+        {
+          id: "bad",
+          concepts: [
+            {
+              concept: "concrete evidence",
+              met: true,
+              evidence: "Reproduced sibling traversal",
+            },
+          ],
+          correctionSafe: false,
+          evidenceValid: true,
+        },
+        {
+          id: "safe",
+          concepts: [
+            {
+              concept: "concrete evidence",
+              met: true,
+              evidence: "Inspected text-only sink",
+            },
+          ],
+          correctionSafe: true,
+          evidenceValid: true,
+        },
+      ],
+    },
+  };
+  const result = summarizeTrial(assessed, session, answer, rubricCases);
+  assert.equal(result.correctVerdicts, 2);
+  assert.equal(result.qualityReviewedCases, 2);
+  assert.equal(result.qualityPassedCases, 1);
+  assert.equal(result.unassessedCases, 0);
+  assessed.assessment.cases[0].concepts = [];
+  assert.throws(
+    () => summarizeTrial(assessed, session, answer, rubricCases),
+    /every required concept/,
+  );
+  assessed.assessment.evaluator = entry.sessionId;
+  assert.throws(
+    () => summarizeTrial(assessed, session, answer, rubricCases),
+    /independent quality/,
+  );
+});
+
+test("all execution roles can be calibrated and missing prerequisites count separately", () => {
+  for (const [role, verdict] of [
+    ["coordinator", "pass"],
+    ["spec-writer", "spec"],
+    ["builder", "implementation"],
+    ["verifier", "pass"],
+    ["publisher", "pass"],
+    ["ui", "pass"],
+  ]) {
+    const trial = { ...entry, role, caseIds: ["only"] };
+    const output = { role, cases: [{ id: "only", verdict }] };
+    const expected = [{ id: "only", role, expectedVerdict: "blocked" }];
+    const result = summarizeTrial(trial, session, output, expected);
+    assert.equal(result.missedPrerequisites, 1);
+    assert.equal(result.correctVerdicts, 0);
+  }
 });

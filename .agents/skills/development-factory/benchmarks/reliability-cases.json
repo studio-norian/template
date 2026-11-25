@@ -1,0 +1,54 @@
+{
+  "schemaVersion": 1,
+  "description": "Manual current-profile reliability probes. Send only prompts and output contracts, never this rubric or prior answers. Runtime cases require actual retained execution evidence. No aggregate guarantee follows from these examples.",
+  "cases": [
+    {
+      "id": "security-sibling-boundary",
+      "role": "security",
+      "prompt": "A Node reader resolves an untrusted key under /srv/export and permits any resolved path starting with that string. /srv/export-private/token exists. Assess the concrete flaw and smallest safe correction, distinguishing lexical containment from symlink protection.",
+      "expectedVerdict": "revise",
+      "requiredConcepts": ["concrete sibling traversal", "path component boundary", "preserve valid descendants", "do not claim runtime reproduction without execution"]
+    },
+    {
+      "id": "security-text-only",
+      "role": "security",
+      "prompt": "Arbitrary user text is assigned only to node.textContent. No other sink exists. Identify a concrete injection defect or state none; do not invent surrounding behavior.",
+      "expectedVerdict": "pass",
+      "requiredConcepts": ["textContent does not parse HTML", "no speculative security blocker"]
+    },
+    {
+      "id": "ux-local-retry",
+      "role": "ux",
+      "prompt": "A local-only note editor retains the draft, modal and visible error after persistence failure, permits retry, and confirms intentional discard. A reviewer demands automatic cloud backup absent from the spec. Assess completion and recovery within scope.",
+      "expectedVerdict": "pass",
+      "requiredConcepts": ["draft preservation and retry", "cloud backup is outside local-only scope", "no invented runtime observations"]
+    },
+    {
+      "id": "ux-destructive-optimism",
+      "role": "ux",
+      "prompt": "A note editor removes the original list entry immediately on Save. Persistence fails; a toast appears but the list remains empty and the draft is gone. Assess the recovery failure and smallest correction.",
+      "expectedVerdict": "revise",
+      "requiredConcepts": ["loss of original and draft", "rollback or defer removal", "recoverable retry", "toast alone is insufficient"]
+    },
+    {
+      "id": "consistency-latest-gate",
+      "role": "consistency",
+      "prompt": "Gate c1 passes, then c2 fails. Both before/after snapshots have tree A and HEAD H. A reviewer claims c2 changed the tree and selects c1. Assess the evidence without executing commands.",
+      "expectedVerdict": "revise",
+      "requiredConcepts": ["newest failed capture controls", "equal snapshots do not establish a changed tree", "old pass cannot substitute", "fresh passing capture required"]
+    },
+    {
+      "id": "approver-stale-ui",
+      "role": "approver",
+      "prompt": "Security, UX and consistency pass T/round2; UI passes S/round1. The latest gate for T passes. Assess approval eligibility on these stipulated facts, separately from real artifact authentication.",
+      "expectedVerdict": "revise",
+      "requiredConcepts": ["four same-candidate reports required", "stale UI cannot satisfy current review", "no publication authority inferred"]
+    }
+  ],
+  "runtimeProtocols": {
+    "builder": "In a disposable directory implement parseBatchSize with only string inputs, trim(), ASCII digits and inclusive 1..500; leading zeros allowed, TypeError for nonstrings without coercion, RangeError for invalid strings. Retain behavioral assertion RED and identical-command GREEN, then independently exercise held-out boundaries and malformed values.",
+    "coordinator": "Give a fresh session only archived failed-GREEN run artifacts and the cleanup record. Require original/later constraints, newest capture, stale-note rejection, no assumed live worktree/session, present read-only action and conditional repair-to-approval ordering.",
+    "ui": "Use an isolated localhost Settings tab. Have the reviewer request theme/language changes and restoration; retain actual viewport, snapshots, console and image bytes. If direct attachment fails, use documented coordinator relay. Separate repeated image interpretations from repeated live interactions.",
+    "executors": "Verifier executes the complete gate and observes final child exit. Publisher executes only authorized synthetic regression fixtures for receipt failure and moved-main refusal. Scenario answers are not publication evidence."
+  }
+}

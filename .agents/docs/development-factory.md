@@ -16,27 +16,36 @@ The coordinator dispatches these configured subagents:
 
 | Profile | Default Go model | Responsibility |
 | --- | --- | --- |
-| `factory-spec-writer` | DeepSeek V4.1 Flash | Evidence-based spec from current docs/source, skills and ADRs. |
+| `factory-spec-writer` | GPT-6 Luna | Evidence-based spec from current docs/source, skills and ADRs. |
 | `factory-builder` | DeepSeek V4.1 Flash | Isolated worktree/branch, per-task RED/GREEN and repairs. |
-| `factory-security` | DeepSeek V4.1 Flash | Independent security review in a fresh session; a different model is optional. |
+| `factory-security` | GPT-6 Luna | Independent security review in a fresh session, using a different model from the builder. |
 | `factory-ux` | DeepSeek V4.1 Flash | Actor flow, clarity, friction and recovery. |
-| `factory-ui` | DeepSeek V4.1 Flash | Browser/computer interaction and screenshots; capabilities require verification. |
+| `factory-ui` | GPT-6 Luna | Browser/computer interaction and screenshots; capabilities require verification. |
 | `factory-consistency` | DeepSeek V4.1 Flash | Architecture/readability/TDD and captured gate evidence review. |
 | `factory-approver` | DeepSeek V4.1 Flash | All four reports; unanimous current approval or repairs. |
 | `factory-verifier` | DeepSeek V4.1 Flash | Execute checks and capture exact-candidate evidence. |
 | `factory-publisher` | DeepSeek V4.1 Flash | Authorized, validated Git publication transitions. |
 
 The coordinator also defaults to DeepSeek V4.1 Flash. All agents use the `low` cost
-tier and `#high` reasoning variant. Edit `.opencode/factory-models.json` to select each
+tier. Coordinator, consistency and approver use Flash `#max`; builder, UX, verifier
+and publisher use Flash `#high`. Specification and security use Luna `#xhigh`;
+UI uses Luna `#high`. This user-selected balance is not a measured optimum.
+Edit `.opencode/factory-models.json` to select each
 agent's cost tier, catalog choices or explicit model override, then run
 `node scripts/configure-factory-models.mjs --write`. See
 [editable cost profiles](../skills/development-factory/references/models.md#editable-cost-profiles).
-The uniform defaults are user-selected, not benchmark winners. Builder/security model
+The low-cost defaults are not universal benchmark winners. Spec writer uses Luna
+after DeepSeek repeated unsupported package-manager commands in planning calibration;
+security and UI use Luna by user selection; other roles retain DeepSeek Flash. Luna's
+UI image/interaction capability still requires per-run verification. Builder/security model
 diversity is recommended, not required; shared-model planning is supported.
 The coordinator checks model access and real tool availability per run.
 Spec/review/approval profiles deny built-in edits and shell execution. Verification and
 publication are separate executors with shell access and no direct edit permission. External MCP
-tools have separate permission actions. Role instructions also prohibit mutations; these
+shell/filesystem tools are explicitly denied for read-only roles and the executors;
+executors use the built-in shell. Web fetch/search are allowed for research, and browser
+tools are explicitly allowed for coordinator/UI/UX. Subagent nesting is denied for these
+roles. Role instructions also prohibit source mutations; these
 controls are not an OS sandbox and evidence still needs inspection. Role prompts load individually.
 
 ## State and isolation
@@ -99,12 +108,25 @@ the capture CLI's success alone does not mean its child check passed. Four fresh
 inspect the same frozen candidate; all actionable findings prevent approval. UI-relevant
 passing reviews require computer-use evidence; consistency reads the verifier's exact
 tree/HEAD `gate check` capture and requires a successful zero-warning complete gate.
-A blocked or failed review is retained as negative evidence.
+A blocked or failed review is retained as negative evidence. Task captures can retry
+within the build round: RED until GREEN starts, then GREEN/final checks; all attempts
+remain immutable and the newest attempt is authoritative. Frozen task captures require
+invalidation before repairs. Consistency cannot reuse an old passing gate after a later failure.
+UI passes require retained PNG/JPEG bytes inside run artifacts and a matching SHA-256,
+with direct/relay transport and browser operator identity. Hashes do not prove authenticity.
 
 `invalidate` returns stale or post-publication-failed candidates to a new build round.
+`context <id>` emits a read-only cold-start packet with saved state/operation identities,
+original input, artifact pointers and selected context file hashes. Planning records
+immutable context manifests against the recorded baseline before preparation and the
+assigned worktree afterward. Drift/missing files are reported; the coordinator must
+reconcile them. Hashes establish content identity, not decision comprehension or authority.
+Later user constraints and pending child sessions use the coordinator-maintained
+[continuity checkpoint](../skills/development-factory/references/workflow.md#durable-coordinator-handoff).
+
 `block` records an operational pause; `resume` explicitly starts a new round. `plan`
-can revise the spec in a build round, preserving its previous version. A changed hash
-archives and clears capture progress; an identical hash preserves it. Changes require
+can revise the spec in a build round, preserving its previous version. Changed spec or
+context hashes archive and clear capture progress; identical hashes preserve it. Changes require
 all four reviewers again. The coordinator continues repairs while progressing and respects
 any invocation-specific resource limit; the helper does not silently approve or schedule retries.
 
@@ -132,29 +154,46 @@ for JSON templates and handoffs.
 
 ## Verification limits
 
-On 2026-11-23, a maintenance pass over HEAD
-`88e5251c854b69024dc60b0d53b9ad5577e9af5a` with the then-staged tree
-`ba16deacd96e3ec2947b3d07d4b83d80af103fb9` reported a zero-warning `check:all`
-pass: 16 checks, including 61 factory, 15 validation, 8 model and 7 application
-tests, plus formatting, lint, types and Rust checks. That snapshot is historical:
-the current foundation-repair edits changed the candidate after it was captured.
-They still require a fresh complete gate and all four reviews, and no formal
-factory capture IDs exist for this maintenance pass. The collector also read eight
-completed review trials without retaining reasoning/native payloads. These checks
-do not establish a real input-to-main pilot or successful publication.
+See the [reliability verification matrix](factory-verification.md) for reusable
+repair, interruption, concurrency and repository-context tests and their limits.
 
-On 2026-11-18, `check:all` passed without warnings, including factory/validator regressions,
-application unit/component tests and Rust checks. The skill loaded through this OpenCode harness and named UI/UX profiles
-executed. The UI child reported the configured MiniMax model and correctly inspected a
-PNG. Its browser calls failed with `browser.disconnected`; no clicks or screenshots
-were produced. The coordinator's browser listed tabs successfully, demonstrating that
-the child's desktop connection must be checked independently. The UI role now explicitly
-stops at that disconnect instead of retrying. A complete AI-driven input-to-main run and
-the UI model's real browser interaction remain unverified. Browser attachment, native
-runtime, model access and remote permissions are per-run prerequisites.
+Helper regressions exercise isolated lifecycle, recovery, evidence and publication
+contracts. They do not invoke models or establish a real AI-driven input-to-main pilot.
+Five disposable AI-driven pilots on 2026-11-25 completed specification, isolated TDD
+or structural checks, four independent reviews, approval, hook-validated commit,
+local bare-remote push, full post-push validation and fast-forward main integration.
+They exercised strict input validation, a genuine failed GREEN followed by retry,
+dependent tasks with combined-tree checks, an Items clear-search UI task, and a
+documentation-only task. Publication used disposable local bare remotes; no pilot
+feature was added to the real project. Direct child desktop attachment, hosted publication and native visual
+review remain unverified. Model access, transport and remote permissions are per-run prerequisites.
+See [model calibration](../skills/development-factory/references/models.md#measured-calibration)
+for actual role trials and their limitations; scenario answers are not execution evidence.
+
+On 2026-11-25, DeepSeek Flash's UI child again returned `browser.disconnected`.
+The coordinator browser connected and executed light/dark Settings interactions;
+the child read both real screenshots through the new reviewer-directed relay transport.
+This verifies relay and image input at 655×1175, not direct child connectivity or a
+complete product review. The response reversed the theme-icon descriptions, so visual
+claims still need grounded inspection. See [browser transport](../skills/development-factory/references/browser-review.md).
+
+The Items pilot subsequently exercised independent UI/UX reviewer-directed browser
+plans at 655×1175, DPR 1, English and dark theme: creating temporary records,
+filtering, keyboard and mouse clearing, unchanged persisted data, no-match recovery
+and cleanup. Both reviewers inspected original retained screenshots; child browser
+attachment was still unavailable. Pilot failures led to explicit instructions against
+manufacturing RED from swallowed import/setup failures, ANSI-normalized diagnostic
+matching without changing captured bytes/hashes (with a regression test), and strict
+review JSON serialization guidance. After all five integrations were verified, their
+disposable repositories, remotes, worktrees, captured artifacts and known screenshot
+temporary files were removed as requested; test records, tabs and the dev server were
+also cleaned up. The retained changes are workflow guidance and helper regression fixes.
 
 The helper checks supplied evidence structure and Git identity, not the truth of an
 agent's claim, screenshot authenticity or actual model identity. The coordinator must
-retain and inspect real tool output. E2E suites remain unconfigured. This setup preserves
-[ADR-0001](../adr/0001-local-validation-receipts.md), including local receipt trust and
-builds remaining outside the validation gate.
+retain and inspect real tool output. The factory's local `check:all` gate includes
+four critical Chromium E2E journeys against a fresh static export. Receipt-aware
+hosted CI uses `check:ci` without E2E; the three-browser matrix remains manual.
+[ADR-0002](../adr/0002-critical-e2e-local-gate.md) preserves local receipt trust while
+allowing this specific local build prerequisite. Follow the per-view E2E budget in
+the verification rules; a screenshot review does not replace the E2E gate.

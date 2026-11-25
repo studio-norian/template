@@ -24,17 +24,17 @@ Enable hooks once per clone. After dependency changes, run `npm ci` again.
 
 ## Daily commands
 
-| Task                           | Command               |
-| ------------------------------ | --------------------- |
-| Develop in the browser         | `npm run web:dev`     |
-| Develop the desktop app        | `npm run desktop:dev` |
-| Develop on Android             | `npm run android:dev` |
-| Develop on iOS                 | `npm run ios:dev`     |
-| Build the static web files     | `npm run web:build`   |
-| Preview the web build          | `npm run web:preview` |
-| Run all checks, including Rust | `npm run check:all`   |
-| Format frontend files          | `npm run format`      |
-| Format Rust files              | `npm run format:rust` |
+| Task                                                  | Command               |
+| ----------------------------------------------------- | --------------------- |
+| Develop in the browser                                | `npm run web:dev`     |
+| Develop the desktop app                               | `npm run desktop:dev` |
+| Develop on Android                                    | `npm run android:dev` |
+| Develop on iOS                                        | `npm run ios:dev`     |
+| Build the static web files                            | `npm run web:build`   |
+| Preview the web build                                 | `npm run web:preview` |
+| Run all local checks, including Rust and critical E2E | `npm run check:all`   |
+| Format frontend files                                 | `npm run format`      |
+| Format Rust files                                     | `npm run format:rust` |
 
 Web preview serves the existing `out/` folder at **http://127.0.0.1:4173**.
 Build first and rebuild after changes. To use another port:
@@ -99,13 +99,17 @@ Compilation and runtime on other hosts still require their SDKs and verification
 ## Local commits and continuous integration
 
 The pre-commit hook runs project/documentation validators, tooling and unit/component tests,
-formatting, lint, TypeScript and Rust checks. **Any failed check or warning blocks the commit.**
+formatting, lint, TypeScript, Rust and four critical Chromium E2E journeys (one per view).
+Install Chromium once with `npx playwright install chromium`.
+**Any failed check or warning blocks the commit.**
 The shared validation runner reports every check and rejects warning diagnostics
 even when the tool exits successfully. ESLint also rejects unused disable comments.
 
-Web exports and native packages are generated only by explicit build commands or
-the manual build workflow, never by the commit hook or validation CI. Type-checking
-generates Next.js declarations without a build; Clippy may write compilation caches.
+The local E2E step builds a fresh static export and uses port 4183; do not run another
+export/preview on that port concurrently. Native packaging and unrelated builds remain
+explicit tasks. CI uses `npm run check:ci`, which excludes E2E/export; the full browser
+matrix stays in the manual Browser E2E workflow. Type-checking generates Next.js
+declarations; Clippy may write compilation caches.
 
 Stage all intended changes first. The hook rejects unstaged changes and non-ignored
 untracked files so it checks exactly what will be committed. It never stages or
@@ -115,13 +119,14 @@ When checks pass, a `Local-Validation` mark is added to the commit message. Keep
 that mark: GitHub uses it to avoid repeating expensive checks on identical content.
 
 - **PRs and pushes to `main`:** GitHub checks the mark against the resulting code.
-  If it is missing or does not match, GitHub runs all checks.
-- **Manual CI run:** always runs all checks, including Linux verification.
+  If it is missing or does not match, GitHub runs the non-E2E CI profile.
+- **Manual CI run:** always runs that CI profile, including Linux Rust verification.
+- **Manual Browser E2E run:** runs the same four journeys on all three browser engines.
 - **Manual “Build testing packages” run:** builds the platforms you select and
   saves downloadable artifacts for seven days. It never runs automatically on commits.
 
 This saves GitHub minutes by trusting local checks for a solo-developer workflow.
-The lightweight mark check still uses some runner time. See [ADR-0001](.agents/adr/0001-local-validation-receipts.md)
+The lightweight mark check still uses some runner time. See [ADR-0002](.agents/adr/0002-critical-e2e-local-gate.md)
 for the reasoning. Agents must not bypass hooks or fabricate marks.
 
 Use commit messages such as `feat: add search` or `fix: restore settings` (no scope).

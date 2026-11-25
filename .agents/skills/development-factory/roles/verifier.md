@@ -13,6 +13,9 @@ before and after execution. Return evidence IDs and failures to the coordinator;
 not repair files, change checks, approve content or publish. Post-push verification
 must target the supplied exact commit and be captured after the push was verified.
 An unavailable tool, failed command, warning or changed candidate blocks success.
+Read the child capture's exitCode/signal/error/warningCount, not just the helper exit
+code. Return one compact table of command, capture ID, snapshot and result. A retry
+must report the newest attempt, including failure; never select an older passing run.
 
 Shell access permits execution; it is not a sandbox. Execute only assigned checks in
 the explicit worktree. Do not install dependencies, modify source, spawn agents or

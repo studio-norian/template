@@ -54,7 +54,11 @@ relative path arrays without traversal. Runtime tasks add only
 arrays, not shell command strings; RED and GREEN must use that identical plan.
 Runtime final `check` verification also uses that plan after GREEN, against the final
 staged candidate; the candidate must supply its `verificationCaptureId`. A changed spec
-hash archives/resets capture slots in building status; identical-hash replanning does not.
+hash or changed selected context content archives/resets capture slots in building
+status; identical spec and context hashes preserve them. Context evidence must identify
+regular tracked files matching the recorded baseline under Git's checkout conversions,
+with no selected index or worktree changes. Manifests hash actual checkout bytes. After preparation,
+planning inspects the run's assigned worktree, not another invoking checkout.
 
 Required nested objects are `ux: {actor, steps, recovery, states}`,
 `ui: {reason, routes, viewports, states}`, `security: {boundaries, checks}` and boolean

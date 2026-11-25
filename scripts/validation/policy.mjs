@@ -22,6 +22,7 @@ export function validate(root) {
     "typecheck",
     "format:rust:check",
     "lint:rust",
+    "test:e2e:critical",
   ];
   for (const name of required)
     if (!profiles.all.includes(name))
@@ -62,13 +63,37 @@ export function validate(root) {
       "package.json",
       "test:models must execute model evaluation regressions",
     );
-  if (scripts["test:factory"] !== "node --test scripts/tests/factory.test.mjs")
+  const factoryCommand =
+    "node --test scripts/tests/factory.test.mjs scripts/tests/factory-context.test.mjs";
+  if (scripts["test:factory"] !== factoryCommand)
     fail(
       "package.json",
       "test:factory must execute the factory regression suite",
     );
+  const criticalE2ECommand = "playwright test --project=chromium --workers=1";
+  if (scripts["test:e2e:critical"] !== criticalE2ECommand)
+    fail(
+      "package.json",
+      "test:e2e:critical must execute the complete critical Chromium suite without skip/filter overrides",
+    );
+  // The E2E webServer is the only permitted build inside the local gate.
+  for (const [name, command] of [
+    ["build", "next build"],
+    ["web:build", "npm run build --"],
+    ["web:preview", "node scripts/web-preview.mjs"],
+  ]) {
+    if (scripts[name] !== command)
+      fail("package.json", `${name} must retain the declared E2E prerequisite`);
+    for (const lifecycle of [`pre${name}`, `post${name}`])
+      if (scripts[lifecycle])
+        fail(
+          "package.json",
+          `${lifecycle} is not an approved E2E prerequisite`,
+        );
+  }
   if (
     scripts["check:all"] !== "node scripts/check-all.mjs" ||
+    scripts["check:ci"] !== "node scripts/check-all.mjs --ci" ||
     scripts["check:quality"] !== "node scripts/check-all.mjs --quality-only"
   )
     fail(
@@ -109,6 +134,8 @@ export function validate(root) {
       if (alias) visit(alias);
       else if (
         !allowed.test(command) &&
+        !(name === "test:factory" && command === factoryCommand) &&
+        !(name === "test:e2e:critical" && command === criticalE2ECommand) &&
         !(name === "test:unit" && command === "vitest run") &&
         !(
           name === "test:models" &&
@@ -117,7 +144,7 @@ export function validate(root) {
       )
         fail(
           "package.json",
-          `${name} invokes unapproved gate command ${JSON.stringify(command)}; keep builds/fixes/network work outside validation and explicitly review new check commands`,
+          `${name} invokes unapproved gate command ${JSON.stringify(command)}; only critical E2E may build its static export; keep other builds/fixes/network work outside validation`,
         );
       else {
         const file = command.match(/^node (?:--test )?([^ ]+)/)?.[1];
@@ -136,6 +163,8 @@ export function validate(root) {
   for (const lifecycle of [
     "precheck:all",
     "postcheck:all",
+    "precheck:ci",
+    "postcheck:ci",
     "precheck:quality",
     "postcheck:quality",
   ])
@@ -174,12 +203,12 @@ export function validate(root) {
     fail("scripts/pre-commit.mjs", "run check:all and block on failure");
   const ci = read(root, ".github/workflows/ci.yml");
   if (
-    !/^\s*run: npm run check:all\s*$/m.test(ci) ||
+    !/^\s*run: npm run check:ci\s*$/m.test(ci) ||
     /continue-on-error:\s*true/.test(ci)
   )
     fail(
       ".github/workflows/ci.yml",
-      "validation CI must run check:all and propagate failures",
+      "validation CI must run check:ci and propagate failures",
     );
   if (/\b(?:next|tauri|cargo) build\b|npm run [\w:-]*build[\w:-]*\b/.test(ci))
     fail(

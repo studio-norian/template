@@ -23,8 +23,18 @@ Here, candidate fields refer to the candidate report (`status.candidate.report`)
 For changed requirements, `invalidate` an active candidate first, then submit a new plan
 in building status. Old captures remain historical evidence but cannot satisfy a new
 round or spec hash; capture fresh evidence for the active identity.
-Changing the spec hash in building status archives existing capture progress and clears
-its slots. Replanning an identical hash preserves those slots.
+Changing the spec hash or selected context content in building status archives existing
+capture progress and clears its slots. Replanning identical spec and context hashes
+preserves those slots. Each plan retains an immutable context manifest with selected
+file hashes: before preparation the evidence must match the recorded baseline; afterward
+it is read from the assigned worktree, regardless of the invoking linked checkout.
+
+Use `context <id>` for a read-only recovery packet with original input, saved identities,
+artifact pointers and context drift. It does not expand capture logs or contact remotes.
+Missing legacy manifests are explicitly unavailable; never treat current file bytes as
+proof of a past read. Drift is reported for coordinator reconciliation, not automatically
+resolved or a new approval. For deliberate context changes, invalidate a frozen candidate
+first and replan in building status, retaining the historical manifests and checks.
 
 ## Candidate
 
@@ -36,8 +46,12 @@ green: {captureId}, verificationCaptureId}`. All three IDs must refer to helper 
 command, run, round, spec hash, worktree and task. RED must precede GREEN, exit nonzero
 without a signal/tool error, contain an assertion-failure diagnostic and include the
 quoted `assertion`. GREEN must exit zero without a signal/tool error. Reviewers still
-judge whether this is a meaningful missing-behavior test. Preserve historical RED/GREEN;
-after all task changes and staging, run the identical command in task phase `check`.
+judge whether this is a meaningful missing-behavior test.
+Diagnostic matching strips ANSI terminal controls without modifying retained output or
+its hashes. Quote an exact visible substring from the captured diagnostic, not a
+reconstructed source expression whose line wrapping differs from the output.
+Preserve historical RED/GREEN; after all task changes and staging, run the identical
+command in task phase `check`.
 The required `verificationCaptureId` must reference that successful, signal/error-free
 check, started strictly after GREEN completed, with both snapshots matching the final
 candidate tree and HEAD. Historical GREEN alone cannot verify the final candidate.
@@ -78,8 +92,11 @@ environment before launching the helper. It is not a sandbox: the command retain
 ordinary process access. Warning detection recognizes documented text patterns, not
 every possible diagnostic format; reviewers must also inspect the captured output.
 Task commands must exactly match their plan. Runtime phases are RED, GREEN, then final
-`check`; non-runtime tasks use `check`. Each task phase is recorded once per active
-round/spec, even on failure. Task `check` and gate captures reject unstaged/untracked
+`check`; non-runtime tasks use `check`. While building, RED can retry until GREEN
+starts; GREEN and check can retry without changing rounds. Every attempt is immutable,
+and progress points to the newest attempt even if it fails. Repeating GREEN clears
+the previous final check. Task captures are rejected once the candidate is frozen.
+Task `check` and gate captures reject unstaged/untracked
 content before and after execution.
 Gate phases are `check` and `post-push` and execute only `npm run check:all`.
 Post-push requires publication stage `pushed` and that SHA at HEAD.
@@ -113,13 +130,23 @@ For a UI-relevant pass include a proof item shaped as:
   "url": "http://127.0.0.1:4174/items",
   "viewport": "390x844",
   "actions": ["Actual action and observed result"],
-  "screenshot": "Absolute artifact path returned by the browser tool"
+  "transport": "coordinator-relay",
+  "operatorSessionId": "<actual browser operator session ID>",
+  "screenshot": "artifacts/ui/settings-dark.png",
+  "screenshotSha256": "<SHA-256 of retained PNG bytes>"
 }
 ```
 
 Use the actual run URL/viewport. Browser files may reside on a separate tool server;
-retain accessible tool artifacts and transfer bytes when needed, never pretend a
-server-local path is a local file. A native-only surface needs native evidence.
+transfer bytes into the run artifacts before submitting, never pretend a server-local
+path is a local file. The helper checks containment (including symlinks), PNG/JPEG
+signature, size up to 20 MiB and SHA-256. It rechecks retained bytes at approval.
+These checks do not authenticate pixels or replace image inspection. Use
+[browser transport](browser-review.md) for direct or reviewer-directed relay.
+A native-only surface needs native evidence.
+Older UI reports without retained image/hash/transport/operator fields cannot establish
+a new approval under this contract. Preserve them as historical evidence; invalidate
+the candidate and obtain fresh reviews instead of editing an already recorded report.
 
 A passing consistency review additionally includes:
 
@@ -135,7 +162,8 @@ A passing consistency review additionally includes:
 }
 ```
 
-The verifier executes this gate; consistency reads it. `output`, exit code and warnings
+The verifier executes this gate; consistency reads the newest gate check attempt;
+a later failure supersedes an earlier pass. `output`, exit code and warnings
 must equal the capture, and both snapshots must match the frozen tree and HEAD.
 
 Failed gates/unavailable computer tools produce negative reports with actual diagnostics,

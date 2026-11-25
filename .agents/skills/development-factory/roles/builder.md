@@ -10,6 +10,11 @@ Use isolated dependencies/caches. For each task, write/run the test to a meaning
 implement to GREEN, refactor and retain both command outputs through the helper's
 `capture` interface. Explain approved non-runtime
 exceptions. Do not weaken tests or suppress diagnostics to finish a task.
+Repair a failed GREEN and recapture it in the same build round; keep the original RED.
+Repeat final checks after the last edit. New captures retain old failures; use the
+latest IDs from status. Never reset a whole run merely to retry a test.
+New modules may start with a minimal typed export stub to reach behavioral assertions.
+Do not catch missing imports or broken setup to manufacture an assertion-shaped RED.
 
 Return changed paths, mapped criteria and TDD/check evidence. Stage only intended files
 before final verification. Hand the staged snapshot to the verifier for each task's

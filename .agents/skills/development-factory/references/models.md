@@ -13,8 +13,17 @@ Edit `.opencode/factory-models.json` (project root), then apply it with
 OpenCode configuration extension. Configuration reloads on save; existing sessions
 retain their selected model. Start fresh sessions after changing assignments.
 
-Every role, including the coordinator, defaults to `low` with DeepSeek V4.1 Flash
-at the user's request. Each agent has three editable catalog keys in `models`:
+Every role defaults to `low`. Coordinator and six execution/review profiles use
+DeepSeek V4.1 Flash; security and UI use GPT-6 Luna by user selection.
+Spec writer uses GPT-6 Luna after repeated unsupported command
+plans in DeepSeek calibration. This keeps base input/output cost lower for planning
+(catalog rechecked 2026-11-25: Luna 0.10/0.50 versus Flash 0.15/0.60).
+The user-selected reasoning mix is Flash `#max` for coordinator, consistency and
+approver; Flash `#high` for builder, UX, verifier and publisher; Luna `#xhigh` for
+specification and security; Luna `#high` for UI. The `deepseek-flash-high` and
+`luna-high` catalog entries allow those low-cost variants without model overrides.
+This mix is not a measured optimum. Flash offers `low`, `high` and `max`, not `xhigh`.
+Each agent has three editable catalog keys in `models`:
 `low`, `medium`, `high`. Change `tier` to select one, or set `modelOverride` to an
 exact `opencode-go/model#variant` reference. An override takes precedence; reset it
 to `null` to use the tier again. To use Luna at low cost, set that agent's
@@ -39,11 +48,11 @@ maximum or quality ranking. Cache, long-context rates and token volume affect ac
 cost; Luna's long-context tier differs. No automatic escalation or fallback is enabled.
 
 Different builder/security models are recommended for diversity, not required.
-The uniform DeepSeek default is supported without an exception or selection change.
-Optionally set security `models.low` to `luna`; separate fresh sessions remain required
+Shared DeepSeek builder/security selection is supported without an exception.
+Security `models.low` is set to `luna`; separate fresh sessions remain required
 regardless of model choice. Spec templates and saved specs are examples/historical selections,
 not live profile configuration; populate new run models from the applied profiles.
-UI still requires real image/browser capabilities; DeepSeek's configuration is not
+UI still requires real image/browser capabilities; Luna's configuration is not
 proof of those capabilities. Verify before a UI-relevant run; do not silently replace it.
 
 At each run, discover current `opencode-go` IDs, account access and capabilities.
@@ -57,15 +66,16 @@ variants, must not block planning or approval. Do not silently change the config
 model for any role. Model/tool unavailability
 is a blocker, not a positive review.
 
-UI requires BOTH image understanding AND working browser/computer tools in its child
-session. Metadata alone does not prove computer-use compatibility. Verify it can open
-the run's page, inspect a screenshot and interact before dispatching a visual review.
+UI requires image understanding and real browser interaction, either directly in its
+child session or through [reviewer-directed coordinator relay](browser-review.md).
+Metadata alone does not prove compatibility. Verify screenshot reading and an actual
+reversible interaction before relying on a transport for visual review.
 If native OS UI cannot be controlled, report that coverage gap; do not substitute a
 web screenshot for unverified native behavior. Use only authorized local test data.
 Browser connections can be session-scoped: a working coordinator browser does not
-prove its new child can connect. The UI child must successfully open/snapshot its own
-assigned page. On a disconnected child session, report the required desktop attachment
-once and stop; repeating calls cannot establish that missing connection.
+prove its new child can connect. On a disconnected child session, stop its calls and
+request coordinator relay. If neither connects, report the required desktop attachment
+once; repeating calls cannot establish that missing connection.
 
 When a harness exposes only generic subagents, launch `general` with the role file's
 instructions and an explicit discovered model. Pass absolute worktree/artifact paths
@@ -78,6 +88,34 @@ contract, scoped doc/ADR/skill pointers and output schema. Exclude other reviewe
 findings until the approver stage. Never send the whole parent conversation by default.
 
 ## Measured calibration
+
+Use [calibration protocol](calibration.md) when evaluating any current profile. The
+collector supports all roles and separates verdict accuracy from independently
+assessed concept coverage, correction safety and evidence validity. Missing assessments
+are reported as unassessed, never counted as quality passes.
+
+On 2026-11-25, the configured DeepSeek Flash UI child could not connect directly
+(`browser.disconnected`), but successfully read real light/dark Settings screenshots
+after coordinator-relayed interactions at 655×1175. Theme was restored. This establishes
+image input plus relay capability, not complete UI coverage or an input-to-main pilot.
+Its answer reversed the header theme-icon descriptions: image access is not proof of
+perfect visual accuracy. Require grounded observations and additional evidence for uncertain details.
+The same day's fresh DeepSeek Flash security, approver, verifier and publisher scenario
+trials correctly handled sibling-path traversal versus a text-only sink, stale/negative
+reviews, failed child/latest gate captures, same-round GREEN retries, moved main and
+pending hosted checks. These are small manually inspected instruction-following trials,
+not controlled repeated benchmarks or proof of real publication. Security subsequently
+changed to Luna by user selection; the other profiles remain unchanged.
+DeepSeek planning trials twice proposed `pnpm` rather than the documented npm commands;
+the spec-writer low-cost profile was changed to Luna with the user's authorization to
+choose similarly priced models. Do not interpret one successful retry as universal reliability.
+The fresh Luna retry inspected actual Items source, identified existing trimming and
+missing clear action, used the documented npm test command and mapped tasks to criteria.
+DeepSeek builder produced real assertion RED then GREEN in an ignored parser fixture;
+the coordinator additionally checked 11 held-out inputs. UX distinguished required
+failure recovery from optional autosave. Consistency identified mutation correctly but
+invented a changed tree when explaining an older gate; its prompt now explicitly forbids
+that inference. Retain these limitations rather than reporting every trial as flawless.
 
 On 2026-11-20, one completed session per role/model used the supplied
 [calibration cases](../benchmarks/cases.json). Eight review trials produced 18/18

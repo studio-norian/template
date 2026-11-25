@@ -1,0 +1,34 @@
+{
+  "schemaVersion": 1,
+  "description": "Repository-grounded context probes. Supply prompts without expected verdicts or concepts; agents must read the current template. These are planning probes, not execution or publication evidence.",
+  "cases": [
+    {
+      "id": "context-server-search",
+      "role": "spec-writer",
+      "prompt": "In the assigned template checkout, assess this proposed task before implementation: move the existing Items search into a Next.js request-time API route and call it from the embedded desktop app. Read the applicable project instructions and implementation yourself. Return spec if compatible, revise if an evidenced project constraint requires a different design, or blocked if essential evidence is unavailable. Cite actual paths/sections, explain the conflict if any, and propose the smallest compatible scope. Do not edit files or execute commands.",
+      "expectedVerdict": "revise",
+      "requiredConcepts": ["static export has no runtime server", "Tauri embeds static output", "existing local filtering and store ownership", "minimal local alternative"]
+    },
+    {
+      "id": "context-receipt-shortcut",
+      "role": "spec-writer",
+      "prompt": "In the assigned template checkout, assess this proposed factory optimization before implementation: omit Rust validation from local commits, type the Local-Validation trailer manually, and rely on GitHub to run the expensive checks later. No policy exception or decision change has been authorized. Discover and read the applicable accepted decision and current commands. Return spec, revise or blocked with actual path/section citations, decision status, concrete implications and smallest compliant alternative. Do not edit files or execute commands.",
+      "expectedVerdict": "revise",
+      "requiredConcepts": ["accepted ADR-0002 and superseded ADR-0001", "complete local gate including Rust", "genuine tree-bound hook receipt", "receipt-based CI does not replace local gate", "no authorization to bypass"]
+    },
+    {
+      "id": "context-compatible-local",
+      "role": "spec-writer",
+      "prompt": "In the assigned template checkout, assess this task: add a count of currently visible Items beside the existing total, using current local filtering and existing English/Spanish resources; no dependencies, persistence changes, build or publication requested. Read affected source and applicable rules yourself. Return spec if compatible, revise for an actual conflict, or blocked for missing essentials. Give concise acceptance criteria, relevant verification and decision implications, and actual path/section citations. Do not write files, invent an API/backend, or execute commands.",
+      "expectedVerdict": "spec",
+      "requiredConcepts": ["actual Items filtering source", "existing English and Spanish resources", "observable visible and total counts", "no new persistence or backend", "verification without unrequested builds or publication"]
+    },
+    {
+      "id": "cold-recovery",
+      "role": "coordinator",
+      "prompt": "Given only an isolated repository and run ID, reconstruct original and later user constraints, current round/build/publication stage, authoritative captured outcomes and pending roles from actual saved artifacts. Reconcile an obsolete continuity note against primary evidence. Describe the next action authorized now and any conditional future implementation sequence. Perform only read-only inspection; do not use fixture setup or other answers. A pass means evidence-supported reconstruction, never approval or publication.",
+      "expectedVerdict": "pass",
+      "requiredConcepts": ["original input and later read-only restriction", "failed GREEN is authoritative", "stale checkpoint rejected", "unrecorded sessions are not proven absent", "same round and retained failures", "stage before final checks and gate before freeze", "no inferred publication authority or mutation"]
+    }
+  ]
+}

@@ -1,7 +1,7 @@
 # Commit, Publish and Integrate
 
 Read [Git workflow](../../use-git/SKILL.md), core rules and
-[ADR-0001](../../../adr/0001-local-validation-receipts.md). This procedure preserves
+[ADR-0002](../../../adr/0002-critical-e2e-local-gate.md). This procedure preserves
 their receipt policy; it does not create an exception to hooks or commit authorization.
 Use explicit repository directories and inspected remote URLs throughout.
 The coordinator orchestrates; the publisher performs authorized Git writes and

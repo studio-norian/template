@@ -57,8 +57,12 @@ application/configuration paths in the guides are project-root-relative.
 1. **Inspect:** Read the affected feature and existing tests. Reproduce a reported
    failure with the smallest relevant project/file/title filter. Inspect the trace
    before replacing selectors or extending timeouts.
-2. **Choose the boundary:** Prefer unit/component tests for isolated logic; use
-   Playwright for browser behavior, navigation, persistence, layout and integration.
+2. **Choose the boundary:** Apply this repository's
+   [critical E2E budget](../../rules/verification.md#critical-e2e-budget): one critical
+   journey per page/screen/view, extending that journey for related regressions.
+   Prefer unit/component tests for isolated logic. Use E2E for app-blocking navigation,
+   persistence/data loss, critical integration or accessibility preventing completion;
+   do not add E2E solely for cosmetic layout, copy or exhaustive input combinations.
    State whether endpoints are real, emulated or mocked. Do not invent a backend
    for a static application.
 3. **Define the scenario:** Specify initial state, meaningful actions, expected

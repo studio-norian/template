@@ -4,8 +4,15 @@ import { createHash, randomUUID } from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
 import os from "node:os";
+import { stripVTControlCharacters } from "node:util";
 import { execFileSync } from "node:child_process";
 import { validateSpec as validateFactorySpec } from "./spec.mjs";
+import {
+  snapshotContext,
+  storeContext,
+  inspectContext,
+  contextInput,
+} from "./context.mjs";
 import {
   captureOutput,
   executeCapture,
@@ -782,7 +789,9 @@ function validateCandidate(
       fail(
         `Task ${task.id} red result must explicitly classify the failure as behavior, not a tool failure`,
       );
-    const redOutput = `${captureOutput(evidenceDirectory, red, "stdout")}\n${captureOutput(evidenceDirectory, red, "stderr")}`;
+    const redOutput = stripVTControlCharacters(
+      `${captureOutput(evidenceDirectory, red, "stdout")}\n${captureOutput(evidenceDirectory, red, "stderr")}`,
+    );
     if (!redOutput.includes(evidence.red.assertion))
       fail(
         `Task ${task.id} assertion evidence must appear in captured RED output`,
@@ -938,6 +947,23 @@ function validateReview(
       fail("computer-use proof actions must be a non-empty string array");
     for (const action of computerUse.actions)
       assertString(action, "computer-use action");
+    if (!["direct", "coordinator-relay"].includes(computerUse.transport))
+      fail("computer-use proof requires direct or coordinator-relay transport");
+    assertString(computerUse.operatorSessionId, "computer-use operatorSessionId");
+    const artifacts = fs.realpathSync(path.join(runDir(state.id, state.repository), "artifacts"));
+    const screenshot = path.resolve(runDir(state.id, state.repository), computerUse.screenshot);
+    if (!fs.existsSync(screenshot)) fail("computer-use screenshot must exist in run artifacts");
+    const relative = path.relative(artifacts, fs.realpathSync(screenshot));
+    if (relative.startsWith(`..${path.sep}`) || relative === ".." || path.isAbsolute(relative))
+      fail("computer-use screenshot must stay inside run artifacts");
+    if (!fs.statSync(screenshot).isFile() || fs.statSync(screenshot).size > 20 * 1024 * 1024)
+      fail("computer-use screenshot must be an image file of at most 20 MiB");
+    const bytes = fs.readFileSync(screenshot);
+    const png = bytes.subarray(0, 8).equals(Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]));
+    const jpeg = bytes[0] === 255 && bytes[1] === 216 && bytes[2] === 255;
+    if (bytes.length < 24 || (!png && !jpeg)) fail("computer-use screenshot must contain PNG or JPEG bytes");
+    if (computerUse.screenshotSha256 !== fileSha256(screenshot))
+      fail("computer-use screenshot hash does not match retained bytes");
   }
   if (report.verdict === "pass" && role === "consistency") {
     const gate = report.proof.find((proof) => proof.kind === "check:all");
@@ -954,6 +980,11 @@ function validateReview(
       runDir(state.id, state.repository),
       gate.captureId,
     );
+    const latestGate = state.history.findLast((event) =>
+      event.type === "capture-result" && event.target === "gate" && event.phase === "check",
+    );
+    if (latestGate?.captureId !== gate.captureId)
+      fail("Consistency must inspect the latest gate check capture, including failed retries");
     if (
       capture.runId !== state.id ||
       capture.round !== state.round ||
@@ -984,7 +1015,7 @@ function validateReview(
       fail(
         "Consistency proof must report the actual captured output, exit code, and warning count",
       );
-    if (capture.exitCode !== 0 || capture.warningCount !== 0)
+    if (capture.exitCode !== 0 || capture.warningCount !== 0 || capture.signal || capture.error)
       fail(
         "Consistency pass requires captured check:all exitCode 0 and warnings 0",
       );
@@ -1191,15 +1222,23 @@ function commandPlan(id, specFile) {
       path.resolve(process.cwd(), specFile),
       "specification",
     );
-    validateSpec(spec, root);
+    const contextRoot = state.prepared ? assertRunWorktree(state) : root;
+    validateSpec(spec, contextRoot);
+    const context = snapshotContext(
+      state, spec, contextRoot, git, cleanGitEnv(),
+    );
     const nextSpecHash = hashSpec(spec);
-    if (state.specHash && state.specHash !== nextSpecHash) {
+    const contextChanged = state.contextProvenance?.contentHash !== context.contentHash;
+    if (state.specHash && (state.specHash !== nextSpecHash || contextChanged)) {
       if (Object.keys(state.captureProgress).length) {
         state.history.push({
           type: "capture-progress-archived",
           round: state.round,
           specHash: state.specHash,
           nextSpecHash,
+          contextChanged,
+          previousContext: state.contextProvenance ?? null,
+          nextContextHash: context.contentHash,
           captureProgress: state.captureProgress,
           at: new Date().toISOString(),
         });
@@ -1213,6 +1252,7 @@ function commandPlan(id, specFile) {
     );
     state.specVersion += 1;
     state.specHash = nextSpecHash;
+    state.contextProvenance = storeContext(runDir(id, root), state, context);
     storeSpecArtifact(runDir(id, root), state.specVersion, {
       version: state.specVersion,
       specHash: state.specHash,
@@ -1380,17 +1420,15 @@ function commandCapture(id, target, phase, command, args) {
           `capture command for ${target} must exactly match its versioned plan`,
         );
       const progress = state.captureProgress[target] ?? {};
-      if (task.runtime && phase === "red" && progress.redCaptureId)
+      if (state.status !== "building")
+        fail("Task captures require building status; invalidate a frozen candidate before repairs");
+      if (task.runtime && phase === "red" && progress.greenCaptureId)
         fail(
-          `Task ${target} already captured RED; block ${id} <reason> then resume ${id} <reason> to start a new round and recapture every task in RED/GREEN order`,
+          `Task ${target} cannot replace RED after GREEN has started; preserve test-first history`,
         );
       if (task.runtime && phase === "green") {
         if (!progress.redCaptureId)
           fail(`Task ${target} green capture requires its red capture first`);
-        if (progress.greenCaptureId)
-          fail(
-            `Task ${target} already captured GREEN; block ${id} <reason> then resume ${id} <reason> to start a new round and recapture every task in RED/GREEN order`,
-          );
         const red = loadCapture(runDir(id, root), progress.redCaptureId);
         if (
           red.command !== command ||
@@ -1406,15 +1444,7 @@ function commandCapture(id, target, phase, command, args) {
           fail(
             `Task ${target} final verification requires its GREEN capture first`,
           );
-        if (progress.verificationCaptureId)
-          fail(
-            `Task ${target} already has a final verification capture; block ${id} <reason> then resume ${id} <reason> to start a new round and recapture every task in RED/GREEN order`,
-          );
       }
-      if (!task.runtime && progress.structuralCaptureId)
-        fail(
-          `Task ${target} already has a structural verification capture; block ${id} <reason> then resume ${id} <reason> to start a new round`,
-        );
     }
     const captureId = randomUUID();
     const nonce = randomUUID();
@@ -1532,7 +1562,10 @@ function recordCaptureCompletion(state, record) {
   if (record.target === "gate") return;
   const progress = (state.captureProgress[record.target] ??= {});
   if (record.phase === "red") progress.redCaptureId = record.id;
-  else if (record.phase === "green") progress.greenCaptureId = record.id;
+  else if (record.phase === "green") {
+    progress.greenCaptureId = record.id;
+    delete progress.verificationCaptureId;
+  }
   else if (record.phase === "check") {
     const task = state.spec.tasks.find((entry) => entry.id === record.target);
     if (task?.runtime) progress.verificationCaptureId = record.id;
@@ -2461,6 +2494,110 @@ function commandPublication(id, stage, sha, nonce, hostedFile) {
   );
 }
 
+function commandContext(id) {
+  const root = repoRoot();
+  const { file, state } = loadState(id, root);
+  const directory = runDir(id, root);
+  let worktreeError = null;
+  if (state.prepared) {
+    try {
+      assertRunWorktree(state);
+    } catch (error) {
+      worktreeError = error.message;
+    }
+  }
+  // No captures/logs or executable arguments are expanded into the recovery packet.
+  const operationKeys = [
+    "id", "nonce", "runId", "round", "specHash", "target", "phase", "stage",
+    "sha", "cwd", "host", "pid", "commandPid", "childPid", "processGroupId",
+    "operation", "startedAt", "acquiredAt", "lockNonce", "targetNonce",
+    "kind", "runLockNonce", "pidRole", "pidSource",
+  ];
+  const operation = (value) => value && Object.fromEntries(
+    Object.entries(value).filter(([key, item]) =>
+      operationKeys.includes(key) &&
+      (item === null || ["string", "number", "boolean"].includes(typeof item)),
+    ),
+  );
+  const lock = (lockPath) => {
+    try {
+      return {
+        path: lockPath,
+        status: "present",
+        owner: operation(readJson(lockPath)),
+      };
+    } catch {
+      return {
+        path: lockPath,
+        status: fs.existsSync(lockPath) ? "unavailable" : "absent",
+        owner: null,
+      };
+    }
+  };
+  const run = Object.fromEntries([
+    "id", "status", "round", "baseHead", "branch", "worktree", "prepared",
+    "specVersion", "specHash", "blockReason", "captureProgress", "history",
+    "publication",
+  ].map((key) => [key, state[key]]));
+  const historyKeys = [
+    "type", "event", "id", "round", "fromRound", "specVersion", "specHash",
+    "nextSpecHash", "contextChanged", "nextContextHash", "captureId", "target",
+    "phase", "role", "sessionId", "verdict", "tree", "stage", "sha", "outcome",
+    "at", "idempotent",
+  ];
+  const history = (entries) => entries.map((entry) => Object.fromEntries(
+    Object.entries(entry).filter(([key]) => historyKeys.includes(key)),
+  ));
+  run.history = history(state.history);
+  const { hostedChecks, history: publicationHistory, ...publication } = state.publication;
+  run.publication = {
+    ...publication,
+    hostedChecks: { state: hostedChecks.state },
+    history: history(publicationHistory),
+  };
+  run.activeCapture = operation(state.activeCapture);
+  run.activePublication = operation(state.activePublication);
+  run.candidate = state.candidate && {
+    tree: state.candidate.tree,
+    head: state.candidate.head,
+    round: state.candidate.round,
+  };
+  run.reviews = Object.fromEntries(
+    Object.entries(state.reviews).map(([role, report]) => [
+      role, { verdict: report.verdict, sessionId: report.sessionId },
+    ]),
+  );
+  run.decision = state.decision && {
+    verdict: state.decision.verdict,
+    sessionId: state.decision.sessionId,
+  };
+  console.log(JSON.stringify({
+    version: 1,
+    run,
+    paths: {
+      state: file,
+      runDirectory: directory,
+      artifacts: path.join(directory, "artifacts"),
+      input: path.resolve(directory, state.input),
+      spec: state.specVersion
+        ? path.join(directory, "artifacts", `spec-v${state.specVersion}.json`)
+        : null,
+    },
+    input: contextInput(directory, state.input),
+    locks: {
+      command: lock(path.join(directory, "command-lock")),
+      recovery: lock(path.join(directory, "recovery-lock")),
+      integration: lock(path.join(factoryDir(root), "global-lock")),
+    },
+    provenance: inspectContext(
+      directory, state, state.prepared ? state.worktree : state.repository,
+      worktreeError,
+    ),
+    worktreeError,
+    limitations: "Source/content hashes do not prove reading, comprehension or user authority. Publication and operation identities are saved observations, not live remote/process verification. Context is a read-only snapshot; reconcile drift explicitly with plan (invalidate a frozen candidate first).",
+  }, null, 2));
+}
+
 function commandStatus(id) {
   const root = repoRoot();
   const { state } = loadState(id, root);
@@ -2809,6 +2946,7 @@ const HELP = `Factory helper (local Git plus read-only remote inspection; never 
   node .agents/skills/development-factory/scripts/factory.mjs plan <id> <spec.json>
   node .agents/skills/development-factory/scripts/factory.mjs prepare <id>
   node .agents/skills/development-factory/scripts/factory.mjs status <id>
+  node .agents/skills/development-factory/scripts/factory.mjs context <id>
   node .agents/skills/development-factory/scripts/factory.mjs capture <id> <task-id|gate> <red|green|check|post-push> -- <executable> <args...>
   node .agents/skills/development-factory/scripts/factory.mjs candidate <id> <report.json>
   node .agents/skills/development-factory/scripts/factory.mjs review <id> <security|ux|ui|consistency> <report.json>
@@ -2846,6 +2984,10 @@ Capture invokes an argument array
 stdout/stderr under the Git common directory, and is not an OS sandbox. Review commands
 before execution; do not pass secrets as arguments. Task \`paths\` declare scope but are
 not machine-enforced: reviewers must compare the complete candidate diff against them.
+Task captures require building status. Retry RED before GREEN starts; retry GREEN/check
+without resetting the round. All attempts remain immutable; newest attempts control and
+a new GREEN clears final verification. UI proof retains PNG/JPEG bytes and their SHA-256
+inside run artifacts, plus direct/coordinator-relay transport and operator session identity.
 Process-group recovery cannot discover commands that deliberately daemonize into another
 session; inspect those processes manually before reconciling capture evidence.
 Evidence hashes still require human inspection. The helper checks the exact
@@ -2876,6 +3018,9 @@ function main(args) {
     case "status":
       if (rest.length !== 1) fail("Usage: status <id>");
       return commandStatus(validateId(rest[0]));
+    case "context":
+      if (rest.length !== 1) fail("Usage: context <id>");
+      return commandContext(validateId(rest[0]));
     case "capture": {
       const separator = rest.indexOf("--");
       if (separator !== 3 || rest.length < 5)

@@ -69,7 +69,7 @@ updating an installed app requires the same key or a reinstall.
 
 Run **Build testing packages** from `.github/workflows/builds.yml` and choose one
 platform or `all`. This workflow is manual-only, separate from validation CI and
-ADR-0001. Local validation receipts never suppress explicit packaging requests.
+ADR-0002. Local validation receipts never suppress explicit packaging requests.
 There are no automatic push/PR/tag packaging runs. Artifacts expire after seven days.
 
 It produces static web files, debug desktop installers, development-signed Android

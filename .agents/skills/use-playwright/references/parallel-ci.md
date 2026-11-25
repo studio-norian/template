@@ -56,5 +56,6 @@ only for a concrete integration. Upload useful artifacts even after failure with
 bounded retention; screenshots/traces can contain test-user data. A workflow file
 being configured is not proof it ran successfully on a hosted runner.
 
-In this repository browser E2E is a separate manual workflow because it builds
-the static app; preserve that boundary from the no-build commit gate.
+In this repository the multi-browser matrix remains a manual workflow to conserve
+hosted compute. The local commit gate runs only the critical Chromium journeys,
+including their fresh static export; automatic CI uses the explicit non-E2E profile.

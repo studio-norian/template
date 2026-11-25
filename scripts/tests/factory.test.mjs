@@ -383,11 +383,25 @@ function reviewReport(
       description: `Reviewed ${role} acceptance criteria and candidate.`,
     },
   ];
-  if (role === "ui")
+  if (role === "ui") {
+    const screenshot = path.join(
+      fx.root,
+      ".git/factory/runs",
+      fx.id,
+      "artifacts/ui-review.png",
+    );
+    const bytes = Buffer.from(
+      "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+aV1sAAAAASUVORK5CYII=",
+      "base64",
+    );
+    fs.writeFileSync(screenshot, bytes);
     proof.push({
       kind: "computer-use",
       description: "Opened the UI and exercised the primary interaction.",
       screenshot: "artifacts/ui-review.png",
+      screenshotSha256: createHash("sha256").update(bytes).digest("hex"),
+      transport: "coordinator-relay",
+      operatorSessionId: "fixture-coordinator",
       url: "http://127.0.0.1:3000/fixture",
       viewport: "1280x800",
       actions: [
@@ -396,6 +410,7 @@ function reviewReport(
         "Observe success state",
       ],
     });
+  }
   if (role === "consistency") {
     const gate = fx.gateCapture;
     if (gate)
@@ -834,25 +849,15 @@ test("capture records argument-array execution, output hashes, tree snapshots, a
   assert.match(red.sha256, /^[a-f0-9]{64}$/);
   const record = path.join(fx.root, ".git/factory/runs", fx.id, red.recordPath);
   assert.equal(fs.existsSync(record), true);
-  rejects(
-    cli(
-      fx.root,
-      "capture",
-      fx.id,
-      "T-VALUE",
-      "red",
-      "--",
-      testPlan.command,
-      ...testPlan.args,
-    ),
-    /block .*resume .*new round/,
-  );
+  const retry = capture(fx, "T-VALUE", "red", testPlan.command, testPlan.args);
+  assert.notEqual(retry.id, red.id);
+  assert.equal(JSON.parse(fs.readFileSync(record, "utf8")).id, red.id);
 });
 
-test("failed GREEN evidence is immutable and directs recovery through block then resume", (t) => {
+test("failed GREEN can retry in the same round while preserving RED and all attempts", (t) => {
   const fx = initialize(fixture(t));
   const testPlan = fx.spec.tasks[0].testPlan;
-  capture(fx, "T-VALUE", "red", testPlan.command, testPlan.args);
+  const red = capture(fx, "T-VALUE", "red", testPlan.command, testPlan.args);
   fs.writeFileSync(path.join(fx.worktree, "value.txt"), "wrong value\n");
   const green = capture(
     fx,
@@ -868,25 +873,31 @@ test("failed GREEN evidence is immutable and directs recovery through block then
       "capture",
       fx.id,
       "T-VALUE",
-      "green",
+      "red",
       "--",
       testPlan.command,
       ...testPlan.args,
     ),
-    /block .*resume .*new round/,
+    /cannot replace RED after GREEN/,
   );
-  ok(cli(fx.root, "block", fx.id, "Green capture failed; setup was repaired"));
-  ok(
-    cli(
-      fx.root,
-      "resume",
-      fx.id,
-      "Start a fresh round with new RED then GREEN",
+  fs.writeFileSync(path.join(fx.worktree, "value.txt"), "implemented\n");
+  const retry = capture(
+    fx,
+    "T-VALUE",
+    "green",
+    testPlan.command,
+    testPlan.args,
+  );
+  assert.equal(retry.exitCode, 0);
+  const state = JSON.parse(ok(cli(fx.root, "status", fx.id)));
+  assert.equal(state.round, 1);
+  assert.equal(state.captureProgress["T-VALUE"].redCaptureId, red.id);
+  assert.equal(state.captureProgress["T-VALUE"].greenCaptureId, retry.id);
+  assert.ok(
+    state.history.some(
+      (event) => event.captureId === green.id && event.exitCode !== 0,
     ),
   );
-  const state = JSON.parse(ok(cli(fx.root, "status", fx.id)));
-  assert.equal(state.round, 2);
-  assert.deepEqual(state.captureProgress, {});
 });
 
 test("candidate rejects modified capture outputs even when the report still names the original ID", (t) => {
@@ -913,6 +924,94 @@ test("candidate rejects modified capture outputs even when the report still name
     ),
     /output hash does not match/,
   );
+});
+
+test("latest final check supersedes older success and frozen tasks cannot recapture", (t) => {
+  const fx = initialize(fixture(t));
+  const candidate = stageCandidate(fx);
+  const plan = fx.spec.tasks[0].testPlan;
+  const retry = capture(fx, "T-VALUE", "check", plan.command, plan.args);
+  rejects(
+    cli(
+      fx.root,
+      "candidate",
+      fx.id,
+      reportPath(fx, "old-check.json", candidate),
+    ),
+    /recorded red then green capture order/,
+  );
+  candidate.tasks[0].verificationCaptureId = retry.id;
+  ok(
+    cli(
+      fx.root,
+      "candidate",
+      fx.id,
+      reportPath(fx, "new-check.json", candidate),
+    ),
+  );
+  rejects(
+    cli(
+      fx.root,
+      "capture",
+      fx.id,
+      "T-VALUE",
+      "check",
+      "--",
+      plan.command,
+      ...plan.args,
+    ),
+    /require building status/,
+  );
+});
+
+test("UI evidence requires retained image bytes and detects later tampering and path escape", (t) => {
+  const fx = initialize(fixture(t));
+  const candidate = submitCandidate(fx);
+  const report = reviewReport(fx, candidate, "ui");
+  const proof = report.proof.find((item) => item.kind === "computer-use");
+  const original = proof.screenshot;
+  const run = path.join(fx.root, ".git/factory/runs", fx.id);
+  const submit = () =>
+    cli(
+      fx.root,
+      "review",
+      fx.id,
+      "ui",
+      reportPath(fx, "image-review.json", report),
+    );
+  proof.screenshot = "artifacts/missing.png";
+  rejects(submit(), /screenshot must exist/);
+  proof.screenshot = path.join(fx.root, "README.md");
+  rejects(submit(), /stay inside run artifacts/);
+  proof.screenshot = original;
+  fs.appendFileSync(path.join(run, original), "tamper");
+  rejects(submit(), /hash does not match/);
+});
+
+test("consistency cannot hide a later failed gate behind an older passing capture", (t) => {
+  const fx = initialize(fixture(t));
+  const candidate = submitCandidate(fx);
+  ensureGateCapture(fx, candidate);
+  ok(
+    cliWithEnv(
+      fx.root,
+      { FIXTURE_CHECK_FAIL: "1" },
+      "capture",
+      fx.id,
+      "gate",
+      "check",
+      "--",
+      "npm",
+      "run",
+      "check:all",
+    ),
+  );
+  rejects(
+    submitReview(fx, candidate, "consistency").result,
+    /latest gate check capture/,
+  );
+  fx.gateCapture = capture(fx, "gate", "check", "npm", ["run", "check:all"]);
+  ok(submitReview(fx, candidate, "consistency").result);
 });
 
 test("runtime task verification captures bind each task to the final candidate tree", (t) => {
@@ -1138,6 +1237,28 @@ test("candidate requires behavioral red evidence and a passing green result", (t
     cli(fx.root, "candidate", fx.id, file),
     /capture evidence .* does not exist|missing capture/,
   );
+});
+
+test("candidate recognizes ANSI-colored assertion diagnostics without accepting setup failures", (t) => {
+  for (const behavioral of [true, false]) {
+    const spec = plan();
+    const diagnostic = behavioral
+      ? "\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).toBeInTheDocument()\u001b[22m"
+      : "\u001b[31mError: Cannot find module\u001b[39m";
+    spec.tasks[0].testPlan.args = [
+      "-e",
+      `const fs = require('node:fs'); if (!fs.existsSync('value.txt')) { console.error(${JSON.stringify(diagnostic)}); process.exit(1); }`,
+    ];
+    const fx = initialize(fixture(t), spec);
+    const candidate = stageCandidate(fx);
+    candidate.tasks[0].red.assertion = behavioral
+      ? "expect(received).toBeInTheDocument()"
+      : "Error: Cannot find module";
+    const file = reportPath(fx, "colored-red.json", candidate);
+    const result = cli(fx.root, "candidate", fx.id, file);
+    if (behavioral) ok(result);
+    else rejects(result, /assertion failure diagnostic/);
+  }
 });
 
 test("candidate binds task captures, builder identity, argument arrays, and capture order", (t) => {
@@ -4689,6 +4810,285 @@ test("strict specification and capture templates use calibrated models and immut
   assert.ok(Object.hasOwn(captureTemplate.before, "mergeHeads"));
   assert.ok(Object.hasOwn(captureTemplate.after, "branch"));
   assert.ok(Object.hasOwn(captureTemplate.after, "mergeHeads"));
+});
+
+test("repair lifecycle requires all four fresh votes and retains the rejected round evidence", (t) => {
+  const fx = initialize(fixture(t));
+  const first = submitCandidate(fx);
+  submitAllReviews(fx, first, {
+    security: {
+      override: {
+        verdict: "revise",
+        findings: [
+          {
+            severity: "medium",
+            description: "The fixture needs an explicit input boundary note.",
+            path: "README.md",
+            location: "fixture baseline",
+            reproduction:
+              "Read the baseline: the accepted input boundary is absent.",
+            expectedCorrection:
+              "Document that only fixture-local input is accepted.",
+          },
+        ],
+      },
+    },
+  });
+  rejects(decide(fx, first), /negative verdict/);
+  ok(decide(fx, first, "revise"));
+  const directory = path.join(fx.root, ".git/factory/runs", fx.id);
+  const rejectedReport = path.join(
+    directory,
+    "artifacts/round-1/security.json",
+  );
+  const retained = fs.readFileSync(rejectedReport, "utf8");
+  fs.appendFileSync(
+    path.join(fx.worktree, "README.md"),
+    "Only fixture-local input is accepted.\n",
+  );
+  git(fx.worktree, "add", "README.md");
+  const repaired = submitCandidate(fx);
+  assert.equal(repaired.round, 2);
+  assert.notEqual(repaired.tree, first.tree);
+  ensureGateCapture(fx, repaired);
+  for (const role of ["security", "ux", "ui", "consistency"]) {
+    rejects(decide(fx, repaired), new RegExp(`missing ${role} review`));
+    rejects(
+      submitReview(fx, repaired, role, {
+        session: `${role}-session-round-1`,
+      }).result,
+      /already been used/,
+    );
+    ok(submitReview(fx, repaired, role).result);
+  }
+  ok(decide(fx, repaired));
+  assert.equal(
+    JSON.parse(ok(cli(fx.worktree, "assert-approved", fx.id))).tree,
+    repaired.tree,
+  );
+  const state = JSON.parse(ok(cli(fx.worktree, "status", fx.id)));
+  const archived = state.history.find(
+    (event) => event.type === "round-archived",
+  );
+  assert.equal(archived.reviews.security.verdict, "revise");
+  assert.equal(archived.decision.verdict, "revise");
+  assert.equal(fs.readFileSync(rejectedReport, "utf8"), retained);
+  for (const role of ["security", "ux", "ui", "consistency"]) {
+    assert.equal(state.reviews[role].round, 2);
+    assert.equal(state.reviews[role].tree, repaired.tree);
+  }
+});
+
+test("approval restart recovers a saved decision without losing evidence or granting duplicate authority", (t) => {
+  const fx = initialize(fixture(t));
+  const candidate = submitCandidate(fx);
+  submitAllReviews(fx, candidate);
+  const directory = path.join(fx.root, ".git/factory/runs", fx.id);
+  const checkRecordPath = `artifacts/captures/${candidate.tasks[0].verificationCaptureId}.json`;
+  const checkRecord = JSON.parse(
+    fs.readFileSync(path.join(directory, checkRecordPath), "utf8"),
+  );
+  const evidencePaths = [
+    "artifacts/spec-v1.json",
+    ...["security", "ux", "ui", "consistency"].map(
+      (role) => `artifacts/round-1/${role}.json`,
+    ),
+    checkRecordPath,
+    checkRecord.stdoutPath,
+    checkRecord.stderrPath,
+  ];
+  const retained = evidencePaths.map((file) =>
+    fs.readFileSync(path.join(directory, file), "utf8"),
+  );
+  const preload = path.join(fx.inputs, "kill-after-approval-save.mjs");
+  fs.writeFileSync(
+    preload,
+    `import fs from 'node:fs'; const rename = fs.renameSync; fs.renameSync = (from, to) => { const result = rename(from, to); if (String(to).endsWith('/state.json')) process.kill(process.pid, 'SIGKILL'); return result; };\n`,
+  );
+  const report = reportPath(
+    fx,
+    "restart-approval.json",
+    approverReport(fx, candidate),
+  );
+  const crashed = cliWithEnv(
+    fx.root,
+    {
+      NODE_OPTIONS: `--import=${pathToFileURL(preload).href}`,
+    },
+    "decide",
+    fx.id,
+    report,
+  );
+  assert.equal(crashed.signal, "SIGKILL");
+  const saved = JSON.parse(ok(cli(fx.worktree, "status", fx.id)));
+  assert.equal(saved.status, "approved");
+  fs.writeFileSync(
+    fx.inputFile,
+    "A later unrelated request must not replace the retained input.\n",
+  );
+  assert.equal(
+    fs.readFileSync(path.join(directory, saved.input), "utf8"),
+    "Build the requested fixture behavior.\n",
+  );
+  const owner = JSON.parse(
+    fs.readFileSync(path.join(directory, "command-lock"), "utf8"),
+  );
+  ok(
+    cli(
+      fx.worktree,
+      "recover-lock",
+      fx.id,
+      owner.nonce,
+      "Confirmed approval save landed and the deciding process exited",
+    ),
+  );
+  assert.equal(
+    JSON.parse(ok(cli(fx.worktree, "assert-approved", fx.id))).approved,
+    true,
+  );
+  rejects(
+    cli(fx.worktree, "decide", fx.id, report),
+    /candidate under review is required/,
+  );
+  const recovered = JSON.parse(ok(cli(fx.root, "status", fx.id)));
+  assert.deepEqual(recovered.candidate, saved.candidate);
+  assert.deepEqual(recovered.reviews, saved.reviews);
+  assert.deepEqual(recovered.decision, saved.decision);
+  assert.equal(
+    recovered.history.filter((event) => event.type === "decision").length,
+    1,
+  );
+  evidencePaths.forEach((file, index) =>
+    assert.equal(
+      fs.readFileSync(path.join(directory, file), "utf8"),
+      retained[index],
+    ),
+  );
+  // A fresh coordinator reconstructs authority from CLI state and retained files,
+  // rather than reusing the builder's in-memory candidate or spec.
+  const restarted = {
+    id: recovered.id,
+    root: recovered.repository,
+    worktree: recovered.worktree,
+    spec: recovered.spec,
+  };
+  const recoveredCandidate = recovered.candidate.report;
+  assert.equal(specHash(restarted.spec), recoveredCandidate.specHash);
+  const recoveredCheck = JSON.parse(
+    fs.readFileSync(
+      path.join(
+        directory,
+        `artifacts/captures/${recoveredCandidate.tasks[0].verificationCaptureId}.json`,
+      ),
+      "utf8",
+    ),
+  );
+  assert.equal(recoveredCheck.before.tree, recoveredCandidate.tree);
+  assert.equal(recoveredCheck.after.tree, recoveredCandidate.tree);
+  assert.equal(recoveredCheck.exitCode, 0);
+  const commit = commitCandidate(restarted, recoveredCandidate);
+  ok(cli(restarted.worktree, "publication", restarted.id, "committed", commit));
+});
+
+test("competing validated runs serialize integration and refuse the losing stale main", async (t) => {
+  const base = fixture(t);
+  const first = initialize(base);
+  const second = initialize(base);
+  // Distinct source changes guarantee divergent commits regardless of commit timestamps.
+  fs.appendFileSync(
+    path.join(second.worktree, "README.md"),
+    "Second run context.\n",
+  );
+  git(second.worktree, "add", "README.md");
+  const runs = [first, second];
+  const commits = runs.map((fx) => {
+    const candidate = approve(fx);
+    const commit = commitCandidate(fx, candidate);
+    ok(cli(fx.root, "publication", fx.id, "committed", commit));
+    git(fx.worktree, "push", "-q", "origin", `refs/heads/factory/${fx.id}`);
+    ok(cli(fx.root, "publication", fx.id, "pushed", commit));
+    capture(fx, "gate", "post-push", "npm", ["run", "check:all"]);
+    ok(cli(fx.root, "publication", fx.id, "validated", commit));
+    return commit;
+  });
+  assert.notEqual(commits[0], commits[1]);
+  const attempts = await Promise.all(
+    runs.map((fx) => launch(fx.worktree, "lock", fx.id, String(process.pid))),
+  );
+  assert.equal(attempts.filter((result) => result.status === 0).length, 1);
+  const winnerIndex = attempts.findIndex((result) => result.status === 0);
+  const loserIndex = 1 - winnerIndex;
+  rejects(attempts[loserIndex], /integration lock is held/);
+  const winner = runs[winnerIndex];
+  const loser = runs[loserIndex];
+  const lease = JSON.parse(ok(attempts[winnerIndex]));
+  git(
+    winner.worktree,
+    "push",
+    "-q",
+    "origin",
+    `${commits[winnerIndex]}:refs/heads/main`,
+  );
+  ok(
+    cli(
+      winner.root,
+      "publication",
+      winner.id,
+      "integrated",
+      commits[winnerIndex],
+      lease.nonce,
+    ),
+  );
+  ok(cli(winner.root, "unlock", winner.id, lease.nonce, String(process.pid)));
+  const nextLease = JSON.parse(
+    ok(cli(loser.worktree, "lock", loser.id, String(process.pid))),
+  );
+  const stalePush = spawnSync(
+    "git",
+    ["push", "origin", `${commits[loserIndex]}:refs/heads/main`],
+    { cwd: loser.worktree, env, encoding: "utf8" },
+  );
+  assert.notEqual(stalePush.status, 0);
+  rejects(
+    cli(
+      loser.root,
+      "publication",
+      loser.id,
+      "integrated",
+      commits[loserIndex],
+      nextLease.nonce,
+    ),
+    /Remote target SHA.*main race/,
+  );
+  ok(cli(loser.root, "unlock", loser.id, nextLease.nonce, String(process.pid)));
+  const lost = JSON.parse(ok(cli(loser.root, "status", loser.id)));
+  assert.equal(lost.publication.stage, "validated");
+  assert.equal(lost.publication.integratedSha, null);
+  assert.ok(
+    lost.publication.history.some(
+      (event) => event.stage === "integrated" && event.outcome === "failed",
+    ),
+  );
+  assert.equal(
+    git(base.root, "ls-remote", "origin", "refs/heads/main").split(/\s+/)[0],
+    commits[winnerIndex],
+  );
+  ok(
+    cli(
+      loser.root,
+      "invalidate",
+      loser.id,
+      "Refresh against the winning run before new review",
+    ),
+  );
+  rejects(
+    cli(loser.root, "publication", loser.id, "committed", commits[loserIndex]),
+    /approval/,
+  );
+  assert.equal(
+    JSON.parse(ok(cli(winner.root, "status", winner.id))).publication.stage,
+    "integrated",
+  );
 });
 
 test("init stores copied prompt input with private file permissions regardless of source mode", (t) => {

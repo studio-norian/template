@@ -15,3 +15,6 @@ changed candidate, failed check or uncertain remote result returns control to th
 coordinator. Never force-push, manufacture receipts, bypass hooks, steal locks or
 resolve conflicts yourself. Reinspect uncertain remote state before retrying; report
 actual commits and remote refs, not merely successful command exit codes.
+For access or pending hosted-check waits without content changes, retain approval and
+retry the exact transition after access/completion. Do not restart build/review merely
+to wait. Return the actual publication stage separately from the content approval status.
