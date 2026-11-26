@@ -35,6 +35,9 @@ Run from the project root with locked dependencies installed:
 | `npm run test:e2e:report`                 | Opens/serves the latest local report; stop when finished.                        |
 
 Do not run parallel invocations against the same port/export/report directories.
+Stop the checkout's dev server before the gate/export and restart it afterward if
+needed. Port 4183 is shared even across isolated worktrees: serialize their E2E gates,
+including commit hooks, rather than killing another run's server.
 Test selection does not remove the configured build/server prerequisite. Run
 typecheck, lint and formatting for changed tests; use the command inventory for
 the exact commands. Local `check:all` executes critical E2E; `check:ci` and

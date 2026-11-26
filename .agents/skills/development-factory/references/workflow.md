@@ -83,7 +83,11 @@ freezing the candidate, checks readiness and records `runtime.json` in run artif
 (workdir, command, process/session ID, URL, port and start time). It passes that URL to
 reviewers and owns shutdown on completion/blocking. UI/UX profiles do not start servers.
 Use dev mode unless a build was explicitly requested; verify generated source changes
-before freezing. For non-UI work, all four roles still report: UX/UI document indirect
+before freezing. Stop the run's dev server before any complete gate (including the
+commit hook and post-push gate): the gate generates types and a fresh export in that
+checkout. Restart it for UI review afterward, checking source/index identity again
+before freezing. A server restart never permits unreviewed source changes.
+For non-UI work, all four roles still report: UX/UI document indirect
 impact and applicability rather than being skipped.
 
 All four reviewers inspect the same frozen candidate. Give UI/UX separate tabs and
@@ -158,6 +162,11 @@ sequence, not executing it.
 - Use one server process per run with an available explicit port; record its returned
   PID/URL, detect address-in-use and retry a different port. Do not assume port 3000.
   Stop only processes started by that run. Browser operations always target its tab ID.
+- The critical E2E gate currently uses fixed port 4183 across worktrees. Serialize
+  complete gates, commit hooks and E2E invocations across runs on the same host.
+  A free dev-server port does not isolate this gate port. Wait for the owning run's
+  completion; never terminate another run's server or reuse its export. The integration
+  lock serializes publication only; it does not schedule browser gates.
 - UI evidence/screenshots go under the run artifacts, not `.agents/` or the staged tree.
   Coordinate focused screenshot capture when runs share a desktop; do not assume
   another tab's focus or storage state belongs to this run.

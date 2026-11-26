@@ -96,12 +96,14 @@ private subcomponents do not need their own package or duplicated documentation.
 - **`testing/`: component-specific tests and fixtures.** Include helper/hook tests
   here when useful. Test observable contracts, keyboard/focus and failure behavior;
   avoid tests that only mirror implementation. Cross-feature/platform E2E journeys
-  and shared test infrastructure belong to the eventual shared suite.
+  and shared test infrastructure belong to the shared suite under `testing/e2e/`.
 
 Vitest unit/component tests are configured with recursive `testing/` discovery;
 follow the [test guide](../../../docs/unit-testing.md) for helpers and isolation.
-Storybook and E2E are deferred. Before adding stories or E2E tests, follow the project's
-tooling decision process. Existing Node tooling tests remain under `scripts/tests/`.
+Storybook remains deferred and requires the project's tooling decision process.
+Browser E2E is configured; follow the
+[critical per-view budget](../../../rules/verification.md#critical-e2e-budget).
+Existing Node tooling tests remain under `scripts/tests/`.
 
 ## Enforced private imports
 

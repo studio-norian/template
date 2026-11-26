@@ -355,6 +355,7 @@ test("validation policy rejects omissions, builds through aliases/lifecycle, rel
   const root = fixture(t);
   for (const file of [
     "package.json",
+    "playwright.config.ts",
     "scripts",
     ".githooks",
     ".github/workflows",
@@ -364,6 +365,43 @@ test("validation policy rejects omissions, builds through aliases/lifecycle, rel
     copy(root, file);
   // Only existence is needed for the compiler command; no dependency installation.
   write(root, "node_modules/@typescript/native/bin/tsc", "");
+  assert.deepEqual(policy(root), []);
+  const originalBrowserConfig = read(root, "playwright.config.ts");
+  for (const [before, after] of [
+    ["forbidOnly: true", "forbidOnly: false"],
+    ["retries: 0", "retries: 2"],
+    ["reuseExistingServer: false", "reuseExistingServer: true"],
+    ["npm run web:build && npm run web:preview", "npm run web:preview"],
+    ['testDir: "./testing/e2e"', 'testDir: "./testing/empty"'],
+    ['name: "chromium"', 'name: "chromium", grep: /Home/'],
+    ["fullyParallel: true", "fullyParallel: true, grepInvert: /Items/"],
+    ["forbidOnly: true", "forbidOnly: true, ...overrides"],
+    ["retries: 0", "retries: 0, retries: 2"],
+    [
+      'NEXT_PUBLIC_FIREBASE_ENABLED: "false"',
+      'NEXT_PUBLIC_FIREBASE_ENABLED: "true"',
+    ],
+  ]) {
+    assert.ok(originalBrowserConfig.includes(before), before);
+    write(
+      root,
+      "playwright.config.ts",
+      originalBrowserConfig.replace(before, after),
+    );
+    rejects(policy(root), /playwright.config.ts/);
+  }
+  write(root, "playwright.config.ts", originalBrowserConfig);
+  const originalBrowserWorkflow = read(root, ".github/workflows/e2e.yml");
+  write(
+    root,
+    ".github/workflows/e2e.yml",
+    originalBrowserWorkflow.replace(
+      "  workflow_dispatch:",
+      "  push:\n  workflow_dispatch:",
+    ),
+  );
+  rejects(policy(root), /e2e.yml.*workflow_dispatch-only/);
+  write(root, ".github/workflows/e2e.yml", originalBrowserWorkflow);
   assert.deepEqual(policy(root), []);
   const factoryChecks = json(root, "scripts/validation/checks.json");
   const originalChecks = structuredClone(factoryChecks);

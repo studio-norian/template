@@ -1,7 +1,8 @@
 import { exists, json, read } from "./common.mjs";
+import { validateBrowserPolicy } from "./browser-policy.mjs";
 
 export function validate(root) {
-  const errors = [];
+  const errors = validateBrowserPolicy(root);
   const scripts = json(root, "package.json").scripts;
   const profiles = json(root, "scripts/validation/checks.json");
   const fail = (file, message) => errors.push(`${file}: ${message}`);
@@ -215,17 +216,22 @@ export function validate(root) {
       ".github/workflows/ci.yml",
       "move application builds to the manual build workflow",
     );
-  const buildTriggers =
-    read(root, ".github/workflows/builds.yml")
-      .split(/^on:\s*$/m)[1]
-      ?.split(/^\S/m)[0] ?? "";
-  if (
-    !/^  workflow_dispatch:/m.test(buildTriggers) ||
-    /^  (?!workflow_dispatch:)[\w]+:/m.test(buildTriggers)
-  )
-    fail(
-      ".github/workflows/builds.yml",
-      "testing builds must be workflow_dispatch-only",
-    );
+  for (const file of [
+    ".github/workflows/builds.yml",
+    ".github/workflows/e2e.yml",
+  ]) {
+    const buildTriggers =
+      read(root, file)
+        .split(/^on:\s*$/m)[1]
+        ?.split(/^\S/m)[0] ?? "";
+    if (
+      !/^  workflow_dispatch:/m.test(buildTriggers) ||
+      /^  (?!workflow_dispatch:)[\w]+:/m.test(buildTriggers)
+    )
+      fail(
+        file,
+        "testing builds and browser matrix must be workflow_dispatch-only",
+      );
+  }
   return errors;
 }

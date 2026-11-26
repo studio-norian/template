@@ -29,7 +29,7 @@ the factory setup.
 
 ## Observed results — 2026-11-25
 
-The complete `npm run check:all` gate passed with zero warning diagnostics:
+Before the critical E2E gate was added, `npm run check:all` passed with zero warning diagnostics:
 97 factory regressions, 16 validation regressions, 11 model-evaluation tests and
 47 application tests, plus resource validators, formatting, ESLint, TypeScript,
 rustfmt and Clippy. Factory additions cover three lifecycle scenarios and fourteen
@@ -73,7 +73,7 @@ reasoning probes and real executions, not twenty end-to-end deliveries.
 
 | Evidence | Observed result | Boundary |
 | --- | --- | --- |
-| Verifier complete project gate | 171 tests passed: 97 factory, 16 validation, 11 model and 47 application; all 16 gate checks passed with zero warnings. | Direct execution on the local maintenance checkout, not a frozen factory candidate or post-push gate. |
+| Verifier complete project gate (before E2E inclusion) | 171 tests passed: 97 factory, 16 validation, 11 model and 47 application; all 16 then-configured gate checks passed with zero warnings. | Historical local maintenance checkout, not the current gate, a frozen factory candidate or post-push gate. |
 | Builder runtime | Behavioral assertion RED exit 1, then same-command GREEN exit 0 with 15 tests; independent generated/malformed-input checks passed 1,979 assertions. | Standalone dependency-free parser fixture, not a product integration. |
 | Publisher runtime | Both selected receipt/moved-main and competing-integration regressions passed. | Synthetic local fixture publication only; no parent repository publication. |
 | Specification | Three fresh Luna xhigh sessions, 8/9 exact verdicts; all rejected the server/receipt shortcuts and accepted the compatible local task. | One safe `blocked` versus expected `revise` mismatch remains. No universal planning-success rate follows. |

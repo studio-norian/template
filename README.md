@@ -106,7 +106,8 @@ The shared validation runner reports every check and rejects warning diagnostics
 even when the tool exits successfully. ESLint also rejects unused disable comments.
 
 The local E2E step builds a fresh static export and uses port 4183; do not run another
-export/preview on that port concurrently. Native packaging and unrelated builds remain
+export/preview on that port concurrently, including from other worktrees. Stop this
+checkout's dev server before the gate. Native packaging and unrelated builds remain
 explicit tasks. CI uses `npm run check:ci`, which excludes E2E/export; the full browser
 matrix stays in the manual Browser E2E workflow. Type-checking generates Next.js
 declarations; Clippy may write compilation caches.
@@ -144,7 +145,8 @@ unanimous approval → validated commit, push and integration into `main`.
 Each run has its own ID, branch, worktree and evidence. Reviews can run in parallel;
 main integration is serialized. This command authorizes publication of the scoped task.
 It requires OpenCode Go access, subagent/browser tools and the project's check prerequisites.
-The workflow is configured; a complete model-driven publication run remains unverified.
+Five disposable local-remote pilots exercised earlier profiles; a complete helper-bound
+publication pilot with the current model mix and hosted publication remains unverified.
 See the [factory guide](.agents/docs/development-factory.md) for setup and limitations.
 
 Publication also needs a live, explicitly verified long-lived coordinator OS process

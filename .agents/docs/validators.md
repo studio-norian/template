@@ -59,12 +59,17 @@ boundary. Receipt trust and the local E2E exception follow [ADR-0002](../adr/000
   `test:validation`; enforcement runs in `lint` and the existing aggregate gate.
 - **Validation policy:** require the mandatory profile, approved leaf commands, npm
   aliases and implicit pre/post lifecycle checks, strict ESLint/Clippy flags, propagating
-  hook failures, explicit non-E2E CI invocation and manual-only native build workflow.
+  hook failures, explicit non-E2E CI invocation and manual-only native build/browser workflows.
   Critical E2E is mandatory locally even under `CI=true`; its declared export is the
   only build exception and unrelated build lifecycle hooks remain forbidden. New gate
   commands require an explicit policy update. This catches configuration drift; it is
   not an arbitrary JavaScript/shell security analyzer. Behavioral fixtures separately
-  exercise the actual runner and hooks.
+  exercise the actual runner and hooks. The TypeScript AST check of `playwright.config.ts`
+  requires the literal suite directory, no focused tests/retries, a fresh export/server,
+  disabled Firebase and all three named projects. Unsupported top-level/project selection
+  overrides, spreads and duplicate properties fail rather than silently narrowing coverage.
+  This does not prove one meaningful journey per view, detect every test-body skip or
+  authenticate browser identity; those still require source review and actual run output.
 - **Tracked files:** inspect Git's current index, including staged additions. Prohibit
   known dependency/cache/export/package/native-generated paths and `.factory/` runtime
   worktrees while allowing native

@@ -14,7 +14,10 @@ publication transitions; the verifier executes gates. Consistency reads captured
 2. Run `assert-approved` and inspect the actual tree/reports. Install hooks in the run
    checkout. Stage only reviewed content; do not stash or stage unrelated work.
 3. Create normal Conventional Commits without scopes. Each exact commit tree must pass
-   the full hook. Independent purposes belong in separate planned runs/specs; do not
+   the full hook. Stop this checkout's dev server first and reserve the shared E2E
+   port as described in the [workflow](workflow.md#parallel-runs); apply the same
+   scheduling to the post-push gate. Independent purposes belong in separate planned
+   runs/specs; do not
    split an approved final tree into unreviewed intermediate commits. Repairs/main
    refreshes may add subsequent reviewed commits to the same run. Never use `commit-tree`
    for real factory deliverables.
