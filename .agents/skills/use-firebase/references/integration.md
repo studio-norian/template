@@ -3,7 +3,7 @@
 Sources: [Web setup](https://firebase.google.com/docs/web/setup),
 [Firestore listeners](https://firebase.google.com/docs/firestore/query-data/listen),
 [SQL Connect React](https://firebase.google.com/docs/sql-connect/web-sdk).
-Project authority: [stack integration](../../../docs/stack-integration.md).
+Project authority: [application state](../../../state/app.md).
 
 ## Responsibilities
 

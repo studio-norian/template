@@ -10,7 +10,7 @@ under the Git common directory, outside versioned agent resources.
 
 Use [artifact contracts](artifacts.md) for helper inputs and output shapes. Send the
 spec writer the input and canonical checkout, not a transcript of unrelated
-work. It reads the relevant current-state docs, accepted ADRs and source, then consults
+work. It reads the relevant current state pages, accepted ADRs and source, then consults
 skills only for changed contracts. Submit a complete spec through `plan`. Models must
 be resolved from the actual available catalog; record selection before implementation.
 
@@ -40,7 +40,7 @@ For every behavior task:
    phase `green`, and reference both capture IDs in the candidate. If GREEN fails,
    fix the implementation and capture GREEN again in the same build round.
 4. Refactor with the test green; run affected neighboring tests. Preserve failure-path
-   coverage, update current-state docs and check off the criterion/task IDs.
+   coverage, update current state pages and check off the criterion/task IDs.
 
 Use Vitest for frontend behavior and existing Node fixtures for tooling. Pure documentation
 or non-executable changes may record a specific non-runtime exception and the real structural

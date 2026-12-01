@@ -21,7 +21,7 @@ including historical migrations and source-verified documentation discrepancies.
 - Check installed exports/types and optional dependencies before choosing middleware.
   Current guidance targets v5; older snippets can depend on v3/v4 or pre-React-18 behavior.
 - Resolve installation/storage configuration from root context and code; read
-  [stack integration](../../docs/stack-integration.md) for Query/form ownership. Its Next.js
+  [application state](../../state/app.md) for Query/form ownership. Its Next.js
   UI is statically exported into Tauri, with no runtime Next.js server/API/Server Actions.
 
 ## Reference Routing

@@ -34,7 +34,7 @@ For native/frontend work read [IPC](references/ipc.md) and
 [plugin selection](references/plugins.md), then its family reference and exact API.
 [Sources and coverage](references/sources.md) maps the official site's sections.
 Load use-specta when generated contracts are being adopted or changed; Specta is
-not installed in this starter. See [stack integration](../../docs/stack-integration.md)
+not installed in this starter. See [application state](../../state/app.md)
 for consumers and ownership boundaries.
 
 References resolve from this skill directory. Application paths and npm commands

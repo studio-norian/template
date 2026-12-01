@@ -5,7 +5,7 @@ Read before modifying or verifying code, dependencies, or application configurat
 
 ## Command Reference
 
-Use [Project Commands](../docs/commands.md) for executable commands and prerequisites.
+Use [Project Commands](../commands.md) for executable commands and prerequisites.
 That inventory owns command descriptions; this file owns when checks are required.
 
 ## Required Checks
@@ -22,7 +22,7 @@ That inventory owns command descriptions; this file owns when checks are require
   blockers and unverified checks explicitly.
 - For validator changes, run `npm run check:agents` and `npm run test:validation`,
   including valid and invalid isolated fixtures for changed contracts. These Node.js
-   scripts do not require a frontend build. See [validator coverage](../docs/validators.md).
+   scripts do not require a frontend build. See [quality state](../state/quality.md).
 
 ## Critical E2E budget
 

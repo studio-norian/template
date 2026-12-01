@@ -189,15 +189,15 @@ test("command inventory accepts real aliases and rejects missing, stale and fals
   });
   const docs =
     "| `npm run dev` | Develop |\n| `npm run web:dev` | Alias of `dev`. |\n";
-  write(root, ".agents/docs/commands.md", docs);
+  write(root, ".agents/commands.md", docs);
   assert.deepEqual(commands(root), []);
   write(
     root,
-    ".agents/docs/commands.md",
+    ".agents/commands.md",
     docs.replace("Alias of `dev`", "Alias of `gone`"),
   );
   rejects(commands(root), /not an alias/);
-  write(root, ".agents/docs/commands.md", "| `npm run old` | Removed |\n");
+  write(root, ".agents/commands.md", "| `npm run old` | Removed |\n");
   rejects(commands(root), /no longer exists/);
   rejects(commands(root), /needs a row/);
   write(root, "package.json", { scripts: { dev: "npm run gone" } });
@@ -559,20 +559,21 @@ test("Markdown anchors support duplicate headings, Unicode, explicit IDs and exc
   assert.ok(!result.has("fake"));
 });
 
-test("resource validator catches broken anchors and missing documentation index entries", (t) => {
+test("resource validator catches broken anchors and missing state/product index entries", (t) => {
   const root = fixture(t);
   copy(root, ".agents/scripts");
   write(
     root,
     "README.md",
-    "# Readme\n[Guide](.agents/docs/guide.md#details)\n",
+    "# Readme\n[Guide](.agents/state/guide.md#details)\n[Product](docs/guide.md)\n",
   );
   write(
     root,
     "AGENTS.md",
-    "# Context\n## Documentation Index\n| [Guide](.agents/docs/guide.md) | Read for details |\n",
+    "# Context\n## State Index\n| [Guide](.agents/state/guide.md) | Read for details |\n## Product Docs Index\n| [Product guide](docs/guide.md) | Read for product context |\n",
   );
-  write(root, ".agents/docs/guide.md", "# Guide\n## Details\n");
+  write(root, ".agents/state/guide.md", "# Guide\n## Details\n");
+  write(root, "docs/guide.md", "# Product Guide\n");
   write(
     root,
     ".factory/worktrees/other-run/README.md",
@@ -592,20 +593,28 @@ test("resource validator catches broken anchors and missing documentation index 
   write(
     root,
     "AGENTS.md",
-    `${index}| [Guide](.agents/docs/guide.md) | Another trigger |\n`,
+    index.replace(
+      "| [Guide](.agents/state/guide.md) | Read for details |",
+      "| [Guide](.agents/state/guide.md) | Read for details |\n| [Guide](.agents/state/guide.md) | Another trigger |",
+    ),
   );
   const duplicate = node(root, ".agents/scripts/check-agent-resources.mjs");
   assert.equal(duplicate.status, 1);
-  assert.match(duplicate.stderr, /duplicate entry in root Documentation Index/);
+  assert.match(duplicate.stderr, /duplicate entry in root State Index/);
   write(root, "AGENTS.md", index);
-  write(root, ".agents/docs/guide.md", "# Guide\n## Renamed\n");
+  write(root, ".agents/state/guide.md", "# Guide\n## Renamed\n");
   const broken = node(root, ".agents/scripts/check-agent-resources.mjs");
   assert.equal(broken.status, 1);
   assert.match(broken.stderr, /missing heading\/anchor/);
-  write(root, ".agents/docs/extra.md", "# Extra\n");
+  write(root, ".agents/state/extra.md", "# Extra\n");
   assert.match(
     node(root, ".agents/scripts/check-agent-resources.mjs").stderr,
-    /missing entry in root Documentation Index/,
+    /missing entry in root State Index/,
+  );
+  write(root, "docs/extra.md", "# Extra product knowledge\n");
+  assert.match(
+    node(root, ".agents/scripts/check-agent-resources.mjs").stderr,
+    /missing entry in root Product Docs Index/,
   );
 });
 

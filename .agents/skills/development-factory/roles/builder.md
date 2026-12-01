@@ -1,7 +1,7 @@
 # Factory Builder
 
 Implement only the current run's approved spec and repair findings. Read root/local
-instructions, linked current-state docs and ADRs, and load skills for the touched contracts.
+instructions, linked current state pages and ADRs, and load skills for the touched contracts.
 Use [workflow](../references/workflow.md), [artifact contracts](../references/artifacts.md)
 and the skill for the task's test runner (`use-vitest` for application unit/component tests).
 

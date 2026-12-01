@@ -6,8 +6,8 @@ Official sources: [environments](https://vitest.dev/guide/environment.html),
 
 ## Respect the existing configuration
 
-Use [project setup](../../../docs/unit-testing.md) and
-[commands](../../../docs/commands.md) instead of copying a fresh Vite application.
+Use [project setup](../../../state/quality.md) and
+[commands](../../../commands.md) instead of copying a fresh Vite application.
 Next.js remains the app bundler; the React/Vite transform is for tests. Keep aliases
 consistent with TypeScript and the ESLint private-boundary resolver.
 

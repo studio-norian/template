@@ -56,7 +56,7 @@ Public environment variables identify the project; **permissions come from deplo
 Security Rules**, not env flags. The included rules restrict data/files to each user's
 UID namespace. Deploy them explicitly to your project after reviewing existing rules.
 
-See [Firebase setup and usage](.agents/docs/firebase.md) for exact paths, auth helpers,
+See [Firebase setup and usage](.agents/state/firebase.md) for exact paths, auth helpers,
 deployment, emulator values and Tauri limitations. `npm run firebase:emulators` starts
 local services; `npm run test:firebase:rules` checks real allowed/denied client access
 (Java 21+ required). Items/preferences remain local until a feature adopts Firebase.
@@ -90,10 +90,8 @@ Typical output folders:
 - Android: `src-tauri/gen/android/app/build/outputs/apk/`
 - iOS: `src-tauri/gen/apple/build/`
 
-See the [testing build guide](.agents/docs/build-distribution.md) for SDK versions,
-architecture options, universal macOS output and signing details.
-See [native setup](.agents/docs/native-setup.md) for identity synchronization,
-APK/AAB/App Store export commands, release signing and CI Firebase variables.
+See [native state](.agents/state/native.md) for SDK versions, architecture options,
+universal macOS output, identity synchronization, signing and CI Firebase variables.
 Compilation and runtime on other hosts still require their SDKs and verification.
 
 ## Local commits and continuous integration
@@ -131,7 +129,7 @@ The lightweight mark check still uses some runner time. See [ADR-0002](.agents/a
 for the reasoning. Agents must not bypass hooks or fabricate marks.
 
 Use commit messages such as `feat: add search` or `fix: restore settings` (no scope).
-The `commit-msg` hook enforces this format. See [validator coverage](.agents/docs/validators.md)
+The `commit-msg` hook enforces this format. See [validator coverage](.agents/state/quality.md)
 for individual checks and their limits.
 To enforce checks before merging, require PRs and the `Validate` check in GitHub
 branch rules, where your plan supports them.
@@ -147,7 +145,7 @@ main integration is serialized. This command authorizes publication of the scope
 It requires OpenCode Go access, subagent/browser tools and the project's check prerequisites.
 Five disposable local-remote pilots exercised earlier profiles; a complete helper-bound
 publication pilot with the current model mix and hosted publication remains unverified.
-See the [factory guide](.agents/docs/development-factory.md) for setup and limitations.
+See [factory state](.agents/state/factory.md) for setup and limitations.
 
 Publication also needs a live, explicitly verified long-lived coordinator OS process
 PID for the integration lease. On this macOS/OpenCode setup, locate the persistent CLI
@@ -166,18 +164,21 @@ builder/security models are recommended, not required; fresh review sessions rem
 
 ## Where things live
 
-| Folder           | What to put there                                     |
-| ---------------- | ----------------------------------------------------- |
-| `app/`           | Routes, layouts, loading/error screens and global CSS |
-| `features/`      | Feature components, schemas and stores                |
-| `components/`    | Shared UI and navigation                              |
-| `lib/`           | Translations, Query setup and utilities               |
-| `providers/`     | App providers and startup                             |
-| `stores/`        | Shared preferences                                    |
-| `styles/`        | Mantine theme                                         |
-| `src-tauri/`     | Native app, platform settings and icons               |
-| `src-tauri/gen/` | Android/iOS projects and generated schemas            |
-| `.agents/`       | Agent rules, skills, technical guides and decisions   |
+| Path                  | What to put there                                       |
+| --------------------- | ------------------------------------------------------- |
+| `app/`                | Routes, layouts, loading/error screens and global CSS   |
+| `features/`           | Feature components, schemas and stores                  |
+| `components/`         | Shared UI and navigation                                |
+| `lib/`                | Translations, Query setup and utilities                 |
+| `providers/`          | App providers and startup                               |
+| `stores/`             | Shared preferences                                      |
+| `styles/`             | Mantine theme                                           |
+| `src-tauri/`          | Native app, platform settings and icons                 |
+| `src-tauri/gen/`      | Android/iOS projects and generated schemas              |
+| `docs/`               | Product and domain knowledge, not implementation status |
+| `.agents/state/`      | Brief current state, one Markdown file per system       |
+| `.agents/commands.md` | Complete npm command inventory                          |
+| `.agents/`            | Agent rules, skills and decisions                       |
 
 ## How data and UI work
 
@@ -198,7 +199,7 @@ use the platform adapters when accessing native features.
 
 1. Replace the example pages and Items feature with your product features.
 2. Synchronize native identity with `npm run native:identity -- --name "My App" --identifier com.company.myapp --write`.
-   Update frontend names and icons; follow [native setup](.agents/docs/native-setup.md).
+   Update frontend names and icons; follow [native state](.agents/state/native.md).
 3. Add automated tests for your main user flows.
 4. Build, install and test on each target platform.
 
@@ -206,7 +207,7 @@ use the platform adapters when accessing native features.
 Android all-ABI APK and emulator CRUD, iOS ARM64 simulator packaging/launch,
 33 browser E2E cases and Firebase emulator authorization (5 tests).
 **Pending:** Windows/Linux, physical devices, distribution signing and hosted workflows.
-See [verification limits](.agents/docs/platform-compatibility.md#current-verification-status)
+See [verification limits](.agents/state/native.md#current-verification-status)
 for native coverage and build warnings.
 Firebase cloud resources and deployed rules still need project-specific setup.
 Run `npm run test:unit` once or `npm run test:unit:watch` while developing.
@@ -215,16 +216,17 @@ adapter contracts and Firebase. Native bridges are mocked.
 Run `npm run test:e2e:install` once, then `npm run test:e2e` for Playwright browser
 tests against a fresh static export (Chromium, Firefox and WebKit). The manual
 **Browser E2E** workflow runs the same suite; use `npm run test:e2e:report` for results.
-See the [unit testing guide](.agents/docs/unit-testing.md) for test placement and helpers.
+See [quality state](.agents/state/quality.md) for test placement and helpers.
 
 ## More detail
 
-- [Platform requirements and compatibility](.agents/docs/platform-compatibility.md)
-- [Build commands and development signing](.agents/docs/build-distribution.md)
-- [Native SDKs, identity and release signing](.agents/docs/native-setup.md)
-- [Firebase setup, APIs and authorization](.agents/docs/firebase.md)
-- [How the libraries fit together](.agents/docs/stack-integration.md)
+- [Application architecture, state and stack](.agents/state/app.md)
+- [Native platforms, builds and signing](.agents/state/native.md)
+- [Firebase setup, APIs and authorization](.agents/state/firebase.md)
+- [Quality, tests, validators and toolchain](.agents/state/quality.md)
+- [Development factory](.agents/state/factory.md)
+- [Product documentation](docs/README.md)
 - [Agent instructions and skills index](AGENTS.md)
 
 Project documentation is kept in English. This README is the quick human guide;
-`AGENTS.md` and `.agents/` hold the detailed instructions for agents.
+`AGENTS.md` routes agents to the current state and product knowledge they need.

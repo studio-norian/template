@@ -15,7 +15,7 @@ from browser, native and E2E verification. This skill does not install E2E tooli
 
 - Read the source contract, nearby tests, applicable instructions, manifest/lockfile,
   `vitest.config.mts`, `testing/setup.ts` and `testing/render.tsx` (project-root paths).
-- Read [project testing setup](../../docs/unit-testing.md) for placement, helpers and
+- Read [project testing setup](../../state/quality.md) for placement, helpers and
   current integration. It owns project facts; this skill owns test-writing procedures.
 - Determine the behavior under test, data owner, dependencies, failure states and
   smallest useful test boundary. Use existing public contracts rather than exporting
@@ -52,7 +52,7 @@ their state owners; use-nextjs for framework boundaries; use-quality-tools for g
    user events and controlled async dependencies. Read the isolation guide before
    introducing timers, singleton state or module mocks.
 5. **Verify.** Run the applicable command from the repository root using the
-   [command inventory](../../docs/commands.md). Execute the changed tests, then the
+   [command inventory](../../commands.md). Execute the changed tests, then the
    required suite/checks in [verification rules](../../rules/verification.md).
    Inspect failures and warnings; do not fix tests by weakening assertions or retries.
 6. **Deliver.** Report behavior covered, files, actual test results and limits of

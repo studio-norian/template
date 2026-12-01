@@ -38,7 +38,7 @@ own isolated cases and cosmetic changes do not justify additional E2E tests.
 - CI success alone does not prove browser coverage; local receipts remain trusted
   assertions, not tamper-proof attestations.
 - See [verification rules](../rules/verification.md) for selection criteria and
-  [commands](../docs/commands.md) for profile effects and prerequisites.
+  [commands](../commands.md) for profile effects and prerequisites.
 
 ## Revisit When
 

@@ -1,7 +1,7 @@
 # This Repository's Playwright Integration
 
-Read the owning [test guide](../../../docs/unit-testing.md#browser-e2e),
-[command inventory](../../../docs/commands.md#browser-e2e) and
+Read the owning [test guide](../../../state/quality.md#browser-e2e),
+[command inventory](../../../commands.md#browser-e2e) and
 [verification rules](../../../rules/verification.md) before execution. These own
 current project behavior; this reference explains how to work with it.
 
@@ -64,7 +64,7 @@ lint error. Do not suppress the hook rule across the suite.
 
 ## Native and accessibility evidence
 
-Consult [platform verification](../../../docs/platform-compatibility.md#current-verification-status)
+Consult [platform verification](../../../state/native.md#current-verification-status)
 for dated native results. Browser tests are separate from Android WebView scripts,
 iOS simulator launch, physical devices and native plugin contracts. Local test
 results do not establish hosted workflow execution. Load the Firebase/Tauri/Mantine

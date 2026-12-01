@@ -39,7 +39,7 @@ and the [123-pattern catalog](references/ui-catalog.md). Read only selected patt
 do not preload either collection. [Sources](references/sources.md) explains
 version-sensitive behavior, generated metadata limitations, provenance and refresh.
 Paths are skill-relative; application commands/paths are project-root-relative.
-For multi-library features read [stack integration](../../docs/stack-integration.md).
+For multi-library features read [application state](../../state/app.md).
 For creating or reorganizing a project React component, read
 [component structure](references/component-structure.md) before choosing files,
 public exports, documentation, hooks, helpers, stories or tests.

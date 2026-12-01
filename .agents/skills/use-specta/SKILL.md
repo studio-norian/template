@@ -17,7 +17,7 @@ Inspect Cargo manifests/lockfile/features, Tauri version, command registration/s
 Serde attributes, generated output paths and frontend consumers. Determine whether
 the task needs only types or executable command/event bindings. Resolve installed
 versions from Cargo.lock, and distinguish installation from configured generation.
-For consumers/state ownership read [stack integration](../../docs/stack-integration.md).
+For consumers/state ownership read [application state](../../state/app.md).
 
 ## Reference Routing
 

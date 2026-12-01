@@ -8,7 +8,7 @@ Sources: [testing](https://nextjs.org/docs/app/guides/testing),
 
 Follow root verification rules. `npm run typecheck` generates framework types without
 a build, including on a fresh checkout. ESLint and Node-based tooling regression
-tests and [Vitest unit/component tests](../../../docs/unit-testing.md) are configured;
+tests and [Vitest unit/component tests](../../../state/quality.md) are configured;
 E2E suites are pending. Builds are explicit
 tasks outside hooks and validation CI.
 Do not claim `next build` performed linting, and do not add a test framework without

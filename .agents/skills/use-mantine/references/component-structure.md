@@ -99,7 +99,7 @@ private subcomponents do not need their own package or duplicated documentation.
   and shared test infrastructure belong to the shared suite under `testing/e2e/`.
 
 Vitest unit/component tests are configured with recursive `testing/` discovery;
-follow the [test guide](../../../docs/unit-testing.md) for helpers and isolation.
+follow the [test guide](../../../state/quality.md) for helpers and isolation.
 Storybook remains deferred and requires the project's tooling decision process.
 Browser E2E is configured; follow the
 [critical per-view budget](../../../rules/verification.md#critical-e2e-budget).
@@ -150,11 +150,11 @@ Update both documents when their contracts change.
    the Next.js skill when changing rendering boundaries.
 3. Create the minimal package and documentation. Add styles, constants, hooks, helpers
    and subcomponents only for actual responsibilities. Keep runtime/native operations
-   in the existing adapters and apply [stack integration](../../../docs/stack-integration.md).
+   in the existing adapters and apply [application state](../../../state/app.md).
 4. Trace a consumer import through `index.ts` to rendering and callbacks. Check for
    deep imports, cycles, duplicated state, stale docs and unnecessarily split logic.
 5. Follow [verification](../../../rules/verification.md) and the maintained
-   [command inventory](../../../docs/commands.md). Exercise relevant interaction and
+   [command inventory](../../../commands.md). Exercise relevant interaction and
    failure paths using configured tools; report unconfigured suites honestly.
 
 For example, an `ItemPicker` with private selection state can use

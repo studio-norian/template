@@ -15,25 +15,34 @@ Read when creating or updating documentation, rules, skills, templates, or index
 - Root `README.md` is for humans; root `AGENTS.md` provides agent context and
   selective indexes. Use descriptive Markdown filenames for supporting content;
   skills use `SKILL.md`.
-- Store rules in `.agents/rules/`, project docs in `.agents/docs/`, ADRs in
+- Store rules in `.agents/rules/`, current app state in `.agents/state/`, ADRs in
   `.agents/adr/`, and skill-specific resources beside their skill. Keep shared
   scripts and templates in `.agents/scripts/` and `.agents/templates/`.
 - Give each rule one authoritative home. Reference it from workflows instead of
   duplicating it. Rules define constraints, skills define procedures, and ADRs
   preserve significant decision rationale.
-- `.agents/docs/` documents the actual current project: implemented behavior,
-  installed/configured integrations, existing commands, ownership and known limits.
-  Verify claims against source/configuration; distinguish configured support from
-  executed verification. Date environment-specific verification and audit evidence.
-  Describe missing capabilities as current gaps, not promised future work. Keep
-  proposals, hypothetical architectures and reusable implementation recipes in
-  skills or decision records as appropriate. Replace obsolete state descriptions
-  rather than accumulating a chronological log in current-state guides.
-- Keep `AGENTS.md` as the entry point (context, short status, navigation/indexes).
-  Put command inventories, library integration details, compatibility explanations
-  and build procedures in `.agents/docs/`. README is a practical summary with links.
-  Treat upstream skill reference snapshots as reference material, not project state;
-  preserve their attribution and hashes instead of rewriting them to remove overlap.
+- Root `docs/` holds durable product and domain knowledge: concepts, user-facing
+  behavior, requirements, policies, workflows and reference material. It is not a
+  status log. Do not put commands, versions, verification evidence, implementation
+  gaps or current-state descriptions there; those belong in `.agents/state/`.
+- `.agents/state/` holds brief current state, one Markdown file per system and only
+  for systems with durable facts to record. Cover implemented behavior, configured
+  integrations, ownership and known limits; link to commands, skills or ADRs for
+  procedures instead of copying them. Verify claims against source/configuration;
+  distinguish configured support from executed verification. Date
+  environment-specific verification and audit evidence. Describe missing
+  capabilities as current gaps, not promised future work. Replace obsolete state
+  rather than accumulating a chronological log.
+- Keep `AGENTS.md` as the entry point (context, short snapshot, navigation and
+  indexes). `.agents/commands.md` owns the command inventory; `.agents/state/` stays
+  brief. Point to product knowledge in `docs/` only when it is relevant. README is a
+  practical summary with links. Treat upstream skill reference snapshots as
+  reference material, not project state; preserve their attribution and hashes
+  instead of rewriting them to remove overlap.
+- List every Markdown file in `.agents/state/` under the `State Index` in `AGENTS.md`
+  and every Markdown file in `docs/` under the `Product Docs Index`, each with a
+  concrete read condition. Read only the matching page; do not preload either
+  directory.
 - Update root context and affected indexes when project facts or resources
   change. Each index entry must state its path and when to read it.
 - Optimize agent resources for progressive disclosure: concise entry points, explicit

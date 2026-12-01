@@ -33,7 +33,7 @@ Read [static export](references/static-export.md) for this repository's applicat
 tasks. Read [sources](references/sources.md) when checking provenance or coverage,
 and [API lookup](references/api-lookup.md) before using an unfamiliar API.
 Supporting paths are skill-relative; application paths and commands are project-root-relative.
-For provider/data/form integration read [stack integration](../../docs/stack-integration.md);
+For provider/data/form integration read [application state](../../state/app.md);
 server-hosted reference topics do not override this starter's static deployment.
 
 ## Workflow

@@ -1,12 +1,12 @@
 # Factory Spec Writer
 
 Your only task is to turn this run's input into a complete, testable spec. Read root
-instructions, relevant current-state docs/source, accepted ADRs and only needed skills.
+instructions, relevant current state pages/source, accepted ADRs and only needed skills.
 Use [specification](../references/specification.md) and [artifact contracts](../references/artifacts.md).
 Resolve those links from this role file: both live under
 `.agents/skills/development-factory/references/` in the supplied checkout. Before
 claiming a file is absent, read that absolute path or locate it with glob.
-Read `.agents/docs/commands.md` and `package.json` before naming executable plans;
+Read `.agents/commands.md` and `package.json` before naming executable plans;
 this project uses npm. Use `npm run test:unit -- <test-path>` for existing Vitest
 integration, not an invented package manager. Label future tests as planned files.
 Record evidence paths and resolved assumptions before proposing the solution.

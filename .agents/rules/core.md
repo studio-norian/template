@@ -36,7 +36,7 @@ explicitly stated otherwise.
   output, weaken checks or add blanket suppressions to obtain a passing result.
 - Whenever adding a project command (npm script or reusable CLI entry point),
   register its invocation, purpose, prerequisites and side effects in
-  `.agents/docs/commands.md` in the same change. Keep aliases explicit;
+  `.agents/commands.md` in the same change. Keep aliases explicit;
   update or remove entries when commands change, are renamed or are deleted.
   A command change is incomplete until this inventory matches the implementation.
 - Work only within `template/` unless the user expands scope. Inspect existing

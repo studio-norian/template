@@ -13,7 +13,7 @@ Sources: [tests](https://v2.tauri.app/develop/tests/),
 - Installed-artifact checks validate packaging, resources, signing and launch behavior.
 
 Follow root verification requirements. The frontend uses
-[Vitest unit/component tests](../../../docs/unit-testing.md); native E2E is deferred.
+[Vitest unit/component tests](../../../state/quality.md); native E2E is deferred.
 New tools require the project decision. Use existing checks for small reversible
 changes and add tests only where they meaningfully validate behavior. Native builds
 run only when explicitly requested; static checks do not prove native behavior.

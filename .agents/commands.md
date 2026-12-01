@@ -2,7 +2,7 @@
 
 Complete inventory of `package.json` scripts. Run from the repository root; pass
 extra arguments after `--`. `package.json` owns the executable definitions.
-Maintain this inventory as required by the [core rules](../rules/core.md).
+Maintain this inventory as required by the [core rules](rules/core.md).
 
 ## Setup and web
 
@@ -31,7 +31,7 @@ Fix/format commands below modify source files.
 | `npm run check:quality` | ESLint, Prettier, rustfmt and Clippy only, with the same zero-warning policy; excludes build, types and agent checks. |
 | `node scripts/check-all.mjs [--quality-only \| --ci]` | Runner behind the aggregate commands. Runs selected checks sequentially and rejects errors/warning diagnostics, including exit-zero warnings. Default includes critical E2E/export even if `CI=true`; only explicit `--ci` omits E2E, while `--quality-only` selects four quality checks. Requires npm and the selected tools; writes their generated artifacts/caches. |
 | `npm run check:agents` | Run agent-resource, skill, ADR and Mantine reference-integrity validators. |
-| `npm run check:agent-resources` | Check local documentation links/anchors and rule/skill/documentation indexes. |
+| `npm run check:agent-resources` | Check local Markdown links/anchors and rule/skill/state/product indexes. |
 | `npm run check:skills` | Check skill names, metadata and resource structure. |
 | `npm run check:adrs` | Check ADR fields, relationships and index consistency. |
 | `npm run check:mantine-references` | Verify stored Mantine reference hashes, source relationships and catalogs; read-only and offline. |
@@ -68,7 +68,7 @@ Fix/format commands below modify source files.
 
 ## Firebase
 
-See [Firebase integration](firebase.md). Java 21+ is required for database/Storage emulators.
+See [Firebase state](state/firebase.md). Java 21+ is required for database/Storage emulators.
 
 | Command | Purpose / requirements |
 | --- | --- |
@@ -94,8 +94,8 @@ are resolved from the explicit working directory; keep generated reports in the 
 artifact directory. It strips `GIT_*` environment overrides. Publication verification
 uses `git ls-remote` against every configured push URL and requires remote access;
 `capture` executes the planned command, whose own side effects and prerequisites apply.
-The helper itself never creates delivery commits, pushes or merges. See [current setup](development-factory.md) and
-the skill's [artifact contract](../skills/development-factory/references/artifacts.md).
+The helper itself never creates delivery commits, pushes or merges. See [factory state](state/factory.md) and
+the skill's [artifact contract](skills/development-factory/references/artifacts.md).
 
 | Command | Purpose / requirements |
 | --- | --- |
@@ -117,15 +117,15 @@ the skill's [artifact contract](../skills/development-factory/references/artifac
 | `node .agents/skills/development-factory/scripts/factory.mjs assert-approved <id>` | Verify unanimous current approval and unchanged pre-commit tree/HEAD; no publication side effects. |
 | `node .agents/skills/development-factory/scripts/factory.mjs verify-commit <id> <sha>` | Verify full post-commit HEAD/tree and frozen parents, or exact already-committed candidate HEAD after re-review. Reports receipt-trailer presence as a boolean; publisher separately verifies genuine hook origin. |
 | `node .agents/skills/development-factory/scripts/factory.mjs publication <id> <committed\|pushed\|validated\|integrated> <full-sha> [lock-nonce\|hosted-checks.json]` | Record sequential verified publication stages after publisher Git writes. Requires exact receipt, frozen remote URLs, remote SHA observations and, for validated, a post-push capture plus declared hosted evidence. Final argument is required lock nonce for integrated, optional hosted report for validated only. Writes durable intent/results; network reads occur outside the command lock. |
-| `node .agents/skills/development-factory/scripts/factory.mjs lock <id> <coordinator-pid>` | Acquire the integration lease for an explicitly identified live, long-lived coordinator OS process PID; return its nonce. On macOS verify the persistent `opencode-cli serve` process with `ps -p <pid> -o pid=,ppid=,lstart=,command=` and `kill -0 <pid>` (see the [owner-PID procedure](../skills/development-factory/references/publication.md#coordinator-owner-pid-on-macos)); never use a shell/helper PID or a child-session ID such as `ses_...`. If no stable process is available, do not lock or publish. Fails if held and names `<git-common-dir>/factory/global-lock`. |
+| `node .agents/skills/development-factory/scripts/factory.mjs lock <id> <coordinator-pid>` | Acquire the integration lease for an explicitly identified live, long-lived coordinator OS process PID; return its nonce. On macOS verify the persistent `opencode-cli serve` process with `ps -p <pid> -o pid=,ppid=,lstart=,command=` and `kill -0 <pid>` (see the [owner-PID procedure](skills/development-factory/references/publication.md#coordinator-owner-pid-on-macos)); never use a shell/helper PID or a child-session ID such as `ses_...`. If no stable process is available, do not lock or publish. Fails if held and names `<git-common-dir>/factory/global-lock`. |
 | `node .agents/skills/development-factory/scripts/factory.mjs unlock <id> <nonce> <coordinator-pid>` | Release only the matching same-host lease at `<git-common-dir>/factory/global-lock` with its original still-live explicit coordinator PID. Refuses active integrated verification; ended/unknown owners require the documented exceptional manual recovery. |
-| `node .agents/skills/development-factory/scripts/factory.mjs recover-lock <id> <nonce> <reason>` | Recover a matching same-host dead-owner run-command lock under a recovery exclusion guard, preserving a journal. `<nonce>` must start with a letter or digit and contain only letters, digits and hyphens; `<reason>` must be a nonempty string. Refuses coordinator leases, active integrated verification, live/uncertain owners and malformed or unsafe target/archive/guard/journal metadata; never age-based. Malformed or unsafe run-command locks have no automatic path: preserve them and follow the [manual procedure](../skills/development-factory/references/artifacts.md#malformed-or-unsafe-run-command-lock). |
+| `node .agents/skills/development-factory/scripts/factory.mjs recover-lock <id> <nonce> <reason>` | Recover a matching same-host dead-owner run-command lock under a recovery exclusion guard, preserving a journal. `<nonce>` must start with a letter or digit and contain only letters, digits and hyphens; `<reason>` must be a nonempty string. Refuses coordinator leases, active integrated verification, live/uncertain owners and malformed or unsafe target/archive/guard/journal metadata; never age-based. Malformed or unsafe run-command locks have no automatic path: preserve them and follow the [manual procedure](skills/development-factory/references/artifacts.md#malformed-or-unsafe-run-command-lock). |
 | `node .agents/skills/development-factory/scripts/factory.mjs recover-capture <id> <capture-id> <nonce> <reason>` | Reconcile a dead same-host capture owner: revoke an unclaimed launch permit, or require its claimed worker/process group stopped. Reconcile completed evidence or atomically archive/hash-verify orphan output on retry. Claimed Windows/unknown process trees require manual recovery. Does not kill processes. |
 
 ## Native development and initialization
 
 All runner-based native commands load `.env.local` (process env wins).
-See [native setup](native-setup.md) for signing and host prerequisites.
+See [native state](state/native.md) for signing and host prerequisites.
 
 | Command | Purpose / requirements |
 | --- | --- |
@@ -154,7 +154,7 @@ Commands below default to debug mode; append `-- --release` for release packagin
 They build the static frontend before packaging.
 They write native build artifacts. Desktop packaging requires the matching OS;
 Android requires its SDK/NDK/Java; iOS requires macOS/Xcode. See the
-[testing build guide](build-distribution.md) for targets and output paths.
+[native state](state/native.md) for targets and output paths.
 
 | Command | Purpose / requirements |
 | --- | --- |

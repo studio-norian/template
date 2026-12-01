@@ -102,7 +102,7 @@ try {
         "WebKitGTK 4.1/OpenSSL development packages",
       );
     console.log(
-      "This checks prerequisites only; see .agents/docs/native-setup.md for SDKs, signing and runtime verification.",
+      "This checks prerequisites only; see .agents/state/native.md for SDKs, signing and runtime verification.",
     );
     process.exitCode = missing ? 1 : 0;
   } else if (action === "build" || action === "dev") {

@@ -1,0 +1,39 @@
+# Native State
+
+Read when changing Tauri configuration, native plugins, platform support, builds
+or signing.
+
+## Current
+
+- Tauri 2 and a Rust shell embed the static Next.js export.
+- Targets: macOS (host/universal), Windows x64/ARM64, Linux x64/ARM64/ARMv7,
+  Android APK/AAB and iOS simulator/device.
+- Minimums: Windows 10 1809+ with WebView2 Edge 111+, macOS 13.3+, iOS 16.4+,
+  Android 8/API 26 and Linux WebKitGTK 4.1/2.40+.
+- Plugins: SQL (SQLite), Log and Opener. Items does not use SQLite.
+- Android and Apple native projects are versioned; init is only for deliberate
+  regeneration.
+- Builds are debug by default; `--release` uses host signing inputs. No store
+  submission or publishing is automated.
+- The manual GitHub workflow builds testing artifacts for selected platforms.
+
+## Current verification status
+
+Verified 2026-11-24 on macOS ARM64:
+
+- Web export, macOS universal app/DMG, Android all-ABI APK on an emulator with
+  Items CRUD, and iOS ARM64 simulator launch.
+- 33 browser E2E cases across Chromium, Firefox and WebKit.
+
+## Limits
+
+- Windows/Linux runtimes, physical devices, Intel iOS simulator, signing,
+  notarization, store distribution and hosted workflows remain unverified.
+- Native CRUD/IPC, keyboard/rotation and screen-reader coverage are limited.
+- Android builds emit upstream deprecation warnings; Xcode emits an
+  ambiguous-destination warning.
+
+## Verify
+
+- Commands: [project commands](../commands.md). Offline checks:
+  `npm run check:tauri-config` and `npm run test:native`.

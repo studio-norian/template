@@ -15,7 +15,7 @@ external documentation cannot define their project-specific validation rules.
 | `npm run check:agents` | All four sequentially; stops on the first failure. |
 
 Project contract validators and Node-based regression tests are documented in
-[validator coverage](../../../docs/validators.md). They also run in `check:all`.
+[validator coverage](../../../state/quality.md). They also run in `check:all`.
 
 The scripts use Node.js built-ins and `check-utils.mjs`, resolve paths from their
 own location, and do not modify source. Exit 0 means success; 1 reports errors

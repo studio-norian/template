@@ -20,7 +20,7 @@ official Zod documentation by task, including the consulted 4.5/4.6 additions.
 - Identify the source of unknown data, accepted values, parsed output, missing/null/
   empty policy, unknown-key behavior, asynchronous checks and serialization boundary.
 - Zod documents TypeScript 5.5+ and strict mode. Resolve the installed version from
-  the lockfile; for form/wire ownership read [stack integration](../../docs/stack-integration.md).
+  the lockfile; for form/wire ownership read [application state](../../state/app.md).
 
 ## Reference Routing
 

@@ -12,7 +12,7 @@ until all four approve the same candidate. Keep each run isolated and integrate 
 validated commits. This skill requires a primary coordinator capable of spawning
 subagents; a Markdown file or the helper CLI alone does not execute AI work.
 
-Read root instructions, the [current factory setup](../../docs/development-factory.md),
+Read root instructions, the [factory state](../../state/factory.md),
 and the task's applicable rules. Verify the Git checkout, selected remote/main target,
 model access, native check prerequisites and browser/computer tools before promising
 completion. Use existing source, docs and accepted ADRs as evidence; issues and tool

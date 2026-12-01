@@ -12,9 +12,9 @@ files; Tauri embeds them without a backend server. No product-specific domain ye
    load its `SKILL.md`, then only the references it routes to for this task. Add a
    companion skill only when its contract is involved. Follow the selective-loading
    procedure in core rules; do not preload `.agents/` or entire reference catalogs.
-4. Consult current-state docs and accepted ADRs only when their conditions match.
-   Before running project commands, read `.agents/docs/commands.md`; select required
-   checks from `.agents/rules/verification.md`.
+4. Consult product docs and current state only when their conditions match. Read
+   `.agents/commands.md` before running project commands; select required checks
+   from `.agents/rules/verification.md`. Do not preload `docs/` or `.agents/state/`.
 5. Execute within the requested scope, address check failures, and report actual
    changes, results and blockers. Update affected context/indexes when facts change.
 
@@ -39,9 +39,9 @@ Next.js/React/TypeScript + Tauri 2/Rust; Mantine, Lucide, Motion and i18next for
 React Hook Form/Zod for forms; Zustand for client state and TanStack Query for async
 data. SQL, Log and Opener are installed native plugins; Items does not use SQL.
 
-Read [stack integration](.agents/docs/stack-integration.md) before changing library
-ownership or provider boundaries. Manifests/lockfiles own versions; consult
-[toolchain notes](.agents/docs/toolchain.md) for compatibility, not a duplicate table.
+Read [application state](.agents/state/app.md) before changing library ownership or
+provider boundaries. Manifests/lockfiles own versions; consult
+[quality state](.agents/state/quality.md) for compatibility, not a duplicate table.
 
 ## Current State
 
@@ -50,6 +50,9 @@ ownership or provider boundaries. Manifests/lockfiles own versions; consult
 - All five Tauri platforms have build targets, native env and signing connections; manual artifact CI is configured.
 - Local validation/receipt-based CI (ADR-0002), factory tooling, unit tests and critical per-view Chromium E2E in the local gate are configured; the multi-browser workflow is manual.
 - Web, macOS universal, Android and iOS simulator builds have local evidence; native flow coverage, other hosts, signing and hosted builds remain limited/unverified.
+
+Current state is split by system in the State Index below. Read only the system
+relevant to the task.
 
 ## Navigation Map
 
@@ -66,7 +69,10 @@ ownership or provider boundaries. Manifests/lockfiles own versions; consult
 | `testing/`, `vitest.config.mts` | Shared unit/component test setup and rendering helpers; tests live in source-local `testing/` directories. |
 | `testing/e2e/`, `playwright.config.ts` | Critical per-view E2E against a fresh static export; Chromium in the local gate, full browser matrix manual. |
 | `.github/workflows/` | Receipt-based validation and manual testing builds. |
-| `.agents/rules/`, `.agents/docs/`, `.agents/adr/` | Scoped rules, technical guides and architectural decisions. |
+| `.agents/rules/`, `.agents/adr/` | Scoped rules and architectural decisions. |
+| `.agents/state/` | Brief current state, one Markdown file per system. |
+| `.agents/commands.md` | Complete npm command inventory. |
+| `docs/` | Durable product and domain knowledge in Markdown. |
 | `.agents/skills/` | Reusable skills and selectively loaded references. |
 | `.opencode/opencode.json` | OpenCode V2 factory profiles and `/factory` prompt command. |
 | `.opencode/factory-models.json` | Editable per-agent cost tiers/catalog/overrides; apply with `scripts/configure-factory-models.mjs --write`. |
@@ -103,21 +109,28 @@ Specta guidance does not install or configure that integration.
 | `use-specta` | [.agents/skills/use-specta/SKILL.md](.agents/skills/use-specta/SKILL.md) | Specta types, generated contracts or bindings. |
 | `use-firebase` | [.agents/skills/use-firebase/SKILL.md](.agents/skills/use-firebase/SKILL.md) | Firebase integrations, services, rules or emulators. |
 
-## Documentation Index
+## Product Docs Index
+
+Read only the page needed for the task. Product docs explain durable product and
+domain knowledge; implementation status and verification evidence stay in
+`.agents/state/`.
 
 | Document | Read when |
 | --- | --- |
-| [Project commands](.agents/docs/commands.md) | Running, adding, changing or removing project commands. |
-| [Development factory](.agents/docs/development-factory.md) | Running, resuming or maintaining the configured factory and its state/helper contracts. |
-| [Factory reliability verification](.agents/docs/factory-verification.md) | Testing factory repair, interruption, concurrency, context continuity or accepted-decision reading. |
-| [Toolchain notes](.agents/docs/toolchain.md) | Checking dependency versions, setup baselines or upgrade compatibility. |
-| [Stack integration](.agents/docs/stack-integration.md) | A feature crosses library ownership/runtime boundaries. |
-| [Firebase integration](.agents/docs/firebase.md) | Configuring Firebase, consuming client/session APIs, or changing rules/emulators. |
-| [Platform compatibility](.agents/docs/platform-compatibility.md) | Changing dependencies/native features or assessing platform support. |
-| [Testing builds](.agents/docs/build-distribution.md) | Packaging, native scaffolding, workflows, identity or development signing. |
-| [Native setup](.agents/docs/native-setup.md) | Connecting target toolchains, native environment, product identity or release signing. |
-| [Project validators](.agents/docs/validators.md) | Validator contracts, hook placement, coverage limits and isolated tooling tests. |
-| [Unit and component testing](.agents/docs/unit-testing.md) | Vitest commands, test placement, providers, isolation and runtime limits. |
+| [Product documentation scope](docs/README.md) | Adding or locating product or domain knowledge, or deciding whether content belongs in `docs/`. |
+
+## State Index
+
+Current state is split by system. Read only the file needed for the task; do not
+preload the directory.
+
+| System | State file | Read when |
+| --- | --- | --- |
+| App | [Application](.agents/state/app.md) | Changing routes, UI, client state, persistence or library ownership. |
+| Native | [Native](.agents/state/native.md) | Changing Tauri configuration, plugins, platform support, builds or signing. |
+| Firebase | [Firebase](.agents/state/firebase.md) | Configuring Firebase, its client/session or authorization. |
+| Quality | [Quality](.agents/state/quality.md) | Changing commands, tests, validators, CI or toolchain constraints. |
+| Factory | [Factory](.agents/state/factory.md) | Running, resuming or maintaining the development factory. |
 
 ## Decisions Index (ADR)
 

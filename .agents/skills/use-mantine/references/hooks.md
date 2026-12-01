@@ -9,7 +9,7 @@ Project routing: useDisclosure and similar hooks may own local presentation stat
 Use RHF for form drafts, Query for asynchronous data and Zustand for shared persisted
 preferences. useFetch/useLocalStorage are library capabilities, not competing defaults.
 Keep i18next's selected language authoritative over browser-language hints. Use one
-color-scheme preference writer; see [stack integration](../../../docs/stack-integration.md).
+color-scheme preference writer; see [application state](../../../state/app.md).
 
 ## State and collections
 

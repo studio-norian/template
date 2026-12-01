@@ -12,8 +12,11 @@ check("Agent resources", (fail) => {
   for (const file of files(".agents/rules").filter((file) => file.endsWith(".md"))) {
     checkIndexed(file, "Rules Index", fail);
   }
-  for (const file of files(".agents/docs").filter((file) => file.endsWith(".md"))) {
-    checkIndexed(file, "Documentation Index", fail);
+  for (const file of files(".agents/state").filter((file) => file.endsWith(".md"))) {
+    checkIndexed(file, "State Index", fail);
+  }
+  for (const file of files("docs").filter((file) => file.endsWith(".md"))) {
+    checkIndexed(file, "Product Docs Index", fail);
   }
   for (const file of files(".agents/skills").filter((file) => file.endsWith("/SKILL.md"))) {
     checkIndexed(file, "Skills Index", fail);

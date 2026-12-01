@@ -17,7 +17,7 @@ Inspect dependencies, QueryClient/provider lifetime, data services/generated com
 schema boundaries, authentication scope and existing key factories. Establish data
 freshness, retry/idempotency, cancellation and persistence requirements.
 Resolve installation/provider status from root context and code; for form/native/store
-boundaries read [stack integration](../../docs/stack-integration.md).
+boundaries read [application state](../../state/app.md).
 
 ## Reference Routing
 

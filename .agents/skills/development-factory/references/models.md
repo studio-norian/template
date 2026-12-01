@@ -139,7 +139,7 @@ Security correction suggestions were not uniformly optimal despite correct verdi
 
 Raw final answers and allowlisted timing/token metadata remain in ignored
 `.factory/benchmarks/2026-11-20/` (project root), not versioned session logs.
-The collector is documented in the [command inventory](../../../docs/commands.md#development-factory).
+The collector is documented in the [command inventory](../../../commands.md#development-factory).
 Reported cost was zero for every session; no billing or cheapest-model conclusion
 follows. No controlled repeat, coordinator/executor comparison or successful direct
 UI interaction was measured. MiniMax UI remains provisional; both its earlier child

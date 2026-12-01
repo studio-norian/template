@@ -43,7 +43,7 @@ work; use Server Components/Route Handlers for their appropriate read/API roles.
 
 For this starter, route editable forms to RHF + Zod and operation/cache lifecycle to
 TanStack Query. Mantine supplies controls; Specta supplies generated native contracts.
-See [stack integration](../../../docs/stack-integration.md) for the end-to-end flow.
+See [application state](../../../state/app.md) for the end-to-end flow.
 
 Use `onSubmit`, prevent default only when implementing JavaScript handling, and
 model pending/error/success explicitly. Invoke native APIs only in the desktop runtime.

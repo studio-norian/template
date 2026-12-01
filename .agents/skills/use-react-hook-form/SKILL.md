@@ -22,7 +22,7 @@ References synthesize the official API, integrations, and advanced guides by top
 - Determine form input shape, submitted output, initial data, conditional/array
   behavior, persistence boundary, and expected loading/error/success UX.
 - Read root context/lockfiles for current installation status. Use the selected Zod
-  resolver and Mantine inputs; see [stack integration](../../docs/stack-integration.md).
+  resolver and Mantine inputs; see [application state](../../state/app.md).
   This project's Next.js UI is statically exported into Tauri;
   Server Actions and runtime Next.js API routes are unavailable in that deployment.
 
