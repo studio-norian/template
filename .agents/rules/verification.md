@@ -15,6 +15,8 @@ That inventory owns command descriptions; this file owns when checks are require
   and the small Chromium suite. This is the sole build exception in the gate; other
   web builds and native packaging require an explicit task. Receipt-aware CI uses
   `check:ci` without E2E/export; the multi-browser E2E workflow remains manual.
+  For concurrent runs/worktrees, set a distinct free `E2E_PORT` (default 4183) and never
+  share another checkout's preview/export.
 - For frontend/tooling changes, run lint and formatting checks; for Rust changes,
   also run rustfmt and Clippy. Run `npm run test:unit` for application logic/component
    or test-configuration changes. For E2E changes, run `test:e2e:critical`; run the

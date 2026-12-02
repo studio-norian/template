@@ -16,8 +16,8 @@ current project behavior; this reference explains how to work with it.
 - `.github/workflows/e2e.yml` is the manual hosted workflow; generated reports in
   `test-results/` and `playwright-report/` are ignored.
 
-The server builds a fresh Next.js static export, then previews it at port 4183;
-`reuseExistingServer` is false. Tests disable Firebase during that build. Keep
+The server builds a fresh Next.js static export, then previews it at `E2E_PORT`
+(default 4183); `reuseExistingServer` is false. Tests disable Firebase during that build. Keep
 existing frontend/native configuration in `.env.example`/`.env.local` according to
 project rules instead of adding a second environment-example file.
 
@@ -36,8 +36,9 @@ Run from the project root with locked dependencies installed:
 
 Do not run parallel invocations against the same port/export/report directories.
 Stop the checkout's dev server before the gate/export and restart it afterward if
-needed. Port 4183 is shared even across isolated worktrees: serialize their E2E gates,
-including commit hooks, rather than killing another run's server.
+needed. Port 4183 is the shared default, including across isolated worktrees: set a
+distinct `E2E_PORT` per concurrent run (including commit hooks) rather than killing
+another run's server. Concurrent gates still compete for CPU and build caches.
 Test selection does not remove the configured build/server prerequisite. Run
 typecheck, lint and formatting for changed tests; use the command inventory for
 the exact commands. Local `check:all` executes critical E2E; `check:ci` and

@@ -1,5 +1,5 @@
 import { exists } from "./common.mjs";
-import { parse, property, ts, unwrap } from "./source.mjs";
+import { parse, property, ts, unwrap, variables } from "./source.mjs";
 
 // Inspect source without executing arbitrary configuration or starting a browser.
 export function validateBrowserPolicy(root) {
@@ -9,6 +9,21 @@ export function validateBrowserPolicy(root) {
   if (!exists(root, file))
     return [`${file}: restore the critical E2E configuration`];
   const source = parse(root, file);
+  const text = (node) =>
+    node?.getText(source).replace(/\s+/g, " ").trim() ?? "";
+  const variablesByName = variables(source);
+  const expectedPort = 'process.env.E2E_PORT ?? "4183"';
+  const expectedUrl = "`http://127.0.0.1:${e2ePort}`";
+  const expectedCommand =
+    "`npm run web:build && npm run web:preview -- --port ${e2ePort}`";
+  if (text(variablesByName.get("e2ePort")) !== expectedPort)
+    fail(
+      `e2ePort must be ${expectedPort} so factory runs can isolate the preview server`,
+    );
+  if (text(variablesByName.get("e2eUrl")) !== expectedUrl)
+    fail("e2eUrl must derive from e2ePort");
+  const isVariable = (node, name) =>
+    node && ts.isIdentifier(node) && node.text === name;
   const exported = unwrap(
     source.statements.find(ts.isExportAssignment)?.expression,
   );
@@ -75,6 +90,11 @@ export function validateBrowserPolicy(root) {
   literal(config, "testDir", "./testing/e2e");
   literal(config, "forbidOnly", true);
   literal(config, "retries", 0);
+  const use = property(config, "use");
+  if (object(use, ["baseURL", "trace", "screenshot"], "use")) {
+    if (!isVariable(property(use, "baseURL"), "e2eUrl"))
+      fail("use.baseURL must be e2eUrl");
+  }
   const server = property(config, "webServer");
   if (
     object(
@@ -83,12 +103,15 @@ export function validateBrowserPolicy(root) {
       "webServer",
     )
   ) {
-    literal(
-      server,
-      "command",
-      "npm run web:build && npm run web:preview -- --port 4183",
-    );
-    literal(server, "url", "http://127.0.0.1:4183");
+    const command = property(server, "command");
+    if (
+      !command ||
+      !ts.isTemplateExpression(command) ||
+      text(command) !== expectedCommand
+    )
+      fail(`command must be ${expectedCommand}`);
+    if (!isVariable(property(server, "url"), "e2eUrl"))
+      fail("url must be e2eUrl");
     literal(server, "reuseExistingServer", false);
     const env = property(server, "env");
     if (

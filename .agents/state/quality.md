@@ -21,7 +21,8 @@ constraints.
 ## Browser E2E
 
 Playwright covers Home, Items, Settings and not-found. Chromium runs in the local
-gate; the full Chromium/Firefox/WebKit matrix is manual.
+gate; the full Chromium/Firefox/WebKit matrix is manual. `E2E_PORT` overrides the
+default 4183 so concurrent worktrees can serve distinct previews.
 
 ## Limits
 

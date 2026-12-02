@@ -372,6 +372,7 @@ test("validation policy rejects omissions, builds through aliases/lifecycle, rel
     ["retries: 0", "retries: 2"],
     ["reuseExistingServer: false", "reuseExistingServer: true"],
     ["npm run web:build && npm run web:preview", "npm run web:preview"],
+    ["process.env.E2E_PORT", "process.env.PORT"],
     ['testDir: "./testing/e2e"', 'testDir: "./testing/empty"'],
     ['name: "chromium"', 'name: "chromium", grep: /Home/'],
     ["fullyParallel: true", "fullyParallel: true, grepInvert: /Items/"],
