@@ -17,6 +17,9 @@ Inspect lucide-react's installed version/exports, existing icon wrappers, design
 tokens, control semantics and translation resources. Identify whether an icon is
 decorative, an independent image, a control affordance or a state indicator.
 Resolve the installed version from the lockfile; root AGENTS.md owns stack selection.
+For icon sizing, weight and hierarchy guidance, consult
+[how-design](../how-design/SKILL.md); the final icon must still be a verified
+Lucide export, never an external design-system import.
 
 ## Reference Routing
 

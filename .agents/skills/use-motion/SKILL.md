@@ -32,6 +32,10 @@ belong to the official API pages linked from each reference.
   driven.
 - Identify accessibility constraints, reduced-motion behavior, target window size
   and whether the animation must survive SSR/prerendering.
+- For visual emphasis and hierarchy, consult
+  [how-design](../how-design/SKILL.md); this skill owns motion durations, easing
+  and accessibility behavior. Do not add a motion package outside the installed
+  stack.
 
 ## Reference Routing
 

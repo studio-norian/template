@@ -85,7 +85,7 @@ test("checked-in OpenCode models match the editable factory cost settings", () =
   assert.deepEqual(configureModels(settings, openCodeConfig), openCodeConfig);
 });
 
-test("review profiles block built-in and MCP writes without denying browser research", () => {
+test("review profiles block built-in writes without denying browser research", () => {
   const effect = (profile, action) =>
     profile.permissions.findLast((rule) =>
       new RegExp(`^${rule.action.replaceAll("*", ".*")}$`).test(action),
@@ -121,6 +121,10 @@ test("review profiles block built-in and MCP writes without denying browser rese
     ])
       assert.equal(effect(profile, action), "allow", `${name}: ${action}`);
   }
+});
+
+test("OpenCode config does not require an external design-system MCP", () => {
+  assert.equal(openCodeConfig.mcp?.servers?.["ads-mcp"], undefined);
 });
 
 const entry = {

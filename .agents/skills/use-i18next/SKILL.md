@@ -17,6 +17,9 @@ Inspect manifests/lockfiles, current initialization, resources, supported langua
 default locale, persistence owner and rendering environment. Determine whether the
 request changes UI language, regional formatting, or both. They need not be identical.
 Resolve installation/configuration status from root AGENTS.md and the lockfile.
+For user-facing tone, hierarchy and state clarity, consult
+[how-design](../how-design/SKILL.md); implement messages with i18next.
+
 For shared preference/form/cache ownership, read [application state](../../state/app.md).
 
 ## Reference Routing
