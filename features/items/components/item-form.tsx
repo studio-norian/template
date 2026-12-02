@@ -10,6 +10,7 @@ import {
   TextInput,
 } from "@mantine/core";
 import { Trash as TrashIcon } from "lucide-react";
+import type { Ref } from "react";
 import { Controller, useForm } from "react-hook-form";
 import { useTranslation } from "react-i18next";
 import { itemFormSchema, type ItemFormValues } from "../schemas/item";
@@ -22,6 +23,7 @@ type ItemFormProps = {
   onSubmit: (values: ItemFormValues) => Promise<void>;
   onCancel: () => void;
   onDelete?: () => void;
+  deleteButtonRef?: Ref<HTMLButtonElement>;
 };
 
 export function ItemForm({
@@ -32,6 +34,7 @@ export function ItemForm({
   onSubmit,
   onCancel,
   onDelete,
+  deleteButtonRef,
 }: ItemFormProps) {
   const { t } = useTranslation();
   const form = useForm<ItemFormValues>({
@@ -117,6 +120,7 @@ export function ItemForm({
         >
           {onDelete ? (
             <Button
+              ref={deleteButtonRef}
               variant="subtle"
               color="red"
               leftSection={<TrashIcon size={16} />}

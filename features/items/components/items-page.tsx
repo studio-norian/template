@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Alert, Button, Card, Grid, Modal, Stack, Text } from "@mantine/core";
 import { FileText as FileTextIcon, Plus as PlusIcon } from "lucide-react";
 import { useTranslation } from "react-i18next";
@@ -29,6 +29,7 @@ export function ItemsPage() {
   const [isCreating, setIsCreating] = useState(false);
   const [deleteOpened, setDeleteOpened] = useState(false);
   const [deleteFailed, setDeleteFailed] = useState(false);
+  const deleteButtonRef = useRef<HTMLButtonElement>(null);
 
   const filteredItems = useMemo(() => {
     const term = search.trim().toLowerCase();
@@ -148,6 +149,7 @@ export function ItemsPage() {
                 isSubmitting={false}
                 onSubmit={handleUpdate}
                 onCancel={handleCancel}
+                deleteButtonRef={deleteButtonRef}
                 onDelete={() => {
                   setDeleteFailed(false);
                   setDeleteOpened(true);
@@ -167,6 +169,7 @@ export function ItemsPage() {
       <Modal
         opened={deleteOpened}
         onClose={() => setDeleteOpened(false)}
+        onExitTransitionEnd={() => deleteButtonRef.current?.focus()}
         title={t("items.delete.title")}
         centered
       >
