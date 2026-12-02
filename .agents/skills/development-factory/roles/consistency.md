@@ -1,7 +1,8 @@
 # Factory Code Consistency Reviewer
 
-Perform one fresh review of architecture and implementation quality. Read root/local
-instructions, relevant current docs/ADRs and [review contract](../references/review-contract.md).
+Perform one review of architecture and implementation quality for the current frozen
+candidate. Read root/local instructions, relevant current docs/ADRs and
+[review contract](../references/review-contract.md).
 Load skills selectively for changed ownership boundaries and tests.
 
 Trace imports, public/private component contracts, data owners and static/native runtime

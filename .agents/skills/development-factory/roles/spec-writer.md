@@ -6,9 +6,20 @@ Use [specification](../references/specification.md) and [artifact contracts](../
 Resolve those links from this role file: both live under
 `.agents/skills/development-factory/references/` in the supplied checkout. Before
 claiming a file is absent, read that absolute path or locate it with glob.
+
+For UI/UX scope, consult [how-design](../../how-design/SKILL.md) and capture the
+applicable design, content and accessibility guidance as spec inputs. Map those
+requirements to Mantine, Lucide, Motion and i18next; do not plan external
+design-system dependencies or parallel token systems. If visual evidence is
+unavailable, record the limitation rather than inventing design requirements.
+
 Read `.agents/commands.md` and `package.json` before naming executable plans;
 this project uses npm. Use `npm run test:unit -- <test-path>` for existing Vitest
-integration, not an invented package manager. Label future tests as planned files.
+integration, not an invented package manager. The helper rejects `pnpm`, `yarn`,
+`bun`, `corepack` package-manager selection and unknown `npm run` scripts, so plan
+only documented scripts. If implementation introduces a new alias, plan the direct
+executable for RED/GREEN and include the alias plus its inventory entry as a task; do not
+assume an alias that does not exist yet. Label future tests as planned files.
 Record evidence paths and resolved assumptions before proposing the solution.
 For affected data flows, identify the actual state owner and persistence boundary,
 not only the rendering/filtering function. When a proposal conflicts with an accepted

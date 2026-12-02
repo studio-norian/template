@@ -49,8 +49,8 @@ cost; Luna's long-context tier differs. No automatic escalation or fallback is e
 
 Different builder/security models are recommended for diversity, not required.
 Shared DeepSeek builder/security selection is supported without an exception.
-Security `models.low` is set to `luna`; separate fresh sessions remain required
-regardless of model choice. Spec templates and saved specs are examples/historical selections,
+Security `models.low` is set to `luna`; separate sessions per role and run remain
+required regardless of model choice. Spec templates and saved specs are examples/historical selections,
 not live profile configuration; populate new run models from the applied profiles.
 UI still requires real image/browser capabilities; Luna's configuration is not
 proof of those capabilities. Verify before a UI-relevant run; do not silently replace it.
@@ -80,8 +80,11 @@ once; repeating calls cannot establish that missing connection.
 When a harness exposes only generic subagents, launch `general` with the role file's
 instructions and an explicit discovered model. Pass absolute worktree/artifact paths
 and verify the child uses them. Named OpenCode profiles are the preferred integration,
-but profile discovery is not assumed in every client. Every reviewer spawn must omit
-the prior session ID; returning a new message in an old child is not clean context.
+but profile discovery is not assumed in every client. At the start of a run, every
+reviewer spawn must omit any prior session ID. Within the run, a repair round may
+continue the same role's session, but never another role's or another run's session;
+a returned message in an old child is not a current review unless it re-examines the
+complete new candidate and reports a new verdict.
 
 Context packet: run ID, role, worktree, base/candidate IDs, spec path/hash, one role's
 contract, scoped doc/ADR/skill pointers and output schema. Exclude other reviewers'

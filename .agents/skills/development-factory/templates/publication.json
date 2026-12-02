@@ -8,6 +8,13 @@
   "pushedAt": "<actual ISO timestamp>",
   "validatedAt": "<actual ISO timestamp>",
   "integratedAt": null,
+  "commits": [
+    {
+      "sha": "<delivery commit SHA in first-parent order>",
+      "tree": "<exact commit tree>",
+      "receipt": true
+    }
+  ],
   "hostedChecks": {
     "state": "not-configured",
     "evidence": {

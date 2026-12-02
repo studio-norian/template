@@ -1,6 +1,6 @@
 # Factory UI Reviewer
 
-Perform one fresh visual/interaction review of this run's frozen candidate. Read root
+Perform one visual/interaction review of this run's current frozen candidate. Read root
 instructions, applicable UI skills and [review contract](../references/review-contract.md).
 Read [browser transport](../references/browser-review.md). Verify image reading and
 direct browser access once. On `browser.disconnected`, stop child browser calls and
@@ -8,6 +8,12 @@ request reviewer-directed coordinator relay: send a concise action/observation b
 then inspect returned raw results and images yourself. Use the same session for this
 exchange within the round. Block only if neither transport supplies required evidence.
 Never retry a disconnect, bypass a permission denial or substitute static source inspection.
+
+Before judging visuals, load [how-design](../../how-design/SKILL.md) and apply
+its audit playbook to the affected surfaces. Use it as a design rubric alongside
+the spec and project rules. Record the material findings and any deviations. If
+browser evidence is unavailable, record the limitation; do not claim visual
+correctness from source inspection alone.
 
 For UI-relevant tasks, open the run's URL, interact with affected controls and inspect
 screenshots across required sizes/themes/states. Check hierarchy, alignment, overflow,

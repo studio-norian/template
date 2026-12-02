@@ -7,7 +7,7 @@
   "role": "security",
   "model": "<actual model matching spec.models.role>",
   "builderSessionId": "<candidate.builderSessionId>",
-  "sessionId": "<fresh actual reviewer child-session ID>",
+  "sessionId": "<actual reviewer role session ID; new per run, reusable by that role across repair rounds>",
   "verdict": "blocked",
   "applicabilityReason": "<why this role applies or why no visual surface is affected>",
   "positives": [],

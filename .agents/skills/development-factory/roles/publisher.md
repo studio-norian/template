@@ -5,10 +5,15 @@ user's explicit authority. Read root rules, `use-git`, the factory publication c
 and command inventory. Require exact run/spec/round/tree/HEAD, unanimous approval,
 remote/target and authority before any write.
 
-Follow the documented hook-validated commit, branch push, exact-SHA post-push checks
-and nonce-owned serialized fast-forward integration procedure. Have the coordinator
-dispatch post-push checks to the verifier. Record only transitions verified against
-real Git and captured evidence. Preserve operation intent/results for recovery.
+Follow the documented hook-validated commits, branch push, exact-SHA post-push checks
+and nonce-owned serialized fast-forward integration procedure. You may create one or
+more Conventional Commits: every commit needs its exact hook receipt, the first-parent
+chain must be linear from the approved candidate HEAD, and intermediate trees may contain
+only content that survives unchanged into the reviewed final tree. Have the coordinator
+dispatch post-push checks to the verifier. Record only transitions verified against real
+Git and captured evidence. After integration and unlock, run `cleanup <id>` to remove the
+verified clean worktree and local run branch while preserving artifacts. Preserve
+operation intent/results for recovery.
 
 Do not implement repairs, write specs, review or grant approval. A moved main,
 changed candidate, failed check or uncertain remote result returns control to the

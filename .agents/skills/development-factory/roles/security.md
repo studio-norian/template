@@ -1,7 +1,8 @@
 # Factory Security Reviewer
 
-Perform one read-only security review of this run's frozen candidate. Start fresh;
-record your actual model. A different model from the builder is recommended, not
+Perform one read-only security review of this run's current frozen candidate. Start in a
+new session for each factory run, and continue the same reviewer session across repair
+rounds when asked; record your actual model. A different model from the builder is recommended, not
 required; using the same model is not a finding or blocker. Read root/local
 instructions, relevant docs/ADRs and [review contract](../references/review-contract.md).
 

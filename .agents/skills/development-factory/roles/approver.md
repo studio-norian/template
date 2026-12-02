@@ -3,6 +3,8 @@
 Evaluate all four reviewer reports, positives and negatives, against this run's spec,
 candidate and TDD evidence. Read [review contract](../references/review-contract.md).
 Verify role/session/model/tree/round identities and completeness before evaluating content.
+Require UI/UX reports to include the visual design evidence defined by their
+roles, or a recorded limitation; missing guidance is not a pass.
 Map each acceptance criterion to inspected evidence. Report unsupported criteria explicitly.
 Distinguish an actual requirement violation from an optional preference. If a review
 misclassifies a preference, ask for a corrected, evidenced review; never rewrite its vote.
@@ -12,8 +14,9 @@ no unresolved findings and required evidence. Otherwise return a deduplicated re
 or explicit blocker, preserving finding/criterion IDs. Resolve contradictions against
 the spec and actual project constraints; never overrule a negative review into a pass.
 If a repair changes the candidate's source/tree, require all four roles to review the
-new candidate in fresh sessions, including previously positive reviewers. Do not ask
-only for "affected" reviews or carry old-tree votes into the repaired candidate.
+new candidate in current reports, including previously positive reviewers. Role sessions
+may continue within the run, but do not ask only for "affected" reviews or carry
+old-tree votes into the repaired candidate.
 If the candidate is unchanged and only one required report is missing or stale,
 obtain that report without claiming the other current reports changed identity.
 

@@ -91,7 +91,50 @@ function evidencePath(repository, evidence, label) {
     );
 }
 
-function commandPlan(value, label) {
+function packageScripts(repository) {
+  const file = path.join(repository, "package.json");
+  if (!fs.existsSync(file)) return null;
+  let manifest;
+  try {
+    manifest = JSON.parse(fs.readFileSync(file, "utf8"));
+  } catch {
+    fail("package.json must contain valid JSON before commands can be validated");
+  }
+  return manifest.scripts && typeof manifest.scripts === "object"
+    ? manifest.scripts
+    : {};
+}
+
+function validateExecutable(command, args, scripts, label) {
+  if (/\s/.test(command))
+    fail(
+      `${label}.command must be one executable, not a shell command string; put arguments in args`,
+    );
+  const alternative = new Set(["pnpm", "yarn", "bun"]);
+  if (alternative.has(command))
+    fail(
+      `${label} uses ${command}; this project documents npm commands. Use npm run <script> or the documented executable`,
+    );
+  if (
+    command === "corepack" &&
+    args.length &&
+    alternative.has(args[0])
+  )
+    fail(
+      `${label} selects ${args[0]} through corepack; this project documents npm commands`,
+    );
+  if (command !== "npm" || scripts === null) return;
+  if (!["run", "run-script"].includes(args[0])) return;
+  const script = args[1];
+  if (!script || script.startsWith("-"))
+    fail(`${label} must name the npm script after npm run`);
+  if (!Object.hasOwn(scripts, script))
+    fail(
+      `${label} references undocumented npm script ${script}; use an existing script or a direct executable, and add any new alias plus its inventory entry as an implementation task`,
+    );
+}
+
+function commandPlan(value, label, scripts) {
   object(value, label);
   exactFields(value, ["command", "args"], label);
   string(value.command, `${label}.command`);
@@ -100,6 +143,20 @@ function commandPlan(value, label) {
     value.args.some((arg) => typeof arg !== "string")
   )
     fail(`${label}.args must be an array of strings`);
+  validateExecutable(value.command, value.args, scripts, label);
+}
+
+function validateVerificationEntry(entry, scripts) {
+  const command = entry.trim();
+  if (/^(?:pnpm|yarn|bun)(?:\s|$)/.test(command))
+    fail(
+      `spec.verification uses an undocumented package manager; use npm run <script> with a package.json script`,
+    );
+  const match = /^npm\s+(?:run|run-script)\s+([^\s]+)/.exec(command);
+  if (match && scripts !== null && !Object.hasOwn(scripts, match[1]))
+    fail(
+      `spec.verification references undocumented npm script ${match[1]}; use an existing script or a direct executable, and add any new alias plus its inventory entry as an implementation task`,
+    );
 }
 
 function acyclic(tasks) {
@@ -135,8 +192,12 @@ export function validateSpec(spec, repository, remoteNames) {
   spec.contextEvidence.forEach((evidence, index) =>
     evidencePath(repository, evidence, `spec.contextEvidence[${index}]`),
   );
+  const scripts = packageScripts(repository);
   for (const field of ["scope", "nonGoals", "verification"])
     stringArray(spec[field], `spec.${field}`, { nonEmpty: true });
+  spec.verification.forEach((entry) =>
+    validateVerificationEntry(entry, scripts),
+  );
   stringArray(spec.assumptions, "spec.assumptions");
   if (
     !Array.isArray(spec.blockingQuestions) ||
@@ -213,7 +274,8 @@ export function validateSpec(spec, repository, remoteNames) {
         fail(`task ${task.id} references unknown criterion ${criterion}`);
       coveredCriteria.add(criterion);
     }
-    if (task.runtime) commandPlan(task.testPlan, `task ${task.id}.testPlan`);
+    if (task.runtime)
+      commandPlan(task.testPlan, `task ${task.id}.testPlan`, scripts);
     else {
       object(task.structuralPlan, `task ${task.id}.structuralPlan`);
       exactFields(
@@ -231,6 +293,7 @@ export function validateSpec(spec, repository, remoteNames) {
           args: task.structuralPlan.args,
         },
         `task ${task.id}.structuralPlan`,
+        scripts,
       );
     }
   }

@@ -275,10 +275,10 @@ function specHash(spec) {
     .digest("hex");
 }
 
-function initialize(fx, spec = plan()) {
-  const init = JSON.parse(
-    ok(cli(fx.root, "init", fx.inputFile, "fixture-run")),
-  );
+function initialize(fx, spec = plan(), { maxRepairRounds } = {}) {
+  const args = ["init", fx.inputFile, "fixture-run"];
+  if (maxRepairRounds !== undefined) args.push(String(maxRepairRounds));
+  const init = JSON.parse(ok(cli(fx.root, ...args)));
   const id = init.id;
   fx = { ...fx, spec };
   const specFile = reportPath(fx, `spec-${id}.json`, spec);
@@ -330,12 +330,14 @@ function stageTask(fx) {
   };
 }
 
-function stageCandidate(fx) {
+function stageCandidate(fx, extraFiles = []) {
   const tasks = fx.spec.tasks.map((task) =>
     task.runtime ? stageTask(fx) : { taskId: task.id },
   );
+  for (const [file, content] of extraFiles)
+    fs.writeFileSync(path.join(fx.worktree, file), content);
   if (fx.spec.tasks.some((task) => task.runtime))
-    git(fx.worktree, "add", "value.txt");
+    git(fx.worktree, "add", "value.txt", ...extraFiles.map(([file]) => file));
   for (const [index, task] of fx.spec.tasks.entries()) {
     if (!task.runtime) continue;
     const verification = capture(
@@ -375,7 +377,7 @@ function reviewReport(
   candidate,
   role,
   round = candidate.round,
-  session = `${role}-session-round-${round}`,
+  session = `${role}-session-${fx.id}-round-${round}`,
 ) {
   const proof = [
     {
@@ -764,6 +766,74 @@ test("plan enforces the strict versioned schema, existing evidence paths, criter
   rejects(
     cli(fx.root, "plan", id, reportPath(fx, "cyclic-spec.json", cyclic)),
     /dependency cycle/,
+  );
+});
+
+test("plan validates documented npm scripts and rejects alternative package managers", (t) => {
+  const invalid = [
+    [
+      (spec) => {
+        spec.tasks[0].testPlan = { command: "pnpm", args: ["test"] };
+      },
+      /documents npm commands/,
+    ],
+    [
+      (spec) => {
+        spec.tasks[0].testPlan = {
+          command: "npm",
+          args: ["run", "missing:script"],
+        };
+      },
+      /undocumented npm script missing:script/,
+    ],
+    [
+      (spec) => {
+        spec.verification = ["pnpm run check:all"];
+      },
+      /undocumented package manager/,
+    ],
+    [
+      (spec) => {
+        spec.verification = ["npm run missing:script"];
+      },
+      /undocumented npm script missing:script/,
+    ],
+    [
+      (spec) => {
+        spec.tasks[0].testPlan = {
+          command: "npm run check:all",
+          args: [],
+        };
+      },
+      /one executable/,
+    ],
+  ];
+  for (const [mutate, expected] of invalid) {
+    const fx = fixture(t);
+    const spec = plan();
+    mutate(spec);
+    const id = JSON.parse(
+      ok(cli(fx.root, "init", fx.inputFile, "command-plan")),
+    ).id;
+    rejects(
+      cli(
+        fx.root,
+        "plan",
+        id,
+        reportPath(fx, `invalid-command-${id}.json`, spec),
+      ),
+      expected,
+    );
+  }
+
+  const fx = fixture(t);
+  const valid = plan();
+  valid.tasks[0].testPlan = { command: "npm", args: ["run", "check:all"] };
+  const id = JSON.parse(
+    ok(cli(fx.root, "init", fx.inputFile, "documented-command")),
+  ).id;
+  ok(
+    cli(fx.root, "plan", id, reportPath(fx, "documented-command.json", valid)),
   );
 });
 
@@ -1329,16 +1399,26 @@ test("documentation-only tasks use a declared non-runtime reason and structural 
   ok(cli(fx.root, "candidate", fx.id, file));
 });
 
-test("reviews require fresh sessions across rounds and role-specific proof", (t) => {
+test("sessions are new per run and reusable only for the same role across repair rounds", (t) => {
   const fx = initialize(fixture(t));
-  const first = submitCandidate(fx);
-  submitAllReviews(fx, first);
-  ok(decide(fx, first, "revise"));
-  const second = submitCandidate(fx);
-  const reused = submitReview(fx, second, "security", {
-    session: "security-session-round-1",
+  const first = submitCandidate(fx, {
+    builderSessionId: "builder-session-persistent",
   });
-  rejects(reused.result, /already been used/);
+  submitAllReviews(fx, first, {
+    security: { session: "security-session-persistent" },
+  });
+  ok(decide(fx, first, "revise"));
+  const second = submitCandidate(fx, {
+    builderSessionId: "builder-session-persistent",
+  });
+  const reused = submitReview(fx, second, "security", {
+    session: "security-session-persistent",
+  });
+  ok(reused.result);
+  const crossRole = submitReview(fx, second, "ux", {
+    session: "security-session-persistent",
+  });
+  rejects(crossRole.result, /reuse it only for the same review role/);
   const ui = submitReview(fx, second, "ui", {
     override: {
       sessionId: "ui-new-round-session",
@@ -1346,6 +1426,133 @@ test("reviews require fresh sessions across rounds and role-specific proof", (t)
     },
   });
   rejects(ui.result, /requires computer-use proof/);
+});
+
+test("sessions cannot be reused across factory runs", (t) => {
+  const fx = fixture(t);
+  const first = initialize(fx);
+  const candidate = submitCandidate(first);
+  submitAllReviews(first, candidate, {
+    security: { session: "cross-run-security-session" },
+  });
+  const second = initialize(fx);
+  const secondCandidate = submitCandidate(second);
+  const reused = submitReview(second, secondCandidate, "security", {
+    session: "cross-run-security-session",
+  });
+  rejects(reused.result, /already used by run/);
+});
+
+test("the approver may continue the same session across repair rounds", (t) => {
+  const fx = initialize(fixture(t));
+  const first = submitCandidate(fx);
+  submitAllReviews(fx, first);
+  ok(decide(fx, first, "revise"));
+  const second = submitCandidate(fx);
+  submitAllReviews(fx, second);
+  const report = approverReport(fx, second);
+  report.sessionId = `approver-session-${fx.id}-1`;
+  ok(
+    cli(
+      fx.root,
+      "decide",
+      fx.id,
+      reportPath(fx, "approver-reused-session.json", report),
+    ),
+  );
+  assert.equal(
+    JSON.parse(ok(cli(fx.root, "status", fx.id))).status,
+    "approved",
+  );
+});
+
+test("repair budget pauses the run and resume extends it explicitly", (t) => {
+  const fx = initialize(fixture(t), plan(), { maxRepairRounds: 1 });
+  const first = submitCandidate(fx);
+  submitAllReviews(fx, first);
+  ok(decide(fx, first, "revise"));
+  const second = submitCandidate(fx);
+  submitAllReviews(fx, second);
+  ok(decide(fx, second, "revise"));
+  let state = JSON.parse(ok(cli(fx.root, "status", fx.id)));
+  assert.equal(state.status, "blocked");
+  assert.equal(state.budget.exhausted, true);
+  assert.equal(state.budget.repairRounds, 1);
+  assert.equal(state.budget.maxRepairRounds, 1);
+  assert.match(state.blockReason, /Repair budget exhausted/);
+  assert.equal(state.round, 2);
+  assert.ok(state.decision, "the review round and decision remain inspectable");
+
+  ok(cli(fx.root, "resume", fx.id, "User authorized another repair round"));
+  state = JSON.parse(ok(cli(fx.root, "status", fx.id)));
+  assert.equal(state.status, "building");
+  assert.equal(state.round, 3);
+  assert.equal(state.budget.maxRepairRounds, 2);
+  assert.equal(state.budget.repairRounds, 1);
+  assert.equal(state.budget.exhausted, false);
+  const resumed = state.history.find((event) => event.type === "resume");
+  assert.equal(resumed.budgetExtendedFrom, 1);
+  assert.equal(resumed.budgetExtendedTo, 2);
+
+  rejects(
+    cli(fx.root, "init", fx.inputFile, "invalid-budget", "-1"),
+    /max-repair-rounds/,
+  );
+});
+
+test("metrics summarize reviews, sessions, captures and publication stages", (t) => {
+  const fx = initialize(fixture(t));
+  const candidate = submitCandidate(fx);
+  submitAllReviews(fx, candidate);
+  ok(decide(fx, candidate));
+  const commit = commitCandidate(fx, candidate);
+  ok(cli(fx.root, "publication", fx.id, "committed", commit));
+  const metrics = JSON.parse(ok(cli(fx.root, "metrics", fx.id)));
+  assert.equal(metrics.id, fx.id);
+  assert.equal(metrics.round, 1);
+  assert.equal(metrics.budget.maxRepairRounds, 2);
+  assert.equal(metrics.reviews.rounds.length, 4);
+  assert.equal(metrics.reviews.verdicts.pass, 4);
+  assert.equal(metrics.reviews.findingsBySeverity.medium ?? 0, 0);
+  assert.equal(metrics.reviews.sessionsByRole.security.length, 1);
+  assert.deepEqual(metrics.sessions.builder, [candidate.builderSessionId]);
+  assert.equal(metrics.sessions.approver.length, 1);
+  assert.equal(metrics.sessions.reviewers.security.length, 1);
+  assert.ok(metrics.captures.total >= 4);
+  assert.equal(metrics.captures.unreadable, 0);
+  assert.ok(metrics.captures.gates.length >= 1);
+  assert.ok(Number.isInteger(metrics.captures.gates[0].durationMs));
+  assert.equal(metrics.publication.stage, "committed");
+  assert.equal(metrics.publication.commits.length, 1);
+  assert.ok(metrics.publication.durations.createdToCommitted >= 0);
+});
+
+test("metrics count findings by severity across archived rounds", (t) => {
+  const fx = initialize(fixture(t));
+  const candidate = submitCandidate(fx);
+  ensureGateCapture(fx, candidate);
+  const finding = {
+    severity: "medium",
+    description: "Candidate accepts an invalid value.",
+    path: "value.txt",
+    location: "fixture assertion",
+    reproduction: "Run the fixture assertion with an invalid value.",
+    expectedCorrection: "Reject the invalid value before writing it.",
+  };
+  ok(
+    submitReview(fx, candidate, "security", {
+      override: { verdict: "revise", findings: [finding] },
+    }).result,
+  );
+  for (const role of ["ux", "ui", "consistency"])
+    ok(submitReview(fx, candidate, role).result);
+  ok(decide(fx, candidate, "revise"));
+  const metrics = JSON.parse(ok(cli(fx.root, "metrics", fx.id)));
+  assert.equal(metrics.reviews.findingsBySeverity.medium, 1);
+  assert.equal(metrics.reviews.verdicts.revise, 1);
+  assert.equal(metrics.reviews.verdicts.pass, 3);
+  assert.equal(metrics.round, 2);
+  assert.equal(metrics.budget.repairRounds, 1);
 });
 
 test("successful UI and consistency reviews require concrete role-specific evidence", (t) => {
@@ -1619,20 +1826,18 @@ test("verify-commit accepts only the exact validated candidate commit", (t) => {
     /Current HEAD does not match the supplied commit SHA/,
   );
 
-  const alternateParent = git(
+  const orphanBase = git(
     fx.worktree,
     "-c",
     "user.name=Factory Fixture",
     "-c",
     "user.email=factory-fixture@example.invalid",
     "commit-tree",
-    git(fx.worktree, "rev-parse", `${candidate.head}^{tree}`),
-    "-p",
-    candidate.head,
+    candidate.tree,
     "-m",
-    "alternate parent",
+    "orphan base without the approved parent",
   );
-  const sameTreeWrongParent = git(
+  const orphanChild = git(
     fx.worktree,
     "-c",
     "user.name=Factory Fixture",
@@ -1641,19 +1846,14 @@ test("verify-commit accepts only the exact validated candidate commit", (t) => {
     "commit-tree",
     candidate.tree,
     "-p",
-    alternateParent,
+    orphanBase,
     "-m",
-    "same tree, wrong parent",
+    "orphan child",
   );
-  git(
-    fx.worktree,
-    "update-ref",
-    `refs/heads/factory/${fx.id}`,
-    sameTreeWrongParent,
-  );
+  git(fx.worktree, "update-ref", `refs/heads/factory/${fx.id}`, orphanChild);
   rejects(
-    cli(fx.worktree, "verify-commit", fx.id, sameTreeWrongParent),
-    /first parent/,
+    cli(fx.worktree, "verify-commit", fx.id, orphanChild),
+    /first parent|linear descendant/,
   );
 });
 
@@ -1730,6 +1930,133 @@ function approve(fx) {
   return candidate;
 }
 
+test("publication accepts a linear multi-commit delivery when every tree is review-compatible", (t) => {
+  const fx = initialize(fixture(t));
+  const report = stageCandidate(fx, [["second.txt", "reviewed second file\n"]]);
+  ok(
+    cli(
+      fx.root,
+      "candidate",
+      fx.id,
+      reportPath(fx, "multi-commit-candidate.json", report),
+    ),
+  );
+  submitAllReviews(fx, report);
+  ok(decide(fx, report));
+
+  const valueLine = git(fx.worktree, "ls-tree", report.tree, "value.txt");
+  const [metadata] = valueLine.split("\t");
+  const [mode, , blob] = metadata.split(/\s+/);
+  const firstIndex = path.join(fx.root, ".git", "factory-first-index");
+  const gitWithIndex = (...args) =>
+    execFileSync("git", args, {
+      cwd: fx.worktree,
+      env: { ...env, GIT_INDEX_FILE: firstIndex },
+      encoding: "utf8",
+    }).trim();
+  fs.rmSync(firstIndex, { force: true });
+  gitWithIndex("read-tree", report.head);
+  gitWithIndex(
+    "update-index",
+    "--add",
+    "--cacheinfo",
+    `${mode},${blob},value.txt`,
+  );
+  const firstTree = gitWithIndex("write-tree");
+  const first = git(
+    fx.worktree,
+    "-c",
+    "user.name=Factory Fixture",
+    "-c",
+    "user.email=factory-fixture@example.invalid",
+    "commit-tree",
+    firstTree,
+    "-p",
+    report.head,
+    "-m",
+    "feat: add the fixture value",
+    "-m",
+    `Local-Validation: v1 ${firstTree}`,
+  );
+  const second = git(
+    fx.worktree,
+    "-c",
+    "user.name=Factory Fixture",
+    "-c",
+    "user.email=factory-fixture@example.invalid",
+    "commit-tree",
+    report.tree,
+    "-p",
+    first,
+    "-m",
+    "test: add the reviewed fixture companion",
+    "-m",
+    `Local-Validation: v1 ${report.tree}`,
+  );
+  git(fx.worktree, "update-ref", `refs/heads/factory/${fx.id}`, second);
+  const checked = JSON.parse(
+    ok(cli(fx.worktree, "verify-commit", fx.id, second)),
+  );
+  assert.equal(checked.form, "delivery-chain");
+  assert.equal(checked.receipt, true);
+  assert.deepEqual(
+    checked.commits.map((commit) => commit.tree),
+    [firstTree, report.tree],
+  );
+  ok(cli(fx.root, "publication", fx.id, "committed", second));
+  const state = JSON.parse(ok(cli(fx.root, "status", fx.id)));
+  assert.deepEqual(
+    state.publication.commits.map((commit) => commit.sha),
+    [first, second],
+  );
+  fs.rmSync(firstIndex, { force: true });
+});
+
+test("publication rejects intermediate commits with content outside the reviewed final tree", (t) => {
+  const fx = initialize(fixture(t));
+  const candidate = approve(fx);
+  fs.writeFileSync(path.join(fx.worktree, "unreviewed.txt"), "not reviewed\n");
+  git(fx.worktree, "add", "unreviewed.txt");
+  const unreviewedTree = git(fx.worktree, "write-tree");
+  const first = git(
+    fx.worktree,
+    "-c",
+    "user.name=Factory Fixture",
+    "-c",
+    "user.email=factory-fixture@example.invalid",
+    "commit-tree",
+    unreviewedTree,
+    "-p",
+    candidate.head,
+    "-m",
+    "intermediate commit",
+    "-m",
+    `Local-Validation: v1 ${unreviewedTree}`,
+  );
+  fs.rmSync(path.join(fx.worktree, "unreviewed.txt"));
+  git(fx.worktree, "read-tree", candidate.tree);
+  const second = git(
+    fx.worktree,
+    "-c",
+    "user.name=Factory Fixture",
+    "-c",
+    "user.email=factory-fixture@example.invalid",
+    "commit-tree",
+    candidate.tree,
+    "-p",
+    first,
+    "-m",
+    "final reviewed commit",
+    "-m",
+    `Local-Validation: v1 ${candidate.tree}`,
+  );
+  git(fx.worktree, "update-ref", `refs/heads/factory/${fx.id}`, second);
+  rejects(
+    cli(fx.worktree, "verify-commit", fx.id, second),
+    /unreviewed content/,
+  );
+});
+
 test("publication verifies receipt, exact remote SHAs, captured post-push gate, and integration lock", (t) => {
   const fx = initialize(fixture(t));
   const candidate = approve(fx);
@@ -1744,6 +2071,7 @@ test("publication verifies receipt, exact remote SHAs, captured post-push gate, 
   const lock = JSON.parse(ok(cli(fx.root, "lock", fx.id, String(process.pid))));
   git(fx.worktree, "push", "-q", "origin", `${commit}:refs/heads/main`);
   ok(cli(fx.root, "publication", fx.id, "integrated", commit, lock.nonce));
+  rejects(cli(fx.root, "cleanup", fx.id), /unlock before cleanup/);
   ok(cli(fx.root, "unlock", fx.id, lock.nonce, String(process.pid)));
   const state = JSON.parse(ok(cli(fx.root, "status", fx.id)));
   assert.equal(state.status, "approved");
@@ -1782,6 +2110,30 @@ test("publication verifies receipt, exact remote SHAs, captured post-push gate, 
     );
   }
   assert.equal(terminalState.publication.stage, "integrated");
+
+  ok(cli(fx.root, "cleanup", fx.id));
+  const cleaned = JSON.parse(ok(cli(fx.root, "status", fx.id)));
+  assert.equal(cleaned.status, "completed");
+  assert.equal(cleaned.prepared, false);
+  assert.equal(cleaned.cleanup.worktreeRemoved, true);
+  assert.equal(cleaned.cleanup.branchDeleted, true);
+  assert.equal(cleaned.cleanup.integratedSha, commit);
+  assert.equal(cleaned.cleanup.branch, `factory/${fx.id}`);
+  assert.ok(!fs.existsSync(fx.worktree));
+  assert.notEqual(
+    spawnSync("git", ["rev-parse", "--verify", `refs/heads/factory/${fx.id}`], {
+      cwd: fx.root,
+      env,
+      encoding: "utf8",
+      stdio: ["ignore", "pipe", "pipe"],
+    }).status,
+    0,
+  );
+  assert.ok(
+    fs.existsSync(path.join(fx.root, ".git/factory/runs", fx.id, "state.json")),
+  );
+  ok(cli(fx.root, "cleanup", fx.id));
+  rejects(cli(fx.root, "prepare", fx.id), /cleaned up/);
 });
 
 test("validated publication judges the newest post-push capture instead of an older passing one", async (t) => {
@@ -4424,17 +4776,24 @@ test("factory help documents remote inspection and exact stage-specific publicat
   assert.equal(result.status, 0, result.stderr);
   assert.doesNotMatch(result.stdout, /local Git only/i);
   for (const usage of [
+    "metrics <id>",
     "publication <id> committed <full-sha>",
     "publication <id> pushed <full-sha>",
     "publication <id> validated <full-sha> [hosted-checks.json]",
     "publication <id> integrated <full-sha> <lock-nonce>",
+    "cleanup <id>",
     "lock <id> <coordinator-pid>",
   ])
     assert.ok(result.stdout.includes(usage), `help should include ${usage}`);
   assert.match(result.stdout, /committed.*pushed.*validated.*integrated/s);
   assert.match(result.stdout, /normal non-force .*push/i);
-  assert.match(result.stdout, /never commits, pushes, or merges/i);
+  assert.match(
+    result.stdout,
+    /never commits, pushes or merges delivery content/i,
+  );
   assert.match(result.stdout, /read-only remote inspection/i);
+  assert.match(result.stdout, /one or more hook-validated[\s\S]*final tree/i);
+  assert.match(result.stdout, /default repair budget is two/i);
   assert.match(
     result.stdout,
     /inherits[\s\S]*environment variables except `GIT_\*`/i,
@@ -4812,7 +5171,7 @@ test("strict specification and capture templates use calibrated models and immut
   assert.ok(Object.hasOwn(captureTemplate.after, "mergeHeads"));
 });
 
-test("repair lifecycle requires all four fresh votes and retains the rejected round evidence", (t) => {
+test("repair lifecycle requires all four current votes and retains the rejected round evidence", (t) => {
   const fx = initialize(fixture(t));
   const first = submitCandidate(fx);
   submitAllReviews(fx, first, {
@@ -4834,6 +5193,9 @@ test("repair lifecycle requires all four fresh votes and retains the rejected ro
       },
     },
   });
+  const firstRoundSessions = JSON.parse(
+    ok(cli(fx.root, "status", fx.id)),
+  ).reviews;
   rejects(decide(fx, first), /negative verdict/);
   ok(decide(fx, first, "revise"));
   const directory = path.join(fx.root, ".git/factory/runs", fx.id);
@@ -4853,13 +5215,11 @@ test("repair lifecycle requires all four fresh votes and retains the rejected ro
   ensureGateCapture(fx, repaired);
   for (const role of ["security", "ux", "ui", "consistency"]) {
     rejects(decide(fx, repaired), new RegExp(`missing ${role} review`));
-    rejects(
+    ok(
       submitReview(fx, repaired, role, {
-        session: `${role}-session-round-1`,
+        session: firstRoundSessions[role].sessionId,
       }).result,
-      /already been used/,
     );
-    ok(submitReview(fx, repaired, role).result);
   }
   ok(decide(fx, repaired));
   assert.equal(

@@ -32,7 +32,8 @@ operator. This is real computer use with explicit provenance, not source-only re
    Serialize UI/UX interactions if their storage or desktop focus is shared.
 3. Return the raw tool results, actual action/outcome list and accessible screenshot
    paths to that same reviewer session. Continuing this exchange within one review
-   round is allowed; a new candidate still requires a fresh reviewer session.
+   round is allowed; a new candidate still requires a current review, though the same
+   role session may continue and must re-examine the complete new candidate.
 4. Reviewer reads the images itself, compares observations to the spec and requests
    additional actions if evidence is incomplete. Coordinator does not suggest a verdict
    or supply other reviewers' findings. Missing images/observations remain blocked.

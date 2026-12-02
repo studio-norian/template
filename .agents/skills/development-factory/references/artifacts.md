@@ -40,7 +40,8 @@ first and replan in building status, retaining the historical manifests and chec
 
 Use [candidate.json](../templates/candidate.json). Read the staged tree with `git write-tree`
 and HEAD with `git rev-parse HEAD` inside the assigned worktree after staging intended work.
-Record the actual builder model and fresh session for this round. Include exactly one entry per spec task.
+Record the actual builder model and session for this round. The same builder session may
+continue across repair rounds within the run. Include exactly one entry per spec task.
 Runtime evidence is `{taskId, red: {captureId, reason: "behavior", assertion},
 green: {captureId}, verificationCaptureId}`. All three IDs must refer to helper captures for the same planned
 command, run, round, spec hash, worktree and task. RED must precede GREEN, exit nonzero
@@ -116,7 +117,7 @@ make the capture CLI exit nonzero; inspect the record before proceeding.
 ## Four reviews
 
 Use [review.json](../templates/review.json) separately for security, UX, UI and consistency.
-Copy run/round/spec/tree/head and `builderSessionId` from the candidate; supply actual distinct fresh session IDs
+Copy run/round/spec/tree/head and `builderSessionId` from the candidate; supply actual distinct session IDs (one per role; a role may continue across rounds)
 and the role's configured model. `pass` requires empty findings. `revise`/`blocked` require
 at least one concrete finding. Positives and proof are retained in every report.
 The numeric `round: 1` in templates is an example: always use the current status round.
@@ -146,7 +147,7 @@ These checks do not authenticate pixels or replace image inspection. Use
 A native-only surface needs native evidence.
 Older UI reports without retained image/hash/transport/operator fields cannot establish
 a new approval under this contract. Preserve them as historical evidence; invalidate
-the candidate and obtain fresh reviews instead of editing an already recorded report.
+the candidate and obtain current reviews instead of editing an already recorded report.
 
 A passing consistency review additionally includes:
 
@@ -180,7 +181,8 @@ A review's `blocked` verdict is evidence, not a run-state transition by itself; 
 approver's decision or coordinator's `block` command records the operational pause.
 
 If a candidate changes mid-review or a later gate/main refresh invalidates approval,
-use `invalidate <id> <reason>` and start four fresh reviews of a new candidate. Use
+use `invalidate <id> <reason>` and start four current reviews of a new candidate; role
+sessions may continue within the run. Use
 `block` for a missing capability/decision/budget before a complete review set is available.
 Neither command overwrites Git content. Active capture/publication intents block normal
 state transitions until reconciled. The integration lock is a coordinator lease whose
@@ -346,16 +348,19 @@ Run `prepare` to verify the reattachment, then `resume` into a fresh build/revie
 The builder must reconstruct missing task work and rerun checks; old approval is not
 reused merely because the directory exists again. No state-file edits are needed.
 
-Use `assert-approved` before the normal commit and `verify-commit` after it. The latter
-checks tree/parents and reports receipt presence; it does not require that boolean to
-be true. `publication committed` does require the exact receipt trailer. Both still
-require independent inspection of genuine hook output.
+Use `assert-approved` before the normal commits and `verify-commit` after them. The latter
+checks the linear first-parent chain, each delivery commit's tree and receipt presence,
+and the reviewed final tree; it does not require those receipt booleans to be true.
+`publication committed` requires every exact receipt trailer. Both still require
+independent inspection of genuine hook output.
 
 [publication.json](../templates/publication.json) illustrates helper-owned
 `status.publication`, not a submitted report. Sequential stages are `unpublished`,
 `committed`, `pushed`, `validated`, `integrated`, with corresponding SHA/time fields,
-`hostedChecks` and intent/result `history`. Null SHAs mean unverified. Failed verification
+`commits`, `hostedChecks` and intent/result `history`. Null SHAs mean unverified. Failed verification
 records a failed result without advancing the stage. Current-stage same-SHA retries
 reverify; earlier-stage replay is rejected after advancement. Publication waits preserve
 approval; `block`/`resume` starts a fresh build round and resets publication progress.
+A repair-budget pause retains the current reviews and decision; `resume` extends the
+budget by one round and requires explicit user authorization.
 See [publication](publication.md) for exact hosted-check report and transition inputs.

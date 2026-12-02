@@ -13,30 +13,35 @@ publication transitions; the verifier executes gates. Consistency reads captured
    explicitly includes them; an ordinary request to explain/design the factory does not.
 2. Run `assert-approved` and inspect the actual tree/reports. Install hooks in the run
    checkout. Stage only reviewed content; do not stash or stage unrelated work.
-3. Create normal Conventional Commits without scopes. Each exact commit tree must pass
-   the full hook. Stop this checkout's dev server first and reserve the shared E2E
-   port as described in the [workflow](workflow.md#parallel-runs); apply the same
-   scheduling to the post-push gate. Independent purposes belong in separate planned
-   runs/specs; do not
-   split an approved final tree into unreviewed intermediate commits. Repairs/main
-   refreshes may add subsequent reviewed commits to the same run. Never use `commit-tree`
-   for real factory deliverables.
+3. Create one or more normal Conventional Commits without scopes. Each exact commit tree
+   must pass the full hook and retain its own `Local-Validation` receipt. The delivery
+   chain must be linear from the approved candidate HEAD to the final commit, and the
+   final tree must equal the reviewed candidate tree. Intermediate commits may contain
+   only content that survives unchanged into that final tree: split by independently
+   reviewable files or purposes, never by writing intermediate versions that the reviewers
+   did not see. Independent deliverables that warrant separate runs/specs still belong in
+   separate planned runs. Stop this checkout's dev server first and use the run's
+   `E2E_PORT` (default 4183) as described in the
+   [workflow](workflow.md#parallel-runs); apply the same isolation to the post-push gate.
+   Repairs/main refreshes may add subsequent reviewed commits to the same run. Never use
+   `commit-tree` for real factory deliverables.
    If recovery re-reviewed the exact already-committed HEAD with no staged changes,
    reuse that commit only after checking its genuine tree-bound receipt; do not create
    an artificial empty commit. Missing receipt requires a normal hook-validated commit
    path, never fabrication.
 4. If the hook fails or emits warnings, call `invalidate <id> <reason>`, fix the cause
    with TDD where applicable and repeat all four reviews. Never bypass or manufacture a receipt.
-5. Use `verify-commit <id> <sha>` after the normal commit: its tree must equal the reviewed
-   tree and its complete parent list must equal the candidate HEAD plus its frozen merge
-   heads, or it must be the exact
-   already-committed HEAD that was re-reviewed. Verify its hook-generated Local-Validation
-     trailer matches and record `publication <id> committed <full-sha>`.
-     Push only the run branch normally, then record `publication <id> pushed <full-sha>`.
-     The helper checks `ls-remote` at every configured push URL, not a stale tracking ref.
-     For authentication/protection waits that require no content
-     change, retain actual diagnostics in run artifacts and leave helper status approved;
-    do not call `block`, `resume` or `invalidate` merely to wait for access.
+5. Use `verify-commit <id> <sha>` after the normal commits: the final tree must equal the
+   reviewed tree, the first-parent chain must start at the candidate HEAD, every delivery
+   commit must have its exact hook-generated `Local-Validation` receipt, and the final
+   commit's extra parents must equal the frozen merge heads (or it must be the exact
+   already-committed HEAD that was re-reviewed). Record
+   `publication <id> committed <full-sha>`; the helper stores the verified commit chain.
+   Push only the run branch normally, then record `publication <id> pushed <full-sha>`.
+   The helper checks `ls-remote` at every configured push URL, not a stale tracking ref.
+   For authentication/protection waits that require no content
+   change, retain actual diagnostics in run artifacts and leave helper status approved;
+   do not call `block`, `resume` or `invalidate` merely to wait for access.
 6. Delegate `capture <id> gate post-push -- npm run check:all` to the verifier after
    recording the pushed stage, bound to that exact checkout/commit. Inspect the spec's
    required hosted checks for that SHA, recording pending,
@@ -114,7 +119,7 @@ Fetch the configured remote and inspect latest main. While holding the lock:
   after the refreshed candidate has been committed, pushed and passed post-push checks.
 - After a refresh, bind a new candidate to the combined staged tree and updated spec
   context, include the captured merge-head SHAs in each review packet, run all four
-  fresh reviewers, then repeat branch publication and checks.
+  current reviews (role sessions may continue), then repeat branch publication and checks.
 - Immediately before publishing main, check the expected remote main SHA again. Push
   normally, never with force/force-with-lease. A remote race or non-fast-forward rejection
   releases the lock and repeats refresh/review; it is not permission to overwrite main.
@@ -125,6 +130,10 @@ Fetch the configured remote and inspect latest main. While holding the lock:
   Release with `unlock <id> <nonce> <coordinator-pid>` after
   reconciliation, including failure paths. An active integrated verification prevents
   unlocking until its result is reconciled.
+- After `unlock`, run `cleanup <id>`. It rechecks the remote target SHA, refuses a dirty
+  or mismatched worktree, removes the clean worktree and local run branch, and preserves
+  run artifacts. Do not remove a worktree before verified integration or force-remove
+  one outside this command.
 
 The lock coordinates factories sharing the Git common directory; it cannot lock other
 clones or GitHub writers. Normal fast-forward pushes remain the remote concurrency guard.
@@ -141,14 +150,17 @@ stage/SHA after the recorded same-host process stops; see
 Do not switch or reset another session's main checkout. A clean, idle main checkout may
 be fast-forwarded after inspecting status and confirming ownership; otherwise leave it
 untouched and report local synchronization pending. Remote integration and local checkout
-state are different facts. Clean up only this run's processes/tabs and clean, fully
-published worktree. Preserve artifacts for recovery; never force-remove user work.
+state are different facts. Clean up only this run's processes/tabs and, after verified
+integration and unlock, its clean worktree/local run branch through `cleanup`. Preserve
+artifacts for recovery; never force-remove user work.
 
 ## Receipt inspection
 
-Read `git rev-parse '<sha>^{tree}'` and `git show -s --format=%B <sha>` in the run worktree.
-The message must contain the exact line `Local-Validation: v1 <that-tree-hash>`.
-Retain the actual successful pre-commit output as evidence of its origin; a manually
+Repeat for every delivery commit in first-parent order: read
+`git rev-parse '<sha>^{tree}'` and `git show -s --format=%B <sha>` in the run worktree.
+Each message must contain the exact line `Local-Validation: v1 <that-tree-hash>`, and
+the final tree must equal the reviewed candidate tree. Retain the actual successful
+pre-commit output as evidence of its origin; a manually
 typed trailer is not a genuine hook receipt. This matches the current receipt contract
 in `scripts/ci-validation.mjs` (project-root-relative). Do not run that CI-only script
 without its GitHub output environment or copy a marker from another commit.

@@ -1,9 +1,13 @@
 # Independent Review Contract
 
-Every review is one role, one run, one candidate and one fresh session. Report the actual
-model/session IDs, round and tree hash supplied by the coordinator. Examine the delta
-against the recorded base and relevant surrounding code; do not review only a diff in
-isolation from callers or the spec. Keep outputs concise, actionable and evidence-linked.
+Every review is one role, one run and one current candidate. A new factory run requires
+new sessions for every role. Within a run, a role may continue its own session across
+repair rounds, but never across roles or runs. A reused reviewer must re-examine the
+complete current candidate and return a current verdict; previous verdicts, findings and
+approvals never carry forward. Report the actual model/session IDs, round and tree hash
+supplied by the coordinator. Examine the delta against the recorded base and relevant
+surrounding code; do not review only a diff in isolation from callers or the spec. Keep
+outputs concise, actionable and evidence-linked.
 
 Each report contains verdict (`pass`, `revise` or `blocked`), positive observations,
 findings with severity/path/location/reproduction/expected correction, applicability
@@ -20,10 +24,22 @@ actual impact and a minimal verifiable correction. Do not demand abstractions by
 
 | Role | Required inspection |
 | --- | --- |
-| Security | Input validation, trust boundaries, injection/XSS, secrets, storage/data exposure, native permissions/IPC and dependency changes as applicable. A different underlying model from the builder is recommended for diversity, but the same model is allowed. Fresh, separate reviewer sessions remain required. |
-| UX | Actor goal, step count and unnecessary friction, discoverability, understandable copy, navigation/back/cancel, feedback/error recovery, keyboard flow and consistency with actual product context. |
-| UI | Exercise the running affected UI with computer/browser tools and image input. Inspect target sizes, light/dark, overflow, hierarchy, focus, controls, long/localized text and console errors. Capture route/viewport/action/outcome and screenshots. |
+| Security | Input validation, trust boundaries, injection/XSS, secrets, storage/data exposure, native permissions/IPC and dependency changes as applicable. A different underlying model from the builder is recommended for diversity, but the same model is allowed. Separate reviewer sessions are required; a new run requires new sessions, while a role may continue within a run's repair rounds. |
+| UX | Actor goal, step count and unnecessary friction, discoverability, understandable copy, navigation/back/cancel, feedback/error recovery, keyboard flow, consistency with actual product context and applicable `how-design` content, hierarchy and state guidance. |
+| UI | Exercise the running affected UI with computer/browser tools and image input. Inspect target sizes, light/dark, overflow, hierarchy, focus, controls, long/localized text, console errors and applicable `how-design` hierarchy, spacing, type, color, depth and finish guidance. Capture route/viewport/action/outcome and screenshots. |
 | Consistency | Architecture/data ownership, conventions, readability, KISS/SOLID proportionality, meaningful comments, test quality, TDD evidence and the verifier's captured complete `npm run check:all` result with zero warnings. |
+
+UI/UX reviewers use [how-design](../../how-design/SKILL.md) as the authoritative
+design rubric before judging. It governs design intent, not implementation or
+dependency requirements: keep Mantine, Lucide, Motion and i18next. Record material
+findings and deviations in the existing evidence or description fields; do not add
+template fields. A
+local skill-access failure is a documented limitation, not itself evidence of a
+pass; the review may still pass on the other required evidence, but it must not
+claim visual correctness or fabricate a finding. A deliberate, documented
+deviation can still pass when the spec, project rules or verified accessibility
+behavior justify it. Token or component ownership conflicts follow the skill's
+[design system contract](../../how-design/references/design-system-contract.md).
 
 The verifier executes checks; the consistency reviewer evaluates their evidence.
 The publisher performs authorized Git transitions after approval. Neither executor
@@ -40,8 +56,8 @@ coordinator relay. Relay preserves independent assessment; record who executed a
 ## Approver
 
 Read all four complete reports, positive and negative, plus the spec and candidate.
-Reject missing roles, stale trees/rounds, reused reviewer sessions, model identity
-violations, unsupported evidence and unresolved findings. A majority or averaged score
+Reject missing roles, stale trees/rounds, sessions reused across roles or runs, model
+identity violations, unsupported evidence and unresolved findings. A majority or averaged score
 is not approval. Do not quietly waive a review or change a negative verdict to positive.
 Send one deduplicated repair list to the builder, retaining finding IDs and criterion
 mapping. Conflicting findings need resolution against the spec, not arbitrary selection.

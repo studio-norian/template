@@ -89,6 +89,46 @@ function runDir(id, root = repoRoot()) {
   return path.join(factoryDir(root), "runs", validateId(id));
 }
 
+function stateSessionIds(state) {
+  const ids = new Set();
+  if (state.candidate?.report?.builderSessionId)
+    ids.add(state.candidate.report.builderSessionId);
+  for (const review of Object.values(state.reviews ?? {}))
+    if (review?.sessionId) ids.add(review.sessionId);
+  if (state.decision?.sessionId) ids.add(state.decision.sessionId);
+  for (const event of state.history ?? [])
+    if (event?.sessionId) ids.add(event.sessionId);
+  return ids;
+}
+
+function sessionUsedByOtherRun(state, sessionId) {
+  const runs = path.join(factoryDir(state.repository), "runs");
+  if (!fs.existsSync(runs)) return null;
+  for (const entry of fs.readdirSync(runs, { withFileTypes: true })) {
+    if (!entry.isDirectory() || entry.name === state.id) continue;
+    const file = path.join(runs, entry.name, "state.json");
+    if (!fs.existsSync(file)) continue;
+    let other;
+    try {
+      other = readJson(file, `factory state for run ${entry.name}`);
+    } catch (error) {
+      fail(
+        `Cannot verify session ownership because ${file} is unreadable: ${error.message}`,
+      );
+    }
+    if (stateSessionIds(other).has(sessionId)) return entry.name;
+  }
+  return null;
+}
+
+function assertSessionOwnedByRun(state, sessionId) {
+  const otherRun = sessionUsedByOtherRun(state, sessionId);
+  if (otherRun)
+    fail(
+      `Session ${sessionId} was already used by run ${otherRun}; start a new session for each factory run`,
+    );
+}
+
 function readJson(file, label = file) {
   let parsed;
   try {
@@ -146,7 +186,12 @@ function loadState(id, root) {
   state.publication.stage ??= "unpublished";
   state.publication.history ??= [];
   state.publication.hostedChecks ??= { state: "unknown", evidence: null };
+  state.publication.commits ??= [];
   state.publicationRemoteHash ??= null;
+  state.budget ??= {};
+  state.budget.maxRepairRounds ??= 2;
+  state.budget.repairRounds ??= 0;
+  state.budget.exhausted ??= false;
   return { file, state };
 }
 
@@ -646,16 +691,14 @@ function validateCandidate(
   if (report.builderModel !== state.spec.models.builder)
     fail("Candidate report builderModel must match spec.models.builder");
   assertString(report.builderSessionId, "candidate builderSessionId");
+  assertSessionOwnedByRun(state, report.builderSessionId);
   const priorBuilderSession = state.history.find(
     (event) => event.sessionId === report.builderSessionId,
   );
-  if (
-    priorBuilderSession &&
-    (!allowRecordedSession ||
-      priorBuilderSession.type !== "candidate" ||
-      priorBuilderSession.round !== state.round)
-  )
-    fail("Candidate builderSessionId was already used in this run");
+  if (priorBuilderSession && priorBuilderSession.type !== "candidate")
+    fail(
+      "Candidate builderSessionId was already used for a different role in this run; reuse it only as the builder",
+    );
   if (!Array.isArray(report.tasks))
     fail("Candidate report tasks must be an array");
   const specTasks = state.spec.tasks;
@@ -858,13 +901,7 @@ function validateCaptureBinding(capture, state, target, phase, plan) {
     fail(`Capture ${capture.id} did not run in the assigned worktree`);
 }
 
-function validateReview(
-  report,
-  state,
-  role,
-  snapshot,
-  { allowRecordedSession = false } = {},
-) {
+function validateReview(report, state, role, snapshot) {
   if (!ROLES.includes(role)) fail(`Unknown reviewer role ${role}`);
   if (
     report.runId !== state.id ||
@@ -892,18 +929,16 @@ function validateReview(
   assertString(report.sessionId, "review sessionId");
   if (report.sessionId === report.builderSessionId)
     fail("Reviewer session must be distinct from the builder session");
+  assertSessionOwnedByRun(state, report.sessionId);
   const priorSession = state.history.find(
     (event) => event.sessionId === report.sessionId,
   );
   if (
     priorSession &&
-    (!allowRecordedSession ||
-      priorSession.type !== "review" ||
-      priorSession.role !== role ||
-      priorSession.round !== state.round)
+    (priorSession.type !== "review" || priorSession.role !== role)
   )
     fail(
-      `Reviewer sessionId ${report.sessionId} has already been used; each role/round requires a fresh session`,
+      `Reviewer sessionId ${report.sessionId} was already used for ${priorSession.type}${priorSession.role ? `/${priorSession.role}` : ""} in this run; reuse it only for the same review role`,
     );
   if (!["pass", "revise", "blocked"].includes(report.verdict))
     fail("Review verdict must be pass, revise, or blocked");
@@ -1022,12 +1057,7 @@ function validateReview(
   }
 }
 
-function validateDecision(
-  report,
-  state,
-  snapshot,
-  { allowRecordedSession = false } = {},
-) {
+function validateDecision(report, state, snapshot) {
   if (report.runId !== state.id || report.round !== state.round)
     fail("Approver report runId/round does not match the active run round");
   if (
@@ -1047,17 +1077,15 @@ function validateDecision(
   if (report.specHash !== state.specHash)
     fail("Approver report specHash does not match the active spec version");
   assertString(report.sessionId, "approver sessionId");
+  assertSessionOwnedByRun(state, report.sessionId);
   const sessions = new Set([state.candidate.report.builderSessionId]);
   const priorApproverSession = state.history.find(
     (event) => event.sessionId === report.sessionId,
   );
-  if (
-    priorApproverSession &&
-    (!allowRecordedSession ||
-      priorApproverSession.type !== "decision" ||
-      priorApproverSession.round !== state.round)
-  )
-    fail(`Approver sessionId ${report.sessionId} was already used`);
+  if (priorApproverSession && priorApproverSession.type !== "decision")
+    fail(
+      `Approver sessionId ${report.sessionId} was already used for a different role in this run`,
+    );
   if (!["approve", "revise", "blocked"].includes(report.verdict))
     fail("Approver verdict must be approve, revise, or blocked");
   if (!Array.isArray(report.proof) || report.proof.length === 0)
@@ -1072,9 +1100,7 @@ function validateDecision(
   for (const role of ROLES) {
     const review = state.reviews[role];
     if (!review) fail(`Cannot decide: missing ${role} review`);
-    validateReview(review, state, role, snapshot, {
-      allowRecordedSession: true,
-    });
+    validateReview(review, state, role, snapshot);
     if (sessions.has(review.sessionId))
       fail("Approver requires every builder/reviewer session to be distinct");
     sessions.add(review.sessionId);
@@ -1116,6 +1142,7 @@ function emptyPublication(history = []) {
     pushedAt: null,
     validatedAt: null,
     integratedAt: null,
+    commits: [],
     hostedChecks: { state: "unknown", evidence: null },
     history,
   };
@@ -1143,9 +1170,16 @@ function storeSpecArtifact(directory, version, spec) {
   writeJsonAtomic(path.join(target, `spec-v${version}.json`), spec);
 }
 
-function commandInit(inputFile, slug) {
+function commandInit(inputFile, slug, maxRepairRoundsValue = "2") {
   if (!SLUG_RE.test(slug))
     fail("Slug must contain lowercase letters, numbers, and single hyphens");
+  const maxRepairRounds = Number(maxRepairRoundsValue);
+  if (
+    !Number.isInteger(maxRepairRounds) ||
+    maxRepairRounds < 0 ||
+    maxRepairRounds > 20
+  )
+    fail("max-repair-rounds must be an integer between 0 and 20");
   const root = repoRoot();
   const base = git(root, "rev-parse", "HEAD");
   const source = path.resolve(process.cwd(), inputFile);
@@ -1179,6 +1213,11 @@ function commandInit(inputFile, slug) {
     input: `input/${inputName}`,
     status: "building",
     round: 1,
+    budget: {
+      maxRepairRounds,
+      repairRounds: 0,
+      exhausted: false,
+    },
     specVersion: 0,
     specHash: null,
     prepared: false,
@@ -1274,6 +1313,8 @@ function commandPrepare(id) {
   withRunLock(id, invocationRoot, () => {
     const { file, state } = loadState(id, invocationRoot);
     assertNoActiveOperation(state);
+    if (state.cleanup || state.status === "completed")
+      fail(`Run ${id} was cleaned up; create a new factory run instead`);
     const repository = state.repository;
     const worktree = expectedWorktree(state);
     if (state.prepared) {
@@ -1912,7 +1953,20 @@ function commandDecide(id, reportFile) {
     } else if (report.verdict === "blocked") {
       state.status = "blocked";
       state.blockReason = report.reason ?? "Approver marked run blocked";
+    } else if (
+      state.budget.repairRounds >= state.budget.maxRepairRounds
+    ) {
+      state.status = "blocked";
+      state.budget.exhausted = true;
+      state.blockReason = `Repair budget exhausted after ${state.budget.repairRounds} round(s); explicit user authorization and resume are required to continue`;
+      state.history.push({
+        type: "budget-exhausted",
+        round: state.round,
+        maxRepairRounds: state.budget.maxRepairRounds,
+        at: new Date().toISOString(),
+      });
     } else {
+      state.budget.repairRounds += 1;
       archiveRound(state);
       state.round += 1;
       state.status = "building";
@@ -1978,10 +2032,22 @@ function commandResume(id, reason) {
     assertNoActiveOperation(state);
     assertPublicationNotIntegrated(state, "resumed");
     if (state.status !== "blocked") fail("Only a blocked run can be resumed");
+    const previousMaxRepairRounds = state.budget.maxRepairRounds;
+    const extendedBudget = state.budget.exhausted === true;
+    if (extendedBudget) {
+      state.budget.maxRepairRounds += 1;
+      state.budget.exhausted = false;
+    }
     state.history.push({
       type: "resume",
       fromRound: state.round,
       reason,
+      ...(extendedBudget
+        ? {
+            budgetExtendedFrom: previousMaxRepairRounds,
+            budgetExtendedTo: state.budget.maxRepairRounds,
+          }
+        : {}),
       at: new Date().toISOString(),
     });
     archiveRound(state);
@@ -2021,9 +2087,7 @@ function commandAssertApproved(id) {
     validateCandidate(state.candidate.report, state, snapshot, {
       allowRecordedSession: true,
     });
-    validateDecision(state.decision, state, snapshot, {
-      allowRecordedSession: true,
-    });
+    validateDecision(state.decision, state, snapshot);
     console.log(
       JSON.stringify(
         {
@@ -2038,6 +2102,24 @@ function commandAssertApproved(id) {
       ),
     );
   });
+}
+
+function commitReceipt(worktree, commit, tree) {
+  return git(worktree, "show", "-s", "--format=%B", commit)
+    .split(/\r?\n/)
+    .includes(`Local-Validation: v1 ${tree}`);
+}
+
+function treeContent(worktree, tree) {
+  const entries = new Map();
+  for (const line of git(worktree, "ls-tree", "-r", tree)
+    .split("\n")
+    .filter(Boolean)) {
+    const separator = line.indexOf("\t");
+    const metadata = line.slice(0, separator).split(/\s+/);
+    entries.set(line.slice(separator + 1), `${metadata[0]}:${metadata[2]}`);
+  }
+  return entries;
 }
 
 function verifyDeliveryCommit(state, id, root, sha) {
@@ -2066,17 +2148,67 @@ function verifyDeliveryCommit(state, id, root, sha) {
     (existingSnapshot && state.candidate.mergeHeads.length)
   )
     fail("Pending merge must be completed before verifying a delivery commit");
-  if (!existingSnapshot) {
-    const parents = git(worktree, "rev-list", "--parents", "-n", "1", sha)
-      .split(/\s+/)
-      .slice(1);
-    if (parents[0] !== state.candidate.head)
-      fail("Commit first parent does not match the approved candidate HEAD");
-    if (
-      JSON.stringify(parents.slice(1)) !==
-      JSON.stringify(state.candidate.mergeHeads)
+  let commits;
+  let form;
+  if (existingSnapshot) {
+    commits = [
+      {
+        sha,
+        tree: commitTree,
+        receipt: commitReceipt(worktree, sha, commitTree),
+      },
+    ];
+    form = "existing-snapshot";
+  } else {
+    const chain = git(
+      worktree,
+      "rev-list",
+      "--first-parent",
+      "--reverse",
+      `${state.candidate.head}..${sha}`,
     )
-      fail("Commit parents do not match the reviewed merge heads");
+      .split("\n")
+      .filter(Boolean);
+    if (chain.length === 0 || chain.at(-1) !== sha)
+      fail(
+        "Delivery commit is not a linear descendant of the approved candidate HEAD",
+      );
+    const finalEntries = treeContent(worktree, state.candidate.tree);
+    let previous = state.candidate.head;
+    commits = [];
+    for (const commit of chain) {
+      const tree = git(worktree, "rev-parse", `${commit}^{tree}`);
+      const parents = git(worktree, "rev-list", "--parents", "-n", "1", commit)
+        .split(/\s+/)
+        .slice(1);
+      if (parents[0] !== previous)
+        fail(
+          "Commit first parent does not match the approved candidate HEAD or preceding delivery commit",
+        );
+      if (commit === sha) {
+        if (
+          JSON.stringify(parents.slice(1)) !==
+          JSON.stringify(state.candidate.mergeHeads)
+        )
+          fail("Delivery commit parents do not match the reviewed merge heads");
+      } else if (parents.length !== 1) {
+        fail("Intermediate delivery commits must be linear and must not merge");
+      }
+      if (commit !== sha) {
+        for (const [file, content] of treeContent(worktree, tree))
+          if (finalEntries.get(file) !== content)
+            fail(
+              `Intermediate commit ${commit} contains unreviewed content at ${file}; split only content that survives unchanged into the reviewed final tree`,
+            );
+      }
+      commits.push({
+        sha: commit,
+        tree,
+        receipt: commitReceipt(worktree, commit, tree),
+      });
+      previous = commit;
+    }
+    form = chain.length === 1 ? "delivery-commit" : "delivery-chain";
   }
   const reviewedSnapshot = {
     tree: state.candidate.tree,
@@ -2086,18 +2218,15 @@ function verifyDeliveryCommit(state, id, root, sha) {
   validateCandidate(state.candidate.report, state, reviewedSnapshot, {
     allowRecordedSession: true,
   });
-  validateDecision(state.decision, state, reviewedSnapshot, {
-    allowRecordedSession: true,
-  });
+  validateDecision(state.decision, state, reviewedSnapshot);
   return {
     verified: true,
     id,
     sha,
     tree: commitTree,
-    form: existingSnapshot ? "existing-snapshot" : "delivery-commit",
-    receipt: git(worktree, "show", "-s", "--format=%B", sha)
-      .split(/\r?\n/)
-      .includes(`Local-Validation: v1 ${commitTree}`),
+    form,
+    commits,
+    receipt: commits.every((commit) => commit.receipt),
   };
 }
 
@@ -2309,6 +2438,101 @@ function publicationSha(publication, stage) {
   }[stage];
 }
 
+function commandCleanup(id) {
+  const root = repoRoot();
+  withRunLock(id, root, () => {
+    const { file, state } = loadState(id, root);
+    assertNoActiveOperation(state);
+    if (state.cleanup) {
+      if (!state.cleanup.branchDeleted) {
+        try {
+          git(
+            state.repository,
+            "update-ref",
+            "-d",
+            `refs/heads/${state.branch}`,
+          );
+          state.cleanup.branchDeleted = true;
+          saveState(file, state);
+        } catch {
+          // The worktree is already removed; a merged local branch can remain
+          // and is reported instead of blocking cleanup recovery.
+        }
+      }
+      console.log(
+        JSON.stringify({ id, cleaned: true, ...state.cleanup }, null, 2),
+      );
+      return;
+    }
+    const lockPath = path.join(factoryDir(root), "global-lock");
+    let ownsLock = false;
+    if (fs.existsSync(lockPath)) {
+      try {
+        ownsLock = readCoordinatorLease(lockPath).runId === id;
+      } catch {
+        // A malformed or foreign lock is not this cleanup's ownership.
+      }
+    }
+    if (ownsLock)
+      fail("Release this run's integration lock with unlock before cleanup");
+    if (
+      state.publication.stage !== "integrated" ||
+      !state.publication.integratedSha
+    )
+      fail("Cleanup requires an integrated publication");
+    if (!state.candidate)
+      fail("Cleanup requires the integrated run's approved candidate identity");
+    const integratedSha = state.publication.integratedSha;
+    assertPublicationRemote(state, root);
+    const { remote, target } = state.spec.publication;
+    if (remoteRefSha(root, remote, `refs/heads/${target}`) !== integratedSha)
+      fail(
+        "Remote target no longer points at the integrated SHA; inspect before cleanup",
+      );
+    const worktree = assertRunWorktree(state);
+    const snapshot = currentSnapshot(worktree);
+    if (snapshot.head !== integratedSha)
+      fail("Run worktree HEAD does not match the integrated SHA");
+    if (snapshot.tree !== state.candidate.tree)
+      fail("Run worktree tree does not match the approved candidate tree");
+    if (snapshot.mergeHeads.length)
+      fail("Run worktree has a pending merge; complete or abort it before cleanup");
+    if (snapshot.branch !== state.branch)
+      fail("Run worktree is not on the recorded run branch");
+    git(state.repository, "worktree", "remove", "--force", worktree);
+    let branchDeleted = true;
+    try {
+      git(state.repository, "update-ref", "-d", `refs/heads/${state.branch}`);
+    } catch {
+      branchDeleted = false;
+    }
+    const at = new Date().toISOString();
+    state.cleanup = {
+      at,
+      worktree,
+      branch: state.branch,
+      integratedSha,
+      worktreeRemoved: true,
+      branchDeleted,
+    };
+    state.status = "completed";
+    state.prepared = false;
+    state.history.push({
+      type: "cleanup",
+      round: state.round,
+      worktree,
+      branch: state.branch,
+      integratedSha,
+      branchDeleted,
+      at,
+    });
+    saveState(file, state);
+    console.log(
+      JSON.stringify({ id, cleaned: true, ...state.cleanup }, null, 2),
+    );
+  });
+}
+
 function commandPublication(id, stage, sha, nonce, hostedFile) {
   const order = [
     "unpublished",
@@ -2412,14 +2636,16 @@ function commandPublication(id, stage, sha, nonce, hostedFile) {
   });
   let errorMessage = null;
   let hostedEvidence = intent.hostedEvidence;
+  let checked = null;
   try {
     const state = loadState(id, root).state;
     assertPublicationRemote(state, root);
     const { remote, target } = state.spec.publication;
-    const checked = verifyDeliveryCommit(state, id, root, sha);
-    if (!checked.receipt)
+    checked = verifyDeliveryCommit(state, id, root, sha);
+    const missingReceipt = checked.commits.find((commit) => !commit.receipt);
+    if (missingReceipt)
       fail(
-        `Commit is missing exact Local-Validation receipt Local-Validation: v1 ${checked.tree}`,
+        `Commit ${missingReceipt.sha} is missing exact Local-Validation receipt Local-Validation: v1 ${missingReceipt.tree}`,
       );
     if (stage === "pushed") {
       if (remoteRefSha(root, remote, `refs/heads/${state.branch}`) !== sha)
@@ -2469,6 +2695,7 @@ function commandPublication(id, stage, sha, nonce, hostedFile) {
       if (stage === "committed") {
         state.publication.commitSha = sha;
         state.publication.committedAt = at;
+        state.publication.commits = checked?.commits ?? [];
       } else if (stage === "pushed") {
         state.publication.pushedSha = sha;
         state.publication.pushedAt = at;
@@ -2612,6 +2839,199 @@ function commandStatus(id) {
   // state.json is atomically replaced; status is read-only and must remain usable
   // when a slow command or recovery owns the per-run mutation barrier.
   console.log(JSON.stringify({ ...state, worktreeError }, null, 2));
+}
+
+function timestampMs(value) {
+  const parsed = Date.parse(value ?? "");
+  return Number.isFinite(parsed) ? parsed : null;
+}
+
+function elapsedMs(start, end) {
+  const from = timestampMs(start);
+  const to = timestampMs(end);
+  return from === null || to === null ? null : Math.max(0, to - from);
+}
+
+function captureMetrics(directory) {
+  const captures = path.join(directory, "artifacts", "captures");
+  if (!fs.existsSync(captures))
+    return { total: 0, unreadable: 0, byPhase: {}, gates: [] };
+  let unreadable = 0;
+  const records = [];
+  for (const entry of fs.readdirSync(captures, { withFileTypes: true })) {
+    if (!entry.isFile() || !entry.name.endsWith(".json")) continue;
+    try {
+      const record = readJson(
+        path.join(captures, entry.name),
+        `capture ${entry.name}`,
+      );
+      if (!record.id || !record.startedAt || !record.completedAt) continue;
+      records.push(record);
+    } catch {
+      unreadable += 1;
+    }
+  }
+  const byPhase = {};
+  for (const record of records) {
+    const phase = record.phase ?? "unknown";
+    const duration = elapsedMs(record.startedAt, record.completedAt) ?? 0;
+    const bucket = (byPhase[phase] ??= {
+      count: 0,
+      totalMs: 0,
+      maxMs: 0,
+      failures: 0,
+    });
+    bucket.count += 1;
+    bucket.totalMs += duration;
+    bucket.maxMs = Math.max(bucket.maxMs, duration);
+    if (
+      record.exitCode !== 0 ||
+      record.warningCount > 0 ||
+      record.error ||
+      record.signal
+    )
+      bucket.failures += 1;
+  }
+  const gates = records
+    .filter((record) => record.target === "gate")
+    .map((record) => ({
+      id: record.id,
+      phase: record.phase,
+      round: record.round,
+      startedAt: record.startedAt,
+      completedAt: record.completedAt,
+      durationMs: elapsedMs(record.startedAt, record.completedAt),
+      exitCode: record.exitCode,
+      warningCount: record.warningCount,
+      signal: record.signal,
+      error: record.error,
+    }))
+    .sort(
+      (a, b) =>
+        (timestampMs(a.completedAt) ?? 0) - (timestampMs(b.completedAt) ?? 0),
+    );
+  return { total: records.length, unreadable, byPhase, gates };
+}
+
+function reviewMetrics(state) {
+  const rounds = [];
+  const add = (round, reviews) => {
+    for (const [role, review] of Object.entries(reviews ?? {})) {
+      if (!review) continue;
+      const findings = {};
+      for (const finding of review.findings ?? []) {
+        const severity = finding?.severity ?? "unknown";
+        findings[severity] = (findings[severity] ?? 0) + 1;
+      }
+      rounds.push({
+        round,
+        role,
+        verdict: review.verdict,
+        sessionId: review.sessionId,
+        findings,
+      });
+    }
+  };
+  for (const event of state.history ?? [])
+    if (event.type === "round-archived") add(event.round, event.reviews);
+  add(state.round, state.reviews);
+  const verdicts = {};
+  const findingsBySeverity = {};
+  const sessions = {};
+  for (const review of rounds) {
+    verdicts[review.verdict] = (verdicts[review.verdict] ?? 0) + 1;
+    for (const [severity, count] of Object.entries(review.findings))
+      findingsBySeverity[severity] =
+        (findingsBySeverity[severity] ?? 0) + count;
+    (sessions[review.role] ??= new Set()).add(review.sessionId);
+  }
+  return {
+    rounds,
+    verdicts,
+    findingsBySeverity,
+    sessionsByRole: Object.fromEntries(
+      Object.entries(sessions).map(([role, ids]) => [role, [...ids]]),
+    ),
+  };
+}
+
+function sessionMetrics(state, reviews) {
+  const builder = new Set();
+  const approver = new Set();
+  for (const event of state.history ?? []) {
+    if (event.type === "candidate" && event.sessionId)
+      builder.add(event.sessionId);
+    if (event.type === "decision" && event.sessionId)
+      approver.add(event.sessionId);
+  }
+  if (state.candidate?.report?.builderSessionId)
+    builder.add(state.candidate.report.builderSessionId);
+  if (state.decision?.sessionId) approver.add(state.decision.sessionId);
+  return {
+    builder: [...builder],
+    approver: [...approver],
+    reviewers: reviews.sessionsByRole,
+  };
+}
+
+function publicationMetrics(state) {
+  const publication = state.publication ?? {};
+  const stages = [
+    ["committed", publication.committedAt],
+    ["pushed", publication.pushedAt],
+    ["validated", publication.validatedAt],
+    ["integrated", publication.integratedAt],
+  ];
+  const timestamps = Object.fromEntries(stages);
+  const durations = {};
+  let previousStage = "created";
+  let previousAt = state.createdAt;
+  for (const [stage, at] of stages) {
+    if (!at) continue;
+    durations[
+      `${previousStage}To${stage[0].toUpperCase()}${stage.slice(1)}`
+    ] = elapsedMs(previousAt, at);
+    previousStage = stage;
+    previousAt = at;
+  }
+  return {
+    stage: publication.stage,
+    commits: publication.commits ?? [],
+    commitSha: publication.commitSha,
+    pushedSha: publication.pushedSha,
+    validatedSha: publication.validatedSha,
+    integratedSha: publication.integratedSha,
+    timestamps,
+    durations,
+  };
+}
+
+function commandMetrics(id) {
+  const root = repoRoot();
+  const { state } = loadState(id, root);
+  const reviews = reviewMetrics(state);
+  console.log(
+    JSON.stringify(
+      {
+        id,
+        status: state.status,
+        round: state.round,
+        budget: state.budget,
+        createdAt: state.createdAt,
+        updatedAt: state.updatedAt,
+        elapsedMs: elapsedMs(state.createdAt, state.updatedAt),
+        reviews,
+        sessions: sessionMetrics(state, reviews),
+        captures: captureMetrics(runDir(id, root)),
+        publication: publicationMetrics(state),
+        cleanup: state.cleanup ?? null,
+        limitations:
+          "Durations include child execution and helper overhead; timestamps are recorded observations, not billing statements.",
+      },
+      null,
+      2,
+    ),
+  );
 }
 
 function commandLock(id, coordinatorPidValue) {
@@ -2940,12 +3360,13 @@ function commandRecoverLock(id, nonce, reason) {
   }
 }
 
-const HELP = `Factory helper (local Git plus read-only remote inspection; never commits, pushes, or merges)
+const HELP = `Factory helper (local Git plus read-only remote inspection; never commits, pushes or merges delivery content)
 
-  node .agents/skills/development-factory/scripts/factory.mjs init <input-file> <slug>
+  node .agents/skills/development-factory/scripts/factory.mjs init <input-file> <slug> [max-repair-rounds]
   node .agents/skills/development-factory/scripts/factory.mjs plan <id> <spec.json>
   node .agents/skills/development-factory/scripts/factory.mjs prepare <id>
   node .agents/skills/development-factory/scripts/factory.mjs status <id>
+  node .agents/skills/development-factory/scripts/factory.mjs metrics <id>
   node .agents/skills/development-factory/scripts/factory.mjs context <id>
   node .agents/skills/development-factory/scripts/factory.mjs capture <id> <task-id|gate> <red|green|check|post-push> -- <executable> <args...>
   node .agents/skills/development-factory/scripts/factory.mjs candidate <id> <report.json>
@@ -2960,15 +3381,20 @@ const HELP = `Factory helper (local Git plus read-only remote inspection; never 
   node .agents/skills/development-factory/scripts/factory.mjs publication <id> pushed <full-sha>
   node .agents/skills/development-factory/scripts/factory.mjs publication <id> validated <full-sha> [hosted-checks.json]
   node .agents/skills/development-factory/scripts/factory.mjs publication <id> integrated <full-sha> <lock-nonce>
+  node .agents/skills/development-factory/scripts/factory.mjs cleanup <id>
   node .agents/skills/development-factory/scripts/factory.mjs lock <id> <coordinator-pid>
   node .agents/skills/development-factory/scripts/factory.mjs unlock <id> <nonce> <coordinator-pid>
   node .agents/skills/development-factory/scripts/factory.mjs recover-lock <id> <nonce> <reason>
   node .agents/skills/development-factory/scripts/factory.mjs recover-capture <id> <capture-id> <nonce> <reason>
 
-Publication stages must run in order. The coordinator/publisher performs the normal
-hook-validated commit, normal non-force feature-branch push, post-push gate, then normal
-non-force target-branch push; each publication command only verifies the corresponding
-Git state. \`integrated\` requires the still-live coordinator lease nonce and exact PID.
+Publication stages must run in order. The publisher may create one or more hook-validated
+commits; every delivery commit requires its exact receipt, the first-parent chain must be
+linear, and the final tree must equal the reviewed candidate tree. Intermediate trees may
+contain only content that survives unchanged into that final tree. The publisher performs
+the normal feature-branch push, post-push gate, then normal non-force target-branch push;
+each publication command only verifies the corresponding Git state. \`cleanup\` removes the
+verified clean worktree and local run branch after integration while preserving artifacts.
+\`integrated\` requires the still-live coordinator lease nonce and exact PID.
 Hosted-check JSON is required only when the strict spec declares required hosted checks.
 The \`lock\` PID must be an explicitly identified long-lived coordinator-controlled
 process, not a helper or short-lived invocation shell; on macOS verify the persistent
@@ -2976,7 +3402,10 @@ service (for example \`pgrep -fl 'opencode-cli serve'\` plus \`ps -p <pid>\`/\`k
 before locking. If such a PID is unavailable, do not acquire the integration lease.
 Lock errors name \`<git-common-dir>/factory/global-lock\`.
 
-Reports are JSON; use status to inspect exact run/round/tree bindings. State and reports
+The default repair budget is two approver-requested repair rounds. When it is exhausted
+the run pauses as blocked, retaining the current reviews and decision; \`resume\` extends
+the budget by one round and requires explicit user authorization. Reports are JSON; use
+status to inspect exact run/round/tree bindings. State and reports
 are workflow records, not tamper-proof attestations. \`status\` reads the last atomically
 saved state snapshot without acquiring a mutation lock; worktree diagnostics are read-only.
 Capture invokes an argument array
@@ -3007,8 +3436,9 @@ function main(args) {
       console.log(HELP);
       return;
     case "init":
-      if (rest.length !== 2) fail("Usage: init <input-file> <slug>");
-      return commandInit(rest[0], rest[1]);
+      if (rest.length < 2 || rest.length > 3)
+        fail("Usage: init <input-file> <slug> [max-repair-rounds]");
+      return commandInit(rest[0], rest[1], rest[2]);
     case "plan":
       if (rest.length !== 2) fail("Usage: plan <id> <spec.json>");
       return commandPlan(validateId(rest[0]), rest[1]);
@@ -3018,6 +3448,9 @@ function main(args) {
     case "status":
       if (rest.length !== 1) fail("Usage: status <id>");
       return commandStatus(validateId(rest[0]));
+    case "metrics":
+      if (rest.length !== 1) fail("Usage: metrics <id>");
+      return commandMetrics(validateId(rest[0]));
     case "context":
       if (rest.length !== 1) fail("Usage: context <id>");
       return commandContext(validateId(rest[0]));
@@ -3078,6 +3511,9 @@ function main(args) {
         rest[1] === "integrated" ? rest[3] : undefined,
         rest[1] === "validated" ? rest[3] : undefined,
       );
+    case "cleanup":
+      if (rest.length !== 1) fail("Usage: cleanup <id>");
+      return commandCleanup(validateId(rest[0]));
     case "lock":
       if (rest.length !== 2) fail("Usage: lock <id> <coordinator-pid>");
       return commandLock(validateId(rest[0]), rest[1]);

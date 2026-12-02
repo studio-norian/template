@@ -11,8 +11,13 @@ under the Git common directory, outside versioned agent resources.
 Use [artifact contracts](artifacts.md) for helper inputs and output shapes. Send the
 spec writer the input and canonical checkout, not a transcript of unrelated
 work. It reads the relevant current state pages, accepted ADRs and source, then consults
-skills only for changed contracts. Submit a complete spec through `plan`. Models must
-be resolved from the actual available catalog; record selection before implementation.
+skills only for changed contracts. Before `plan`, challenge the spec against the original
+input: every clause maps to a criterion or explicit non-goal, commands exist in
+`package.json` and the inventory, every criterion has an observable falsification case,
+context evidence supports its claim, and scope/publication authority match actual
+configuration. `plan` validates structure and documented commands, not whether the spec
+solves the right problem. Submit the challenged spec through `plan`. Models must be
+resolved from the actual available catalog; record selection before implementation.
 
 If planning discovers independent publication purposes, create a separate ID/spec for
 each cohesive deliverable and record sibling IDs with the original input. Coordinate
@@ -25,8 +30,12 @@ The builder calls `prepare` to create `factory/<run-id>` in the run worktree fro
 recorded base. A dirty main checkout is not a source of implicit requirements. Use only
 the run worktree for code, dependencies, generated files and native caches. Install the
 locked dependencies and versioned hooks before handing off. The builder stages intended
-files; the publisher owns commits, `verify-commit`, pushes and main integration.
-The coordinator orchestrates handoffs and submits state/report transitions.
+files; the publisher owns one or more commits, `verify-commit`, pushes, main integration
+and final cleanup. A new run starts new builder, verifier and publisher sessions; within
+the run, an executor may continue across repeated attempts. The helper records
+builder/reviewer/approver identities; verifier/publisher session continuity remains
+coordinator-enforced. The coordinator orchestrates handoffs and submits state/report
+transitions.
 
 For every behavior task:
 
@@ -70,9 +79,11 @@ was stored, not that the child check passed: inspect `exitCode`, errors and warn
 
 ## Reviews and repair
 
-Launch security/UX/UI/consistency with a separate new child session for each role and
-each round: omit `sessionID` when spawning. Do not resume a previous reviewer. Include
-only role, spec, base/candidate IDs, changed paths, test evidence and relevant context links.
+At run start, launch security/UX/UI/consistency in separate new child sessions: omit
+`sessionID` when spawning. For a repair round, continue each role's recorded session
+(pass its `sessionID`) or start a new one if that session is unavailable; never resume a
+different role's session or a session from another run. Include only role, spec,
+base/candidate IDs, changed paths, test evidence and relevant context links.
 Reviewers may read more evidence selectively. They return reports to the coordinator;
 they never modify source or commit. The coordinator submits reports through `review`.
 
@@ -100,19 +111,24 @@ call `invalidate <id> <reason>` and discard the round. Do not let reviewers reco
 findings with each other before reporting. Submit reports sequentially after their
 independent parallel work, since helper state writes use a per-run lock.
 
-Start a fresh approver session for the round. It checks each criterion against all reports, preserves positives and sends
+Continue the run's approver session for the round (or start one if it is unavailable).
+It checks each criterion against all reports, preserves positives and sends
 concrete negative findings to the builder. Submit its decision using `decide`. Repairs
 follow TDD and create a new candidate; rerun all four roles, including previously positive
 ones. If a necessary spec change emerges, invalidate an active candidate, use `plan`
 in building status to record the revised spec, and restart review with its new hash.
-Use a fresh builder session for each new candidate round as required by the helper;
-give it the spec, concrete repair findings and previous TDD artifacts so work is preserved.
+Continue the run's builder session for each new candidate round (or start one if it is
+unavailable); give it the spec, concrete repair findings and previous TDD artifacts so
+work is preserved.
 
 Do not turn optional style preferences or new requirements into blocking defects.
 Reviewers use the agreed spec and concrete impact; resolve conflicting expectations
-before asking the builder to change code. Continue repair rounds while making concrete progress. Respect
-any invocation-specific resource/round limit; no fixed round count converts failure into
-success. Pause for unavailable access, a required user decision or repeated identical
+before asking the builder to change code. Continue repair rounds while making concrete
+progress. The run starts with a default budget of two approver-requested repair rounds
+(configurable at `init`); when it is exhausted, the helper pauses the run as blocked and
+retains the current reviews and decision. Only explicit user authorization may extend it
+through `resume`, which adds one round. Respect any invocation-specific resource/round
+limit; no fixed round count converts failure into success. Pause for unavailable access, a required user decision or repeated identical
 findings with no remaining actionable repair. Record the concrete blocker with
 `block <id> <reason>` and use `resume <id> <reason>` when it is resolved. Crashed sessions
 resume from artifacts, not an invented memory of completion.
@@ -153,6 +169,19 @@ Never schedule final checks before staging; their clean-snapshot requirement sti
 applies after a restart. A read-only recovery request authorizes describing this
 sequence, not executing it.
 
+## Dominant loops
+
+```text
+happy:       plan -> prepare -> TDD -> gate -> 4 reviews -> approve -> commits -> push -> validate -> integrate -> cleanup
+repair:      approver revise -> new round -> builder -> gate -> 4 current reviews -> approver
+invalidation: source/spec/main/check change -> archive -> new round -> rebuild -> gate -> reviews
+pause:       missing access/decision/budget -> block -> preserve evidence -> resume -> new round
+```
+
+The repair, invalidation and pause loops dominate wall-clock and cost. Optimize the
+gate, the spec and the number of repair rounds before reducing independent review or
+weakening the frozen-candidate identity.
+
 ## Parallel runs
 
 - Each run has its own UUID-bearing ID, branch, worktree and artifact directory. Never
@@ -162,11 +191,12 @@ sequence, not executing it.
 - Use one server process per run with an available explicit port; record its returned
   PID/URL, detect address-in-use and retry a different port. Do not assume port 3000.
   Stop only processes started by that run. Browser operations always target its tab ID.
-- The critical E2E gate currently uses fixed port 4183 across worktrees. Serialize
-  complete gates, commit hooks and E2E invocations across runs on the same host.
-  A free dev-server port does not isolate this gate port. Wait for the owning run's
-  completion; never terminate another run's server or reuse its export. The integration
-  lock serializes publication only; it does not schedule browser gates.
+- The critical E2E gate uses `E2E_PORT` (default 4183) across worktrees. Set a distinct
+  free `E2E_PORT` for every run's complete gates, commit hooks and E2E invocations;
+  never reuse another run's preview/export. Distinct ports remove the port conflict,
+  not CPU/build contention: serialize when the host cannot sustain concurrent exports,
+  Rust checks or browser workers. The integration lock serializes publication only;
+  it does not schedule browser gates.
 - UI evidence/screenshots go under the run artifacts, not `.agents/` or the staged tree.
   Coordinate focused screenshot capture when runs share a desktop; do not assume
   another tab's focus or storage state belongs to this run.

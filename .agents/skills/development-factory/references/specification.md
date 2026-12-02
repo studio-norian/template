@@ -9,6 +9,15 @@ Record paths/sections and what they establish, not a blanket list of every docum
 If docs disagree with source, record the discrepancy and resolve it before assuming
 either is the intended new requirement. Ask only questions that prevent a correct spec.
 
+## Challenge before planning
+
+A schema-valid spec can still encode the wrong problem. Before `plan`, the coordinator
+maps every input clause to a criterion or explicit non-goal, verifies that each command
+exists in `package.json` and `.agents/commands.md`, confirms each context evidence path
+supports its claim, requires a concrete falsification case for every criterion, and
+checks scope, assumptions and publication authority against actual configuration. Record
+the challenge result; do not treat successful parsing as requirements validation.
+
 ## Required content
 
 - Problem, user/actor and desired outcome; observed and expected behavior for defects.
@@ -51,7 +60,12 @@ exist, be unique and acyclic; every criterion must map to a task. Paths are none
 relative path arrays without traversal. Runtime tasks add only
 `testPlan: {command, args}`; non-runtime tasks instead add
 `structuralPlan: {reason, command, args}`. Commands are executables plus string argument
-arrays, not shell command strings; RED and GREEN must use that identical plan.
+arrays, not shell command strings; RED and GREEN must use that identical plan. The helper
+rejects `pnpm`, `yarn`, `bun` and `corepack` package-manager selection, and validates
+`npm run <script>` plans and `verification` entries against `package.json`. A plan must
+name an existing script; when implementation introduces a new alias, plan the direct
+executable for RED/GREEN and include the alias plus its inventory entry as a task. Do not
+assume an alias that does not exist at planning time.
 Runtime final `check` verification also uses that plan after GREEN, against the final
 staged candidate; the candidate must supply its `verificationCaptureId`. A changed spec
 hash or changed selected context content archives/resets capture slots in building
