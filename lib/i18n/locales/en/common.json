@@ -111,6 +111,20 @@
       "action": "Reset preferences"
     }
   },
+  "toast": {
+    "itemCreated": {
+      "title": "Item created",
+      "message": "{{title}} was saved locally."
+    },
+    "itemUpdated": {
+      "title": "Changes saved",
+      "message": "{{title}} was updated locally."
+    },
+    "itemDeleted": {
+      "title": "Item deleted",
+      "message": "{{title}} was removed from local storage."
+    }
+  },
   "error": {
     "title": "Something went wrong",
     "description": "The interface hit an unexpected error. Try the action again."

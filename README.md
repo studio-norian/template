@@ -186,8 +186,9 @@ within a run, a role may continue across repair rounds.
 
 ## How data and UI work
 
-- **Mantine + Lucide:** UI components and icons. Motion is available for animations;
-  the local `how-design` skill provides visual design guidance.
+- **Mantine + Lucide:** UI components, icons and in-app toast feedback. Motion is
+  available for animations; the local `how-design` skill provides visual design
+  guidance.
 - **React Hook Form + Zod:** forms and validation.
 - **Zustand + localStorage:** Items and preferences, in both browser and native apps.
 - **TanStack Query:** ready for asynchronous data when a feature needs it.

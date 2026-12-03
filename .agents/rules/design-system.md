@@ -26,3 +26,6 @@ iconography, motion or design-system guidance.
 - UI/UX specifications and reviews should apply `how-design` and record material
   design decisions or limitations. Do not claim visual correctness or
   accessibility conformance from a checklist alone.
+- Transient feedback uses the single `@mantine/notifications` root and the project
+  `showToast` helper. Toasts complement persistent inline validation and error
+  states; a toast must never be the only place a failure appears.

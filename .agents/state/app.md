@@ -15,6 +15,9 @@ guidance or library ownership.
   managed by Mantine.
 - Forms: React Hook Form drafts plus Zod validation. UI: Mantine, Lucide, Motion
   and i18next.
+- Feedback: one `@mantine/notifications` root is mounted in `AppProviders`.
+  `showToast` from `lib/notifications.ts` provides translated transient toasts;
+  validation and storage failures stay visible inline instead of relying on them.
 - Design guidance: the local `how-design` skill is the authoritative source for
   design intent, visual criteria and review severity. Mantine, Lucide, Motion and
   i18next remain the implementation stack; Mantine theme values and components are
@@ -24,9 +27,33 @@ guidance or library ownership.
   active.
 - Firebase is opt-in and separate; see [Firebase state](firebase.md).
 
+## Feedback
+
+`AppProviders` mounts one `Notifications` root. From a client component, use the
+project helper for transient confirmation:
+
+```tsx
+import { showToast } from "@/lib/notifications";
+
+showToast({
+  titleKey: "toast.itemCreated.title",
+  messageKey: "toast.itemCreated.message",
+  values: { title },
+  tone: "success",
+});
+```
+
+The helper resolves both locale keys, adds the semantic color, Lucide icon,
+translated close-button label and timeout. Add matching keys under `toast` in
+`lib/i18n/locales/en/common.json` and `lib/i18n/locales/es/common.json`. Keep
+validation and storage failures inline; see the
+[design-system rule](../rules/design-system.md).
+
 ## Limits
 
 - Data is local-only and does not sync across devices.
+- Toasts are in-app feedback only; no OS-level notification integration is
+  configured.
 - Design criteria are authoritative for intent, but do not replace browser
   verification or a real accessibility audit.
 - No SSR, runtime API routes, Server Actions or production backend.

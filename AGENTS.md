@@ -36,7 +36,8 @@ links, not whether a model selected the right context or every documented claim 
 
 ## Stack Summary
 
-Next.js/React/TypeScript + Tauri 2/Rust; Mantine, Lucide, Motion and i18next for UI;
+Next.js/React/TypeScript + Tauri 2/Rust; Mantine (including notifications), Lucide,
+Motion and i18next for UI;
 React Hook Form/Zod for forms; Zustand for client state and TanStack Query for async
 data. SQL, Log and Opener are installed native plugins; Items does not use SQL.
 UI/UX design criteria come from the local `how-design` skill; Mantine remains the
@@ -49,7 +50,7 @@ provider boundaries. Manifests/lockfiles own versions; consult
 
 ## Current State
 
-- Home, Items, Settings, localization and route fallbacks are implemented; data remains local. UI/UX criteria use the `how-design` skill; Mantine owns tokens and components.
+- Home, Items, Settings, localization, route fallbacks and transient toast feedback are implemented; data remains local. UI/UX criteria use the `how-design` skill; Mantine owns tokens and components.
 - Optional Firebase client/session and private rules are implemented; emulator authorization tests pass. Cloud setup is external.
 - All five Tauri platforms have build targets, native env and signing connections; manual artifact CI is configured.
 - Local validation/receipt-based CI (ADR-0002), factory tooling, unit tests and critical per-view Chromium E2E in the local gate are configured; the multi-browser workflow is manual.

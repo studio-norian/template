@@ -6,6 +6,7 @@ import { FileText as FileTextIcon, Plus as PlusIcon } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { EmptyState } from "@/components/shared/empty-state";
 import { PageHeader } from "@/components/shared/page-header";
+import { showToast } from "@/lib/notifications";
 import type { ItemFormValues } from "../schemas/item";
 import { useItemsUiStore } from "../stores/items-ui";
 import { useItemsStore } from "../stores/items-store";
@@ -75,6 +76,12 @@ export function ItemsPage() {
     const created = addItem(values);
     setIsCreating(false);
     selectItem(created.id);
+    showToast({
+      titleKey: "toast.itemCreated.title",
+      messageKey: "toast.itemCreated.message",
+      values: { title: created.title },
+      tone: "success",
+    });
   };
 
   const handleUpdate = async (values: ItemFormValues) => {
@@ -83,6 +90,12 @@ export function ItemsPage() {
     }
 
     updateItem(selectedItem.id, values);
+    showToast({
+      titleKey: "toast.itemUpdated.title",
+      messageKey: "toast.itemUpdated.message",
+      values: { title: values.title },
+      tone: "success",
+    });
   };
 
   const handleDelete = async () => {
@@ -92,9 +105,16 @@ export function ItemsPage() {
 
     setDeleteFailed(false);
     try {
+      const title = selectedItem.title;
       removeItem(selectedItem.id);
       setDeleteOpened(false);
       clearSelection();
+      showToast({
+        titleKey: "toast.itemDeleted.title",
+        messageKey: "toast.itemDeleted.message",
+        values: { title },
+        tone: "success",
+      });
     } catch {
       setDeleteFailed(true);
     }
