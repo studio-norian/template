@@ -71,12 +71,12 @@
     }
   },
   "models": {
-    "specWriter": "opencode-go/gpt-6-luna#high",
-    "builder": "opencode-go/gpt-6-luna#high",
-    "security": "opencode-go/claude-haiku-5-5#high",
-    "ux": "opencode-go/gpt-6-luna#medium",
-    "ui": "opencode-go/minimax-m3.1-flash#high",
-    "consistency": "opencode-go/gpt-6-luna#high",
-    "approver": "opencode-go/gpt-6-luna#high"
+    "specWriter": "opencode-go/gpt-6-luna#xhigh",
+    "builder": "opencode-go/deepseek-v4.1-flash#high",
+    "security": "opencode-go/gpt-6-luna#xhigh",
+    "ux": "opencode-go/deepseek-v4.1-flash#high",
+    "ui": "opencode-go/gpt-6-luna#high",
+    "consistency": "opencode-go/deepseek-v4.1-flash#max",
+    "approver": "opencode-go/deepseek-v4.1-flash#max"
   }
 }

@@ -10,8 +10,9 @@ Official OpenCode V2 references consulted 2026-11-18:
   selection. Factory input is plain prompt data; no shell interpolation blocks are used.
 - [OpenCode Go](https://opencode.ai/v2/docs/go): provider IDs, availability and access.
 - [Permissions](https://opencode.ai/v2/docs/permissions): last matching rule wins.
-  Reviewers deny built-in shell/edit access. MCP actions have separate
-  names, so built-in edit/shell rules alone are not a sandbox for every external tool.
+  Reviewers deny built-in shell/edit access; executors deny worktree/session tools, and
+  the coordinator's source edits are path-denied. MCP actions have separate names, so
+  built-in edit/shell rules alone are not a sandbox for every external tool.
 - [Go model metadata](https://opencode.ai/inference/go/v1/models): tool/image capability
   and canonical model identity. Recheck at invocation because the catalog changes.
 

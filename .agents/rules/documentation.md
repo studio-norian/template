@@ -9,9 +9,10 @@ Read when creating or updating documentation, rules, skills, templates, or index
   versions, implementation details and history in their dedicated sections or guides.
 - Write documentation in English. Keep agent context concise, clear, and complete;
   make human guidance easy to follow.
-- Currently there is one project-owned `AGENTS.md` and one `README.md`, at the
-  root. Additional files with either name are allowed when explicitly requested;
-  validators must not impose a one-file limit.
+- Keep the root `AGENTS.md` and root `README.md` as the project entry points.
+  Additional `AGENTS.md` or `README.md` files, such as `docs/README.md`, are
+  allowed when requested or clearly scoped; validators must not impose a
+  one-file limit.
 - Root `README.md` is for humans; root `AGENTS.md` provides agent context and
   selective indexes. Use descriptive Markdown filenames for supporting content;
   skills use `SKILL.md`.
@@ -23,8 +24,10 @@ Read when creating or updating documentation, rules, skills, templates, or index
   preserve significant decision rationale.
 - Root `docs/` holds durable product and domain knowledge: concepts, user-facing
   behavior, requirements, policies, workflows and reference material. It is not a
-  status log. Do not put commands, versions, verification evidence, implementation
-  gaps or current-state descriptions there; those belong in `.agents/state/`.
+  status log. Do not duplicate command inventories, dependency versions, verification
+  evidence, implementation gaps or current-state descriptions there; link to
+  `.agents/commands.md`, the manifests and `.agents/state/` instead. A workflow page
+  may show the minimal command sequence needed to execute it.
 - `.agents/state/` holds brief current state, one Markdown file per system and only
   for systems with durable facts to record. Cover implemented behavior, configured
   integrations, ownership and known limits; link to commands, skills or ADRs for

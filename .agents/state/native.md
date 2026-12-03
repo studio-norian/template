@@ -23,7 +23,7 @@ Verified 2026-11-24 on macOS ARM64:
 
 - Web export, macOS universal app/DMG, Android all-ABI APK on an emulator with
   Items CRUD, and iOS ARM64 simulator launch.
-- 33 browser E2E cases across Chromium, Firefox and WebKit.
+- Four critical journeys across Chromium, Firefox and WebKit (12 browser runs).
 
 ## Limits
 

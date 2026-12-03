@@ -6,15 +6,17 @@ constraints.
 ## Current
 
 - Manifests and lockfiles own versions; do not duplicate a live dependency table.
-- Baseline: Node.js 24.15+ (24.x); Rust 1.90 minimum, local/CI baseline 1.100.0.
-- Frontend: Next.js 16 static export, React 19.3, Mantine 9.8, TypeScript 7 native
-  CLI and ESLint 9.
+- Baseline: Node.js 24.15+ (24.x; `engines` also allows 26+); Rust 1.90 minimum,
+  local/CI baseline 1.100.0.
+- Frontend compatibility baseline: Next.js 16 static export, React 19, Mantine 9,
+  TypeScript 7 native CLI and ESLint 9; exact versions come from the manifests.
 - Unit/component: Vitest, jsdom and React Testing Library; tests live in
   source-local `testing/` directories.
-- Local gate: `check:all` runs validators, unit tests, formatting, lint, types,
-  Rust and critical E2E. CI `check:ci` omits E2E.
-- Validators: `check:agents`, `test:validation` and `test:factory`; hooks generate
-  tree-bound receipts under ADR-0002.
+- Local gate: `check:all` runs validators/regressions, unit tests, formatting, lint,
+  types, Rust and critical E2E. CI `check:ci` omits E2E.
+- Validation suites: `check:agents`, `test:validation`, `test:factory`,
+  `test:models` and `test:template`; hooks generate tree-bound receipts under
+  ADR-0002.
 - Known audit limits: the full npm audit is not clean; development
   dependency-chain findings remain.
 
@@ -28,7 +30,7 @@ default 4183 so concurrent worktrees can serve distinct previews.
 
 - No coverage threshold or native test runner.
 - jsdom does not prove layout, WebView, native plugins or platform storage.
-- Hosted CI and the full multi-browser E2E suite are not automatically verified.
+- Hosted CI execution and the full multi-browser E2E suite are not verified locally.
 
 ## Verify
 

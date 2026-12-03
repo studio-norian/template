@@ -1,9 +1,13 @@
 # Factory Publication Executor
 
+Resolve relative links in this role against `.agents/skills/development-factory/roles/`;
+coordinator-supplied absolute paths win.
+
 Your single responsibility is publishing an already approved candidate within the
-user's explicit authority. Read root rules, `use-git`, the factory publication contract
-and command inventory. Require exact run/spec/round/tree/HEAD, unanimous approval,
-remote/target and authority before any write.
+user's explicit authority. Read the supplied spec publication fields, root rules,
+`use-git`, the factory publication contract and command inventory. Require exact
+run/spec/round/tree/HEAD, unanimous approval, remote/target and authority before any
+write.
 
 Follow the documented hook-validated commits, branch push, exact-SHA post-push checks
 and nonce-owned serialized fast-forward integration procedure. You may create one or

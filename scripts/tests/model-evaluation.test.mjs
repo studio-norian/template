@@ -123,6 +123,89 @@ test("review profiles block built-in writes without denying browser research", (
   }
 });
 
+test("factory coordinator source edits and executor worktree/session tools are denied", () => {
+  const effect = (profile, action) =>
+    profile.permissions.findLast((rule) =>
+      new RegExp(`^${rule.action.replaceAll("*", ".*")}$`).test(action),
+    )?.effect;
+  const escapeResource = (value) => value.replace(/[.+?^${}()|[\]\\]/g, "\\$&");
+  const matchesResource = (pattern, value) =>
+    new RegExp(
+      `^${pattern
+        .split("**")
+        .map((part) => part.split("*").map(escapeResource).join("[^/]*"))
+        .join(".*")}$`,
+    ).test(value);
+  const resourceEffect = (profile, action, resource) =>
+    profile.permissions.findLast(
+      (rule) =>
+        new RegExp(`^${rule.action.replaceAll("*", ".*")}$`).test(action) &&
+        (rule.resource === "*" || matchesResource(rule.resource, resource)),
+    )?.effect;
+
+  const coordinator = openCodeConfig.agents["factory-coordinator"];
+  for (const path of [
+    "app/page.tsx",
+    "components/layout/workspace-shell.tsx",
+    "features/items/components/items-page.tsx",
+    "lib/notifications.ts",
+    "providers/app-providers.tsx",
+    "stores/preferences.ts",
+    "styles/theme.ts",
+    "src-tauri/src/lib.rs",
+    "scripts/check-all.mjs",
+    "testing/render.tsx",
+    ".agents/rules/core.md",
+    "docs/README.md",
+    ".opencode/opencode.json",
+    "AGENTS.md",
+    "README.md",
+    "package.json",
+    "template-sync.json",
+  ])
+    assert.equal(
+      resourceEffect(coordinator, "edit", path),
+      "deny",
+      `coordinator edit ${path}`,
+    );
+  assert.notEqual(
+    resourceEffect(coordinator, "edit", ".factory/run/spec.json"),
+    "deny",
+  );
+  for (const action of [
+    "opencode_worktree_remove",
+    "memoria_delete_entities",
+    "fs_write_file",
+    "shell_start_process",
+  ])
+    assert.equal(effect(coordinator, action), "deny", `coordinator: ${action}`);
+
+  const builder = openCodeConfig.agents["factory-builder"];
+  for (const action of [
+    "opencode_worktree_remove",
+    "opencode_session_move",
+    "memoria_delete_entities",
+    "fs_write_file",
+    "shell_start_process",
+    "subagent",
+  ])
+    assert.equal(effect(builder, action), "deny", `builder: ${action}`);
+
+  for (const name of ["verifier", "publisher"]) {
+    const profile = openCodeConfig.agents[`factory-${name}`];
+    for (const action of [
+      "edit",
+      "fs_write_file",
+      "shell_start_process",
+      "browser_tabs_open",
+      "opencode_worktree_remove",
+      "opencode_session_move",
+      "memoria_delete_entities",
+    ])
+      assert.equal(effect(profile, action), "deny", `${name}: ${action}`);
+  }
+});
+
 test("OpenCode config does not require an external design-system MCP", () => {
   assert.equal(openCodeConfig.mcp?.servers?.["ads-mcp"], undefined);
 });

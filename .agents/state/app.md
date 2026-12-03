@@ -18,35 +18,20 @@ guidance or library ownership.
 - Feedback: one `@mantine/notifications` root is mounted in `AppProviders`.
   `showToast` from `lib/notifications.ts` provides translated transient toasts;
   validation and storage failures stay visible inline instead of relying on them.
-- Design guidance: the local `how-design` skill is the authoritative source for
-  design intent, visual criteria and review severity. Mantine, Lucide, Motion and
-  i18next remain the implementation stack; Mantine theme values and components are
-  the source of truth for tokens and behavior. No external design-system MCP or
-  external design-system packages are configured.
+- Design guidance: `how-design` owns design intent and review criteria; Mantine
+  theme values and components own implementation. No external design-system MCP
+  or packages are configured.
 - TanStack Query is configured for asynchronous data; no remote data source is
   active.
 - Firebase is opt-in and separate; see [Firebase state](firebase.md).
 
 ## Feedback
 
-`AppProviders` mounts one `Notifications` root. From a client component, use the
-project helper for transient confirmation:
-
-```tsx
-import { showToast } from "@/lib/notifications";
-
-showToast({
-  titleKey: "toast.itemCreated.title",
-  messageKey: "toast.itemCreated.message",
-  values: { title },
-  tone: "success",
-});
-```
-
-The helper resolves both locale keys, adds the semantic color, Lucide icon,
-translated close-button label and timeout. Add matching keys under `toast` in
-`lib/i18n/locales/en/common.json` and `lib/i18n/locales/es/common.json`. Keep
-validation and storage failures inline; see the
+`AppProviders` mounts one `Notifications` root. From a client component, use
+`showToast` from `lib/notifications.ts` for transient confirmation; it resolves
+both locale keys and adds the semantic color, Lucide icon, translated close label
+and timeout. Add matching `toast` keys under `lib/i18n/locales/{en,es}/common.json`.
+Keep validation and storage failures inline; see the
 [design-system rule](../rules/design-system.md).
 
 ## Limits

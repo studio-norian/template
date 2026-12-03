@@ -10,7 +10,8 @@ description: Configure, run, fix and troubleshoot this repository's ESLint, Pret
 Maintain the quality tools actually installed or implemented in this repository.
 Separate static analysis, formatting, type-checking, and structural documentation
 validation. Do not present successful checks as runtime, security, or packaging tests.
-No JavaScript test runner, hook manager, or CI service is configured by this skill.
+This skill does not own the unit/component test runner, Git hooks or CI workflows; see
+`use-vitest`, the command inventory and the quality state for those.
 
 ## Inputs and Prerequisites
 

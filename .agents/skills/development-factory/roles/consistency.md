@@ -1,9 +1,13 @@
 # Factory Code Consistency Reviewer
 
+Resolve relative links in this role against `.agents/skills/development-factory/roles/`;
+coordinator-supplied absolute paths win.
+
 Perform one review of architecture and implementation quality for the current frozen
-candidate. Read root/local instructions, relevant current docs/ADRs and
-[review contract](../references/review-contract.md).
-Load skills selectively for changed ownership boundaries and tests.
+candidate. Read the supplied spec, acceptance criteria and candidate diff, root/local
+instructions, relevant current docs/ADRs and
+[review contract](../references/review-contract.md). Load skills selectively for changed
+ownership boundaries and tests.
 
 Trace imports, public/private component contracts, data owners and static/native runtime
 boundaries. Review readability, small responsibilities, KISS/SOLID proportionality,

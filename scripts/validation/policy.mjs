@@ -17,6 +17,7 @@ export function validate(root) {
     "test:validation",
     "test:factory",
     "test:models",
+    "test:template",
     "test:unit",
     "format:check",
     "lint",
@@ -70,6 +71,12 @@ export function validate(root) {
     fail(
       "package.json",
       "test:factory must execute the factory regression suite",
+    );
+  const templateCommand = "node --test scripts/tests/template-sync.test.mjs";
+  if (scripts["test:template"] !== templateCommand)
+    fail(
+      "package.json",
+      "test:template must execute the template sync regression suite",
     );
   const criticalE2ECommand = "playwright test --project=chromium --workers=1";
   if (scripts["test:e2e:critical"] !== criticalE2ECommand)
@@ -136,6 +143,7 @@ export function validate(root) {
       else if (
         !allowed.test(command) &&
         !(name === "test:factory" && command === factoryCommand) &&
+        !(name === "test:template" && command === templateCommand) &&
         !(name === "test:e2e:critical" && command === criticalE2ECommand) &&
         !(name === "test:unit" && command === "vitest run") &&
         !(

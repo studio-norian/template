@@ -5136,10 +5136,13 @@ test("artifact templates carry the required candidate, review and blocked-decisi
   assert.equal(JSON.parse(ok(cli(fx.root, "status", fx.id))).status, "blocked");
 });
 
-test("strict specification and capture templates use calibrated models and immutable capture references", () => {
+test("strict specification and capture templates use configured models and immutable capture references", () => {
   const templates = path.join(
     projectRoot,
     ".agents/skills/development-factory/templates",
+  );
+  const openCode = JSON.parse(
+    fs.readFileSync(path.join(projectRoot, ".opencode/opencode.json"), "utf8"),
   );
   const spec = JSON.parse(
     fs.readFileSync(path.join(templates, "spec.json"), "utf8"),
@@ -5151,13 +5154,15 @@ test("strict specification and capture templates use calibrated models and immut
     fs.readFileSync(path.join(templates, "capture.json"), "utf8"),
   );
   assert.equal(spec.schemaVersion, 1);
-  assert.equal(spec.models.specWriter, "opencode-go/gpt-6-luna#high");
-  assert.equal(spec.models.builder, "opencode-go/gpt-6-luna#high");
-  assert.equal(spec.models.security, "opencode-go/claude-haiku-5-5#high");
-  assert.equal(spec.models.ux, "opencode-go/gpt-6-luna#medium");
-  assert.equal(spec.models.consistency, "opencode-go/gpt-6-luna#high");
-  assert.equal(spec.models.approver, "opencode-go/gpt-6-luna#high");
-  assert.equal(spec.models.ui, "opencode-go/minimax-m3.1-flash#high");
+  assert.deepEqual(spec.models, {
+    specWriter: openCode.agents["factory-spec-writer"].model,
+    builder: openCode.agents["factory-builder"].model,
+    security: openCode.agents["factory-security"].model,
+    ux: openCode.agents["factory-ux"].model,
+    ui: openCode.agents["factory-ui"].model,
+    consistency: openCode.agents["factory-consistency"].model,
+    approver: openCode.agents["factory-approver"].model,
+  });
   assert.equal(spec.publication.hostedChecks.state, "not-configured");
   assert.ok(candidate.tasks[0].red.captureId);
   assert.ok(candidate.tasks[0].green.captureId);

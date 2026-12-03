@@ -10,6 +10,7 @@
     "test:validation",
     "test:factory",
     "test:models",
+    "test:template",
     "test:unit",
     "format:check",
     "lint",

@@ -39,29 +39,14 @@ publication, affiliation or substitute for the book.
 
 ## Source of Truth
 
-This skill is the authoritative project source for **design intent and review
-criteria**: hierarchy, spacing logic, typography roles, color roles, depth,
-imagery, states, component recipes and audit severity. It is not a component
-library or a token file.
-
-Mantine is the authoritative source for **implemented tokens, components and
-runtime behavior**. The project theme and CSS variables hold the real spacing,
-color, type, radius and shadow values.
-
-| Domain | Authoritative source |
-| --- | --- |
-| Design principles, patterns and review criteria | This skill |
-| Implemented tokens and theme values | Mantine theme and project CSS variables |
-| Component APIs and behavior | Installed Mantine components |
-| Copy and localization | i18next resources, with this skill's tone guidance |
-| Visual/accessibility evidence | Browser checks, tests and project rules |
-
-Rules:
+This skill owns **design intent and review criteria**: hierarchy, spacing logic,
+typography roles, color roles, depth, imagery, states, component recipes and audit
+severity. Mantine owns **implemented tokens, components and runtime behavior**;
+the project theme and CSS variables hold the real values.
 
 - Use installed components and theme tokens. Do not create parallel spacing,
-  color, type, radius or shadow tokens.
-- If a project token exists, it wins for implementation. If a token is missing,
-  add it to the theme or CSS variable layer deliberately.
+  color, type, radius or shadow systems.
+- If a token is missing, add it to the theme or CSS-variable layer deliberately.
 - Project rules, specs and ADRs beat a generic heuristic. Verified accessibility
   and runtime behavior beat a visual preference.
 - Do not add an external design-system runtime, token layer, font or component
@@ -69,8 +54,7 @@ Rules:
 - Keep examples and fallbacks in this skill; keep canonical values in the theme.
 
 Read [the design system contract](references/design-system-contract.md) before
-changing tokens, adding a component pattern or resolving a conflict between the
-skill and the implementation.
+changing tokens, adding a component pattern or resolving a skill/theme conflict.
 
 ## Core Doctrine
 
@@ -169,9 +153,9 @@ Define or reuse values for:
 - Opacity levels.
 - Content widths and breakpoints.
 
-If the project has tokens, use them. If not, start from the defaults in the
-[fast decision tables](#fast-decision-tables). Do not invent a new value for
-every local decision.
+If the project has tokens, use them. If not, start from the fallbacks in
+[the quick reference](references/quick-reference.md). Do not invent a new value
+for every local decision.
 
 ### 5. Establish hierarchy
 
@@ -292,132 +276,13 @@ The short version:
 Deliver findings by severity, with evidence and a specific fix. Never report
 only "make it pop" or "improve spacing."
 
-## Fast Decision Tables
+## Defaults
 
-These are defaults for a project without an established system. Adapt them to
-the product's density and brand.
-
-### Spacing and sizing scale
-
-Start from a 16px base and keep adjacent values at least roughly 25% apart.
-
-| Step | Value | Typical use |
-| --- | --- | --- |
-| 1 | 4px | Icon-to-text gap, tight inner detail |
-| 2 | 8px | Compact gap, chip padding |
-| 3 | 12px | Control vertical padding, tight stack |
-| 4 | 16px | Base gap, button horizontal padding |
-| 5 | 24px | Card padding, form group gap |
-| 6 | 32px | Section inner spacing |
-| 7 | 48px | Large component gap |
-| 8 | 64px | Section spacing |
-| 9 | 96px | Page section spacing |
-| 10 | 128px | Large section spacing |
-| 11 | 192px | Hero/page rhythm |
-| 12 | 256px | Large layout dimension |
-| 13 | 384px | Panel/canvas dimension |
-| 14 | 512px | Wide content dimension |
-| 15 | 640px | Page container |
-| 16 | 768px | Wide page container |
-
-### Type scale
-
-| Size | Typical role |
-| --- | --- |
-| 12px | Caption, metadata, dense UI |
-| 14px | Secondary UI text, table cells |
-| 16px | Body, default control text |
-| 18px | Lead paragraph, large body |
-| 20px | Small section title |
-| 24px | Section title, card title |
-| 30px | Page title |
-| 36px | Large page title |
-| 48px | Display |
-| 60px | Large display |
-| 72px | Hero display |
-
-Use `px` or `rem`, not `em`, for the scale. Keep the scale constrained but large
-enough for real interface roles.
-
-### Text hierarchy
-
-| Level | Color | Weight | Size |
-| --- | --- | --- | --- |
-| Primary | Darkest neutral | 400-700 as needed | Body or larger |
-| Secondary | Mid grey | 400-500 | Same or one step smaller |
-| Tertiary | Light grey | 400 | One or two steps smaller |
-
-Two weights usually suffice: 400/500 for normal text and 600/700 for emphasis.
-Avoid weights below 400 for small UI text.
-
-### Line-height
-
-| Font size | Line-height |
-| --- | --- |
-| 12-14px | 1.5-1.7 |
-| 16-18px | 1.5-1.6 |
-| 20-24px | 1.4-1.5 |
-| 30-36px | 1.2-1.3 |
-| 48px+ | 1.0-1.1 |
-
-Use taller line-height for long lines and small text; shorter for large
-headlines. Unitless values scale correctly.
-
-### Color palette structure
-
-| Role | Families | Shades | Notes |
-| --- | --- | --- | --- |
-| Neutrals | 1 grey family, optionally tinted | 8-10 | Text, surfaces, borders, panels |
-| Primary | 1-2 families | 5-10 each | Primary actions, active navigation, brand |
-| Semantic | Success, warning, danger, info | 5-10 each | Use sparingly, always with a non-color cue |
-| Categorical | As needed | 5-10 each | Charts, calendars, tags; prefer contrast and patterns too |
-
-### Elevation
-
-| Level | Example shadow | Use |
-| --- | --- | --- |
-| 0 | none | Page content, flat surfaces |
-| 1 | `0 1px 3px rgb(0 0 0 / 0.2)` | Buttons, subtle cards |
-| 2 | `0 4px 6px rgb(0 0 0 / 0.2)` | Raised cards, sticky bars |
-| 3 | `0 5px 15px rgb(0 0 0 / 0.2)` | Dropdowns, popovers |
-| 4 | `0 10px 24px rgb(0 0 0 / 0.2)` | Drawers, large panels |
-| 5 | `0 15px 35px rgb(0 0 0 / 0.2)` | Modals, highest focus |
-
-Adapt shadow color and alpha to the surface. A shadow that is too dark or too
-blurred looks dirty; a two-part shadow looks more natural.
-
-### Contrast minimums
-
-- Normal text: 4.5:1.
-- Large text (about 24px regular or 18.66px bold): 3:1.
-- Essential UI boundaries and graphical objects: 3:1.
-- Focus indicators: clearly visible against adjacent colors; do not rely on the
-  browser default if it disappears on your surface.
-- These are minimums. Body text usually benefits from more contrast, not less.
-
-### Radius and personality
-
-| Radius | Feel | Use |
-| --- | --- | --- |
-| 0 | Serious, formal, editorial | Brand that wants precision or print-like rigor |
-| Small (2-6px) | Neutral, professional | Most productivity and enterprise UI |
-| Medium (8-12px) | Friendly, modern | Consumer apps, cards, inputs |
-| Large (16px+) | Playful, soft | Lifestyle, education, playful brands |
-
-Choose one radius language and apply it consistently. Pills are a separate
-language; do not mix them with square cards without intent.
-
-### Action hierarchy
-
-| Level | Treatment | Count |
-| --- | --- | --- |
-| Primary | Solid, high-contrast background | At most one per view |
-| Secondary | Outline or lower-contrast fill | A few |
-| Tertiary | Link-style, quiet | A few, often in overflow |
-| Destructive | Depends on context | Usually secondary until confirmed |
-
-Destructive does not mean "big red primary." If it is not the main action, style
-it as secondary or tertiary and confirm in a dialog where it becomes primary.
+Use the project's tokens first. When the project has no value for a role, read
+[the quick reference](references/quick-reference.md) for fallback spacing, type,
+color, elevation, radius, contrast and action-hierarchy defaults. Adapt the
+fallbacks to the product's density and brand; do not invent a new value for every
+local decision.
 
 ## Reference Routing
 
@@ -452,6 +317,7 @@ Read a reference when its topic is the current bottleneck:
 | [Finishing touches](references/finishing-touches.md) | The design is competent but bland, empty states are weak, borders are everywhere or components feel generic. |
 | [Leveling up](references/leveling-up.md) | Improving design judgment, reverse-engineering good interfaces or teaching the practice. |
 | [Audit playbook](references/audit-playbook.md) | Reviewing an existing screen, pull request or screenshot, or diagnosing a vague "make it better" request. |
+| [Quick reference](references/quick-reference.md) | Choosing initial spacing, type, color, elevation, radius, contrast or action defaults for a project without an established system. |
 | [Component recipes](references/component-recipes.md) | Building a common surface such as an app shell, page header, form, table, card, modal, dashboard, auth screen, settings page or marketing section. |
 | [Design system contract](references/design-system-contract.md) | Defining token ownership, adding a component pattern, resolving a skill/theme conflict or preventing design-system drift. |
 

@@ -8,8 +8,9 @@ validated forms, local persistence, and loading/error/404 screens.
 
 ## Get started
 
-Install **Node.js 24.15+ (24.x)** and npm. For native apps and commit checks, also install
-Rust, Clippy, rustfmt and the [Tauri prerequisites for your OS](https://v2.tauri.app/start/prerequisites/).
+Install **Node.js 24.15+** (24.x baseline; `package.json` also allows 26+) and npm.
+For native apps and commit checks, also install Rust, Clippy, rustfmt and the
+[Tauri prerequisites for your OS](https://v2.tauri.app/start/prerequisites/).
 
 ```sh
 npm ci
@@ -56,10 +57,12 @@ Public environment variables identify the project; **permissions come from deplo
 Security Rules**, not env flags. The included rules restrict data/files to each user's
 UID namespace. Deploy them explicitly to your project after reviewing existing rules.
 
-See [Firebase setup and usage](.agents/state/firebase.md) for exact paths, auth helpers,
-deployment, emulator values and Tauri limitations. `npm run firebase:emulators` starts
-local services; `npm run test:firebase:rules` checks real allowed/denied client access
-(Java 21+ required). Items/preferences remain local until a feature adopts Firebase.
+See [Firebase setup and usage](.agents/state/firebase.md) for exact paths, auth
+helpers, emulator values and Tauri limitations; deployment commands live in the
+[command inventory](.agents/commands.md#firebase). `npm run firebase:emulators` starts
+local Auth, Firestore, Storage and RTDB services; it does not start a Functions backend.
+`npm run test:firebase:rules` checks real allowed/denied client access (Java 21+
+required). Items/preferences remain local until a feature adopts Firebase.
 
 ## Testing builds
 
@@ -90,8 +93,10 @@ Typical output folders:
 - Android: `src-tauri/gen/android/app/build/outputs/apk/`
 - iOS: `src-tauri/gen/apple/build/`
 
-See [native state](.agents/state/native.md) for SDK versions, architecture options,
-universal macOS output, identity synchronization, signing and CI Firebase variables.
+See [native state](.agents/state/native.md) for targets, minimum platform versions,
+build/signing limits and verification gaps. Identity synchronization and build
+commands are in the
+[command inventory](.agents/commands.md#native-development-and-initialization).
 Compilation and runtime on other hosts still require their SDKs and verification.
 
 ## Local commits and continuous integration
@@ -145,7 +150,7 @@ verified worktree/branch.
 Each run has its own ID, branch, worktree and evidence. Reviews can run in parallel;
 main integration is serialized. This command authorizes publication of the scoped task.
 It requires OpenCode Go access, subagent/browser tools, the local `how-design` skill
-for UI/UX reviews and the project's check prerequisites.
+for UI-relevant reviews and the project's check prerequisites.
 Five disposable local-remote pilots exercised earlier profiles; a complete helper-bound
 publication pilot with the current model mix and hosted publication remains unverified.
 See [factory state](.agents/state/factory.md) for setup and limitations.
@@ -161,10 +166,12 @@ and documented exceptional manual lock recovery.
 
 Control model costs in `.opencode/factory-models.json`: choose each agent's `tier`
 (`low`, `medium`, `high`), edit its three catalog choices, or set `modelOverride`.
-Apply with `node scripts/configure-factory-models.mjs --write`. All profiles initially
-use DeepSeek V4.1 Flash; Luna is also available in the low-cost catalog. Distinct
-builder/security models are recommended, not required. Each run needs new sessions;
-within a run, a role may continue across repair rounds.
+Apply with `node scripts/configure-factory-models.mjs --write`. The editable profiles
+and tiers live in that file; applied models live in `.opencode/opencode.json`. See
+[factory model guidance](.agents/skills/development-factory/references/models.md) for
+the current mix, edit workflow and capability limits. Distinct builder/security models
+are recommended, not required. Each run needs new sessions; within a run, a role may
+continue across repair rounds.
 
 ## Where things live
 
@@ -180,6 +187,7 @@ within a run, a role may continue across repair rounds.
 | `src-tauri/`          | Native app, platform settings and icons                 |
 | `src-tauri/gen/`      | Android/iOS projects and generated schemas              |
 | `docs/`               | Product and domain knowledge, not implementation status |
+| `template-sync.json`  | Template sync ownership manifest                        |
 | `.agents/state/`      | Brief current state, one Markdown file per system       |
 | `.agents/commands.md` | Complete npm command inventory                          |
 | `.agents/`            | Agent rules, skills and decisions                       |
@@ -213,21 +221,25 @@ runtime behavior. Use the project's Mantine theme and CSS variables; do not add 
 parallel design system or external component packages. The ownership matrix and
 change process are in the
 [design system contract](.agents/skills/how-design/references/design-system-contract.md).
-No external MCP or network connection is required for design guidance. The
-factory's UI/UX reviewers apply the skill's audit playbook and record their
-evidence or limitations.
+No external MCP or network connection is required for design guidance. For
+UI-relevant work, the factory's UI/UX reviewers apply the skill's audit playbook
+and record their evidence or limitations; non-UI work gets an applicability
+assessment instead.
 
 ## Before starting a product
 
 1. Replace the example pages and Items feature with your product features.
 2. Synchronize native identity with `npm run native:identity -- --name "My App" --identifier com.company.myapp --write`.
    Update frontend names and icons; follow [native state](.agents/state/native.md).
-3. Add automated tests for your main user flows.
-4. Build, install and test on each target platform.
+3. Record the template release you started from:
+   `npm run template:sync -- --set-baseline <release-tag>`.
+4. Add automated tests for your main user flows.
+5. Build, install and test on each target platform.
 
 **Verified locally (2026-11-24):** web export, macOS universal packaging/launch,
 Android all-ABI APK and emulator CRUD, iOS ARM64 simulator packaging/launch,
-33 browser E2E cases and Firebase emulator authorization (5 tests).
+four critical E2E journeys across three engines and Firebase emulator authorization
+(5 tests).
 **Pending:** Windows/Linux, physical devices, distribution signing and hosted workflows.
 See [verification limits](.agents/state/native.md#current-verification-status)
 for native coverage and build warnings.
@@ -240,6 +252,25 @@ tests against a fresh static export (Chromium, Firefox and WebKit). The manual
 **Browser E2E** workflow runs the same suite; use `npm run test:e2e:report` for results.
 See [quality state](.agents/state/quality.md) for test placement and helpers.
 
+## Updating a derived project
+
+Template releases are immutable `vX.Y.Z-template` tags. The scoped sync command
+applies only the paths listed in `template-sync.json`, keeps product code and native
+identity untouched, and never commits or pushes:
+
+```sh
+git switch -c chore/sync-template-v0.2.0
+npm run template:sync -- --from v0.1.0-template --to v0.2.0-template
+npm run template:sync -- --from v0.1.0-template --to v0.2.0-template --apply
+npm install
+cargo check --manifest-path src-tauri/Cargo.toml
+npm run check:all
+```
+
+Resolve conflicts before committing. The first sync of a copied project can use
+`--set-baseline <tag>`. See [template updates](docs/template-updates.md) for the
+ownership matrix, release checklist and conflict recovery.
+
 ## More detail
 
 - [Application architecture, state and stack](.agents/state/app.md)
@@ -247,6 +278,7 @@ See [quality state](.agents/state/quality.md) for test placement and helpers.
 - [Firebase setup, APIs and authorization](.agents/state/firebase.md)
 - [Quality, tests, validators and toolchain](.agents/state/quality.md)
 - [Development factory](.agents/state/factory.md)
+- [Template releases and derived-project sync](docs/template-updates.md)
 - [Product documentation](docs/README.md)
 - [Agent instructions and skills index](AGENTS.md)
 

@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pricingCheckedAt": "2026-11-20",
+  "pricingCheckedAt": "2026-11-25",
   "pricingUnit": "USD per million tokens; base input/output, excluding cache and long-context tiers",
   "catalog": {
     "deepseek-flash-high": {

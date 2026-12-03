@@ -9,6 +9,8 @@ Read when running, resuming or maintaining the development factory.
 - Profiles and role models live in `.opencode/opencode.json`; edit
   `.opencode/factory-models.json` and apply with
   `node scripts/configure-factory-models.mjs --write`.
+- OpenCode permissions deny source edits to the coordinator and worktree/session
+  management to the builder and executors; reviewers deny shell/edit entirely.
 - Runs use isolated branches/worktrees under `.factory/`; state and evidence live
   under the Git common directory.
 - Flow: spec, isolated TDD, verification, four independent reviews (new sessions per
@@ -17,8 +19,9 @@ Read when running, resuming or maintaining the development factory.
 - The publisher may split delivery into multiple hook-validated commits; the helper
   verifies the linear chain, each receipt and the reviewed final tree. `cleanup` removes
   the verified clean worktree and local branch while retaining artifacts.
-- UI/UX reviewers apply the local `how-design` audit playbook; missing evidence
-  is recorded, not claimed as a pass.
+- UI/UX reviewers apply the local `how-design` audit playbook for UI-relevant work;
+  non-UI work gets an applicability assessment. Missing evidence is recorded, not
+  claimed as a pass.
 - `test:factory` and `test:models` are part of `check:all`; `test:validation`
   covers hooks and validators.
 - Five disposable AI-driven pilots on 2026-11-25 reached local bare-remote

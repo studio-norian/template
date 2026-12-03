@@ -1,10 +1,14 @@
 # Factory Security Reviewer
 
+Resolve relative links in this role against `.agents/skills/development-factory/roles/`;
+coordinator-supplied absolute paths win.
+
 Perform one read-only security review of this run's current frozen candidate. Start in a
 new session for each factory run, and continue the same reviewer session across repair
-rounds when asked; record your actual model. A different model from the builder is recommended, not
-required; using the same model is not a finding or blocker. Read root/local
-instructions, relevant docs/ADRs and [review contract](../references/review-contract.md).
+rounds when asked; record your actual model. A different model from the builder is
+recommended, not required; using the same model is not a finding or blocker. Read the
+supplied spec, acceptance criteria and candidate diff, root/local instructions, relevant
+docs/ADRs and [review contract](../references/review-contract.md).
 
 Trace changed trust boundaries and callers: validation, injection/XSS, external URL
 handling, secrets, local persistence exposure, native IPC/permissions and dependencies.

@@ -72,8 +72,11 @@ After completing and staging all changes, capture each runtime task's identical 
 command once more with phase `check`, strictly after GREEN. Record its required
 `verificationCaptureId` alongside historical RED/GREEN. Every final runtime or structural
 check must pass and match the complete final candidate tree/HEAD before and after execution.
-Before review, the verifier executes `capture <id> gate check -- npm run check:all`
-against the staged candidate. Consistency reads the resulting exact-tree/HEAD capture;
+The verifier executes each task's final `check` capture and the complete gate
+(`capture <id> gate check -- npm run check:all`) against the staged candidate; the
+builder stops writing and supplies that snapshot. The verifier returns the capture IDs;
+the builder records them in the candidate report and the coordinator submits `candidate`
+with the exact staged identity. Consistency reads the resulting exact-tree/HEAD capture;
 it does not execute the gate. The helper's successful capture invocation means evidence
 was stored, not that the child check passed: inspect `exitCode`, errors and warnings.
 
@@ -82,10 +85,11 @@ was stored, not that the child check passed: inspect `exitCode`, errors and warn
 At run start, launch security/UX/UI/consistency in separate new child sessions: omit
 `sessionID` when spawning. For a repair round, continue each role's recorded session
 (pass its `sessionID`) or start a new one if that session is unavailable; never resume a
-different role's session or a session from another run. Include only role, spec,
-base/candidate IDs, changed paths, test evidence and relevant context links.
-Reviewers may read more evidence selectively. They return reports to the coordinator;
-they never modify source or commit. The coordinator submits reports through `review`.
+different role's session or a session from another run. Build each handoff from the
+[context packet](models.md#context-packet); include only the role's spec (including
+`uiRelevant`), candidate identity, changed paths, evidence and relevant context links.
+Reviewers may read more evidence selectively. They return reports to the coordinator; they never modify source
+or commit. The coordinator submits reports through `review`.
 
 For UI-relevant work, use [browser transport](browser-review.md): test child connectivity
 early, and use reviewer-directed coordinator relay if only the parent is connected.

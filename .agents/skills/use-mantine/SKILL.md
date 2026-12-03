@@ -40,11 +40,12 @@ do not preload either collection. [Sources](references/sources.md) explains
 version-sensitive behavior, generated metadata limitations, provenance and refresh.
 Paths are skill-relative; application commands/paths are project-root-relative.
 For multi-library features read [application state](../../state/app.md).
-For design guidance, load [how-design](../how-design/SKILL.md). It is the
-authoritative source for design intent and review criteria; this skill and the
-installed Mantine theme are the authoritative source for implementation. Apply its
-hierarchy, spacing, typography, color and state principles through Mantine
-components and theme tokens. Do not introduce a parallel token system.
+For visual hierarchy, spacing, typography, color, depth or state design, load
+[how-design](../how-design/SKILL.md). It owns design intent and review criteria;
+this skill and the installed Mantine theme own implementation. Apply its principles
+through Mantine components and theme tokens. For a narrow API, prop or styling fix,
+use the installed contracts and project theme directly; do not introduce a parallel
+token system.
 For creating or reorganizing a project React component, read
 [component structure](references/component-structure.md) before choosing files,
 public exports, documentation, hooks, helpers, stories or tests.

@@ -86,8 +86,10 @@ Planning freezes a hash of fetch/push URLs; changed URLs require invalidation/re
 
 The exact seven model keys are `specWriter`, `builder`, `security`, `ux`, `ui`,
 `consistency`, `approver`. Reviewers require `opencode-go/` IDs; security may share
-the builder's model and reasoning variant. Model diversity is only a recommendation. Verifier/publisher
-profiles are executors, not extra keys in this schema.
+the builder's model and reasoning variant. Model diversity is only a recommendation.
+Verifier/publisher profiles are executors, not extra keys in this schema. The
+checked-in template mirrors the applied profiles and `test:factory` verifies them
+together; saved specs remain historical evidence.
 
 The builder must be able to implement without inventing requirements. The four reviewers
 must be able to independently falsify a criterion. The approver must map each result to

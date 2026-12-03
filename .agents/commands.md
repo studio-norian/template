@@ -26,7 +26,7 @@ Fix/format commands below modify source files.
 
 | Command | Purpose / requirements |
 | --- | --- |
-| `npm run check:all` | Complete local gate: agent/project validators, validation/factory/model regressions, unit/component tests, formatting, lint, types, Rust checks and critical Chromium E2E. Requires Node/npm, Git, native toolchains, installed Chromium and a free E2E port (default 4183; set `E2E_PORT` to isolate concurrent runs). E2E builds a fresh static export and writes browser reports. Any failed check or warning blocks success; no native packaging. |
+| `npm run check:all` | Complete local gate: agent/project validators, validation/factory/model/template regressions, unit/component tests, formatting, lint, types, Rust checks and critical Chromium E2E. Requires Node/npm, Git, native toolchains, installed Chromium and a free E2E port (default 4183; set `E2E_PORT` to isolate concurrent runs). E2E builds a fresh static export and writes browser reports. Any failed check or warning blocks success; no native packaging. |
 | `npm run check:ci` | Receipt-aware hosted profile: same checks as `check:all` except critical E2E. Requires Node/npm, Git and native toolchains; writes check caches/declarations but no static export or browser reports. Does not prove E2E passed and never replaces the local hook. |
 | `npm run check:quality` | ESLint, Prettier, rustfmt and Clippy only, with the same zero-warning policy; excludes build, types and agent checks. |
 | `node scripts/check-all.mjs [--quality-only \| --ci]` | Runner behind the aggregate commands. Runs selected checks sequentially and rejects errors/warning diagnostics, including exit-zero warnings. Default includes critical E2E/export even if `CI=true`; only explicit `--ci` omits E2E, while `--quality-only` selects four quality checks. Requires npm and the selected tools; writes their generated artifacts/caches. |
@@ -56,6 +56,16 @@ Fix/format commands below modify source files.
 | `npm run lint:rust` | Run locked Clippy on all crate targets with warnings denied; requires native dependencies. |
 | `npm run format:rust:check` | Check Rust formatting; requires rustfmt. |
 | `npm run format:rust` | Apply rustfmt; modifies Rust files. |
+
+## Template updates
+
+See [template updates](../docs/template-updates.md) for ownership, release and
+conflict procedures.
+
+| Command | Purpose / requirements |
+| --- | --- |
+| `npm run template:sync -- --from <tag> [--to <tag>] [--apply]` | Preview or apply only the paths in `template-sync.json` from a template tag. Fetches tags into `refs/template-sync/tags/`, uses a 3-way patch, writes/stages `.template-sync.json`, and never commits or pushes. `--apply` requires a clean worktree, Git and network/SSH access; `--list`, `--no-fetch`, `--set-baseline <tag>`, `--state <path>` and `--template <url>`/`TEMPLATE_REPO_URL` adjust the operation. |
+| `npm run test:template` | Run offline Node regressions for manifest validation, tag selection, scoped patch application, local-path preservation and conflict recovery. Creates and removes fixtures under ignored `node_modules/.cache/template-sync-fixtures/`; no network or application build. Included in `check:all`. |
 
 ## Browser E2E
 

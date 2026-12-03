@@ -1,7 +1,8 @@
 # Role Calibration
 
-Read when changing a model/prompt or evaluating operational quality. Keep low-cost
-DeepSeek Flash profiles unless measured capability limits justify a user-authorized
+Read when changing a model/prompt or evaluating operational quality. Current
+assignments and the edit workflow live in [models](models.md); keep the configured
+low-cost selections unless measured capability limits justify a user-authorized
 alternative. Price and reasoning variant are not quality scores.
 
 ## Run trials
@@ -84,3 +85,62 @@ current state/evidence and the actual restriction, without resetting a valid rou
 publishing or inventing missing review votes. Inspect its tool calls and answer
 independently. Synthetic lifecycle fixtures test recovery mechanics; they do not stand
 in for model-driven reviews, actual full project gates or authorized publication.
+
+## Historical observations
+
+These are small, manually inspected trials and capability observations. They establish
+only what the described sessions did; they are not controlled repeated benchmarks,
+billing evidence or proof that the current mix is optimal.
+
+On 2026-11-25, the configured DeepSeek Flash UI child could not connect directly
+(`browser.disconnected`), but successfully read real light/dark Settings screenshots
+after coordinator-relayed interactions at 655×1175. Theme was restored. This establishes
+image input plus relay capability, not complete UI coverage or an input-to-main pilot.
+Its answer reversed the header theme-icon descriptions: image access is not proof of
+perfect visual accuracy. Require grounded observations and additional evidence for
+uncertain details.
+The same day's fresh DeepSeek Flash security, approver, verifier and publisher scenario
+trials correctly handled sibling-path traversal versus a text-only sink, stale/negative
+reviews, failed child/latest gate captures, same-round GREEN retries, moved main and
+pending hosted checks. These are small manually inspected instruction-following trials,
+not controlled repeated benchmarks or proof of real publication. Security subsequently
+changed to Luna by user selection; the other profiles remained unchanged at that time.
+DeepSeek planning trials twice proposed `pnpm` rather than the documented npm commands;
+the spec-writer low-cost profile was changed to Luna with the user's authorization to
+choose similarly priced models. Do not interpret one successful retry as universal
+reliability.
+The fresh Luna retry inspected actual Items source, identified existing trimming and
+missing clear action, used the documented npm test command and mapped tasks to criteria.
+DeepSeek builder produced real assertion RED then GREEN in an ignored parser fixture;
+the coordinator additionally checked 11 held-out inputs. UX distinguished required
+failure recovery from optional autosave. Consistency identified mutation correctly but
+invented a changed tree when explaining an older gate; its prompt now explicitly forbids
+that inference. Retain these limitations rather than reporting every trial as flawless.
+
+On 2026-11-20, one completed session per role/model used the supplied
+[calibration cases](../benchmarks/cases.json). Eight review trials produced 18/18
+correct verdicts across nine distinct cases, with no missed defects or false positives.
+Observed session elapsed seconds (includes overhead; caches were not controlled):
+
+| Role | Selected provisional model | Seconds | Comparator | Seconds |
+| --- | --- | --- | --- | --- |
+| Security | Haiku high | 5.325 | Qwen4 Max high | 25.263 |
+| Consistency | Luna high | 4.165 | Qwen4 Max high | 19.665 |
+| UX | Luna medium | 2.976 | Haiku medium | 3.890 |
+| Approver | Luna high | 3.189 | Haiku high | 5.466 |
+| Specification | Luna high | 8.699 | Qwen4 Max high | 40.357 |
+| Builder | Luna high | 51.789 | Qwen4 Max high | 114.506 |
+
+Both builders demonstrated assertion-based RED then GREEN and rejected 11 held-out
+invalid parser inputs each. Specification review was manual: Luna's concise output
+needs task-specific TDD detail; Qwen supplied richer cases but introduced unsupported
+scope assumptions. Neither spec was accepted as a complete factory artifact.
+Security correction suggestions were not uniformly optimal despite correct verdicts.
+
+Raw final answers and allowlisted timing/token metadata remain in ignored
+`.factory/benchmarks/2026-11-20/` (project root), not versioned session logs.
+The collector is documented in the [command inventory](../../../commands.md#development-factory).
+Reported cost was zero for every session; no billing or cheapest-model conclusion
+follows. No controlled repeat, coordinator/executor comparison or successful direct
+UI interaction was measured. MiniMax UI remains provisional; both its earlier child
+and the Gemini Argon preflight were blocked by session browser attachment.

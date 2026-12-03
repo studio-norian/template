@@ -9,8 +9,10 @@ description: Orchestrate an explicitly requested development factory from a prom
 
 Coordinate spec writer → builder → four independent reviewers → approver. Iterate repairs
 until all four approve the same candidate. Keep each run isolated and integrate only
-validated commits. This skill requires a primary coordinator capable of spawning
-subagents; a Markdown file or the helper CLI alone does not execute AI work.
+validated commits. This skill is explicit-only: `/factory` or a direct user request must
+activate it; ordinary development requests do not. It requires a primary coordinator
+capable of spawning subagents; a Markdown file or the helper CLI alone does not execute
+AI work.
 
 Read root instructions, the [factory state](../../state/factory.md),
 and the task's applicable rules. Verify the Git checkout, selected remote/main target,
@@ -69,9 +71,10 @@ Resolve these paths relative to this skill; application paths are project-root-r
 
 Success requires all spec acceptance criteria, justified TDD evidence, four positive
 current reviews, zero-warning validation, genuine hook receipts and verified publication
-when authorized. UI/UX reviews must include the visual-design evidence defined by
-their roles or a recorded limitation. No reviewer may fabricate computer-use
-evidence or mark an unavailable check as passed. The default budget pauses after two
+when authorized. UI/UX reviews must include the evidence defined by their roles:
+visual-design evidence for UI-relevant work, or an applicability assessment and any
+recorded limitation for non-UI work. No reviewer may fabricate computer-use evidence
+or mark an unavailable check as passed. The default budget pauses after two
 approver-requested repair rounds; `resume` extends it by one round only with explicit
 user authorization. Stop on missing authority/access, contradictory requirements or
 repeated no-progress findings, report the blocker and resume the same ID when resolved.

@@ -6,8 +6,10 @@ repair rounds, but never across roles or runs. A reused reviewer must re-examine
 complete current candidate and return a current verdict; previous verdicts, findings and
 approvals never carry forward. Report the actual model/session IDs, round and tree hash
 supplied by the coordinator. Examine the delta against the recorded base and relevant
-surrounding code; do not review only a diff in isolation from callers or the spec. Keep
-outputs concise, actionable and evidence-linked.
+surrounding code; do not review only a diff in isolation from callers or the spec. Each
+reviewer reads the supplied spec, acceptance criteria, `uiRelevant` decision and
+candidate diff; the coordinator includes those paths in the packet. Keep outputs
+concise, actionable and evidence-linked.
 
 Each report contains verdict (`pass`, `revise` or `blocked`), positive observations,
 findings with severity/path/location/reproduction/expected correction, applicability
@@ -25,18 +27,19 @@ actual impact and a minimal verifiable correction. Do not demand abstractions by
 | Role | Required inspection |
 | --- | --- |
 | Security | Input validation, trust boundaries, injection/XSS, secrets, storage/data exposure, native permissions/IPC and dependency changes as applicable. A different underlying model from the builder is recommended for diversity, but the same model is allowed. Separate reviewer sessions are required; a new run requires new sessions, while a role may continue within a run's repair rounds. |
-| UX | Actor goal, step count and unnecessary friction, discoverability, understandable copy, navigation/back/cancel, feedback/error recovery, keyboard flow, consistency with actual product context and applicable `how-design` content, hierarchy and state guidance. |
-| UI | Exercise the running affected UI with computer/browser tools and image input. Inspect target sizes, light/dark, overflow, hierarchy, focus, controls, long/localized text, console errors and applicable `how-design` hierarchy, spacing, type, color, depth and finish guidance. Capture route/viewport/action/outcome and screenshots. |
+| UX | Actor goal, step count and unnecessary friction, discoverability, understandable copy, navigation/back/cancel, feedback/error recovery, keyboard flow, consistency with actual product context, and applicable `how-design` content, hierarchy and state guidance for UI-relevant work. |
+| UI | For UI-relevant work, exercise the running affected UI with computer/browser tools and image input. Inspect target sizes, light/dark, overflow, hierarchy, focus, controls, long/localized text, console errors and applicable `how-design` hierarchy, spacing, type, color, depth and finish guidance. Capture route/viewport/action/outcome and screenshots. |
 | Consistency | Architecture/data ownership, conventions, readability, KISS/SOLID proportionality, meaningful comments, test quality, TDD evidence and the verifier's captured complete `npm run check:all` result with zero warnings. |
 
-UI/UX reviewers use [how-design](../../how-design/SKILL.md) as the authoritative
-design rubric before judging. It governs design intent, not implementation or
+For UI-relevant work, UI/UX reviewers use [how-design](../../how-design/SKILL.md)
+as the authoritative design rubric before judging. For non-UI work, they do not
+load the full design rubric; they return the required applicability and
+indirect-impact assessment. The rubric governs design intent, not implementation or
 dependency requirements: keep Mantine, Lucide, Motion and i18next. Record material
 findings and deviations in the existing evidence or description fields; do not add
-template fields. A
-local skill-access failure is a documented limitation, not itself evidence of a
-pass; the review may still pass on the other required evidence, but it must not
-claim visual correctness or fabricate a finding. A deliberate, documented
+template fields. A local skill-access failure is a documented limitation, not itself
+evidence of a pass; the review may still pass on the other required evidence, but it
+must not claim visual correctness or fabricate a finding. A deliberate, documented
 deviation can still pass when the spec, project rules or verified accessibility
 behavior justify it. Token or component ownership conflicts follow the skill's
 [design system contract](../../how-design/references/design-system-contract.md).

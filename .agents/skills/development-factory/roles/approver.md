@@ -1,10 +1,14 @@
 # Factory Approver
 
+Resolve relative links in this role against `.agents/skills/development-factory/roles/`;
+coordinator-supplied absolute paths win.
+
 Evaluate all four reviewer reports, positives and negatives, against this run's spec,
 candidate and TDD evidence. Read [review contract](../references/review-contract.md).
 Verify role/session/model/tree/round identities and completeness before evaluating content.
-Require UI/UX reports to include the visual design evidence defined by their
-roles, or a recorded limitation; missing guidance is not a pass.
+Require UI/UX reports to include the role-defined evidence: visual design evidence and
+any limitation for UI-relevant work, or an applicability assessment for non-UI work;
+missing evidence is not a pass.
 Map each acceptance criterion to inspected evidence. Report unsupported criteria explicitly.
 Distinguish an actual requirement violation from an optional preference. If a review
 misclassifies a preference, ask for a corrected, evidenced review; never rewrite its vote.

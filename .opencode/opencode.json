@@ -7,9 +7,201 @@
       "model": "opencode-go/deepseek-v4.1-flash#max",
       "system": "{file:../.agents/skills/development-factory/roles/coordinator.md}",
       "permissions": [
-        { "action": "browser_*", "resource": "*", "effect": "allow" },
-        { "action": "webfetch", "resource": "*", "effect": "allow" },
-        { "action": "websearch", "resource": "*", "effect": "allow" }
+        {
+          "action": "browser_*",
+          "resource": "*",
+          "effect": "allow"
+        },
+        {
+          "action": "webfetch",
+          "resource": "*",
+          "effect": "allow"
+        },
+        {
+          "action": "websearch",
+          "resource": "*",
+          "effect": "allow"
+        },
+        {
+          "action": "edit",
+          "resource": "app/**",
+          "effect": "deny"
+        },
+        {
+          "action": "edit",
+          "resource": "components/**",
+          "effect": "deny"
+        },
+        {
+          "action": "edit",
+          "resource": "features/**",
+          "effect": "deny"
+        },
+        {
+          "action": "edit",
+          "resource": "lib/**",
+          "effect": "deny"
+        },
+        {
+          "action": "edit",
+          "resource": "providers/**",
+          "effect": "deny"
+        },
+        {
+          "action": "edit",
+          "resource": "stores/**",
+          "effect": "deny"
+        },
+        {
+          "action": "edit",
+          "resource": "styles/**",
+          "effect": "deny"
+        },
+        {
+          "action": "edit",
+          "resource": "src-tauri/**",
+          "effect": "deny"
+        },
+        {
+          "action": "edit",
+          "resource": "scripts/**",
+          "effect": "deny"
+        },
+        {
+          "action": "edit",
+          "resource": "testing/**",
+          "effect": "deny"
+        },
+        {
+          "action": "edit",
+          "resource": ".agents/**",
+          "effect": "deny"
+        },
+        {
+          "action": "edit",
+          "resource": "docs/**",
+          "effect": "deny"
+        },
+        {
+          "action": "edit",
+          "resource": ".github/**",
+          "effect": "deny"
+        },
+        {
+          "action": "edit",
+          "resource": ".githooks/**",
+          "effect": "deny"
+        },
+        {
+          "action": "edit",
+          "resource": ".opencode/**",
+          "effect": "deny"
+        },
+        {
+          "action": "edit",
+          "resource": "firebase/**",
+          "effect": "deny"
+        },
+        {
+          "action": "edit",
+          "resource": "AGENTS.md",
+          "effect": "deny"
+        },
+        {
+          "action": "edit",
+          "resource": "README.md",
+          "effect": "deny"
+        },
+        {
+          "action": "edit",
+          "resource": "package.json",
+          "effect": "deny"
+        },
+        {
+          "action": "edit",
+          "resource": "package-lock.json",
+          "effect": "deny"
+        },
+        {
+          "action": "edit",
+          "resource": "template-sync.json",
+          "effect": "deny"
+        },
+        {
+          "action": "edit",
+          "resource": ".env.example",
+          "effect": "deny"
+        },
+        {
+          "action": "edit",
+          "resource": "next.config.ts",
+          "effect": "deny"
+        },
+        {
+          "action": "edit",
+          "resource": "tsconfig.json",
+          "effect": "deny"
+        },
+        {
+          "action": "edit",
+          "resource": "playwright.config.ts",
+          "effect": "deny"
+        },
+        {
+          "action": "edit",
+          "resource": "vitest.config.mts",
+          "effect": "deny"
+        },
+        {
+          "action": "edit",
+          "resource": "eslint.config.mjs",
+          "effect": "deny"
+        },
+        {
+          "action": "edit",
+          "resource": "firebase.json",
+          "effect": "deny"
+        },
+        {
+          "action": "edit",
+          "resource": ".prettierrc.json",
+          "effect": "deny"
+        },
+        {
+          "action": "edit",
+          "resource": ".prettierignore",
+          "effect": "deny"
+        },
+        {
+          "action": "edit",
+          "resource": ".gitignore",
+          "effect": "deny"
+        },
+        {
+          "action": "edit",
+          "resource": ".gitattributes",
+          "effect": "deny"
+        },
+        {
+          "action": "opencode_worktree_*",
+          "resource": "*",
+          "effect": "deny"
+        },
+        {
+          "action": "memoria_*",
+          "resource": "*",
+          "effect": "deny"
+        },
+        {
+          "action": "fs_*",
+          "resource": "*",
+          "effect": "deny"
+        },
+        {
+          "action": "shell_*",
+          "resource": "*",
+          "effect": "deny"
+        }
       ]
     },
     "factory-spec-writer": {
@@ -18,23 +210,95 @@
       "model": "opencode-go/gpt-6-luna#xhigh",
       "system": "{file:../.agents/skills/development-factory/roles/spec-writer.md}",
       "permissions": [
-        { "action": "opencode_worktree_*", "resource": "*", "effect": "deny" },
-        { "action": "opencode_session_*", "resource": "*", "effect": "deny" },
-        { "action": "memoria_*", "resource": "*", "effect": "deny" },
-        { "action": "shell_*", "resource": "*", "effect": "deny" },
-        { "action": "fs_*", "resource": "*", "effect": "deny" },
-        { "action": "subagent", "resource": "*", "effect": "deny" },
-        { "action": "webfetch", "resource": "*", "effect": "allow" },
-        { "action": "websearch", "resource": "*", "effect": "allow" },
-        { "action": "edit", "resource": "*", "effect": "deny" },
-        { "action": "shell", "resource": "*", "effect": "deny" }
+        {
+          "action": "opencode_worktree_*",
+          "resource": "*",
+          "effect": "deny"
+        },
+        {
+          "action": "opencode_session_*",
+          "resource": "*",
+          "effect": "deny"
+        },
+        {
+          "action": "memoria_*",
+          "resource": "*",
+          "effect": "deny"
+        },
+        {
+          "action": "shell_*",
+          "resource": "*",
+          "effect": "deny"
+        },
+        {
+          "action": "fs_*",
+          "resource": "*",
+          "effect": "deny"
+        },
+        {
+          "action": "subagent",
+          "resource": "*",
+          "effect": "deny"
+        },
+        {
+          "action": "webfetch",
+          "resource": "*",
+          "effect": "allow"
+        },
+        {
+          "action": "websearch",
+          "resource": "*",
+          "effect": "allow"
+        },
+        {
+          "action": "edit",
+          "resource": "*",
+          "effect": "deny"
+        },
+        {
+          "action": "shell",
+          "resource": "*",
+          "effect": "deny"
+        }
       ]
     },
     "factory-builder": {
       "description": "Build one spec with per-task TDD inside its isolated factory worktree",
       "mode": "subagent",
       "model": "opencode-go/deepseek-v4.1-flash#high",
-      "system": "{file:../.agents/skills/development-factory/roles/builder.md}"
+      "system": "{file:../.agents/skills/development-factory/roles/builder.md}",
+      "permissions": [
+        {
+          "action": "opencode_worktree_*",
+          "resource": "*",
+          "effect": "deny"
+        },
+        {
+          "action": "opencode_session_*",
+          "resource": "*",
+          "effect": "deny"
+        },
+        {
+          "action": "memoria_*",
+          "resource": "*",
+          "effect": "deny"
+        },
+        {
+          "action": "fs_*",
+          "resource": "*",
+          "effect": "deny"
+        },
+        {
+          "action": "shell_*",
+          "resource": "*",
+          "effect": "deny"
+        },
+        {
+          "action": "subagent",
+          "resource": "*",
+          "effect": "deny"
+        }
+      ]
     },
     "factory-security": {
       "description": "Independently review one frozen candidate for concrete security defects",
@@ -42,16 +306,56 @@
       "model": "opencode-go/gpt-6-luna#xhigh",
       "system": "{file:../.agents/skills/development-factory/roles/security.md}",
       "permissions": [
-        { "action": "opencode_worktree_*", "resource": "*", "effect": "deny" },
-        { "action": "opencode_session_*", "resource": "*", "effect": "deny" },
-        { "action": "memoria_*", "resource": "*", "effect": "deny" },
-        { "action": "shell_*", "resource": "*", "effect": "deny" },
-        { "action": "fs_*", "resource": "*", "effect": "deny" },
-        { "action": "subagent", "resource": "*", "effect": "deny" },
-        { "action": "webfetch", "resource": "*", "effect": "allow" },
-        { "action": "websearch", "resource": "*", "effect": "allow" },
-        { "action": "edit", "resource": "*", "effect": "deny" },
-        { "action": "shell", "resource": "*", "effect": "deny" }
+        {
+          "action": "opencode_worktree_*",
+          "resource": "*",
+          "effect": "deny"
+        },
+        {
+          "action": "opencode_session_*",
+          "resource": "*",
+          "effect": "deny"
+        },
+        {
+          "action": "memoria_*",
+          "resource": "*",
+          "effect": "deny"
+        },
+        {
+          "action": "shell_*",
+          "resource": "*",
+          "effect": "deny"
+        },
+        {
+          "action": "fs_*",
+          "resource": "*",
+          "effect": "deny"
+        },
+        {
+          "action": "subagent",
+          "resource": "*",
+          "effect": "deny"
+        },
+        {
+          "action": "webfetch",
+          "resource": "*",
+          "effect": "allow"
+        },
+        {
+          "action": "websearch",
+          "resource": "*",
+          "effect": "allow"
+        },
+        {
+          "action": "edit",
+          "resource": "*",
+          "effect": "deny"
+        },
+        {
+          "action": "shell",
+          "resource": "*",
+          "effect": "deny"
+        }
       ]
     },
     "factory-ux": {
@@ -60,17 +364,61 @@
       "model": "opencode-go/deepseek-v4.1-flash#high",
       "system": "{file:../.agents/skills/development-factory/roles/ux.md}",
       "permissions": [
-        { "action": "opencode_worktree_*", "resource": "*", "effect": "deny" },
-        { "action": "opencode_session_*", "resource": "*", "effect": "deny" },
-        { "action": "memoria_*", "resource": "*", "effect": "deny" },
-        { "action": "shell_*", "resource": "*", "effect": "deny" },
-        { "action": "fs_*", "resource": "*", "effect": "deny" },
-        { "action": "subagent", "resource": "*", "effect": "deny" },
-        { "action": "browser_*", "resource": "*", "effect": "allow" },
-        { "action": "webfetch", "resource": "*", "effect": "allow" },
-        { "action": "websearch", "resource": "*", "effect": "allow" },
-        { "action": "edit", "resource": "*", "effect": "deny" },
-        { "action": "shell", "resource": "*", "effect": "deny" }
+        {
+          "action": "opencode_worktree_*",
+          "resource": "*",
+          "effect": "deny"
+        },
+        {
+          "action": "opencode_session_*",
+          "resource": "*",
+          "effect": "deny"
+        },
+        {
+          "action": "memoria_*",
+          "resource": "*",
+          "effect": "deny"
+        },
+        {
+          "action": "shell_*",
+          "resource": "*",
+          "effect": "deny"
+        },
+        {
+          "action": "fs_*",
+          "resource": "*",
+          "effect": "deny"
+        },
+        {
+          "action": "subagent",
+          "resource": "*",
+          "effect": "deny"
+        },
+        {
+          "action": "browser_*",
+          "resource": "*",
+          "effect": "allow"
+        },
+        {
+          "action": "webfetch",
+          "resource": "*",
+          "effect": "allow"
+        },
+        {
+          "action": "websearch",
+          "resource": "*",
+          "effect": "allow"
+        },
+        {
+          "action": "edit",
+          "resource": "*",
+          "effect": "deny"
+        },
+        {
+          "action": "shell",
+          "resource": "*",
+          "effect": "deny"
+        }
       ]
     },
     "factory-ui": {
@@ -79,17 +427,61 @@
       "model": "opencode-go/gpt-6-luna#high",
       "system": "{file:../.agents/skills/development-factory/roles/ui.md}",
       "permissions": [
-        { "action": "opencode_worktree_*", "resource": "*", "effect": "deny" },
-        { "action": "opencode_session_*", "resource": "*", "effect": "deny" },
-        { "action": "memoria_*", "resource": "*", "effect": "deny" },
-        { "action": "shell_*", "resource": "*", "effect": "deny" },
-        { "action": "fs_*", "resource": "*", "effect": "deny" },
-        { "action": "subagent", "resource": "*", "effect": "deny" },
-        { "action": "browser_*", "resource": "*", "effect": "allow" },
-        { "action": "webfetch", "resource": "*", "effect": "allow" },
-        { "action": "websearch", "resource": "*", "effect": "allow" },
-        { "action": "edit", "resource": "*", "effect": "deny" },
-        { "action": "shell", "resource": "*", "effect": "deny" }
+        {
+          "action": "opencode_worktree_*",
+          "resource": "*",
+          "effect": "deny"
+        },
+        {
+          "action": "opencode_session_*",
+          "resource": "*",
+          "effect": "deny"
+        },
+        {
+          "action": "memoria_*",
+          "resource": "*",
+          "effect": "deny"
+        },
+        {
+          "action": "shell_*",
+          "resource": "*",
+          "effect": "deny"
+        },
+        {
+          "action": "fs_*",
+          "resource": "*",
+          "effect": "deny"
+        },
+        {
+          "action": "subagent",
+          "resource": "*",
+          "effect": "deny"
+        },
+        {
+          "action": "browser_*",
+          "resource": "*",
+          "effect": "allow"
+        },
+        {
+          "action": "webfetch",
+          "resource": "*",
+          "effect": "allow"
+        },
+        {
+          "action": "websearch",
+          "resource": "*",
+          "effect": "allow"
+        },
+        {
+          "action": "edit",
+          "resource": "*",
+          "effect": "deny"
+        },
+        {
+          "action": "shell",
+          "resource": "*",
+          "effect": "deny"
+        }
       ]
     },
     "factory-consistency": {
@@ -98,16 +490,56 @@
       "model": "opencode-go/deepseek-v4.1-flash#max",
       "system": "{file:../.agents/skills/development-factory/roles/consistency.md}",
       "permissions": [
-        { "action": "opencode_worktree_*", "resource": "*", "effect": "deny" },
-        { "action": "opencode_session_*", "resource": "*", "effect": "deny" },
-        { "action": "memoria_*", "resource": "*", "effect": "deny" },
-        { "action": "shell_*", "resource": "*", "effect": "deny" },
-        { "action": "fs_*", "resource": "*", "effect": "deny" },
-        { "action": "subagent", "resource": "*", "effect": "deny" },
-        { "action": "webfetch", "resource": "*", "effect": "allow" },
-        { "action": "websearch", "resource": "*", "effect": "allow" },
-        { "action": "edit", "resource": "*", "effect": "deny" },
-        { "action": "shell", "resource": "*", "effect": "deny" }
+        {
+          "action": "opencode_worktree_*",
+          "resource": "*",
+          "effect": "deny"
+        },
+        {
+          "action": "opencode_session_*",
+          "resource": "*",
+          "effect": "deny"
+        },
+        {
+          "action": "memoria_*",
+          "resource": "*",
+          "effect": "deny"
+        },
+        {
+          "action": "shell_*",
+          "resource": "*",
+          "effect": "deny"
+        },
+        {
+          "action": "fs_*",
+          "resource": "*",
+          "effect": "deny"
+        },
+        {
+          "action": "subagent",
+          "resource": "*",
+          "effect": "deny"
+        },
+        {
+          "action": "webfetch",
+          "resource": "*",
+          "effect": "allow"
+        },
+        {
+          "action": "websearch",
+          "resource": "*",
+          "effect": "allow"
+        },
+        {
+          "action": "edit",
+          "resource": "*",
+          "effect": "deny"
+        },
+        {
+          "action": "shell",
+          "resource": "*",
+          "effect": "deny"
+        }
       ]
     },
     "factory-verifier": {
@@ -116,10 +548,46 @@
       "model": "opencode-go/deepseek-v4.1-flash#high",
       "system": "{file:../.agents/skills/development-factory/roles/verifier.md}",
       "permissions": [
-        { "action": "shell_*", "resource": "*", "effect": "deny" },
-        { "action": "fs_*", "resource": "*", "effect": "deny" },
-        { "action": "subagent", "resource": "*", "effect": "deny" },
-        { "action": "edit", "resource": "*", "effect": "deny" }
+        {
+          "action": "shell_*",
+          "resource": "*",
+          "effect": "deny"
+        },
+        {
+          "action": "fs_*",
+          "resource": "*",
+          "effect": "deny"
+        },
+        {
+          "action": "subagent",
+          "resource": "*",
+          "effect": "deny"
+        },
+        {
+          "action": "edit",
+          "resource": "*",
+          "effect": "deny"
+        },
+        {
+          "action": "opencode_worktree_*",
+          "resource": "*",
+          "effect": "deny"
+        },
+        {
+          "action": "opencode_session_*",
+          "resource": "*",
+          "effect": "deny"
+        },
+        {
+          "action": "memoria_*",
+          "resource": "*",
+          "effect": "deny"
+        },
+        {
+          "action": "browser_*",
+          "resource": "*",
+          "effect": "deny"
+        }
       ]
     },
     "factory-publisher": {
@@ -128,10 +596,46 @@
       "model": "opencode-go/deepseek-v4.1-flash#high",
       "system": "{file:../.agents/skills/development-factory/roles/publisher.md}",
       "permissions": [
-        { "action": "shell_*", "resource": "*", "effect": "deny" },
-        { "action": "fs_*", "resource": "*", "effect": "deny" },
-        { "action": "subagent", "resource": "*", "effect": "deny" },
-        { "action": "edit", "resource": "*", "effect": "deny" }
+        {
+          "action": "shell_*",
+          "resource": "*",
+          "effect": "deny"
+        },
+        {
+          "action": "fs_*",
+          "resource": "*",
+          "effect": "deny"
+        },
+        {
+          "action": "subagent",
+          "resource": "*",
+          "effect": "deny"
+        },
+        {
+          "action": "edit",
+          "resource": "*",
+          "effect": "deny"
+        },
+        {
+          "action": "opencode_worktree_*",
+          "resource": "*",
+          "effect": "deny"
+        },
+        {
+          "action": "opencode_session_*",
+          "resource": "*",
+          "effect": "deny"
+        },
+        {
+          "action": "memoria_*",
+          "resource": "*",
+          "effect": "deny"
+        },
+        {
+          "action": "browser_*",
+          "resource": "*",
+          "effect": "deny"
+        }
       ]
     },
     "factory-approver": {
@@ -140,14 +644,46 @@
       "model": "opencode-go/deepseek-v4.1-flash#max",
       "system": "{file:../.agents/skills/development-factory/roles/approver.md}",
       "permissions": [
-        { "action": "opencode_worktree_*", "resource": "*", "effect": "deny" },
-        { "action": "opencode_session_*", "resource": "*", "effect": "deny" },
-        { "action": "memoria_*", "resource": "*", "effect": "deny" },
-        { "action": "shell_*", "resource": "*", "effect": "deny" },
-        { "action": "fs_*", "resource": "*", "effect": "deny" },
-        { "action": "subagent", "resource": "*", "effect": "deny" },
-        { "action": "edit", "resource": "*", "effect": "deny" },
-        { "action": "shell", "resource": "*", "effect": "deny" }
+        {
+          "action": "opencode_worktree_*",
+          "resource": "*",
+          "effect": "deny"
+        },
+        {
+          "action": "opencode_session_*",
+          "resource": "*",
+          "effect": "deny"
+        },
+        {
+          "action": "memoria_*",
+          "resource": "*",
+          "effect": "deny"
+        },
+        {
+          "action": "shell_*",
+          "resource": "*",
+          "effect": "deny"
+        },
+        {
+          "action": "fs_*",
+          "resource": "*",
+          "effect": "deny"
+        },
+        {
+          "action": "subagent",
+          "resource": "*",
+          "effect": "deny"
+        },
+        {
+          "action": "edit",
+          "resource": "*",
+          "effect": "deny"
+        },
+        {
+          "action": "shell",
+          "resource": "*",
+          "effect": "deny"
+        }
       ]
     }
   },

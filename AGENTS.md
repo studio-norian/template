@@ -6,22 +6,23 @@ files; Tauri embeds them without a backend server. No product-specific domain ye
 ## Start Here
 
 1. Read `.agents/rules/core.md`, then select rules using their **Read when** conditions.
-2. Locate the task's source with the navigation map and targeted searches. Read any
-   scoped `AGENTS.md` files applying to the files being changed.
+2. Locate the task's source with the navigation map and targeted searches. If present,
+   read any scoped `AGENTS.md` files applying to the files being changed.
 3. Choose the skill matching the task's responsibility from its description below;
-   load its `SKILL.md`, then only the references it routes to for this task. Add a
-   companion skill only when its contract is involved. Follow the selective-loading
-   procedure in core rules; do not preload `.agents/` or entire reference catalogs.
+   load it with the harness skill tool, then only the references it routes to for
+   this task. If no loader is available, read the indexed `SKILL.md` directly and
+   resolve its links relative to that file. Add a companion skill only when its
+   contract is involved. Follow the selective-loading procedure in core rules; do
+   not preload `.agents/` or entire reference catalogs.
 4. Consult product docs and current state only when their conditions match. Read
    `.agents/commands.md` before running project commands; select required checks
    from `.agents/rules/verification.md`. Do not preload `docs/` or `.agents/state/`.
 5. Execute within the requested scope, address check failures, and report actual
    changes, results and blockers. Update affected context/indexes when facts change.
 
-Skill loaders depend on the agent harness. If no loader is available, read the indexed
-`SKILL.md` directly and resolve its links relative to that file. Resource validation
-runs through `check:agents` and the existing commit/CI gate; it checks structure and
-links, not whether a model selected the right context or every documented claim is true.
+Resource validation runs through `check:agents` and the existing commit/CI gate; it
+checks structure and links, not whether a model selected the right context or every
+documented claim is true.
 
 ## Rules Index
 
@@ -37,9 +38,10 @@ links, not whether a model selected the right context or every documented claim 
 ## Stack Summary
 
 Next.js/React/TypeScript + Tauri 2/Rust; Mantine (including notifications), Lucide,
-Motion and i18next for UI;
-React Hook Form/Zod for forms; Zustand for client state and TanStack Query for async
-data. SQL, Log and Opener are installed native plugins; Items does not use SQL.
+Motion and i18next for UI; React Hook Form/Zod for forms; Zustand for client state
+and TanStack Query for async data. SQL, Log and Opener are installed native plugins;
+Items does not use SQL.
+
 UI/UX design criteria come from the local `how-design` skill; Mantine remains the
 implementation source of truth for tokens and components, and no external
 design-system runtime or packages are used.
@@ -50,11 +52,18 @@ provider boundaries. Manifests/lockfiles own versions; consult
 
 ## Current State
 
-- Home, Items, Settings, localization, route fallbacks and transient toast feedback are implemented; data remains local. UI/UX criteria use the `how-design` skill; Mantine owns tokens and components.
-- Optional Firebase client/session and private rules are implemented; emulator authorization tests pass. Cloud setup is external.
-- All five Tauri platforms have build targets, native env and signing connections; manual artifact CI is configured.
-- Local validation/receipt-based CI (ADR-0002), factory tooling, unit tests and critical per-view Chromium E2E in the local gate are configured; the multi-browser workflow is manual.
-- Web, macOS universal, Android and iOS simulator builds have local evidence; native flow coverage, other hosts, signing and hosted builds remain limited/unverified.
+- Home, Items, Settings, localization, route fallbacks and transient toast feedback
+  are implemented; data remains local. UI/UX criteria use the `how-design` skill;
+  Mantine owns tokens and components.
+- Optional Firebase client/session and private rules are implemented; emulator
+  authorization tests pass. Cloud setup is external.
+- All five Tauri platforms have build targets, native environment configuration and
+  signing inputs; manual artifact CI is configured.
+- Local validation/receipt-based CI (ADR-0002), factory tooling, unit tests, critical
+  per-view Chromium E2E in the local gate and scoped template sync are configured; the
+  multi-browser workflow is manual.
+- Web, macOS universal, Android and iOS simulator builds have local evidence; native
+  flow coverage, other hosts, signing and hosted builds remain limited/unverified.
 
 Current state is split by system in the State Index below. Read only the system
 relevant to the task.
@@ -70,7 +79,7 @@ relevant to the task.
 | `providers/`, `stores/`, `styles/` | App bootstrap/providers, global preferences and Mantine theme. |
 | `src-tauri/` | Rust shell, capabilities, icons and platform configuration overlays. |
 | `src-tauri/gen/android/`, `src-tauri/gen/apple/` | Included native project sources; generated outputs are ignored separately. |
-| `scripts/`, `.githooks/` | Project tooling, web preview, local validation and commit receipts. |
+| `scripts/`, `.githooks/` | Project tooling, template sync, web preview, local validation and commit receipts. |
 | `testing/`, `vitest.config.mts` | Shared unit/component test setup and rendering helpers; tests live in source-local `testing/` directories. |
 | `testing/e2e/`, `playwright.config.ts` | Critical per-view E2E against a fresh static export; Chromium in the local gate, full browser matrix manual. |
 | `.github/workflows/` | Receipt-based validation and manual testing builds. |
@@ -83,6 +92,7 @@ relevant to the task.
 | `.opencode/factory-models.json` | Editable per-agent cost tiers/catalog/overrides; apply with `scripts/configure-factory-models.mjs --write`. |
 | `.agents/scripts/`, `.agents/templates/` | Agent-resource validators and authoring templates. |
 | `package.json`, `next.config.ts`, `tsconfig.json` | Frontend dependencies, scripts and configuration. |
+| `template-sync.json` | Template sync ownership manifest: shared, regenerated and project-local paths. |
 | `README.md` | Practical human setup and usage guide. |
 | `node_modules/next/dist/docs/` | Installed, version-matched Next.js documentation. |
 | `.next/`, `out/`, `src-tauri/target/`, `src-tauri/gen/schemas/` | Generated artifacts; not application source. |
@@ -124,6 +134,7 @@ domain knowledge; implementation status and verification evidence stay in
 | Document | Read when |
 | --- | --- |
 | [Product documentation scope](docs/README.md) | Adding or locating product or domain knowledge, or deciding whether content belongs in `docs/`. |
+| [Template updates](docs/template-updates.md) | Releasing a template version or syncing a derived project. |
 
 ## State Index
 
@@ -136,6 +147,7 @@ preload the directory.
 | Native | [Native](.agents/state/native.md) | Changing Tauri configuration, plugins, platform support, builds or signing. |
 | Firebase | [Firebase](.agents/state/firebase.md) | Configuring Firebase, its client/session or authorization. |
 | Quality | [Quality](.agents/state/quality.md) | Changing commands, tests, validators, CI or toolchain constraints. |
+| Template | [Template](.agents/state/template.md) | Releasing the template, syncing a derived project or changing template ownership. |
 | Factory | [Factory](.agents/state/factory.md) | Running, resuming or maintaining the development factory, including UI/UX review access. |
 
 ## Decisions Index (ADR)
