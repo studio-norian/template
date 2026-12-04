@@ -1930,7 +1930,28 @@ function approve(fx) {
   return candidate;
 }
 
-test("publication accepts a linear multi-commit delivery when every tree is review-compatible", (t) => {
+test("batch seeds the single validation receipt from the latest gate check capture", (t) => {
+  const fx = initialize(fixture(t));
+  const candidate = submitCandidate(fx);
+  submitAllReviews(fx, candidate);
+  ok(decide(fx, candidate));
+  const output = JSON.parse(
+    ok(cli(fx.worktree, "batch", fx.id, fx.gateCapture.id)),
+  );
+  assert.equal(output.tree, candidate.tree);
+  assert.equal(output.captureId, fx.gateCapture.id);
+  const receiptFile = path.resolve(
+    fx.worktree,
+    git(fx.worktree, "rev-parse", "--git-path", "local-validation-batch"),
+  );
+  const receipt = JSON.parse(fs.readFileSync(receiptFile, "utf8"));
+  assert.equal(receipt.tree, candidate.tree);
+  assert.equal(receipt.captureId, fx.gateCapture.id);
+  assert.equal(receipt.source, "factory-gate");
+  fs.rmSync(receiptFile, { force: true });
+});
+
+test("publication accepts a linear multi-commit delivery with one final-tree receipt", (t) => {
   const fx = initialize(fixture(t));
   const report = stageCandidate(fx, [["second.txt", "reviewed second file\n"]]);
   ok(
@@ -1975,8 +1996,6 @@ test("publication accepts a linear multi-commit delivery when every tree is revi
     report.head,
     "-m",
     "feat: add the fixture value",
-    "-m",
-    `Local-Validation: v1 ${firstTree}`,
   );
   const second = git(
     fx.worktree,

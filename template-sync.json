@@ -55,6 +55,7 @@
     ".agents/state/firebase.md",
     ".agents/state/native.md",
     ".agents/state/quality.md",
+    ".council",
     ".factory",
     ".next",
     "app",

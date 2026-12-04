@@ -59,9 +59,11 @@ provider boundaries. Manifests/lockfiles own versions; consult
   authorization tests pass. Cloud setup is external.
 - All five Tauri platforms have build targets, native environment configuration and
   signing inputs; manual artifact CI is configured.
-- Local validation/receipt-based CI (ADR-0002), factory tooling, unit tests, critical
-  per-view Chromium E2E in the local gate and scoped template sync are configured; the
-  multi-browser workflow is manual.
+- Local validation/receipt-based CI (ADR-0002, ADR-0003), factory tooling, council
+  deliberation (five proposers, one adversarial opponent, preflight, locked state,
+  helper/config freeze, harness session check, citation/hash revalidation and audit
+  manifest), unit tests, critical per-view Chromium E2E in the local gate and scoped
+  template sync are configured; the multi-browser workflow is manual.
 - Web, macOS universal, Android and iOS simulator builds have local evidence; native
   flow coverage, other hosts, signing and hosted builds remain limited/unverified.
 
@@ -85,6 +87,7 @@ relevant to the task.
 | `.github/workflows/` | Receipt-based validation and manual testing builds. |
 | `.agents/rules/`, `.agents/adr/` | Scoped rules and architectural decisions. |
 | `.agents/state/` | Brief current state, one Markdown file per system. |
+| `.council/` | Ignored council run artifacts: briefs, proposals, opponent challenges, votes, audit manifest, report and plan. |
 | `.agents/commands.md` | Complete npm command inventory. |
 | `docs/` | Durable product and domain knowledge in Markdown. |
 | `.agents/skills/` | Reusable skills and selectively loaded references. |
@@ -108,6 +111,7 @@ Specta guidance does not install or configure that integration.
 | `make-skill` | [.agents/skills/make-skill/SKILL.md](.agents/skills/make-skill/SKILL.md) | Authoring, reviewing or troubleshooting skills. |
 | `how-design` | [.agents/skills/how-design/SKILL.md](.agents/skills/how-design/SKILL.md) | Authoritative design criteria and review guidance for UI: hierarchy, layout, type, color, depth, imagery, states and finish. |
 | `development-factory` | [.agents/skills/development-factory/SKILL.md](.agents/skills/development-factory/SKILL.md) | Factory runs, repairs/resume, parallel orchestration or workflow maintenance; activation is governed by core rules. |
+| `council` | [.agents/skills/council/SKILL.md](.agents/skills/council/SKILL.md) | Explicit five-proposer council with one adversarial opponent, deterministic unanimity and optional plan; activation is governed by core rules. |
 | `use-quality-tools` | [.agents/skills/use-quality-tools/SKILL.md](.agents/skills/use-quality-tools/SKILL.md) | Lint, formatting, types, native checks or agent validators. |
 | `use-vitest` | [.agents/skills/use-vitest/SKILL.md](.agents/skills/use-vitest/SKILL.md) | Unit/component tests, React hooks/interactions, mocks, timers, isolation, test configuration or diagnostics. |
 | `use-playwright` | [.agents/skills/use-playwright/SKILL.md](.agents/skills/use-playwright/SKILL.md) | Browser E2E/automation, fixtures, locators, authentication, network, accessibility/visual checks, traces, CI or Android WebView tests. |
@@ -149,6 +153,7 @@ preload the directory.
 | Quality | [Quality](.agents/state/quality.md) | Changing commands, tests, validators, CI or toolchain constraints. |
 | Template | [Template](.agents/state/template.md) | Releasing the template, syncing a derived project or changing template ownership. |
 | Factory | [Factory](.agents/state/factory.md) | Running, resuming or maintaining the development factory, including UI/UX review access. |
+| Council | [Council](.agents/state/council.md) | Convening or maintaining the five-proposer council with one adversarial opponent, its models, unanimity rules or artifacts. |
 
 ## Decisions Index (ADR)
 
@@ -158,6 +163,9 @@ Consult relevant accepted decisions before changing their behavior or assumption
 | --- | --- | --- | --- |
 | ADR-0001 | [Local validation and CI receipts](.agents/adr/0001-local-validation-receipts.md) | superseded | Understanding the original no-build gate and receipt rationale. |
 | ADR-0002 | [Critical E2E in the local gate](.agents/adr/0002-critical-e2e-local-gate.md) | accepted | Changing E2E scope, local/CI validation, receipts or commit policy. |
+| ADR-0003 | [Batch local validation](.agents/adr/0003-batch-local-validation.md) | accepted | Splitting one validated change set into multiple commits or changing batch/receipt behavior. |
+| ADR-0004 | [Council deliberation](.agents/adr/0004-council-deliberation.md) | accepted | Convening the six-model council or changing its roster, unanimity protocol or artifacts. |
+| ADR-0005 | [Council adversarial opposition](.agents/adr/0005-council-adversarial-opposition.md) | accepted | Assigning proposer/opponent roles, challenge objections or changing the council role composition. |
 
 <!-- BEGIN:nextjs-agent-rules -->
 

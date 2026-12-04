@@ -58,10 +58,11 @@ Resolve these paths relative to this skill; application paths are project-root-r
    Any unresolved finding returns to the builder; any candidate change requires all four
    current reviews, and prior verdicts never carry over. Reaching a resource limit pauses
    the run, never turns it into approval.
-6. After unanimous approval, delegate publication to the publisher: one or more hook-validated
-   commits, branch push, exact-SHA checks, serialized fast-forward integration, then cleanup
-   of the verified worktree and local run branch. New failures or a moved main return the
-   candidate to the repair/review cycle.
+6. After unanimous approval, delegate publication to the publisher: seed the single batch
+   receipt from the verifier's latest gate check capture, create one or more hook-validated
+   commits, push the branch, run exact-SHA checks, serialize fast-forward integration, then
+   clean up the verified worktree and local run branch. New failures or a moved main return
+   the candidate to the repair/review cycle.
 7. Report run ID, branch, worktree, spec/candidate identity, reviewer verdicts, checks,
    commits and verified remote state. Run `metrics` and retain its elapsed-time, finding
    and gate summary for calibration. Distinguish configured behavior from executed

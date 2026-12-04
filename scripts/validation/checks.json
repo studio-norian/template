@@ -11,6 +11,7 @@
     "test:factory",
     "test:models",
     "test:template",
+    "test:council",
     "test:unit",
     "format:check",
     "lint",

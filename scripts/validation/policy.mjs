@@ -18,6 +18,7 @@ export function validate(root) {
     "test:factory",
     "test:models",
     "test:template",
+    "test:council",
     "test:unit",
     "format:check",
     "lint",
@@ -78,6 +79,12 @@ export function validate(root) {
       "package.json",
       "test:template must execute the template sync regression suite",
     );
+  const councilCommand = "node --test scripts/tests/council.test.mjs";
+  if (scripts["test:council"] !== councilCommand)
+    fail(
+      "package.json",
+      "test:council must execute the council consensus regression suite",
+    );
   const criticalE2ECommand = "playwright test --project=chromium --workers=1";
   if (scripts["test:e2e:critical"] !== criticalE2ECommand)
     fail(
@@ -102,11 +109,12 @@ export function validate(root) {
   if (
     scripts["check:all"] !== "node scripts/check-all.mjs" ||
     scripts["check:ci"] !== "node scripts/check-all.mjs --ci" ||
-    scripts["check:quality"] !== "node scripts/check-all.mjs --quality-only"
+    scripts["check:quality"] !== "node scripts/check-all.mjs --quality-only" ||
+    scripts["validate:batch"] !== "node scripts/validate-batch.mjs"
   )
     fail(
       "package.json",
-      "aggregate commands must use the shared zero-warning runner",
+      "aggregate and batch validation commands must use the shared zero-warning runner",
     );
   for (const name of ["lint", "lint:fix"])
     if (!/--max-warnings(?:=| )0(?:\s|$)/.test(scripts[name]))
@@ -121,7 +129,7 @@ export function validate(root) {
       "lint:rust must use --locked --all-targets -- -D warnings",
     );
   const allowed =
-    /^(?:eslint \. --max-warnings 0|prettier \. --check|next typegen|node node_modules\/@typescript\/native\/bin\/tsc --noEmit|cargo fmt --manifest-path src-tauri\/Cargo.toml --all -- --check|cargo clippy --manifest-path src-tauri\/Cargo.toml --locked --all-targets -- -D warnings|node --test scripts\/tests\/(?:validation|factory)\.test\.mjs|node (?:\.agents\/scripts\/check-[\w-]+\.mjs|\.agents\/skills\/use-mantine\/scripts\/check-references\.mjs|scripts\/check-project\.mjs [\w-]+))$/;
+    /^(?:eslint \. --max-warnings 0|prettier \. --check|next typegen|node node_modules\/@typescript\/native\/bin\/tsc --noEmit|cargo fmt --manifest-path src-tauri\/Cargo.toml --all -- --check|cargo clippy --manifest-path src-tauri\/Cargo.toml --locked --all-targets -- -D warnings|node --test scripts\/tests\/(?:validation|factory|council)\.test\.mjs|node (?:\.agents\/scripts\/check-[\w-]+\.mjs|\.agents\/skills\/use-mantine\/scripts\/check-references\.mjs|scripts\/check-project\.mjs [\w-]+))$/;
   const visiting = new Set();
   const visited = new Set();
   function visit(name) {
@@ -210,6 +218,15 @@ export function validate(root) {
     !hook.includes("result.status !== 0")
   )
     fail("scripts/pre-commit.mjs", "run check:all and block on failure");
+  const batch = read(root, "scripts/validation/batch.mjs");
+  if (
+    !batch.includes('spawnSync("npm run check:all"') ||
+    !batch.includes("result.status ?? 1")
+  )
+    fail(
+      "scripts/validation/batch.mjs",
+      "batch validation must run check:all and propagate failure",
+    );
   const ci = read(root, ".github/workflows/ci.yml");
   if (
     !/^\s*run: npm run check:ci\s*$/m.test(ci) ||

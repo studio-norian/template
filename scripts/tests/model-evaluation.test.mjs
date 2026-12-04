@@ -206,6 +206,122 @@ test("factory coordinator source edits and executor worktree/session tools are d
   }
 });
 
+test("council profiles use the exact six models with read-only members", () => {
+  const effect = (profile, action) =>
+    profile.permissions.findLast((rule) =>
+      new RegExp(`^${rule.action.replaceAll("*", ".*")}$`).test(action),
+    )?.effect;
+  const escapeResource = (value) => value.replace(/[.+?^${}()|[\]\\]/g, "\\$&");
+  const matchesResource = (pattern, value) =>
+    new RegExp(
+      `^${pattern
+        .split("**")
+        .map((part) => part.split("*").map(escapeResource).join("[^/]*"))
+        .join(".*")}$`,
+    ).test(value);
+  const resourceEffect = (profile, action, resource) =>
+    profile.permissions.findLast(
+      (rule) =>
+        new RegExp(`^${rule.action.replaceAll("*", ".*")}$`).test(action) &&
+        (rule.resource === "*" || matchesResource(rule.resource, resource)),
+    )?.effect;
+  const expected = {
+    deepseek: "opencode-go/deepseek-v4.1-flash",
+    luna: "opencode-go/gpt-6-luna",
+    qwen: "opencode-go/qwen3.8-flash",
+    glm: "opencode-go/glm-5.3-flash",
+    mimo: "opencode-go/mimo-v2.6-flash",
+    haiku: "opencode-go/claude-haiku-5-5",
+  };
+  for (const [id, model] of Object.entries(expected)) {
+    const profile = openCodeConfig.agents[`council-member-${id}`];
+    assert.equal(profile.mode, "subagent", id);
+    assert.equal(profile.model, model, id);
+    assert.match(
+      profile.description,
+      id === "qwen" ? /opponent/i : /proposer/i,
+      id,
+    );
+    for (const action of [
+      "edit",
+      "shell",
+      "fs_write_file",
+      "shell_start_process",
+      "browser_tabs_open",
+      "opencode_worktree_remove",
+      "opencode_session_move",
+      "opencode_list_mcp_resources",
+      "memoria_delete_entities",
+      "subagent",
+      "external_directory",
+    ])
+      assert.equal(effect(profile, action), "deny", `${id}: ${action}`);
+    assert.equal(
+      resourceEffect(profile, "read", ".env"),
+      "deny",
+      `${id}: .env`,
+    );
+    assert.equal(
+      resourceEffect(profile, "read", ".env.example"),
+      "allow",
+      `${id}: .env.example`,
+    );
+    for (const action of ["webfetch", "websearch"])
+      assert.equal(effect(profile, action), "allow", `${id}: ${action}`);
+  }
+  const redactor = openCodeConfig.agents["council-redactor"];
+  assert.equal(redactor.mode, "subagent");
+  assert.equal(redactor.model, "opencode-go/gpt-6-luna#xhigh");
+  for (const action of [
+    "edit",
+    "shell",
+    "subagent",
+    "browser_tabs_open",
+    "external_directory",
+    "webfetch",
+    "websearch",
+  ])
+    assert.equal(effect(redactor, action), "deny", `redactor: ${action}`);
+  const coordinator = openCodeConfig.agents["council-coordinator"];
+  assert.equal(coordinator.mode, "primary");
+  assert.equal(coordinator.model, "opencode-go/deepseek-v4.1-flash#max");
+  assert.equal(
+    resourceEffect(coordinator, "subagent", "council-redactor"),
+    "allow",
+  );
+  assert.equal(
+    resourceEffect(coordinator, "subagent", "council-member-deepseek"),
+    "allow",
+  );
+  assert.equal(resourceEffect(coordinator, "subagent", "general"), "deny");
+  assert.equal(resourceEffect(coordinator, "shell", "git status"), "deny");
+  assert.equal(
+    resourceEffect(
+      coordinator,
+      "shell",
+      "node scripts/council.mjs status 8c90fce5-272d-4cec-a70b-5d5f017665c8",
+    ),
+    "allow",
+  );
+  assert.equal(resourceEffect(coordinator, "browser_tabs_open", "*"), "deny");
+  assert.equal(
+    resourceEffect(coordinator, "webfetch", "https://example.com"),
+    "deny",
+  );
+  assert.equal(resourceEffect(coordinator, "websearch", "fixture"), "deny");
+  assert.equal(resourceEffect(coordinator, "external_directory", "*"), "deny");
+  assert.equal(resourceEffect(coordinator, "read", ".env"), "deny");
+  assert.equal(resourceEffect(coordinator, "read", ".env.example"), "allow");
+  assert.equal(effect(coordinator, "shell_start_process"), "deny");
+  assert.equal(resourceEffect(coordinator, "edit", "app/page.tsx"), "deny");
+  assert.equal(
+    resourceEffect(coordinator, "edit", ".council/run/report.md"),
+    "allow",
+  );
+  assert.equal(openCodeConfig.commands.council.agent, "council-coordinator");
+  assert.equal(openCodeConfig.commands.council.model, coordinator.model);
+});
+
 test("OpenCode config does not require an external design-system MCP", () => {
   assert.equal(openCodeConfig.mcp?.servers?.["ads-mcp"], undefined);
 });

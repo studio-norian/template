@@ -1,0 +1,17 @@
+{
+  "memberId": "<deepseek|luna|qwen|glm|mimo|haiku>",
+  "model": "<exact roster model ID>",
+  "sessionId": "<same member session ID>",
+  "candidateHash": "<current candidate hash>",
+  "verdict": "approve",
+  "rationale": "<why the candidate is or is not acceptable>",
+  "evidence": [
+    {
+      "source": "<path or URL>",
+      "quote": "<exact observed excerpt or result>",
+      "supports": "<specific claim it supports>"
+    }
+  ],
+  "concerns": [],
+  "confidence": "high"
+}

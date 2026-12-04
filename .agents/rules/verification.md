@@ -17,6 +17,11 @@ That inventory owns command descriptions; this file owns when checks are require
   `check:ci` without E2E/export; the multi-browser E2E workflow remains manual.
   For concurrent runs/worktrees, set a distinct free `E2E_PORT` (default 4183) and never
   share another checkout's preview/export.
+- For a change set that needs multiple cohesive commits, stage the complete set and run
+  `npm run validate:batch` once. It runs `check:all` and writes a receipt for the final
+  tree; commit the subsets without rerunning `check:all`. The final commit receives the
+  `Local-Validation` trailer, and intermediate commits must be content subsets. Rerun
+  `validate:batch` after any change or cancel it with `--cancel`.
 - For frontend/tooling changes, run lint and formatting checks; for Rust changes,
   also run rustfmt and Clippy. Run `npm run test:unit` for application logic/component
    or test-configuration changes. For E2E changes, run `test:e2e:critical`; run the

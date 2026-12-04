@@ -10,8 +10,9 @@ helper's documented capture interface; retain actual stdout/stderr, exit code, c
 timing and content identity in run artifacts.
 
 After the builder stages all intended changes, run each task's planned command as a
-final `check` capture on that exact snapshot, then the complete zero-warning gate.
-Return runtime `verificationCaptureId` and non-runtime `structuralCaptureId` values for
+final `check` capture on that exact snapshot, then the complete zero-warning gate. The
+complete gate check capture is the delivery's single validation; the publisher reuses
+it for batch. Return runtime `verificationCaptureId` and non-runtime `structuralCaptureId` values for
 the candidate report. Verify content identity before and after execution. Return
 evidence IDs and failures to the coordinator; do
 not repair files, change checks, approve content or publish. Post-push verification

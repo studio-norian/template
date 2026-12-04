@@ -30,8 +30,9 @@ The builder calls `prepare` to create `factory/<run-id>` in the run worktree fro
 recorded base. A dirty main checkout is not a source of implicit requirements. Use only
 the run worktree for code, dependencies, generated files and native caches. Install the
 locked dependencies and versioned hooks before handing off. The builder stages intended
-files; the publisher owns one or more commits, `verify-commit`, pushes, main integration
-and final cleanup. A new run starts new builder, verifier and publisher sessions; within
+files; the verifier's latest exact-tree gate capture is the single validation for the
+delivery; the publisher seeds it with `batch`, owns one or more commits, `verify-commit`,
+pushes, main integration and final cleanup. A new run starts new builder, verifier and publisher sessions; within
 the run, an executor may continue across repeated attempts. The helper records
 builder/reviewer/approver identities; verifier/publisher session continuity remains
 coordinator-enforced. The coordinator orchestrates handoffs and submits state/report

@@ -1,0 +1,20 @@
+{
+  "memberId": "<deepseek|luna|qwen|glm|mimo|haiku>",
+  "model": "<exact roster model ID>",
+  "sessionId": "<actual member session ID>",
+  "briefHash": "<recorded brief hash>",
+  "answer": "<proposed answer in Markdown>",
+  "plan": "<optional; required for a plan deliverable>",
+  "rationale": "<why the evidence supports this answer>",
+  "evidence": [
+    {
+      "source": "<path or URL>",
+      "quote": "<exact observed excerpt or result>",
+      "supports": "<specific claim it supports>"
+    }
+  ],
+  "assumptions": [],
+  "risks": [],
+  "openQuestions": [],
+  "confidence": "high"
+}

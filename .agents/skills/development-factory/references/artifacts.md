@@ -349,10 +349,10 @@ The builder must reconstruct missing task work and rerun checks; old approval is
 reused merely because the directory exists again. No state-file edits are needed.
 
 Use `assert-approved` before the normal commits and `verify-commit` after them. The latter
-checks the linear first-parent chain, each delivery commit's tree and receipt presence,
-and the reviewed final tree; it does not require those receipt booleans to be true.
-`publication committed` requires every exact receipt trailer. Both still require
-independent inspection of genuine hook output.
+checks the linear first-parent chain, the final delivery receipt, intermediate content
+subsets and the reviewed final tree; intermediate commits do not need individual
+receipts. `publication committed` requires the final exact receipt trailer. Both still
+require independent inspection of genuine hook output.
 
 [publication.json](../templates/publication.json) illustrates helper-owned
 `status.publication`, not a submitted report. Sequential stages are `unpublished`,

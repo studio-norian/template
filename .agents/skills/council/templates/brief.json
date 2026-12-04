@@ -1,0 +1,15 @@
+{
+  "normalizedRequest": "<the request rewritten as a precise decision question>",
+  "objective": "<outcome the council must decide or explain>",
+  "audience": "<who will use the report>",
+  "deliverable": "report",
+  "scope": ["<included question or surface>"],
+  "nonGoals": ["<explicitly excluded work>"],
+  "constraints": ["<project rule or limitation>"],
+  "successCriteria": ["<observable condition for a good answer>"],
+  "assumptions": [],
+  "researchQuestions": ["<question the members must investigate>"],
+  "evidencePaths": ["<existing repository-relative path>"],
+  "outputFormat": "<required report structure>",
+  "blockingQuestions": []
+}

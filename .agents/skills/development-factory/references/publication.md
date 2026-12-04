@@ -1,7 +1,8 @@
 # Commit, Publish and Integrate
 
-Read [Git workflow](../../use-git/SKILL.md), core rules and
-[ADR-0002](../../../adr/0002-critical-e2e-local-gate.md). This procedure preserves
+Read [Git workflow](../../use-git/SKILL.md), core rules,
+[ADR-0002](../../../adr/0002-critical-e2e-local-gate.md) and
+[ADR-0003](../../../adr/0003-batch-local-validation.md). This procedure preserves
 their receipt policy; it does not create an exception to hooks or commit authorization.
 Use explicit repository directories and inspected remote URLs throughout.
 The coordinator orchestrates; the publisher performs authorized Git writes and
@@ -12,15 +13,19 @@ publication transitions; the verifier executes gates. Consistency reads captured
 1. Confirm this invocation requests commit, push and main integration. `/factory`
    explicitly includes them; an ordinary request to explain/design the factory does not.
 2. Run `assert-approved` and inspect the actual tree/reports. Install hooks in the run
-   checkout. Stage only reviewed content; do not stash or stage unrelated work.
-3. Create one or more normal Conventional Commits without scopes. Each exact commit tree
-   must pass the full hook and retain its own `Local-Validation` receipt. The delivery
-   chain must be linear from the approved candidate HEAD to the final commit, and the
-   final tree must equal the reviewed candidate tree. Intermediate commits may contain
-   only content that survives unchanged into that final tree: split by independently
-   reviewable files or purposes, never by writing intermediate versions that the reviewers
-   did not see. Independent deliverables that warrant separate runs/specs still belong in
-   separate planned runs. Stop this checkout's dev server first and use the run's
+   checkout. Stage only reviewed content; do not stash or stage unrelated work. Seed the
+   single validation receipt from the verifier's latest exact-tree gate check capture with
+   `batch <id> <gate-capture-id>`; it writes the local batch receipt for the reviewed
+   final tree. Do not rerun `check:all` per commit.
+3. Create one or more normal Conventional Commits without scopes. The batch receipt
+   covers the complete delivery; intermediate commits must contain only content that
+   survives unchanged into the final tree and do not need separate receipts. The final
+   commit must receive the exact hook-generated `Local-Validation` trailer for the
+   reviewed final tree. The delivery chain must be linear from the approved candidate
+   HEAD to the final commit, and the final tree must equal the reviewed candidate tree.
+   Split by independently reviewable files or purposes, never by writing intermediate
+   versions that the reviewers did not see. Independent deliverables that warrant separate
+   runs/specs still belong in separate planned runs. Stop this checkout's dev server first and use the run's
    `E2E_PORT` (default 4183) as described in the
    [workflow](workflow.md#parallel-runs); apply the same isolation to the post-push gate.
    Repairs/main refreshes may add subsequent reviewed commits to the same run. Never use
@@ -29,13 +34,18 @@ publication transitions; the verifier executes gates. Consistency reads captured
    reuse that commit only after checking its genuine tree-bound receipt; do not create
    an artificial empty commit. Missing receipt requires a normal hook-validated commit
    path, never fabrication.
-4. If the hook fails or emits warnings, call `invalidate <id> <reason>`, fix the cause
-   with TDD where applicable and repeat all four reviews. Never bypass or manufacture a receipt.
+4. If the hook fails because reviewed content changed or the gate capture is invalid,
+   call `invalidate <id> <reason>`, fix the cause with TDD where applicable and repeat all
+   four reviews. If it fails only because the batch receipt drifted or a commit split
+   contains content that does not survive into the final tree, correct the staging/split
+   or reseed `batch` from the still-valid gate capture; do not change reviewed content.
+   Never bypass or manufacture a receipt.
 5. Use `verify-commit <id> <sha>` after the normal commits: the final tree must equal the
-   reviewed tree, the first-parent chain must start at the candidate HEAD, every delivery
-   commit must have its exact hook-generated `Local-Validation` receipt, and the final
-   commit's extra parents must equal the frozen merge heads (or it must be the exact
-   already-committed HEAD that was re-reviewed). Record
+   reviewed tree, the first-parent chain must start at the candidate HEAD, the final
+   delivery commit must have its exact hook-generated `Local-Validation` receipt,
+   intermediate commits must be content subsets, and the final commit's extra parents
+   must equal the frozen merge heads (or it must be the exact already-committed HEAD that
+   was re-reviewed). Record
    `publication <id> committed <full-sha>`; the helper stores the verified commit chain.
    Push only the run branch normally, then record `publication <id> pushed <full-sha>`.
    The helper checks `ls-remote` at every configured push URL, not a stale tracking ref.
@@ -156,11 +166,13 @@ artifacts for recovery; never force-remove user work.
 
 ## Receipt inspection
 
-Repeat for every delivery commit in first-parent order: read
+Read the final delivery commit in first-parent order:
 `git rev-parse '<sha>^{tree}'` and `git show -s --format=%B <sha>` in the run worktree.
-Each message must contain the exact line `Local-Validation: v1 <that-tree-hash>`, and
-the final tree must equal the reviewed candidate tree. Retain the actual successful
-pre-commit output as evidence of its origin; a manually
-typed trailer is not a genuine hook receipt. This matches the current receipt contract
-in `scripts/ci-validation.mjs` (project-root-relative). Do not run that CI-only script
-without its GitHub output environment or copy a marker from another commit.
+Its message must contain the exact line `Local-Validation: v1 <that-tree-hash>`, and
+the final tree must equal the reviewed candidate tree. Intermediate commits do not need
+individual receipts; verify that each intermediate tree contains only content that
+survives unchanged into the final tree. Retain the actual successful pre-commit output
+as evidence of its origin; a manually typed trailer is not a genuine hook receipt. This
+matches the current receipt contract in `scripts/ci-validation.mjs`
+(project-root-relative). Do not run that CI-only script without its GitHub output
+environment or copy a marker from another commit.

@@ -15,8 +15,10 @@ constraints.
 - Local gate: `check:all` runs validators/regressions, unit tests, formatting, lint,
   types, Rust and critical E2E. CI `check:ci` omits E2E.
 - Validation suites: `check:agents`, `test:validation`, `test:factory`,
-  `test:models` and `test:template`; hooks generate tree-bound receipts under
-  ADR-0002.
+  `test:models`, `test:template` and `test:council`; hooks generate final-tree receipts.
+  Multi-commit
+  change sets use one `validate:batch` gate under ADR-0003; intermediate commits reuse
+  the batch receipt and the final commit receives the trailer.
 - Known audit limits: the full npm audit is not clean; development
   dependency-chain findings remain.
 

@@ -16,9 +16,12 @@ Read when running, resuming or maintaining the development factory.
 - Flow: spec, isolated TDD, verification, four independent reviews (new sessions per
   run, reusable by role across repair rounds), approval, then hook-validated commits,
   push, integration and worktree cleanup.
-- The publisher may split delivery into multiple hook-validated commits; the helper
-  verifies the linear chain, each receipt and the reviewed final tree. `cleanup` removes
-  the verified clean worktree and local branch while retaining artifacts.
+- The verifier's latest exact-tree gate capture is the single validation for a delivery.
+  The publisher seeds it with `batch <id> <gate-capture-id>`, may split delivery into
+  multiple hook-validated commits, and the helper verifies the linear chain, final
+  receipt and reviewed final tree; intermediate trees must be content subsets.
+  `cleanup` removes the verified clean worktree and local branch while retaining
+  artifacts.
 - UI/UX reviewers apply the local `how-design` audit playbook for UI-relevant work;
   non-UI work gets an applicability assessment. Missing evidence is recorded, not
   claimed as a pass.

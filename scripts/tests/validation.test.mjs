@@ -175,6 +175,14 @@ function hook(root, name, args = [], extraEnv = {}) {
     timeout: 20_000,
   });
 }
+function commit(root, message, extraEnv = {}) {
+  return spawnSync("git", ["commit", "-m", message], {
+    cwd: root,
+    env: { ...env, ...extraEnv },
+    encoding: "utf8",
+    timeout: 20_000,
+  });
+}
 function rejects(result, pattern) {
   assert.ok(
     result.some((error) => pattern.test(error)),
@@ -675,10 +683,14 @@ test("aggregate runner fails exit-zero diagnostics on both streams and continues
 function hookFixture(t) {
   const root = fixture(t);
   git(root, "init", "-q", "--template=");
+  git(root, "config", "user.name", "Validation Fixture");
+  git(root, "config", "user.email", "validation-fixture@example.invalid");
   for (const file of [
     "scripts/pre-commit.mjs",
     "scripts/prepare-commit-msg.mjs",
     "scripts/check-all.mjs",
+    "scripts/validate-batch.mjs",
+    "scripts/validation/batch.mjs",
     "scripts/validation/warnings.mjs",
     "scripts/install-hooks.mjs",
     "scripts/check-commit-message.mjs",
@@ -772,4 +784,74 @@ test("real receipt hooks bind success to the staged tree, consume once and drop 
   write(root, message, "feat(scope): forbidden\n");
   assert.equal(hook(root, "commit-msg", [message]).status, 1);
   assert.equal(git(root, "config", "--get", "core.hooksPath"), ".githooks");
+});
+
+test("batch validation covers multiple commits with one gate run", (t) => {
+  const root = hookFixture(t);
+  assert.equal(commit(root, "feat: base", { MODE: "ok" }).status, 0);
+  write(root, "a.txt", "a\n");
+  write(root, "b.txt", "b\n");
+  git(root, "add", "-A");
+  const validation = node(root, "scripts/validate-batch.mjs", [], {
+    MODE: "ok",
+  });
+  assert.equal(validation.status, 0, validation.stdout + validation.stderr);
+  const receiptFile = path.resolve(
+    root,
+    git(root, "rev-parse", "--git-path", "local-validation-batch"),
+  );
+  const finalTree = JSON.parse(fs.readFileSync(receiptFile, "utf8")).tree;
+  const status = node(root, "scripts/validate-batch.mjs", ["--status"], {
+    MODE: "error",
+  });
+  assert.match(status.stdout, /Status: match/);
+  git(root, "reset");
+  git(root, "add", "--", "a.txt");
+  const first = commit(root, "feat: add a", { MODE: "error" });
+  assert.equal(first.status, 0, first.stdout + first.stderr);
+  assert.doesNotMatch(
+    git(root, "show", "-s", "--format=%B", "HEAD"),
+    /Local-Validation/,
+  );
+  git(root, "add", "--", "b.txt");
+  const second = commit(root, "feat: add b", { MODE: "error" });
+  assert.equal(second.status, 0, second.stdout + second.stderr);
+  assert.equal(git(root, "rev-parse", "HEAD^{tree}"), finalTree);
+  assert.match(
+    git(root, "show", "-s", "--format=%B", "HEAD"),
+    new RegExp(`Local-Validation: v1 ${finalTree}`),
+  );
+  assert.equal(fs.existsSync(receiptFile), false);
+  assert.equal(git(root, "status", "--porcelain"), "");
+});
+
+test("batch validation blocks drift and invalid receipts", (t) => {
+  const root = hookFixture(t);
+  assert.equal(commit(root, "feat: base", { MODE: "ok" }).status, 0);
+  write(root, "a.txt", "a\n");
+  write(root, "b.txt", "b\n");
+  git(root, "add", "-A");
+  assert.equal(
+    node(root, "scripts/validate-batch.mjs", [], { MODE: "ok" }).status,
+    0,
+  );
+  const receiptFile = path.resolve(
+    root,
+    git(root, "rev-parse", "--git-path", "local-validation-batch"),
+  );
+  git(root, "reset");
+  write(root, "a.txt", "changed after validation\n");
+  git(root, "add", "--", "a.txt");
+  const drift = commit(root, "feat: drift", { MODE: "error" });
+  assert.notEqual(drift.status, 0);
+  assert.match(drift.stderr, /working tree|batch-validated/i);
+  assert.equal(
+    node(root, "scripts/validate-batch.mjs", ["--cancel"]).status,
+    0,
+  );
+  assert.equal(fs.existsSync(receiptFile), false);
+  fs.writeFileSync(receiptFile, "not a receipt\n");
+  const invalid = commit(root, "feat: invalid", { MODE: "error" });
+  assert.notEqual(invalid.status, 0);
+  assert.match(invalid.stderr, /Batch validation receipt is invalid/i);
 });

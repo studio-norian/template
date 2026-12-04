@@ -101,8 +101,9 @@ Compilation and runtime on other hosts still require their SDKs and verification
 
 ## Local commits and continuous integration
 
-The pre-commit hook runs project/documentation validators, tooling and unit/component tests,
-formatting, lint, TypeScript, Rust and four critical Chromium E2E journeys (one per view).
+The local gate runs project/documentation validators, tooling and unit/component tests,
+formatting, lint, TypeScript, Rust and four critical Chromium E2E journeys (one per view)
+once per single commit or once per validated batch.
 Install Chromium once with `npx playwright install chromium`.
 **Any failed check or warning blocks the commit.**
 The shared validation runner reports every check and rejects warning diagnostics
@@ -114,14 +115,25 @@ distinct port and must not share another checkout's export/preview. Stop this ch
 dev server before the gate. Native packaging and unrelated builds remain explicit tasks.
 CI uses `npm run check:ci`, which excludes E2E/export; the full browser matrix stays in
 the manual Browser E2E workflow. Type-checking generates Next.js
-declarations; Clippy may write compilation caches.
+declarations; Clippy may write compilation caches. CI matches the receipt against the
+final commit/PR merge tree; intermediate commits do not need their own trailers.
 
-Stage all intended changes first. The hook rejects unstaged changes and non-ignored
-untracked files so it checks exactly what will be committed. It never stages or
-stashes files for you. Keep unrelated work aside and fix failures before retrying.
+For a single commit, stage all intended changes; the hook runs the gate and attaches
+`Local-Validation`. For multiple cohesive commits, stage the complete change set and run
+`npm run validate:batch` once. It runs the gate on the final tree; then unstage, commit
+the subsets, and the final commit receives `Local-Validation`. Intermediate commits reuse
+the batch receipt and must contain only content that survives unchanged into the final
+tree. Rerun `npm run validate:batch` after any file change or cancel with
+`npm run validate:batch -- --cancel`.
 
-When checks pass, a `Local-Validation` mark is added to the commit message. Keep
-that mark: GitHub uses it to avoid repeating expensive checks on identical content.
+The hook rejects unrelated unstaged and non-ignored untracked files so it checks exactly
+what will be committed; in a batch, the remaining staged and unstaged changes must
+reconstruct the validated final tree. It never stages or stashes files for you. Keep
+unrelated work aside and fix failures before retrying.
+
+When checks pass, the final commit receives a `Local-Validation` mark; intermediate
+batch commits do not. Keep that mark: GitHub uses it to avoid repeating expensive checks
+on identical content.
 
 - **PRs and pushes to `main`:** GitHub checks the mark against the resulting code.
   If it is missing or does not match, GitHub runs the non-E2E CI profile.
@@ -131,8 +143,10 @@ that mark: GitHub uses it to avoid repeating expensive checks on identical conte
   saves downloadable artifacts for seven days. It never runs automatically on commits.
 
 This saves GitHub minutes by trusting local checks for a solo-developer workflow.
-The lightweight mark check still uses some runner time. See [ADR-0002](.agents/adr/0002-critical-e2e-local-gate.md)
-for the reasoning. Agents must not bypass hooks or fabricate marks.
+The lightweight mark check still uses some runner time. See
+[ADR-0002](.agents/adr/0002-critical-e2e-local-gate.md) and
+[ADR-0003](.agents/adr/0003-batch-local-validation.md) for the local-first and batch
+reasoning. Agents must not bypass hooks or fabricate marks.
 
 Use commit messages such as `feat: add search` or `fix: restore settings` (no scope).
 The `commit-msg` hook enforces this format. See [validator coverage](.agents/state/quality.md)
@@ -144,8 +158,9 @@ branch rules, where your plan supports them.
 
 In OpenCode V2, run `/factory <task, issue or error>` for the complete pipeline:
 spec → isolated TDD implementation → security, UX, UI and consistency reviews →
-unanimous approval → validated commits, push, integration into `main` and cleanup of the
-verified worktree/branch.
+unanimous approval → one gate validation of the final tree → validated commits, push,
+integration into `main` and cleanup of the verified worktree/branch. The verifier's gate
+capture seeds the batch receipt; the publisher may split it into multiple commits.
 
 Each run has its own ID, branch, worktree and evidence. Reviews can run in parallel;
 main integration is serialized. This command authorizes publication of the scoped task.
@@ -173,24 +188,59 @@ the current mix, edit workflow and capability limits. Distinct builder/security 
 are recommended, not required. Each run needs new sessions; within a run, a role may
 continue across repair rounds.
 
+## Council
+
+In OpenCode V2, run `/council <decision or task>` only when you explicitly want the
+council. It uses five proposers plus one adversarial opponent, is read-only, and writes a
+report and optional plan; it does not edit source or commit.
+
+Flow: preflight → redactor brief → five independent proposals → opponent challenge →
+redacted candidate → opponent challenge → six votes. The five proposers are DeepSeek V4.1
+Flash, GPT-6 Luna, GLM 5.3 Flash, MiMo V2.6 Flash and Claude Haiku 5.5; Qwen 3.8 Flash is
+the opponent. The opponent challenges assumptions, evidence and missing cases, and cannot
+approve while it has an open blocking objection. A decision exists only when all six
+approve the same candidate hash, the opponent binds the current challenge, and no blocking
+objection remains. The default budget is four rounds; without unanimity, an operator abort
+or an unrecoverable missing vote, the result is `no-consensus`, not a forced answer.
+
+Preflight validates the configured agents, exact models, tool allowlists and session
+format, records config/helper hashes and cross-checks sessions against the local OpenCode
+database when available. Finalize rejects a helper/config change and revalidates recorded
+artifact hashes, report metadata and the plan; it writes an audit `final.json` manifest and
+enforces optional cost/token budgets. Set `COUNCIL_REQUIRE_HARNESS=1` to require all six
+sessions to match harness metadata. The helper also writes a readable `candidate-<round>.md`
+preview while the JSON remains authoritative. Local evidence quotes are checked against
+their cited files and frozen source hashes; web sources remain unverified. Identity is
+declared or harness-observed, not provider-attested. Base model costs are clustered at
+0.10–0.15 input and 0.28–0.60 output USD/M; Haiku's 100k context tier is the main cost
+cliff, so keep packets below 100k and use `budget`/`telemetry` for limits. A live 5+1 run
+estimated 0.25–0.37 USD at catalog rates, with the opponent's cache-heavy context as the
+largest line; this is an estimate, not a provider invoice.
+
+A complete report is written to `.council/<id>/report.md`; a plan deliverable also writes
+`.council/<id>/plan.md`. The chat response contains the report. The directory is ignored
+and local; there is no automatic retention. See [council state](.agents/state/council.md)
+for limits and model prerequisites.
+
 ## Where things live
 
-| Path                  | What to put there                                       |
-| --------------------- | ------------------------------------------------------- |
-| `app/`                | Routes, layouts, loading/error screens and global CSS   |
-| `features/`           | Feature components, schemas and stores                  |
-| `components/`         | Shared UI and navigation                                |
-| `lib/`                | Translations, Query setup and utilities                 |
-| `providers/`          | App providers and startup                               |
-| `stores/`             | Shared preferences                                      |
-| `styles/`             | Mantine theme                                           |
-| `src-tauri/`          | Native app, platform settings and icons                 |
-| `src-tauri/gen/`      | Android/iOS projects and generated schemas              |
-| `docs/`               | Product and domain knowledge, not implementation status |
-| `template-sync.json`  | Template sync ownership manifest                        |
-| `.agents/state/`      | Brief current state, one Markdown file per system       |
-| `.agents/commands.md` | Complete npm command inventory                          |
-| `.agents/`            | Agent rules, skills and decisions                       |
+| Path                  | What to put there                                                                          |
+| --------------------- | ------------------------------------------------------------------------------------------ |
+| `app/`                | Routes, layouts, loading/error screens and global CSS                                      |
+| `features/`           | Feature components, schemas and stores                                                     |
+| `components/`         | Shared UI and navigation                                                                   |
+| `lib/`                | Translations, Query setup and utilities                                                    |
+| `providers/`          | App providers and startup                                                                  |
+| `stores/`             | Shared preferences                                                                         |
+| `styles/`             | Mantine theme                                                                              |
+| `src-tauri/`          | Native app, platform settings and icons                                                    |
+| `src-tauri/gen/`      | Android/iOS projects and generated schemas                                                 |
+| `docs/`               | Product and domain knowledge, not implementation status                                    |
+| `.council/`           | Ignored council run artifacts (report, plan, proposals, challenges, votes, audit manifest) |
+| `template-sync.json`  | Template sync ownership manifest                                                           |
+| `.agents/state/`      | Brief current state, one Markdown file per system                                          |
+| `.agents/commands.md` | Complete npm command inventory                                                             |
+| `.agents/`            | Agent rules, skills and decisions                                                          |
 
 ## How data and UI work
 
@@ -278,6 +328,7 @@ ownership matrix, release checklist and conflict recovery.
 - [Firebase setup, APIs and authorization](.agents/state/firebase.md)
 - [Quality, tests, validators and toolchain](.agents/state/quality.md)
 - [Development factory](.agents/state/factory.md)
+- [Council](.agents/state/council.md)
 - [Template releases and derived-project sync](docs/template-updates.md)
 - [Product documentation](docs/README.md)
 - [Agent instructions and skills index](AGENTS.md)

@@ -8,6 +8,10 @@ explicitly stated otherwise.
 - Use the development factory only when the current user prompt explicitly requests
   it (including `/factory`). Ordinary development requests do not activate it, and
   a previous factory run does not authorize starting or resuming one implicitly.
+- Use the council only when the current user prompt explicitly requests it (including
+  `/council`). Ordinary research, review or decision requests do not activate it, and a
+  previous council run does not authorize another implicitly. The council is read-only;
+  implementation and Git authority remain separate.
 - Create commits or push changes only when the user explicitly instructs it in
   a prompt. Never commit or push on the agent's own initiative.
 - All commit messages must follow Conventional Commits without a scope:
@@ -17,12 +21,17 @@ explicitly stated otherwise.
 - When commits are requested, split independent changes into cohesive commits by
   purpose (application, tooling/CI, native packaging, documentation, etc.), not by
   arbitrary file counts. Keep tightly coupled code/configuration together, order
-  dependencies first, and validate each commit's exact tree. Do not include unrelated
-  user work. A single commit is appropriate only for a single coherent change.
+  dependencies first, and do not include unrelated user work. For a multi-commit change
+  set, stage the complete set and run `npm run validate:batch` once; commit the subsets
+  without rerunning `check:all`. Intermediate commits must contain only content that
+  survives unchanged into the final tree. A single commit is appropriate only for a
+  single coherent change.
 - Before any authorized commit, install the versioned hook with `npm run hooks:install`.
-  The hook must pass all local checks, including Rust. Do not bypass it, disable it,
-  or skip checks unless the user explicitly authorizes an exception. Resolve failures
-  before committing; never automatically stage or stash unrelated work to satisfy it.
+  The hook must pass all local checks, including Rust. For a batch, the hook reuses the
+  batch receipt for intermediate commits and writes the final tree-bound receipt only on
+  the final commit. Do not bypass it, disable it, or skip checks unless the user
+  explicitly authorizes an exception. Resolve failures before committing; never
+  automatically stage or stash unrelated work to satisfy it.
 - If the validation hook fails, immediately inspect its diagnostics and attempt to
   fix the error or warning within the authorized scope, without waiting for another
   user instruction. Rerun the affected check, stage only the intended corrections,
@@ -30,7 +39,8 @@ explicitly stated otherwise.
   checks pass without warnings; if progress requires unavailable access, an external
   dependency or a user decision, report the specific blocker and keep the commit blocked.
 - Let the hooks generate `Local-Validation` trailers only after successful checks.
-  Never fabricate a receipt or copy one to different content to skip CI.
+  In a batch, only the final commit receives the trailer; never fabricate a receipt or
+  copy one to different content to skip CI.
 - Every check in the commit gate must pass with zero warning diagnostics. A warning
   blocks the commit even if its tool exits successfully. Fix the cause; do not hide
   output, weaken checks or add blanket suppressions to obtain a passing result.

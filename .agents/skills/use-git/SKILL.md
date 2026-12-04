@@ -80,8 +80,10 @@ Do not begin another merge/rebase or remove lock files without diagnosing owners
 - Use explicit paths and refs; separate paths with `--` where supported. Avoid
   blanket staging when only part of the working tree belongs to the task.
 - For an authorized commit, inspect the entire staged patch and run applicable
-  project checks. Include only intended changes; preserve existing authorship and
-  identity rather than inventing user configuration.
+  project checks. For a change set split into multiple cohesive commits, use the
+  repository's `validate:batch` once for the complete staged tree, then commit the
+  subsets without rerunning the full gate per commit. Include only intended changes;
+  preserve existing authorship and identity rather than inventing user configuration.
 - For an authorized push, verify the destination URL, branch, intended commit
   range, and server result. Non-fast-forward rejection is a reason to inspect
   divergence, not an instruction to force-push.

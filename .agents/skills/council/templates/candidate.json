@@ -1,0 +1,7 @@
+{
+  "briefHash": "<recorded brief hash>",
+  "answer": "<single synthesized answer in Markdown>",
+  "summary": "<short statement of the candidate decision>",
+  "plan": "<optional; required for a plan deliverable>",
+  "rationale": "<why the candidate resolves proposals and concerns>"
+}

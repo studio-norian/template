@@ -29,6 +29,7 @@ import {
   readLockOwner,
   safeLockText,
 } from "./locks.mjs";
+import { writeBatchReceipt } from "../../../../scripts/validation/batch.mjs";
 
 const ROLES = ["security", "ux", "ui", "consistency"];
 const MODEL_KEYS = [...ROLES, "builder", "approver", "specWriter"];
@@ -2226,7 +2227,7 @@ function verifyDeliveryCommit(state, id, root, sha) {
     tree: commitTree,
     form,
     commits,
-    receipt: commits.every((commit) => commit.receipt),
+    receipt: commits.at(-1)?.receipt === true,
   };
 }
 
@@ -2237,6 +2238,85 @@ function commandVerifyCommit(id, sha) {
     assertNoActiveOperation(state);
     console.log(
       JSON.stringify(verifyDeliveryCommit(state, id, root, sha), null, 2),
+    );
+  });
+}
+
+function commandBatch(id, captureId) {
+  const root = repoRoot();
+  withRunLock(id, root, () => {
+    const { state } = loadState(id, root);
+    assertNoActiveOperation(state);
+    if (
+      state.status !== "approved" ||
+      !state.decision ||
+      state.decision.verdict !== "approve"
+    )
+      fail(`Run ${id} is not approved`);
+    if (!state.candidate || state.candidate.round !== state.round)
+      fail("Approved run has invalid candidate state");
+    const worktree = assertRunWorktree(state);
+    const snapshot = currentSnapshot(worktree);
+    if (snapshot.tree !== state.candidate.tree)
+      fail("Current staged tree does not match the approved candidate tree");
+    if (
+      snapshot.mergeHeads.length ||
+      state.candidate.mergeHeads.length
+    )
+      fail("Pending merge must be completed before batch validation");
+    const latestGate = state.history.findLast(
+      (event) =>
+        event.type === "capture-result" &&
+        event.target === "gate" &&
+        event.phase === "check",
+    );
+    if (latestGate?.captureId !== captureId)
+      fail(
+        "Batch validation requires the latest gate check capture, including failed retries",
+      );
+    const capture = loadCapture(runDir(id, root), captureId);
+    if (
+      capture.runId !== id ||
+      capture.round !== state.round ||
+      capture.specHash !== state.specHash ||
+      capture.target !== "gate" ||
+      capture.phase !== "check" ||
+      capture.command !== "npm" ||
+      capture.cwd !== state.worktree ||
+      JSON.stringify(capture.args) !== JSON.stringify(["run", "check:all"]) ||
+      capture.before.tree !== state.candidate.tree ||
+      capture.after.tree !== state.candidate.tree ||
+      capture.before.head !== state.candidate.head ||
+      capture.after.head !== state.candidate.head
+    )
+      fail(
+        "Batch validation capture does not bind the approved candidate tree and HEAD",
+      );
+    if (
+      capture.exitCode !== 0 ||
+      capture.signal ||
+      capture.error ||
+      (capture.warningCount ?? 0) > 0
+    )
+      fail("Batch validation capture must pass without warnings, signals or errors");
+    const receipt = writeBatchReceipt(worktree, {
+      tree: state.candidate.tree,
+      source: "factory-gate",
+      captureId,
+      createdAt: new Date().toISOString(),
+    });
+    console.log(
+      JSON.stringify(
+        {
+          batch: true,
+          id,
+          tree: state.candidate.tree,
+          captureId,
+          receipt,
+        },
+        null,
+        2,
+      ),
     );
   });
 }
@@ -2642,10 +2722,10 @@ function commandPublication(id, stage, sha, nonce, hostedFile) {
     assertPublicationRemote(state, root);
     const { remote, target } = state.spec.publication;
     checked = verifyDeliveryCommit(state, id, root, sha);
-    const missingReceipt = checked.commits.find((commit) => !commit.receipt);
-    if (missingReceipt)
+    const finalCommit = checked.commits.at(-1);
+    if (!finalCommit?.receipt)
       fail(
-        `Commit ${missingReceipt.sha} is missing exact Local-Validation receipt Local-Validation: v1 ${missingReceipt.tree}`,
+        `Final delivery commit ${finalCommit?.sha ?? sha} is missing exact Local-Validation receipt Local-Validation: v1 ${finalCommit?.tree ?? checked.tree}`,
       );
     if (stage === "pushed") {
       if (remoteRefSha(root, remote, `refs/heads/${state.branch}`) !== sha)
@@ -3376,6 +3456,7 @@ const HELP = `Factory helper (local Git plus read-only remote inspection; never 
   node .agents/skills/development-factory/scripts/factory.mjs block <id> <reason>
   node .agents/skills/development-factory/scripts/factory.mjs resume <id> <reason>
   node .agents/skills/development-factory/scripts/factory.mjs assert-approved <id>
+  node .agents/skills/development-factory/scripts/factory.mjs batch <id> <gate-check-capture-id>
   node .agents/skills/development-factory/scripts/factory.mjs verify-commit <id> <full-sha>
   node .agents/skills/development-factory/scripts/factory.mjs publication <id> committed <full-sha>
   node .agents/skills/development-factory/scripts/factory.mjs publication <id> pushed <full-sha>
@@ -3387,10 +3468,12 @@ const HELP = `Factory helper (local Git plus read-only remote inspection; never 
   node .agents/skills/development-factory/scripts/factory.mjs recover-lock <id> <nonce> <reason>
   node .agents/skills/development-factory/scripts/factory.mjs recover-capture <id> <capture-id> <nonce> <reason>
 
-Publication stages must run in order. The publisher may create one or more hook-validated
-commits; every delivery commit requires its exact receipt, the first-parent chain must be
-linear, and the final tree must equal the reviewed candidate tree. Intermediate trees may
-contain only content that survives unchanged into that final tree. The publisher performs
+Publication stages must run in order. The verifier's latest exact-tree gate check capture
+is the single validation for the delivery; \`batch\` seeds a local receipt from it before
+the publisher creates one or more hook-validated commits. The final delivery commit
+requires its exact receipt, the first-parent chain must be linear, and the final tree must
+equal the reviewed candidate tree. Intermediate trees may contain only content that
+survives unchanged into that final tree and do not need separate receipts. The publisher performs
 the normal feature-branch push, post-push gate, then normal non-force target-branch push;
 each publication command only verifies the corresponding Git state. \`cleanup\` removes the
 verified clean worktree and local run branch after integration while preserving artifacts.
@@ -3489,6 +3572,9 @@ function main(args) {
     case "assert-approved":
       if (rest.length !== 1) fail("Usage: assert-approved <id>");
       return commandAssertApproved(validateId(rest[0]));
+    case "batch":
+      if (rest.length !== 2) fail("Usage: batch <id> <gate-check-capture-id>");
+      return commandBatch(validateId(rest[0]), rest[1]);
     case "verify-commit":
       if (rest.length !== 2) fail("Usage: verify-commit <id> <full-sha>");
       return commandVerifyCommit(validateId(rest[0]), rest[1]);
