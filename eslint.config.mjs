@@ -30,14 +30,14 @@ export default defineConfig([
       "features/**/*.{ts,tsx}",
       "providers/**/*.{ts,tsx}",
     ],
-    ignores: ["**/testing/**"],
+    ignores: [
+      "**/testing/**",
+      "**/*.style.ts",
+      "**/*.style.tsx",
+      "**/*.style.js",
+      "**/*.style.jsx",
+    ],
     rules: { "project/design-system": "error" },
-  },
-  {
-    // Root recovery renders before Mantine providers and styles load; its inline
-    // fallback styling is intentional.
-    files: ["app/global-error.tsx"],
-    rules: { "project/design-system": "off" },
   },
   {
     linterOptions: {

@@ -1,4 +1,9 @@
 import { createTheme, type DefaultMantineSize } from "@mantine/core";
+import {
+  activeDesignStyle,
+  designStyleProfiles,
+  type DesignStyleId,
+} from "./style-profiles";
 
 type ExtendedSpacing = "xxs" | DefaultMantineSize;
 
@@ -39,16 +44,29 @@ export const uiTokens = {
   },
 } as const;
 
-export const theme = createTheme({
-  primaryColor: "blue",
-  primaryShade: { light: 8, dark: 8 },
-  defaultRadius: "md",
-  spacing: {
-    xxs: "0.25rem",
-  },
-  fontFamily:
-    '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif',
-  headings: {
-    fontWeight: "600",
-  },
-});
+export function createAppTheme(styleId: DesignStyleId = activeDesignStyle) {
+  const profile = designStyleProfiles[styleId];
+
+  return createTheme({
+    primaryColor: profile.primaryColor,
+    primaryShade: profile.primaryShade,
+    defaultRadius: profile.defaultRadius,
+    spacing: {
+      xxs: "0.25rem",
+    },
+    fontFamily: profile.fontFamily,
+    headings: {
+      fontWeight: profile.headingWeight,
+    },
+    components: {
+      Card: {
+        defaultProps: {
+          withBorder: profile.card.withBorder,
+          ...(profile.card.shadow ? { shadow: profile.card.shadow } : {}),
+        },
+      },
+    },
+  });
+}
+
+export const theme = createAppTheme();

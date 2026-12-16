@@ -20,9 +20,12 @@ guidance or library ownership.
   validation and storage failures stay visible inline instead of relying on them.
 - Design guidance: `design-ui-ux` is the project UI/UX workflow; `how-design`
   owns design intent and review criteria; [UI patterns](../../docs/ui-patterns.md)
-  maps them to Mantine patterns and `uiTokens` (`styles/theme.ts`), and
+  maps them to Mantine patterns and `uiTokens` (`styles/theme.ts`),
   [content and UX guide](../../docs/content-and-ux.md) owns actors, flows, state
-  coverage and copy style. Mantine theme values and components own
+  coverage and copy style, and [design style profiles](../../docs/design-style.md)
+  + `styles/style-profiles.ts` own the visual direction. The active profile is
+  `mantine-default`; Material-inspired, Fluent-inspired and minimal-editorial
+  presets are available. Mantine theme values and components own
   implementation. No external design-system MCP or packages are configured.
 - TanStack Query is configured for asynchronous data; no remote data source is
   active.
@@ -52,9 +55,10 @@ Keep validation and storage failures inline; see the
 - Unit/component tests and four critical E2E journeys cover the current routes.
   See [quality state](quality.md).
 - `npm run check:agents` validates the local design skills' structure and links.
-  The `project/design-system` ESLint rule rejects raw colors, inline styles, raw
-  spacing/dimension literals, hardcoded copy, non-Lucide icons, inline SVG and
-  unreduced-motion imports in UI source. Critical E2E journeys assert no
-  horizontal overflow and run axe WCAG/best-practice checks; `npm run ui:audit`
-  captures 48 state/viewport/theme axe + screenshot results under ignored
-  `.ui-audit/`. No pixel-baseline visual-regression check is installed.
+  The `project/design-system` ESLint rule enforces the design-system rule:
+  component styles live in imported `*.style` modules (no inline styles),
+  plus token, copy, icon and motion guards in UI source. Critical E2E journeys
+  assert no horizontal overflow and run axe WCAG/best-practice checks;
+  `npm run ui:audit` captures 48 state/viewport/theme axe + screenshot results
+  under ignored `.ui-audit/`. Style profiles are covered by theme/profile unit
+  tests; no pixel-baseline visual-regression check is installed.

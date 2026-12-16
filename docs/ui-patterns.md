@@ -11,6 +11,7 @@ These are the project's durable UI conventions; the workflow lives in the
 | UI/UX delivery procedure                             | [design-ui-ux skill](../.agents/skills/design-ui-ux/SKILL.md)             |
 | Design intent, hierarchy, states and review severity | [how-design skill](../.agents/skills/how-design/SKILL.md)                 |
 | Implemented tokens, components and runtime behavior  | Mantine 9 and the project theme in `styles/theme.ts`                      |
+| Visual style direction, presets and profile values   | [Design style profiles](design-style.md) / `styles/style-profiles.ts`     |
 | Contrast overrides and global CSS                    | `app/globals.css`, including light/dark `dimmed` and `placeholder` values |
 | Shell and navigation                                 | `components/layout/workspace-shell.tsx`                                   |
 | Shared state components                              | `components/shared/`                                                      |
@@ -20,11 +21,12 @@ These are the project's durable UI conventions; the workflow lives in the
 
 Use theme values, Mantine props/CSS variables and existing patterns. If a
 semantic token is missing, add it to `styles/theme.ts` or `app/globals.css`
-deliberately; never add a parallel token system. The `project/design-system`
-ESLint rule rejects raw color literals (`#hex`, `rgb()`, `hsl()`), inline `style`
-props and raw numeric or length spacing props in application UI source. The only
-exempted file is `app/global-error.tsx`, which must render before Mantine
-providers and stylesheets are available.
+deliberately; never add a parallel token system. Standard layout and visual
+roles use Mantine token props directly; component-specific custom style values
+live in an imported `*.style.ts` (or `*.style.module.css`) module, never inline
+in JSX or scattered in component files. The hard constraints live in
+[the design-system rule](../.agents/rules/design-system.md) and are enforced by
+the `project/design-system` ESLint rule.
 
 ## Layout and responsiveness
 
@@ -56,8 +58,9 @@ inventing a value.
   breakpoint and collapses to a mobile `Burger` drawer.
 - Page roots use `Stack gap="xl"`. Sections use smaller `Stack` gaps from the
   decision table.
-- Content surfaces use Mantine `Card` with `withBorder`, `radius="md"` and
-  `padding="md"` or `"lg"`. Avoid adding custom shadows or radius values.
+- Content surfaces use Mantine `Card` with `padding="md"` or `"lg"` and no
+  manual `withBorder`/`radius`/`shadow` props: the active style profile supplies
+  Card defaults and `defaultRadius`. Avoid custom card shadows or radius values.
 - Use `SimpleGrid` or `Grid` with Mantine breakpoint objects, starting from one
   column at `base`. Forms and reading content stay constrained rather than
   stretching across the full window.
@@ -73,7 +76,7 @@ inventing a value.
 ```tsx
 <Stack gap="xl">
   <PageHeader title={t("...")} description={t("...")} actions={primaryAction} />
-  <Card withBorder radius="md" padding="lg">
+  <Card padding="lg">
     <Stack gap="lg">{groupsAndControls}</Stack>
   </Card>
 </Stack>
@@ -195,30 +198,35 @@ Design every relevant state before styling:
 ## Token catalog
 
 All tokens live in `styles/theme.ts` and `app/globals.css`; the tables below
-describe their semantic roles. Lint rejects raw colors, inline styles, raw
-spacing props, fixed dimension literals, non-Lucide icons, inline SVG, hardcoded
-copy and motion imports without reduced-motion handling.
+describe their semantic roles. Custom component styles live in imported
+`*.style.ts` modules; lint enforces the constraints in
+[the design-system rule](../.agents/rules/design-system.md).
 
 ### Spacing, radius, typography and color
 
 - Spacing: use only the decision table above (`xxs`, `xs`, `sm`, `md`, `lg`,
   `xl`; `auto` margins only).
-- Radius: `defaultRadius="md"` (8px); scale `xs` 2px, `sm` 4px, `md` 8px, `lg`
-  16px, `xl` 32px. Use `md` for cards/controls and `xl` only for round/pill
+- Radius: the active profile's `defaultRadius` controls cards, controls and
+  inputs (Mantine scale: `xs` 2px, `sm` 4px, `md` 8px, `lg` 16px, `xl` 32px).
+  Do not pass explicit `radius` to Cards/controls; use `xl` only for round/pill
   elements such as `EmptyState`'s `ThemeIcon`.
-- Typography: system font stack from the theme; headings use weight 600.
-  Mantine sizes: `xs` 12, `sm` 14, `md` 16, `lg` 18, `xl` 20; heading roles
-  `h1` 34px, `h2` 26px, `h3` 22px, `h4` 18px with Mantine line-heights. Use
-  `Title order`/`size` and `Text size`/`fw` props; never one-off CSS sizes.
-- Color: primary `blue` shade 8 in light and dark; success `green`, info `blue`,
-  danger/error `red`, neutral `gray`, occasional `grape` only for secondary
-  Home destination. Dimmed/placeholder text uses the contrast overrides in
-  `app/globals.css`. Never use color as the only status cue.
+- Typography: family and heading weight come from the active profile (default:
+  system sans, headings 600). Mantine sizes: `xs` 12, `sm` 14, `md` 16, `lg`
+  18, `xl` 20; heading roles `h1` 34px, `h2` 26px, `h3` 22px, `h4` 18px with
+  Mantine line-heights. Use `Title order`/`size` and `Text size`/`fw` props;
+  never one-off CSS sizes.
+- Color: primary color/shade comes from the active profile (default: `blue`
+  shade 8 light/dark). Success `green`, info `blue`, danger/error `red`, neutral
+  `gray`; occasional `grape` only for the secondary Home destination.
+  Dimmed/placeholder text uses the contrast overrides in `app/globals.css`.
+  Never use color as the only status cue.
 
 ### Elevation, depth and layering
 
-- Cards use `withBorder` with no custom shadow; use Mantine's `shadow` scale
-  only when an element must visibly float above the page.
+- Card border/elevation comes from the active profile defaults (`mantine-default`:
+  bordered, no shadow; `material-inspired`: elevated `sm` shadow, no border).
+  Use Mantine's `shadow` scale only when an element must visibly float above the
+  page; do not add custom box shadows.
 - Overlays (menus, modals, notifications) come from Mantine portal components
   with their built-in elevation and ordering; never set custom `z-index`.
 - Keep one light direction and avoid stacking shadows on static content.
@@ -238,8 +246,8 @@ source.
 
 - Icons come only from `lucide-react`, imported with meaningful aliases
   (`FileText as FileTextIcon`). Decorative icons are hidden from assistive tech;
-  icon-only controls need a translated `aria-label` and `title`. Inline `<svg>`
-  and other icon packages are rejected by lint.
+  icon-only controls need a translated `aria-label` and `title`; the design-system
+  rule governs allowed icon sources.
 - Use Motion only when it clarifies state or flow. Files importing Motion must
   use `useReducedMotion` or `MotionConfig reducedMotion`; never make task
   completion depend on animation.
@@ -249,20 +257,18 @@ source.
   targets). Do not scale components with custom CSS.
 - Copy and all accessible labels live in `lib/i18n/locales/{en,es}/common.json`.
   Follow [the content and UX guide](content-and-ux.md). Keep both locales aligned
-  (keys and interpolation variables) and run `npm run check:i18n`. Hardcoded JSX
-  text and literal copy props are rejected by lint.
+  (keys and interpolation variables) and run `npm run check:i18n`; copy guards
+  are enforced by the design-system rule.
 
 ## Approved deviations
 
 Material deviations from these conventions must be recorded here with location,
-reason and verification evidence before or with the change:
+reason and verification evidence before or with the change. There are currently
+no active deviations; the providerless root fallback keeps its styles in
+`app/global-error.style.ts` under the normal style-module rule.
 
-| Location               | Deviation                                                                      | Reason / evidence                                                                                                             |
-| ---------------------- | ------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------- |
-| `app/global-error.tsx` | Inline fallback styles and literal colors; exempt from `project/design-system` | Must render before Mantine providers and stylesheets load; verified by root error boundary behavior and E2E fallback coverage |
-
-No other file may opt out of `project/design-system` without updating this
-registry and the design-system rule.
+No file may opt out of `project/design-system` without updating this registry
+and the design-system rule.
 
 ## Accessibility checklist
 
@@ -279,7 +285,8 @@ Check every affected route/state:
   at least 3:1. Color is never the only signal for state or errors.
 - Content remains usable at 390px wide and when text is zoomed or localized to
   longer Spanish strings.
-- Motion respects reduced-motion preferences and animations do not block input.
+- Motion respects reduced-motion preferences and animations do not block input
+  as required by the design-system rule.
 
 ## Verification and evidence
 
@@ -301,8 +308,9 @@ keyboard or accessibility correctness; state limitations instead.
 
 ## Anti-patterns
 
-- Hardcoded colors, inline style props, raw numeric/length spacing props or
-  one-off spacing/radius/font values.
+- Hardcoded colors, inline style props or style-bearing props defined outside
+  an imported `*.style` module, raw numeric/length spacing props or one-off
+  spacing/radius/font values.
 - Raw fixed dimensions (`size={18}`, `maw={420}`) instead of `uiTokens` or
   relative layout values.
 - Hardcoded JSX text/copy props instead of i18next resources.

@@ -21,7 +21,8 @@ item-picker/
   README.md
   AGENTS.md
   item-picker.tsx
-  item-picker.styles.module.css
+  item-picker.style.module.css
+  item-picker.style.ts
   item-picker.constants.ts
   item-picker.types.ts
   storybook/
@@ -60,12 +61,14 @@ private subcomponents do not need their own package or duplicated documentation.
   function per file. Do not define child components inside the render function.
   Props, callbacks and optionally a deliberate ref handle are the component's API;
   function components do not expose arbitrary instance methods.
-- **`item-picker.styles.module.css`: owned visual rules.** Centralize custom static
-  styles, selectors, states and responsive rules here, using Mantine tokens and
-  `className`/`classNames`. Simple Mantine layout props may stay with composition;
-  runtime-derived CSS variables or Motion values stay at their binding point.
-  Do not move global theme defaults into a component or add CSS-in-JS merely for a
-  `.styles.ts` suffix. See [styling contracts](styling.md).
+- **`item-picker.style.module.css` / `item-picker.style.ts`: owned styles.**
+  Follow the project [design-system rule](../../../rules/design-system.md):
+  component-specific style values live in imported `*.style.ts` or
+  `*.style.module.css` modules, never inline in JSX. Centralize static custom
+  rules in the style module using Mantine tokens/selectors/state attributes and
+  export JS style/class maps needed by the component. Mantine token props stay
+  with composition; do not move global theme defaults into a component. See
+  [styling contracts](styling.md).
 - **`item-picker.constants.ts`: stable component configuration.** Put meaningful
   shared defaults, limits and identifiers here. Do not extract every literal or
   local `const`; derived values and state belong with their logic. User-facing copy

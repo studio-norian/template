@@ -44,8 +44,9 @@ For visual hierarchy, spacing, typography, color, depth or state design, load
 [how-design](../how-design/SKILL.md). It owns design intent and review criteria;
 this skill and the installed Mantine theme own implementation. Apply its principles
 through Mantine components and theme tokens. For a narrow API, prop or styling fix,
-use the installed contracts and project theme directly; do not introduce a parallel
-token system.
+use the installed contracts and project theme directly; follow the project's
+[design-system rule](../../rules/design-system.md) for constraints and style-file
+conventions, and do not introduce a parallel token system.
 For creating or reorganizing a project React component, read
 [component structure](references/component-structure.md) before choosing files,
 public exports, documentation, hooks, helpers, stories or tests.

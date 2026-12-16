@@ -14,10 +14,10 @@ constraints.
   source-local `testing/` directories.
 - ESLint project rules enforce private component ownership
   (`project/component-privacy`) and UI design-system rules
-  (`project/design-system`: no raw colors, inline styles, raw spacing/dimension
-  literals, hardcoded copy, non-Lucide icons, inline SVG or unreduced-motion
-  imports in UI source, except the documented providerless `app/global-error.tsx`
-  fallback).
+  (`project/design-system`: component styles live in imported `*.style` modules
+  with no inline styles; no raw colors, raw spacing/dimension literals,
+  hardcoded copy, non-Lucide icons, inline SVG or unreduced-motion imports in UI
+  source, with no providerless exception).
 - UI runtime verification: critical E2E journeys include axe WCAG/best-practice
   checks and narrow-width overflow assertions; `npm run ui:audit` builds a static
   export and runs a 48-capture axe/overflow/console/screenshot audit under

@@ -36,6 +36,22 @@ const copyProps = new Set([
   "aria-roledescription",
   "aria-valuetext",
 ]);
+const styleProps = new Set([
+  "style",
+  "styles",
+  "classNames",
+  "className",
+  "css",
+]);
+const inlineStyleNodes = new Set([
+  "ObjectExpression",
+  "ArrayExpression",
+  "Literal",
+  "TemplateLiteral",
+  "NewExpression",
+  "TaggedTemplateExpression",
+]);
+const styleModulePattern = /(?:^|\/)[^/]*\.style(?:\.[cm]?[jt]sx?)?$/;
 const bannedIconPackage =
   /^(?:react-icons(?:\/.*)?|@tabler\/icons-react(?:\/.*)?|@heroicons\/react(?:\/.*)?|@phosphor-icons\/react(?:\/.*)?|@fortawesome\/.*|@radix-ui\/react-icons(?:\/.*)?|feather-icons)$/;
 const hasLetter = (value) => /\p{L}/u.test(value);
@@ -179,7 +195,9 @@ export const designSystemRule = {
       rawColor:
         "Use a Mantine theme color token or project CSS variable instead of hardcoded color {{value}}.",
       inlineStyle:
-        "Do not use inline style props in UI source; use Mantine props, theme tokens or project CSS. Document any providerless fallback with a local disable.",
+        "Inline styles are prohibited. Move style values into a *.style module and import them.",
+      styleOutsideModule:
+        "Style-bearing prop {{name}} must reference a value imported from a *.style module.",
       rawSpacing:
         "Use a Mantine spacing token instead of the raw spacing value {{value}}. Allowed tokens: xxs, xs, sm, md, lg, xl and auto for margins.",
       rawDimension:
@@ -196,6 +214,30 @@ export const designSystemRule = {
   },
   create(context) {
     const motionImports = [];
+    const styleModuleBindings = new Set();
+
+    function allowedStyleExpression(expression) {
+      if (!expression) return false;
+      switch (expression.type) {
+        case "Identifier":
+          return styleModuleBindings.has(expression.name);
+        case "MemberExpression":
+          return allowedStyleExpression(expression.object);
+        case "ConditionalExpression":
+          return (
+            allowedStyleExpression(expression.consequent) &&
+            allowedStyleExpression(expression.alternate)
+          );
+        case "LogicalExpression":
+          return allowedStyleExpression(expression.right);
+        case "TSAsExpression":
+        case "TSSatisfiesExpression":
+        case "TSNonNullExpression":
+          return allowedStyleExpression(expression.expression);
+        default:
+          return false;
+      }
+    }
 
     function checkString(node, value) {
       if (typeof value === "string" && colorPattern.test(value)) {
@@ -217,6 +259,13 @@ export const designSystemRule = {
       ImportDeclaration(node) {
         const source = node.source.value;
         if (typeof source !== "string") return;
+        if (styleModulePattern.test(source)) {
+          for (const specifier of node.specifiers) {
+            if (specifier.local?.name) {
+              styleModuleBindings.add(specifier.local.name);
+            }
+          }
+        }
         if (source !== "lucide-react" && bannedIconPackage.test(source)) {
           context.report({
             node,
@@ -244,8 +293,21 @@ export const designSystemRule = {
       JSXAttribute(node) {
         if (node.name.type !== "JSXIdentifier") return;
         const name = node.name.name;
-        if (name === "style") {
-          context.report({ node, messageId: "inlineStyle" });
+        if (styleProps.has(name)) {
+          const expression =
+            node.value?.type === "JSXExpressionContainer"
+              ? node.value.expression
+              : node.value;
+          if (expression?.type === "JSXEmptyExpression") return;
+          if (inlineStyleNodes.has(expression?.type)) {
+            context.report({ node, messageId: "inlineStyle" });
+          } else if (!allowedStyleExpression(expression)) {
+            context.report({
+              node,
+              messageId: "styleOutsideModule",
+              data: { name },
+            });
+          }
           return;
         }
         if (spacingProps.has(name)) {

@@ -48,7 +48,7 @@ export function HomeView() {
       />
 
       <SimpleGrid cols={{ base: 1, md: 2 }} spacing="lg">
-        <Card withBorder radius="md" padding="lg">
+        <Card padding="lg">
           <Stack gap="md">
             <ThemeIcon
               size={uiTokens.iconTiles.feature}
@@ -75,7 +75,7 @@ export function HomeView() {
           </Stack>
         </Card>
 
-        <Card withBorder radius="md" padding="lg">
+        <Card padding="lg">
           <Stack gap="md">
             <ThemeIcon
               size={uiTokens.iconTiles.feature}
@@ -105,7 +105,7 @@ export function HomeView() {
         </Card>
       </SimpleGrid>
 
-      <Card withBorder radius="md" padding="lg">
+      <Card padding="lg">
         <Stack gap="lg">
           <Stack gap="xxs">
             <Title order={2} size="h3">

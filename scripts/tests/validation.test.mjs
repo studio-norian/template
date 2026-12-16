@@ -212,11 +212,39 @@ test("ESLint keeps UI source on design-system tokens and off inline styles", asy
     ).length,
     0,
   );
+  for (const [code, messageId] of [
+    [
+      "const card = {};\nexport function Example() { return <div style={card} />; }",
+      "styleOutsideModule",
+    ],
+    [
+      'export function Example() { return <div className="card" />; }',
+      "inlineStyle",
+    ],
+    [
+      "export function Example() { return <div styles={{ root: {} }} />; }",
+      "inlineStyle",
+    ],
+    [
+      "const classes = {};\nexport function Example() { return <div classNames={classes} />; }",
+      "styleOutsideModule",
+    ],
+  ]) {
+    const [violation, ...rest] = await messages(code, uiFile);
+    assert.equal(rest.length, 0, code);
+    assert.equal(violation?.messageId, messageId, code);
+  }
+  for (const code of [
+    'import { card } from "./example.style";\nexport function Example() { return <div style={card} styles={card} className={card.root} />; }',
+    'import * as styles from "./example.style";\nexport function Example() { return <div style={styles.card} />; }',
+  ]) {
+    assert.equal((await messages(code, uiFile)).length, 0, code);
+  }
   assert.equal(
     (
       await messages(
-        'export function GlobalError() { return <body style={{ background: "#f8fafc" }} />; }',
-        "app/global-error.tsx",
+        'export const card = { background: "#f8fafc" };',
+        "app/global-error.style.ts",
       )
     ).length,
     0,

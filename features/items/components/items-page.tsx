@@ -138,7 +138,7 @@ export function ItemsPage() {
 
       <Grid gap="lg">
         <Grid.Col span={{ base: 12, md: 5 }}>
-          <Card withBorder radius="md" padding="md" h="100%">
+          <Card padding="md" h="100%">
             <ItemList
               items={filteredItems}
               totalCount={items.length}
@@ -152,7 +152,7 @@ export function ItemsPage() {
         </Grid.Col>
 
         <Grid.Col span={{ base: 12, md: 7 }}>
-          <Card withBorder radius="md" padding="lg" h="100%">
+          <Card padding="lg" h="100%">
             {isCreating ? (
               <ItemForm
                 key="new"

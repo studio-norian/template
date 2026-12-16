@@ -11,13 +11,17 @@ Sources: [overview](upstream/styles-styles-overview.md), [Mantine styles](upstre
 
 ## Choose the smallest styling mechanism
 
+Project constraint: the [design-system rule](../../../rules/design-system.md)
+prohibits inline `style` props and inline style/class maps; component-specific
+custom style values go in imported `*.style.ts` or `*.style.module.css` modules.
+
 | Need | Mechanism |
 | --- | --- |
-| Common size/spacing/color on one element | Style props such as p, gap, w, maw, c, bg. |
-| Reusable styling, hover/focus/disabled, queries | CSS Modules and className/classNames. |
-| Truly dynamic root values | style, including CSS custom properties. |
-| Component internal element | Styles API selector in classNames/styles/attributes. |
-| Component-specific token adjustment | Documented CSS variable via vars/style/theme extension. |
+| Common size/spacing/color on one element | Mantine token props such as p, gap, w, maw, c, bg. |
+| Reusable styling, hover/focus/disabled, queries | `*.style.module.css` with imported class maps (`className`/`classNames`). |
+| Truly dynamic root values | Imported style object/CSS-variable map from `*.style.ts`. |
+| Component internal element | Styles API selector from an imported `.style` module. |
+| Component-specific token adjustment | Documented CSS variable in an imported `.style` module or theme extension. |
 | Application-wide default | theme.components using component.extend. |
 | Fully custom visual design | unstyled or HeadlessMantineProvider with all required styles supplied. |
 

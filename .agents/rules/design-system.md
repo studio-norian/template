@@ -24,19 +24,31 @@ iconography, motion or design-system guidance.
   and reuse `components/shared` and existing route patterns. Treat the example
   scales in `how-design` as fallbacks only when the project has no value for
   that role.
-- Do not use raw color literals, inline style props, raw numeric/length spacing
-  props (`gap={4}`, `p="16px"`), fixed dimension literals (`size={18}`,
-  `maw={420}`), arbitrary one-off tokens or hardcoded visible copy in UI source.
-  Spacing props use only the project spacing tokens (`xxs`, `xs`, `sm`, `md`,
-  `lg`, `xl`; `auto` is allowed for margins) as defined in
-  `docs/ui-patterns.md`; fixed sizes use `uiTokens` from `styles/theme.ts`.
-  Icons use only `lucide-react` (no other icon packages or inline SVG); copy and
-  accessible labels use i18next resources following `docs/content-and-ux.md`;
-  Motion imports must respect reduced motion. Add a missing semantic token to
-  the theme or CSS-variable layer deliberately; the only inline-style exception
-  is the providerless root fallback in `app/global-error.tsx`, recorded in the
-  approved deviations registry. The `project/design-system` ESLint rule enforces
-  these guards.
+- Visual direction is selected through a profile in `styles/style-profiles.ts`
+  documented in `docs/design-style.md`; switch `activeDesignStyle` (or add a
+  profile) instead of scattering visual overrides, and verify the chosen profile
+  in browser checks. Profiles never authorize new design-system dependencies,
+  downloaded fonts or parallel token layers; structural UX and accessibility
+  rules stay unchanged.
+- Component styling lives in dedicated style modules, never inline in JSX or in
+  arbitrary component files. Component-specific custom style values live in
+  `*.style.ts` (or `*.style.module.css` for CSS Modules) and are imported into
+  the component. Inline `style` objects or strings and inline
+  `styles`/`classNames`/`className`/`css` literals are prohibited; style-bearing
+  props may reference only bindings imported from a `*.style` module. Raw style
+  values are allowed only inside `*.style.*` modules, shared token/profile files
+  (`styles/theme.ts`, `styles/style-profiles.ts`) and global CSS
+  (`app/globals.css`). No file, including `app/global-error.tsx`, is exempt.
+- Do not use raw color literals, raw numeric/length spacing props (`gap={4}`,
+  `p="16px"`), fixed dimension literals (`size={18}`, `maw={420}`), arbitrary
+  one-off tokens or hardcoded visible copy in UI source. Spacing props use only
+  the project spacing tokens (`xxs`, `xs`, `sm`, `md`, `lg`, `xl`; `auto` is
+  allowed for margins) as defined in `docs/ui-patterns.md`; fixed sizes use
+  `uiTokens` from `styles/theme.ts`. Icons use only `lucide-react` (no other icon
+  packages or inline SVG); copy and accessible labels use i18next resources
+  following `docs/content-and-ux.md`; Motion imports must respect reduced motion.
+  Add a missing semantic token to the theme or CSS-variable layer deliberately.
+  The `project/design-system` ESLint rule enforces these guards.
 - Verify UI-visible changes in the running app at 390px, 768px, 1280px and a
   wide desktop in light and dark themes, including keyboard/focus paths, long
   English and Spanish copy, relevant states and console errors. Report the

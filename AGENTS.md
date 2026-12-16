@@ -43,10 +43,10 @@ and TanStack Query for async data. SQL, Log and Opener are installed native plug
 Items does not use SQL.
 
 UI/UX work starts with the local `design-ui-ux` workflow, which applies
-`how-design` criteria, project patterns in `docs/ui-patterns.md` and content
-rules in `docs/content-and-ux.md`; Mantine remains the implementation source of
-truth for tokens and components, and no external design-system runtime or
-packages are used.
+`how-design` criteria, project patterns in `docs/ui-patterns.md`, content rules
+in `docs/content-and-ux.md` and style profiles in `docs/design-style.md`;
+Mantine remains the implementation source of truth for tokens and components,
+and no external design-system runtime or packages are used.
 
 Read [application state](.agents/state/app.md) before changing library ownership or
 provider boundaries. Manifests/lockfiles own versions; consult
@@ -144,6 +144,7 @@ domain knowledge; implementation status and verification evidence stay in
 | [Template updates](docs/template-updates.md) | Releasing a template version or syncing a derived project. |
 | [UI patterns](docs/ui-patterns.md) | Designing, implementing or reviewing UI/UX: tokens, shared components, states, forms, feedback, accessibility, approved deviations and verification evidence. |
 | [Content and UX guide](docs/content-and-ux.md) | Designing flows, states or user-facing copy: actors, jobs, per-view state coverage, voice, message patterns and accessibility content rules. |
+| [Design style profiles](docs/design-style.md) | Choosing, switching or adding a visual style preset (default, Material-inspired, Fluent-inspired, minimal editorial) and profile-controlled theme values. |
 
 ## State Index
 

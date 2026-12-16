@@ -2,6 +2,7 @@
 
 import { useEffect } from "react";
 import en from "@/lib/i18n/locales/en/common.json";
+import { globalErrorStyles } from "./global-error.style";
 
 /** Root recovery must work even when the theme/i18n providers fail. */
 export default function GlobalError({
@@ -20,27 +21,14 @@ export default function GlobalError({
       <head>
         <title>{en.error.title}</title>
       </head>
-      <body
-        style={{
-          margin: 0,
-          background: "#f8fafc",
-          color: "#172033",
-          fontFamily: "system-ui, sans-serif",
-        }}
-      >
-        <main
-          style={{ maxWidth: "40rem", margin: "10vh auto", padding: "2rem" }}
-        >
+      <body style={globalErrorStyles.body}>
+        <main style={globalErrorStyles.main}>
           <h1>{en.error.title}</h1>
           <p>{en.error.description}</p>
           <button
             type="button"
             onClick={reset}
-            style={{
-              padding: "0.75rem 1rem",
-              font: "inherit",
-              cursor: "pointer",
-            }}
+            style={globalErrorStyles.button}
           >
             {en.common.retry}
           </button>

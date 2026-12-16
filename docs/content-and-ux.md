@@ -68,8 +68,10 @@ success, partial and long-content states before implementation.
 
 ## Content style
 
-Voice: **calm, precise and approachable**. Copy should help a busy user act
-without sounding robotic or salesy.
+Voice: follow the active profile's personality in
+[design style profiles](design-style.md) (the default is **calm, precise and
+approachable**). Copy should help a busy user act without sounding robotic or
+salesy; the copy mechanics below stay constant across styles.
 
 - Use sentence case for headings, labels, buttons and messages.
 - Prefer concrete verbs and plain words: "Save changes" over "Submit", "Try

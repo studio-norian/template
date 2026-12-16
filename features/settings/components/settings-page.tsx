@@ -51,7 +51,7 @@ export function SettingsPage() {
         description={t("settings.description")}
       />
 
-      <Card withBorder radius="md" padding="lg">
+      <Card padding="lg">
         <Stack gap="lg">
           <Stack gap="xxs">
             <Title order={2} size="h3">

@@ -23,8 +23,10 @@ the project theme, and hard constraints live in
 - Read the request, [the design-system rule](../../rules/design-system.md),
   relevant rules and [application state](../../state/app.md).
 - Read [UI patterns](../../../docs/ui-patterns.md),
-  [content and UX guide](../../../docs/content-and-ux.md), the affected route,
-  components, tests and locale files.
+  [content and UX guide](../../../docs/content-and-ux.md), and
+  [design style profiles](../../../docs/design-style.md) before choosing or
+  changing visual style; read the affected route, components, tests and locale
+  files.
 - Establish the user, their job, the primary action, success and recovery paths.
   Ask one focused question when a missing product decision changes the outcome;
   otherwise state a reasonable assumption and proceed.
@@ -40,6 +42,7 @@ the project theme, and hard constraints live in
 | [how-design](../how-design/SKILL.md) | Always for design intent, hierarchy, spacing, type, color, depth, states, finishing and review severity. |
 | [UI patterns](../../../docs/ui-patterns.md) | Always for project tokens, shared components, page/state/form/feedback patterns, approved deviations and evidence format. |
 | [Content and UX guide](../../../docs/content-and-ux.md) | Always for actors, flows, per-view state coverage, voice, message patterns and copy rules. |
+| [Design style profiles](../../../docs/design-style.md) | Choosing, switching or adding a visual style preset, personality or profile-controlled theme values. |
 | [Calibration](references/calibration.md) | Measuring review/design quality, evaluating a model or checking skill/pattern drift with the benchmark. |
 | [use-mantine](../use-mantine/SKILL.md) | Choosing Mantine components, theme values, styles or accessibility contracts. |
 | [use-i18next](../use-i18next/SKILL.md) | Adding or changing user-facing copy, locales, interpolation or RTL-sensitive layout. |
@@ -63,19 +66,22 @@ reference. Resolve those paths relative to the `how-design` skill directory.
    validation, failure, empty, loading, success, partial and long-content cases.
    Identify hover, focus-visible, active, selected and disabled treatments and
    keyboard order. Keep at most one primary action per view.
-3. **Choose the direction.** For a new surface, follow the `how-design` Build
-   Workflow (low-fidelity variants, personality, hierarchy, layout, type, color,
-   depth, finish). For an existing surface, apply its Review Workflow and
+3. **Choose the direction.** Reuse the active profile from
+   `docs/design-style.md`; when the user requests another named style, switch
+   `activeDesignStyle` in `styles/style-profiles.ts` (or add a profile following
+   the documented shape) rather than scattering one-off overrides. For a new
+   surface, follow the `how-design` Build Workflow (low-fidelity variants,
+   personality, hierarchy, layout, type, color, depth, finish). For an existing
+   surface, apply its Review Workflow and
    [audit playbook](../how-design/references/audit-playbook.md). Reuse the
    closest pattern from `docs/ui-patterns.md` before inventing a new one.
-4. **Map to the project system.** Use Mantine theme values and CSS variables,
-   Mantine components, Lucide icons, Motion, i18next, shared components in
-   `components/shared` and existing route patterns. Follow the spacing token
-   decision table, placement decision table and page blueprints in
-   `docs/ui-patterns.md`; spacing props accept only token names, never raw
-   numbers or lengths. Do not add parallel tokens, raw colors, arbitrary one-off
-   styles, external design packages or hardcoded visible copy. If a semantic
-   token is missing, add it deliberately to the theme or CSS layer.
+4. **Map to the project system.** Use Mantine tokens/components, shared
+   components and the placement/page blueprints in `docs/ui-patterns.md`, the
+   copy rules in `docs/content-and-ux.md` and the active profile in
+   `docs/design-style.md`. Follow the hard constraints in
+   [the design-system rule](../../rules/design-system.md), including its
+   `*.style` module convention for custom styles. If a semantic token is missing,
+   add it deliberately to the theme or CSS layer.
 5. **Implement semantically.** Use real headings in order, labels, buttons and
    landmarks; preserve visible focus, keyboard operation, target sizes, error
    announcements, non-color cues, reduced motion, responsive layout at narrow
@@ -116,9 +122,8 @@ be assessed.
 - Observe the running UI at the widths, themes and states above. Static code
   review is not visual verification; one screenshot is not keyboard,
   responsive or accessibility verification.
-- No raw colors, inline styles, raw spacing/dimension literals, hardcoded copy,
-  non-Lucide icons, inline SVG or unreduced-motion imports
-  (`project/design-system`); no new design dependency or parallel token system.
+- `npm run lint` must pass without suppressions: `project/design-system` enforces
+  the design-system rule for tokens, `*.style` modules, copy, icons and motion.
 - Report which checks ran and which were impossible. Never present a checklist
   as proof of visual or accessibility correctness.
 
@@ -129,8 +134,8 @@ be assessed.
 - **No browser or screenshot access.** Verify statically and through tests,
   state the missing runtime evidence and do not claim visual correctness.
 - **Theme token conflict.** Keep Mantine and theme values plus verified
-  accessibility behavior; document the deviation instead of adding a one-off
-  value.
+  accessibility behavior; document any deviation per the design-system rule
+  instead of adding a one-off value.
 - **Accessibility conflicts with visual intent.** Fix function first: contrast,
   non-color cue, keyboard flow or target size, then adjust visual treatment.
 - **Too many issues.** Fix hierarchy and grouping first, then readability and
