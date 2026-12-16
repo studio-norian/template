@@ -21,6 +21,7 @@ import {
 } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { usePreferencesStore } from "@/stores/preferences";
+import { uiTokens } from "@/styles/theme";
 import { LanguageMenu } from "./language-menu";
 import { ThemeToggle } from "./theme-toggle";
 
@@ -47,9 +48,9 @@ export function WorkspaceShell({ children }: { children: ReactNode }) {
 
   return (
     <AppShell
-      header={{ height: 60 }}
+      header={{ height: uiTokens.layout.headerHeight }}
       navbar={{
-        width: 260,
+        width: uiTokens.layout.navbarWidth,
         breakpoint: "sm",
         collapsed: {
           mobile: !mobileOpened,
@@ -86,7 +87,7 @@ export function WorkspaceShell({ children }: { children: ReactNode }) {
                 {t("app.shortName")}
               </Title>
               <Text size="xs" c="dimmed" visibleFrom="sm">
-                Next.js + Tauri
+                {t("app.stackLabel")}
               </Text>
             </Group>
           </Group>
@@ -105,7 +106,7 @@ export function WorkspaceShell({ children }: { children: ReactNode }) {
       >
         <AppShell.Section grow>
           <ScrollArea h="100%" type="auto">
-            <Stack gap={4}>
+            <Stack gap="xxs">
               {navigation.map((item) => {
                 const Icon = item.icon;
 
@@ -115,7 +116,7 @@ export function WorkspaceShell({ children }: { children: ReactNode }) {
                     component={Link}
                     href={item.href}
                     label={t(item.labelKey)}
-                    leftSection={<Icon size={18} />}
+                    leftSection={<Icon size={uiTokens.icons.action} />}
                     active={isActive(item.href)}
                     aria-current={isActive(item.href) ? "page" : undefined}
                     onClick={closeMobile}

@@ -1,4 +1,9 @@
-import { expect, test } from "./fixtures";
+import {
+  expect,
+  expectNoHorizontalOverflow,
+  expectNoSeriousA11yViolations,
+  test,
+} from "./fixtures";
 
 // One critical journey per view. Extend its steps for related critical regressions;
 // isolated validation details belong in unit/component tests, not extra E2E cases.
@@ -12,6 +17,7 @@ test("Home: boots and reaches the app through mobile navigation", async ({
   await expect(
     page.getByRole("heading", { name: "Welcome to your desktop template" }),
   ).toBeVisible();
+  await expectNoHorizontalOverflow(page);
   await page.getByRole("link", { name: "Open items", exact: true }).click();
   await expect(page).toHaveURL(/\/items$/);
   await expect(
@@ -26,6 +32,8 @@ test("Home: boots and reaches the app through mobile navigation", async ({
   await expect(
     page.getByRole("heading", { name: "Settings", exact: true }),
   ).toBeVisible();
+  await expectNoHorizontalOverflow(page);
+  await expectNoSeriousA11yViolations(page);
   await expect(settings).not.toBeInViewport();
   expect(errors).toEqual([]);
 });
@@ -40,6 +48,7 @@ test("Not found: returns to a usable Home instead of trapping the user", async (
   await expect(
     page.getByRole("heading", { name: "Welcome to your desktop template" }),
   ).toBeVisible();
+  await expectNoSeriousA11yViolations(page);
 });
 
 test("Items: recovers storage and persists create, edit and delete", async ({
@@ -49,6 +58,7 @@ test("Items: recovers storage and persists create, edit and delete", async ({
   await expect(
     page.getByRole("heading", { name: "Items", exact: true }),
   ).toBeVisible();
+  await expectNoHorizontalOverflow(page);
   await page.evaluate(() =>
     localStorage.setItem("template.items", "broken JSON"),
   );
@@ -119,6 +129,12 @@ test("Items: recovers storage and persists create, edit and delete", async ({
   await expect(page.getByText("No items yet", { exact: true })).toBeVisible();
   await page.reload();
   await expect(page.getByText("No items yet", { exact: true })).toBeVisible();
+  await page.setViewportSize({ width: 390, height: 844 });
+  await expect(
+    page.getByRole("button", { name: "New item", exact: true }).first(),
+  ).toBeVisible();
+  await expectNoHorizontalOverflow(page);
+  await expectNoSeriousA11yViolations(page);
 });
 
 test("Settings: persists preferences and can reset them after reload", async ({
@@ -128,6 +144,7 @@ test("Settings: persists preferences and can reset them after reload", async ({
   await expect(
     page.getByRole("heading", { name: "Settings", exact: true }),
   ).toBeVisible();
+  await expectNoHorizontalOverflow(page);
   await page.evaluate(() => {
     localStorage.setItem("template.preferences", "broken JSON");
     localStorage.setItem("mantine-color-scheme-value", "invalid");
@@ -162,4 +179,10 @@ test("Settings: persists preferences and can reset them after reload", async ({
   ).toBeChecked();
   await page.reload();
   await expect(page.locator("html")).toHaveAttribute("lang", "en");
+  await page.setViewportSize({ width: 390, height: 844 });
+  await expect(
+    page.getByRole("heading", { name: "Settings", exact: true }),
+  ).toBeVisible();
+  await expectNoHorizontalOverflow(page);
+  await expectNoSeriousA11yViolations(page);
 });

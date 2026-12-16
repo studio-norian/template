@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Low contrast benchmark</title>
+    <style>
+      body { font-family: system-ui, sans-serif; margin: 0; padding: 32px; background: #ffffff; color: #172033; }
+      main { max-width: 720px; margin: 0 auto; }
+      h1 { font-size: 26px; margin: 0 0 8px; }
+      .lead { color: #172033; margin: 0 0 24px; }
+      /* Seeded defect: large explanatory text at ~2.0:1 contrast on white. */
+      .hint { color: #c7c7c7; font-size: 16px; line-height: 1.5; }
+      .card { border: 1px solid #e2e8f0; border-radius: 8px; padding: 20px; }
+      label { display: block; font-weight: 600; margin-bottom: 6px; }
+      input { width: 100%; box-sizing: border-box; padding: 10px 12px; font: inherit; border: 1px solid #cbd5e1; border-radius: 8px; }
+      button { margin-top: 16px; font: inherit; padding: 10px 14px; border-radius: 8px; border: 1px solid #1d4ed8; background: #1d4ed8; color: #fff; }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>Invite a teammate</h1>
+      <p class="lead">Share access to your workspace with one person.</p>
+      <section class="card">
+        <label for="email">Email address</label>
+        <input id="email" type="email" value="teammate@example.com" />
+        <p class="hint">We will send an invitation link that expires after seven days.</p>
+        <button type="button">Send invitation</button>
+      </section>
+    </main>
+  </body>
+</html>

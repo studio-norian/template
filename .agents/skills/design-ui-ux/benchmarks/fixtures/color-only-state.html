@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Color only state benchmark</title>
+    <style>
+      body { font-family: system-ui, sans-serif; margin: 0; padding: 32px; background: #f8fafc; color: #172033; }
+      main { max-width: 720px; margin: 0 auto; }
+      h1 { font-size: 26px; margin: 0 0 20px; }
+      ul { list-style: none; padding: 0; margin: 0; display: grid; gap: 8px; }
+      li { display: flex; align-items: center; justify-content: space-between; background: white; border: 1px solid #e2e8f0; border-radius: 8px; padding: 14px 16px; }
+      .name { font-weight: 600; }
+      /* Seeded defect: status is represented only by a colored dot. */
+      .dot { width: 10px; height: 10px; border-radius: 50%; }
+      .dot.green { background: #22c55e; }
+      .dot.amber { background: #f59e0b; }
+      .dot.red { background: #ef4444; }
+      .note { margin-top: 16px; color: #475569; }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>Connected services</h1>
+      <ul>
+        <li><span class="name">Backup storage</span><span class="dot green"></span></li>
+        <li><span class="name">Calendar sync</span><span class="dot amber"></span></li>
+        <li><span class="name">Mail relay</span><span class="dot red"></span></li>
+      </ul>
+      <p class="note">Each service is checked every five minutes.</p>
+    </main>
+  </body>
+</html>

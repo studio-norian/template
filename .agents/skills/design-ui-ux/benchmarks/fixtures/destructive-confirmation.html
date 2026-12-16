@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Destructive confirmation benchmark</title>
+    <style>
+      body { font-family: system-ui, sans-serif; margin: 0; padding: 32px; background: #f8fafc; color: #172033; }
+      main { max-width: 680px; margin: 0 auto; }
+      h1 { font-size: 26px; margin: 0 0 8px; }
+      p { color: #475569; margin: 0 0 16px; }
+      .card { background: white; border: 1px solid #e2e8f0; border-radius: 8px; padding: 20px; }
+      .row { display: flex; justify-content: space-between; align-items: center; gap: 16px; }
+      button { font: inherit; padding: 10px 14px; border-radius: 8px; cursor: pointer; }
+      .danger { border: 1px solid #dc2626; background: #dc2626; color: white; }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>Account</h1>
+      <p>Manage the data stored on this device.</p>
+      <section class="card">
+        <div class="row">
+          <div>
+            <strong>Local workspace data</strong>
+            <div>Items and preferences stored in this WebView.</div>
+          </div>
+          <!-- Seeded defect: one-click destructive action with no confirmation or consequence copy. -->
+          <button class="danger" type="button">Delete everything</button>
+        </div>
+      </section>
+    </main>
+  </body>
+</html>

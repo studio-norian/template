@@ -16,6 +16,7 @@ import {
   validatePaths,
 } from "../validation/tracked-files.mjs";
 import { validateMessage } from "../check-commit-message.mjs";
+import { scoreSubmissions } from "../score-design-review.mjs";
 import { anchors } from "../../.agents/scripts/markdown-anchors.mjs";
 import { checkLibrarySnapshot } from "../../.agents/skills/use-mantine/scripts/check-references.mjs";
 import { cleanCases, warningCases } from "./warning-cases.mjs";
@@ -102,6 +103,200 @@ test("ESLint enforces private component ownership for relative, alias and TypeSc
     );
   }
 });
+test("ESLint keeps UI source on design-system tokens and off inline styles", async () => {
+  const eslint = new ESLint({ cwd: projectRoot });
+  const messages = async (code, file) => {
+    const [result] = await eslint.lintText(code, {
+      filePath: path.join(projectRoot, file),
+    });
+    assert.ok(
+      !result.messages.some((message) => message.fatal),
+      JSON.stringify(result.messages),
+    );
+    return result.messages.filter(
+      (message) => message.ruleId === "project/design-system",
+    );
+  };
+  const uiFile = "components/shared/example.tsx";
+
+  for (const [code, messageId] of [
+    ['export const tone = "#ff0000";', "rawColor"],
+    ["export const tone = `rgb(0 0 0 / 50%)`;", "rawColor"],
+    [
+      "export function Example() { return <div style={{ padding: 8 }} />; }",
+      "inlineStyle",
+    ],
+  ]) {
+    const [violation, ...rest] = await messages(code, uiFile);
+    assert.equal(rest.length, 0, code);
+    assert.equal(violation?.messageId, messageId, code);
+  }
+  assert.equal(
+    (
+      await messages(
+        'export function Example() { return <div style={{ color: "#fff" }} />; }',
+        uiFile,
+      )
+    ).length,
+    2,
+  );
+  for (const code of [
+    "export function Example() { return <Stack gap={4} />; }",
+    'export function Example() { return <Stack gap="16px" />; }',
+    'export function Example() { return <Stack p={{ base: 8, sm: "md" }} />; }',
+    "export function Example() { return <Stack px={`${4}px`} />; }",
+    "export function Example() { return <Stack m={`${4}px`} />; }",
+  ]) {
+    const [violation, ...rest] = await messages(code, uiFile);
+    assert.equal(rest.length, 0, code);
+    assert.equal(violation?.messageId, "rawSpacing", code);
+  }
+  for (const [code, messageId] of [
+    [
+      "export function Example() { return <Icon size={18} />; }",
+      "rawDimension",
+    ],
+    ["export function Example() { return <Box w={420} />; }", "rawDimension"],
+    [
+      'export function Example() { return <Stack maw="420px" />; }',
+      "rawDimension",
+    ],
+    [
+      "export function Example() { return <Text>Hello</Text>; }",
+      "hardcodedCopy",
+    ],
+    [
+      'export function Example() { return <Button aria-label="Close" />; }',
+      "hardcodedCopy",
+    ],
+    [
+      'export function Example() { return <Text title={"Save"} />; }',
+      "hardcodedCopy",
+    ],
+    ["export function Example() { return <svg><path /></svg>; }", "inlineSvg"],
+    [
+      'import { IconHome } from "react-icons/fi";\nexport function Example() { return <IconHome />; }',
+      "disallowedIcon",
+    ],
+    [
+      'import { motion } from "motion/react";\nexport const value = motion.div;',
+      "motionReduced",
+    ],
+  ]) {
+    const [violation, ...rest] = await messages(code, uiFile);
+    assert.equal(rest.length, 0, code);
+    assert.equal(violation?.messageId, messageId, code);
+  }
+  for (const code of [
+    'export function Example() { return <Button color="red" variant="light" />; }',
+    'export function Example() { return <Stack gap="md" p="xs" m="auto" mx="lg" />; }',
+    'export function Example() { return <Stack gap={{ base: "sm", md: "lg" }} />; }',
+    "export function Example() { return <Icon size={uiTokens.icons.control} />; }",
+    'export function Example() { return <Stack w="100%" mih="60vh" />; }',
+    'export function Example() { return <Text>{t("items.title")}</Text>; }',
+    "export function Example() { return <Text>404</Text>; }",
+    'import { motion, useReducedMotion } from "motion/react";\nexport const value = [motion, useReducedMotion];',
+  ]) {
+    assert.equal((await messages(code, uiFile)).length, 0, code);
+  }
+  assert.equal(
+    (await messages('export const tone = "#ff0000";', "lib/example.ts")).length,
+    0,
+  );
+  assert.equal(
+    (
+      await messages(
+        "export function Example() { return <div style={{ padding: 8 }} />; }",
+        "components/shared/testing/example.test.tsx",
+      )
+    ).length,
+    0,
+  );
+  assert.equal(
+    (
+      await messages(
+        'export function GlobalError() { return <body style={{ background: "#f8fafc" }} />; }',
+        "app/global-error.tsx",
+      )
+    ).length,
+    0,
+  );
+});
+test("design review scorer measures recall, precision, severity, false blockers and incomplete findings", () => {
+  const cases = {
+    vocabulary: ["hierarchy", "contrast", "spacing"],
+    reviewCases: [
+      {
+        id: "case-1",
+        expectedDefects: [
+          { id: "D1", categories: ["hierarchy"], severity: "major" },
+          { id: "D2", categories: ["contrast"], severity: "blocker" },
+        ],
+      },
+      { id: "case-2", expectedDefects: [] },
+    ],
+    designCases: [{ id: "design-1", rubric: ["one", "two"] }],
+  };
+  const report = scoreSubmissions(cases, [
+    {
+      caseId: "case-1",
+      findings: [
+        {
+          category: "hierarchy",
+          severity: "minor",
+          evidence: "Three equal solid buttons",
+          fix: "Demote two actions",
+        },
+        {
+          category: "contrast",
+          severity: "major",
+          evidence: "Hint text is faint",
+          fix: "",
+        },
+        {
+          category: "spacing",
+          severity: "blocker",
+          evidence: "Cards touch",
+          fix: "Use token gap",
+        },
+      ],
+    },
+  ]);
+  assert.equal(report.totals.expected, 2);
+  assert.equal(report.totals.matched, 2);
+  assert.equal(report.totals.findings, 3);
+  assert.equal(report.totals.falsePositives, 1);
+  assert.equal(report.totals.falseBlockers, 1);
+  assert.equal(report.totals.severityCorrect, 0);
+  assert.equal(report.totals.incomplete, 1);
+  assert.equal(report.totals.recall, 1);
+  assert.equal(report.totals.precision, 2 / 3);
+  assert.deepEqual(report.missing, ["case-2"]);
+  assert.deepEqual(report.manualCases, [{ id: "design-1", criteria: 2 }]);
+  assert.throws(
+    () =>
+      scoreSubmissions(cases, [
+        { caseId: "case-1", findings: [] },
+        { caseId: "case-1", findings: [] },
+      ]),
+    /duplicate submission/,
+  );
+  assert.throws(
+    () => scoreSubmissions(cases, [{ caseId: "missing-case", findings: [] }]),
+    /unknown review case/,
+  );
+  assert.throws(
+    () =>
+      scoreSubmissions(cases, [
+        {
+          caseId: "case-1",
+          findings: [{ category: "spacing", severity: "severe" }],
+        },
+      ]),
+    /invalid finding severity/,
+  );
+});
+
 function fixture(t) {
   const directory = path.join(
     projectRoot,

@@ -6,6 +6,7 @@ import { FileText as FileTextIcon, Plus as PlusIcon } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { EmptyState } from "@/components/shared/empty-state";
 import { PageHeader } from "@/components/shared/page-header";
+import { uiTokens } from "@/styles/theme";
 import { showToast } from "@/lib/notifications";
 import type { ItemFormValues } from "../schemas/item";
 import { useItemsUiStore } from "../stores/items-ui";
@@ -126,7 +127,10 @@ export function ItemsPage() {
         title={t("items.title")}
         description={t("items.description")}
         actions={
-          <Button leftSection={<PlusIcon size={16} />} onClick={startCreate}>
+          <Button
+            leftSection={<PlusIcon size={uiTokens.icons.control} />}
+            onClick={startCreate}
+          >
             {t("items.new")}
           </Button>
         }
@@ -177,7 +181,7 @@ export function ItemsPage() {
               />
             ) : (
               <EmptyState
-                icon={<FileTextIcon size={24} />}
+                icon={<FileTextIcon size={uiTokens.icons.empty} />}
                 title={t("items.selectTitle")}
                 description={t("items.selectDescription")}
               />

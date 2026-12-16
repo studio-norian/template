@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Narrow overflow benchmark</title>
+    <style>
+      body { font-family: system-ui, sans-serif; margin: 0; padding: 16px; background: #f8fafc; color: #172033; }
+      h1 { font-size: 24px; margin: 0 0 16px; }
+      /* Seeded defect: fixed-width panel overflows a 390px viewport. */
+      .panel { width: 760px; background: white; border: 1px solid #e2e8f0; border-radius: 8px; padding: 20px; box-sizing: border-box; }
+      .row { display: flex; justify-content: space-between; gap: 16px; padding: 12px 0; border-bottom: 1px solid #e2e8f0; }
+      button { font: inherit; padding: 10px 14px; border-radius: 8px; border: 1px solid #1d4ed8; background: #1d4ed8; color: white; }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>Workspace members</h1>
+      <section class="panel">
+        <div class="row"><span>Alex Rivera</span><span>Owner</span></div>
+        <div class="row"><span>Sam Chen</span><span>Editor</span></div>
+        <div class="row"><span>Jordan Patel</span><span>Editor</span></div>
+        <div class="row"><span>Taylor Morgan</span><span>Viewer</span></div>
+        <button type="button">Invite member</button>
+      </section>
+    </main>
+  </body>
+</html>

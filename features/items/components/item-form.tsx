@@ -13,6 +13,7 @@ import { Trash as TrashIcon } from "lucide-react";
 import type { Ref } from "react";
 import { Controller, useForm } from "react-hook-form";
 import { useTranslation } from "react-i18next";
+import { uiTokens } from "@/styles/theme";
 import { itemFormSchema, type ItemFormValues } from "../schemas/item";
 
 type ItemFormProps = {
@@ -123,7 +124,7 @@ export function ItemForm({
               ref={deleteButtonRef}
               variant="subtle"
               color="red"
-              leftSection={<TrashIcon size={16} />}
+              leftSection={<TrashIcon size={uiTokens.icons.control} />}
               onClick={onDelete}
               disabled={pending}
             >

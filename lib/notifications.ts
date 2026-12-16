@@ -4,6 +4,7 @@ import { notifications } from "@mantine/notifications";
 import { CircleCheck, CircleX, Info } from "lucide-react";
 import { createElement } from "react";
 import { i18n } from "@/lib/i18n";
+import { uiTokens } from "@/styles/theme";
 
 export type ToastTone = "success" | "info" | "error";
 
@@ -43,6 +44,6 @@ export function showToast({
     icon: createElement(icon, { size: 18, "aria-hidden": true }),
     closeButtonProps: { "aria-label": i18n.t("common.close") },
     role: tone === "error" ? "alert" : "status",
-    autoClose: 5000,
+    autoClose: uiTokens.feedback.toastAutoClose,
   });
 }

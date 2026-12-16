@@ -1,7 +1,8 @@
 {
   "app": {
     "name": "Plantilla de Aplicación de Escritorio",
-    "shortName": "Plantilla"
+    "shortName": "Plantilla",
+    "stackLabel": "Next.js + Tauri"
   },
   "nav": {
     "home": "Inicio",

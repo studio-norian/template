@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Weak hierarchy benchmark</title>
+    <style>
+      body { font-family: system-ui, sans-serif; margin: 0; padding: 32px; background: #f8fafc; color: #172033; }
+      main { max-width: 760px; margin: 0 auto; }
+      .card { background: white; border: 1px solid #e2e8f0; border-radius: 8px; padding: 20px; margin-bottom: 16px; }
+      h1, h2 { margin: 0 0 12px; }
+      h1 { font-size: 26px; }
+      h2 { font-size: 24px; }
+      /* Seeded defect: labels and actions compete equally with the page goal. */
+      .actions { display: flex; gap: 12px; flex-wrap: wrap; }
+      button { font: inherit; padding: 10px 14px; border-radius: 8px; border: 1px solid #1d4ed8; background: #1d4ed8; color: white; }
+      .value { font-size: 30px; font-weight: 700; margin: 8px 0; }
+      .label { font-size: 22px; font-weight: 700; color: #172033; }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>Billing overview</h1>
+      <div class="actions">
+        <button type="button">Download invoice</button>
+        <button type="button">Change plan</button>
+        <button type="button">Update payment method</button>
+      </div>
+      <section class="card" style="margin-top: 16px">
+        <div class="label">Current plan</div>
+        <div class="value">Pro monthly</div>
+        <div class="label">Next payment</div>
+        <div class="value">$29.00</div>
+      </section>
+    </main>
+  </body>
+</html>

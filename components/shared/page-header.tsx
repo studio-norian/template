@@ -18,7 +18,7 @@ export function PageHeader({
 }: PageHeaderProps) {
   return (
     <Group justify="space-between" align={align} gap="md" wrap="wrap">
-      <Stack gap={4}>
+      <Stack gap="xxs">
         <Title order={1} size="h2">
           {title}
         </Title>

@@ -17,6 +17,7 @@ import { useTranslation } from "react-i18next";
 import { isSupportedLanguage, supportedLanguages } from "@/lib/i18n";
 import { usePreferencesStore } from "@/stores/preferences";
 import { PageHeader } from "@/components/shared/page-header";
+import { uiTokens } from "@/styles/theme";
 
 const languageLabelKeys = {
   en: "settings.language.english",
@@ -52,7 +53,7 @@ export function SettingsPage() {
 
       <Card withBorder radius="md" padding="lg">
         <Stack gap="lg">
-          <Stack gap={4}>
+          <Stack gap="xxs">
             <Title order={2} size="h3">
               {t("settings.appearance.title")}
             </Title>
@@ -86,7 +87,7 @@ export function SettingsPage() {
 
           <Divider />
 
-          <Stack gap={4}>
+          <Stack gap="xxs">
             <Title order={2} size="h3">
               {t("settings.language.title")}
             </Title>
@@ -102,13 +103,13 @@ export function SettingsPage() {
               }
             }}
             allowDeselect={false}
-            w={{ base: "100%", sm: 280 }}
+            w={{ base: "100%", sm: uiTokens.layout.selectMaxWidth }}
             aria-label={t("settings.language.title")}
           />
 
           <Divider />
 
-          <Stack gap={4}>
+          <Stack gap="xxs">
             <Title order={2} size="h3">
               {t("settings.layout.title")}
             </Title>
@@ -126,7 +127,7 @@ export function SettingsPage() {
           <Divider />
 
           <Group justify="space-between" align="center" wrap="wrap">
-            <Stack gap={2}>
+            <Stack gap="xxs">
               <Text fw={600}>{t("settings.reset.title")}</Text>
               <Text size="sm" c="dimmed">
                 {t("settings.reset.description")}

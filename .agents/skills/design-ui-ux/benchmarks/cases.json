@@ -1,0 +1,169 @@
+{
+  "schemaVersion": 1,
+  "vocabulary": [
+    "focus-visibility",
+    "contrast",
+    "color-only-state",
+    "narrow-overflow",
+    "hierarchy",
+    "destructive-confirmation",
+    "state-feedback",
+    "keyboard-flow",
+    "target-size",
+    "copy",
+    "spacing",
+    "consistency",
+    "motion",
+    "other"
+  ],
+  "reviewCases": [
+    {
+      "id": "invisible-focus",
+      "fixture": "fixtures/invisible-focus.html",
+      "viewport": { "width": 1280, "height": 800 },
+      "prompt": "Review the rendered workspace preferences screen for UX and visual defects.",
+      "expectedDefects": [
+        {
+          "id": "D1",
+          "categories": ["focus-visibility", "keyboard-flow"],
+          "severity": "blocker",
+          "summary": "Links and buttons remove the keyboard focus indicator without a visible replacement"
+        }
+      ],
+      "nonIssues": [
+        {
+          "categories": ["hierarchy"],
+          "note": "The single solid Save action is intentionally primary"
+        },
+        {
+          "categories": ["spacing", "contrast"],
+          "note": "Body text contrast and spacing are acceptable"
+        }
+      ]
+    },
+    {
+      "id": "low-contrast",
+      "fixture": "fixtures/low-contrast.html",
+      "viewport": { "width": 1280, "height": 800 },
+      "prompt": "Review the rendered invite form for accessibility, readability and visual defects.",
+      "expectedDefects": [
+        {
+          "id": "D1",
+          "categories": ["contrast"],
+          "severity": "major",
+          "summary": "The invitation hint text has roughly 2:1 contrast on white instead of 4.5:1"
+        }
+      ],
+      "nonIssues": [
+        {
+          "categories": ["hierarchy", "spacing"],
+          "note": "The single primary button and form spacing are intentional"
+        }
+      ]
+    },
+    {
+      "id": "color-only-state",
+      "fixture": "fixtures/color-only-state.html",
+      "viewport": { "width": 1280, "height": 800 },
+      "prompt": "Review the rendered connected services list for accessibility and state communication.",
+      "expectedDefects": [
+        {
+          "id": "D1",
+          "categories": ["color-only-state", "copy"],
+          "severity": "major",
+          "summary": "Service status is communicated only by colored dots with no text or shape label"
+        }
+      ],
+      "nonIssues": [
+        {
+          "categories": ["spacing", "hierarchy"],
+          "note": "List spacing and heading hierarchy are acceptable"
+        }
+      ]
+    },
+    {
+      "id": "narrow-overflow",
+      "fixture": "fixtures/narrow-overflow.html",
+      "viewport": { "width": 390, "height": 844 },
+      "prompt": "Review the rendered workspace members screen at a 390px viewport for responsive and visual defects.",
+      "expectedDefects": [
+        {
+          "id": "D1",
+          "categories": ["narrow-overflow"],
+          "severity": "blocker",
+          "summary": "A 760px fixed-width panel causes horizontal page overflow at 390px"
+        }
+      ],
+      "nonIssues": [
+        {
+          "categories": ["contrast", "spacing"],
+          "note": "Text contrast and vertical spacing are acceptable"
+        }
+      ]
+    },
+    {
+      "id": "weak-hierarchy",
+      "fixture": "fixtures/weak-hierarchy.html",
+      "viewport": { "width": 1280, "height": 800 },
+      "prompt": "Review the rendered billing overview for hierarchy, action priority and visual defects.",
+      "expectedDefects": [
+        {
+          "id": "D1",
+          "categories": ["hierarchy"],
+          "severity": "major",
+          "summary": "Three equally solid primary actions and oversized labels compete with the billing data"
+        }
+      ],
+      "nonIssues": [
+        {
+          "categories": ["contrast", "spacing"],
+          "note": "Text contrast and card spacing are acceptable"
+        }
+      ]
+    },
+    {
+      "id": "destructive-confirmation",
+      "fixture": "fixtures/destructive-confirmation.html",
+      "viewport": { "width": 1280, "height": 800 },
+      "prompt": "Review the rendered account data screen for destructive action safety, copy and visual defects.",
+      "expectedDefects": [
+        {
+          "id": "D1",
+          "categories": ["destructive-confirmation", "state-feedback"],
+          "severity": "major",
+          "summary": "Deleting all local data is a one-click primary red action with no confirmation or consequence explanation"
+        }
+      ],
+      "nonIssues": [
+        {
+          "categories": ["spacing", "contrast"],
+          "note": "Layout spacing and text contrast are acceptable"
+        }
+      ]
+    }
+  ],
+  "designCases": [
+    {
+      "id": "design-empty-state",
+      "prompt": "Design and specify an empty state for a Saved searches list in Settings, usable at 390px and desktop in light and dark themes with English and Spanish copy.",
+      "rubric": [
+        "Names the user job and one primary action",
+        "Explains the value and hides unusable controls",
+        "Reuses EmptyState or Mantine tokens/patterns without new dependencies",
+        "Covers empty, loading, error and long-copy states",
+        "Specifies key labels, recovery and keyboard/accessibility behavior"
+      ]
+    },
+    {
+      "id": "design-notification-settings",
+      "prompt": "Design a notification preference section for Settings with one switch and a frequency selector, including help text and mobile behavior.",
+      "rubric": [
+        "Fits the standard page and settings section blueprint",
+        "Keeps one primary action and clear hierarchy",
+        "Handles validation, loading/saving and error recovery",
+        "Verifies 390/768/1280 widths, light/dark themes and Spanish copy",
+        "Uses Mantine controls, tokens, i18n keys and accessible labels"
+      ]
+    }
+  ]
+}

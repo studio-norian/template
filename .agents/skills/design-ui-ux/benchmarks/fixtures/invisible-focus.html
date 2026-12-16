@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Invisible focus benchmark</title>
+    <style>
+      body { font-family: system-ui, sans-serif; margin: 0; padding: 32px; background: #f8fafc; color: #172033; }
+      main { max-width: 720px; margin: 0 auto; }
+      .bar { display: flex; gap: 12px; align-items: center; margin-bottom: 24px; }
+      a, button { font: inherit; border-radius: 8px; padding: 10px 14px; cursor: pointer; }
+      a { color: #1d4ed8; text-decoration: none; }
+      button { border: 1px solid #cbd5e1; background: white; color: #172033; }
+      button.primary { background: #1d4ed8; border-color: #1d4ed8; color: white; }
+      /* Seeded defect: keyboard focus indicator is removed without replacement. */
+      a:focus, button:focus { outline: none; }
+      .card { background: white; border: 1px solid #e2e8f0; border-radius: 8px; padding: 20px; }
+      h1 { font-size: 26px; margin: 0 0 8px; }
+      p { color: #475569; margin: 0 0 16px; line-height: 1.5; }
+    </style>
+  </head>
+  <body>
+    <main>
+      <div class="bar">
+        <a href="#home">Dashboard</a>
+        <a href="#items">Items</a>
+        <a href="#settings">Settings</a>
+      </div>
+      <section class="card">
+        <h1>Workspace preferences</h1>
+        <p>Choose how the workspace behaves on this device.</p>
+        <div class="bar">
+          <button class="primary" type="button">Save changes</button>
+          <button type="button">Cancel</button>
+        </div>
+      </section>
+    </main>
+  </body>
+</html>

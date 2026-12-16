@@ -12,6 +12,17 @@ constraints.
   TypeScript 7 native CLI and ESLint 9; exact versions come from the manifests.
 - Unit/component: Vitest, jsdom and React Testing Library; tests live in
   source-local `testing/` directories.
+- ESLint project rules enforce private component ownership
+  (`project/component-privacy`) and UI design-system rules
+  (`project/design-system`: no raw colors, inline styles, raw spacing/dimension
+  literals, hardcoded copy, non-Lucide icons, inline SVG or unreduced-motion
+  imports in UI source, except the documented providerless `app/global-error.tsx`
+  fallback).
+- UI runtime verification: critical E2E journeys include axe WCAG/best-practice
+  checks and narrow-width overflow assertions; `npm run ui:audit` builds a static
+  export and runs a 48-capture axe/overflow/console/screenshot audit under
+  ignored `.ui-audit/` (not in `check:all`). Design-review calibration uses
+  seeded fixtures and `npm run score:design-review`.
 - Local gate: `check:all` runs validators/regressions, unit tests, formatting, lint,
   types, Rust and critical E2E. CI `check:ci` omits E2E.
 - Validation suites: `check:agents`, `test:validation`, `test:factory`,
@@ -26,13 +37,19 @@ constraints.
 
 Playwright covers Home, Items, Settings and not-found. Chromium runs in the local
 gate; the full Chromium/Firefox/WebKit matrix is manual. `E2E_PORT` overrides the
-default 4183 so concurrent worktrees can serve distinct previews.
+default 4183 so concurrent worktrees can serve distinct previews. `@axe-core/playwright`
+supplies the accessibility checks; `npm run ui:audit` provides the broader runtime
+and screenshot matrix outside the gate.
 
 ## Limits
 
 - No coverage threshold or native test runner.
+- No committed pixel-baseline visual-regression snapshots exist; `ui:audit`
+  captures screenshots for human or agent inspection and report comparison.
 - jsdom does not prove layout, WebView, native plugins or platform storage.
 - Hosted CI execution and the full multi-browser E2E suite are not verified locally.
+- Calibration benchmark results are not committed; record scores per the team
+  calibration process.
 
 ## Verify
 

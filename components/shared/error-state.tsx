@@ -2,6 +2,7 @@
 
 import { Alert, Button, Group } from "@mantine/core";
 import { TriangleAlert as TriangleAlertIcon } from "lucide-react";
+import { uiTokens } from "@/styles/theme";
 
 type ErrorStateProps = {
   title: string;
@@ -21,7 +22,7 @@ export function ErrorState({
       color="red"
       variant="light"
       title={title}
-      icon={<TriangleAlertIcon size={18} />}
+      icon={<TriangleAlertIcon size={uiTokens.icons.action} />}
     >
       <Group justify="space-between" align="center" gap="md" wrap="wrap">
         {description ? <span>{description}</span> : null}

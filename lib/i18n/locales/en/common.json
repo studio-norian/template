@@ -1,7 +1,8 @@
 {
   "app": {
     "name": "Desktop App Template",
-    "shortName": "Template"
+    "shortName": "Template",
+    "stackLabel": "Next.js + Tauri"
   },
   "nav": {
     "home": "Home",

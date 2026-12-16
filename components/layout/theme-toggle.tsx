@@ -7,6 +7,7 @@ import {
 } from "@mantine/core";
 import { Moon as MoonIcon, Sun as SunIcon } from "lucide-react";
 import { useTranslation } from "react-i18next";
+import { uiTokens } from "@/styles/theme";
 
 export function ThemeToggle() {
   const { t } = useTranslation();
@@ -26,7 +27,11 @@ export function ThemeToggle() {
       aria-label={label}
       title={label}
     >
-      {isDark ? <SunIcon size={18} /> : <MoonIcon size={18} />}
+      {isDark ? (
+        <SunIcon size={uiTokens.icons.action} />
+      ) : (
+        <MoonIcon size={uiTokens.icons.action} />
+      )}
     </ActionIcon>
   );
 }

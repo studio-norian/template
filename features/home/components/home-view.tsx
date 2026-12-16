@@ -23,6 +23,7 @@ import {
 } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { PageHeader } from "@/components/shared/page-header";
+import { uiTokens } from "@/styles/theme";
 
 const foundations = [
   { key: "home.foundations.persistence", icon: DatabaseIcon },
@@ -49,10 +50,14 @@ export function HomeView() {
       <SimpleGrid cols={{ base: 1, md: 2 }} spacing="lg">
         <Card withBorder radius="md" padding="lg">
           <Stack gap="md">
-            <ThemeIcon size={44} radius="md" variant="light">
-              <ListIcon size={22} />
+            <ThemeIcon
+              size={uiTokens.iconTiles.feature}
+              radius="md"
+              variant="light"
+            >
+              <ListIcon size={uiTokens.icons.feature} />
             </ThemeIcon>
-            <Stack gap={4}>
+            <Stack gap="xxs">
               <Title order={2} size="h3">
                 {t("home.items.title")}
               </Title>
@@ -62,7 +67,7 @@ export function HomeView() {
               component={Link}
               href="/items"
               variant="light"
-              rightSection={<ArrowRightIcon size={16} />}
+              rightSection={<ArrowRightIcon size={uiTokens.icons.control} />}
               w="fit-content"
             >
               {t("home.items.action")}
@@ -72,10 +77,15 @@ export function HomeView() {
 
         <Card withBorder radius="md" padding="lg">
           <Stack gap="md">
-            <ThemeIcon size={44} radius="md" variant="light" color="grape">
-              <SettingsIcon size={22} />
+            <ThemeIcon
+              size={uiTokens.iconTiles.feature}
+              radius="md"
+              variant="light"
+              color="grape"
+            >
+              <SettingsIcon size={uiTokens.icons.feature} />
             </ThemeIcon>
-            <Stack gap={4}>
+            <Stack gap="xxs">
               <Title order={2} size="h3">
                 {t("home.settings.title")}
               </Title>
@@ -86,7 +96,7 @@ export function HomeView() {
               href="/settings"
               variant="light"
               color="grape"
-              rightSection={<ArrowRightIcon size={16} />}
+              rightSection={<ArrowRightIcon size={uiTokens.icons.control} />}
               w="fit-content"
             >
               {t("home.settings.action")}
@@ -97,7 +107,7 @@ export function HomeView() {
 
       <Card withBorder radius="md" padding="lg">
         <Stack gap="lg">
-          <Stack gap={4}>
+          <Stack gap="xxs">
             <Title order={2} size="h3">
               {t("home.foundations.title")}
             </Title>
@@ -107,8 +117,13 @@ export function HomeView() {
           <SimpleGrid cols={{ base: 1, sm: 2 }} spacing="md">
             {foundations.map(({ key, icon: Icon }) => (
               <Group key={key} gap="sm" wrap="nowrap" align="flex-start">
-                <ThemeIcon size={34} radius="md" variant="light" color="gray">
-                  <Icon size={17} />
+                <ThemeIcon
+                  size={uiTokens.iconTiles.compact}
+                  radius="md"
+                  variant="light"
+                  color="gray"
+                >
+                  <Icon size={uiTokens.icons.control} />
                 </ThemeIcon>
                 <Text size="sm">{t(key)}</Text>
               </Group>

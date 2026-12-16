@@ -1,6 +1,45 @@
-import { test as base } from "@playwright/test";
+import AxeBuilder from "@axe-core/playwright";
+import { expect, test as base, type Page } from "@playwright/test";
 import { mkdir } from "node:fs/promises";
 import path from "node:path";
+
+// A supported narrow layout must not create horizontal page scrolling. This is a
+// deterministic guard for the projects responsive UI contract.
+export async function expectNoHorizontalOverflow(page: Page) {
+  await expect
+    .poll(async () =>
+      page.evaluate(() => {
+        const root = document.documentElement;
+        return root.scrollWidth - root.clientWidth;
+      }),
+    )
+    .toBeLessThanOrEqual(1);
+}
+
+// Gate axe findings that block users or fail a hard accessibility requirement.
+export async function expectNoSeriousA11yViolations(page: Page) {
+  const { violations } = await new AxeBuilder({ page })
+    .withTags([
+      "wcag2a",
+      "wcag2aa",
+      "wcag21a",
+      "wcag21aa",
+      "wcag22aa",
+      "best-practice",
+    ])
+    .analyze();
+  const serious = violations
+    .filter((violation) =>
+      ["serious", "critical"].includes(violation.impact ?? ""),
+    )
+    .map((violation) => ({
+      id: violation.id,
+      impact: violation.impact,
+      help: violation.help,
+      targets: violation.nodes.map((node) => node.target),
+    }));
+  expect(serious, JSON.stringify(serious, null, 2)).toEqual([]);
+}
 
 // macOS may protect the user's real Firefox application-data directory even when
 // Playwright supplies a fresh profile. Keep CoreFoundation's home isolated too.
@@ -22,4 +61,4 @@ export const test = base.extend({
   },
 });
 
-export { expect } from "@playwright/test";
+export { expect };

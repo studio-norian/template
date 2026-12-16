@@ -30,6 +30,9 @@ Boundaries:
 - This skill does not replace user research, content strategy, brand guidelines,
   legal requirements or a real accessibility audit. Visual contrast advice is a
   starting point, not WCAG certification.
+- For this repository's end-to-end UI/UX delivery workflow, project patterns and
+  verification evidence, start with [design-ui-ux](../design-ui-ux/SKILL.md);
+  this skill remains the design-intent rubric.
 - The guidance is opinionated. A deliberate, documented deviation is acceptable
   when content, brand, platform conventions or verified user needs require it.
 

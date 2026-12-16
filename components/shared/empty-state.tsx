@@ -2,6 +2,7 @@
 
 import { Button, Center, Stack, Text, ThemeIcon, Title } from "@mantine/core";
 import type { ReactNode } from "react";
+import { uiTokens } from "@/styles/theme";
 
 type EmptyStateProps = {
   icon: ReactNode;
@@ -20,8 +21,8 @@ export function EmptyState({
 }: EmptyStateProps) {
   return (
     <Center py="xl">
-      <Stack align="center" gap="sm" maw={420}>
-        <ThemeIcon size={52} radius="xl" variant="light">
+      <Stack align="center" gap="sm" maw={uiTokens.layout.emptyStateMaxWidth}>
+        <ThemeIcon size={uiTokens.iconTiles.empty} radius="xl" variant="light">
           {icon}
         </ThemeIcon>
         <Title order={2} size="h4" ta="center">

@@ -31,6 +31,28 @@ That inventory owns command descriptions; this file owns when checks are require
   including valid and invalid isolated fixtures for changed contracts. These Node.js
    scripts do not require a frontend build. See [quality state](../state/quality.md).
 
+## UI and UX verification
+
+- UI-visible changes require runtime browser verification in addition to the
+  automated checks above, following `.agents/rules/design-system.md` and the
+  `design-ui-ux` skill. Inspect affected routes and states at 390px, 768px,
+  1280px and a wide desktop in light and dark themes, exercising keyboard and
+  focus behavior and long English/Spanish copy. Report what was observed and any
+  unverified limitation; static review or one screenshot is not visual or
+  accessibility proof.
+- Run `npm run check:i18n` when user-facing copy or locales change; run
+  `npm run test:e2e:critical` when behavior or a critical journey changes. The
+  critical Chromium gate includes axe serious/critical checks per view.
+- For UI-visible changes, run `npm run ui:audit` when Playwright Chromium is
+  available; fix serious/critical axe violations, horizontal overflow, console or
+  page errors and missing captures. Cite `.ui-audit/report.md` and inspect
+  affected screenshots; this audit complements, not replaces, interactive
+  keyboard and state review.
+- Within an existing critical journey, include observable accessibility or
+  responsive checks that prevent task completion (for example focus return,
+  keyboard submission, announced validation or narrow-width overflow). Do not
+  add cosmetic-only assertions or separate E2E cases for layout details.
+
 ## Critical E2E budget
 
 - Keep exactly one critical E2E journey per user-facing page, screen or view. Related

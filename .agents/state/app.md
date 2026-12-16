@@ -18,9 +18,12 @@ guidance or library ownership.
 - Feedback: one `@mantine/notifications` root is mounted in `AppProviders`.
   `showToast` from `lib/notifications.ts` provides translated transient toasts;
   validation and storage failures stay visible inline instead of relying on them.
-- Design guidance: `how-design` owns design intent and review criteria; Mantine
-  theme values and components own implementation. No external design-system MCP
-  or packages are configured.
+- Design guidance: `design-ui-ux` is the project UI/UX workflow; `how-design`
+  owns design intent and review criteria; [UI patterns](../../docs/ui-patterns.md)
+  maps them to Mantine patterns and `uiTokens` (`styles/theme.ts`), and
+  [content and UX guide](../../docs/content-and-ux.md) owns actors, flows, state
+  coverage and copy style. Mantine theme values and components own
+  implementation. No external design-system MCP or packages are configured.
 - TanStack Query is configured for asynchronous data; no remote data source is
   active.
 - Firebase is opt-in and separate; see [Firebase state](firebase.md).
@@ -48,5 +51,10 @@ Keep validation and storage failures inline; see the
 
 - Unit/component tests and four critical E2E journeys cover the current routes.
   See [quality state](quality.md).
-- `npm run check:agents` validates the local design skill's structure and links;
-  no automated visual-conformance check exists.
+- `npm run check:agents` validates the local design skills' structure and links.
+  The `project/design-system` ESLint rule rejects raw colors, inline styles, raw
+  spacing/dimension literals, hardcoded copy, non-Lucide icons, inline SVG and
+  unreduced-motion imports in UI source. Critical E2E journeys assert no
+  horizontal overflow and run axe WCAG/best-practice checks; `npm run ui:audit`
+  captures 48 state/viewport/theme axe + screenshot results under ignored
+  `.ui-audit/`. No pixel-baseline visual-regression check is installed.
