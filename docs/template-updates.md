@@ -18,12 +18,13 @@ that are never overwritten. Anything not listed in `sync` is project-owned.
 
 ## Ownership
 
-| Area            | Examples                                                                                                                           | Treatment                                                          |
-| --------------- | ---------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------ |
-| Shared tooling  | `scripts/`, `.githooks/`, `.github/workflows/`, configs, `testing/` helpers, `template-sync.json`                                  | Applied by `template:sync`                                         |
-| Shared guidance | `.agents/rules/`, `.agents/skills/`, `.agents/adr/`, `AGENTS.md`, this page                                                        | Applied by `template:sync`                                         |
-| Merge-sensitive | `package.json`, `src-tauri/Cargo.toml`, providers, capabilities, README                                                            | Applied with a 3-way merge; review conflicts and project additions |
-| Project-owned   | `app/`, `features/`, `components/`, `stores/`, `styles/`, product docs, Firebase rules, native identity, icons, signing, lockfiles | Never overwritten                                                  |
+| Area                 | Examples                                                                                                                                                                              | Treatment                                                          |
+| -------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------ |
+| Shared tooling       | `scripts/`, `.githooks/`, `.github/workflows/`, configs, `testing/` helpers, `template-sync.json`, `eslint.config.mjs`                                                                | Applied by `template:sync`                                         |
+| Shared guidance      | `.agents/rules/`, `.agents/skills/`, `.agents/adr/`, `AGENTS.md`, `docs/ui-patterns.md`, `docs/content-and-ux.md`, `docs/design-style.md`, this page                                  | Applied by `template:sync`                                         |
+| Shared UI foundation | `styles/theme.ts`, `styles/style-profiles.ts`, `app/global-error.tsx`, `app/global-error.style.ts`, `lib/notifications.ts`                                                            | Applied with a 3-way merge; review theme/profile conflicts         |
+| Merge-sensitive      | `package.json`, `src-tauri/Cargo.toml`, providers, capabilities, README                                                                                                               | Applied with a 3-way merge; review conflicts and project additions |
+| Project-owned        | remaining `app/` files, `features/`, `components/`, `stores/`, other `styles/`, locale resources, product docs, Firebase rules, native identity, icons, signing, lockfiles, E2E tests | Never overwritten                                                  |
 
 `.agents/state/` is project-specific, except `template.md`, which documents this
 sync mechanism and travels with the tooling. Template updates may change the rules
@@ -91,6 +92,29 @@ and the Rust toolchain for the project checks.
 6. Commit the sync and open a pull request. Do not merge it until the full gate
    passes.
 
+### Upgrading from v0.1.0-template
+
+`v0.1.0-template` predates the sync manifest and tooling, so it needs a one-time
+bootstrap commit before the normal sync flow. Commit the bootstrap files first so
+`--apply` runs against a clean worktree, then apply the scoped patch:
+
+```sh
+git switch -c chore/sync-template-v0.2.0
+git fetch --no-tags git@github.com:studio-norian/template.git '+refs/tags/*:refs/template-sync/tags/*'
+mkdir -p scripts
+git show refs/template-sync/tags/v0.2.0-template:template-sync.json > template-sync.json
+git show refs/template-sync/tags/v0.2.0-template:scripts/template-sync.mjs > scripts/template-sync.mjs
+git add template-sync.json scripts/template-sync.mjs
+git commit -m "chore: bootstrap template sync"
+node scripts/template-sync.mjs --from v0.1.0-template --to v0.2.0-template --apply --no-fetch
+```
+
+Then resolve any conflicts, run `npm install`, `cargo check --manifest-path
+src-tauri/Cargo.toml` and `npm run check:all`, and commit the sync on the branch.
+After this bootstrap, future updates use `npm run template:sync` directly.
+
+Projects on `v0.2.0-template` or later skip the bootstrap section.
+
 ### First sync of a copied project
 
 Projects created with GitHub's "Use this template" do not share Git history with
@@ -125,6 +149,36 @@ git reset --hard HEAD
 
 This discards all uncommitted work in the checkout; confirm the branch and back up
 anything you need first.
+
+## Release notes: v0.2.0-template
+
+- **Added sync paths:** `docs/ui-patterns.md`, `docs/content-and-ux.md`,
+  `docs/design-style.md`, `styles/theme.ts`, `styles/style-profiles.ts`,
+  `app/global-error.tsx`, `app/global-error.style.ts` and the previously
+  unpublished sync manifests/tooling (`template-sync.json`,
+  `scripts/template-sync.mjs`).
+- **Reclassified ownership:** `app/` and `styles/` remain project-owned by
+  default; only the shared UI foundation files listed above move with the
+  template. The local path examples were narrowed to avoid overlap.
+- **Dependencies/lockfile:** `@axe-core/playwright` is added as a dev dependency
+  for `ui:audit` and critical E2E accessibility checks. `package-lock.json` is
+  regenerated locally, not patched.
+- **New commands:** `npm run ui:audit` (48-capture axe/overflow/screenshot
+  report in ignored `.ui-audit/`) and `npm run score:design-review` (design
+  review calibration scorer). `npm run template:sync` becomes available after
+  the sync applies `package.json`.
+- **Migration requirement:** the synced `eslint.config.mjs` and
+  `scripts/eslint/design-system.mjs` enforce no inline styles and require custom
+  component styles in imported `*.style` modules (plus token/copy/icon/motion
+  guards). Existing project UI files with inline styles, raw colors/spacing,
+  fixed literal dimensions or hardcoded copy may report lint errors after sync;
+  move their style values into `*.style.ts` modules and use Mantine tokens/copy
+  keys. `app/global-error.tsx` is synced with its `.style.ts` companion so the
+  root fallback stays compliant.
+- **Known conflicts:** projects that customized `styles/theme.ts`,
+  `app/global-error.tsx`, `package.json`, `AGENTS.md` or `README.md` should
+  review the 3-way merge; style profiles can be selected with
+  `activeDesignStyle` in `styles/style-profiles.ts`.
 
 ## Command behavior
 

@@ -317,9 +317,12 @@ cargo check --manifest-path src-tauri/Cargo.toml
 npm run check:all
 ```
 
-Resolve conflicts before committing. The first sync of a copied project can use
-`--set-baseline <tag>`. See [template updates](docs/template-updates.md) for the
-ownership matrix, release checklist and conflict recovery.
+Projects from `v0.1.0-template` first run the one-time
+[bootstrap upgrade](docs/template-updates.md#upgrading-from-v010-template), then
+use the commands above. Resolve conflicts before committing. The first sync of a
+copied project can use `--set-baseline <tag>`. See
+[template updates](docs/template-updates.md) for the ownership matrix, release
+notes, migration steps and conflict recovery.
 
 ## More detail
 
