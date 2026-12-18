@@ -26,6 +26,23 @@ function tokens(value) {
     .sort()
     .join("|");
 }
+// A bare key is valid for a cardinal plural only when the call passes
+// count and the catalog contains the supported one/other pair.
+function pluralCall(node, key, keys) {
+  const options = ts.isCallExpression(node) && node.arguments[1];
+  return (
+    options &&
+    ts.isObjectLiteralExpression(options) &&
+    options.properties.some(
+      (option) =>
+        (ts.isPropertyAssignment(option) ||
+          ts.isShorthandPropertyAssignment(option)) &&
+        option.name.text === "count",
+    ) &&
+    keys.has(key + "_one") &&
+    keys.has(key + "_other")
+  );
+}
 export function validate(root) {
   const errors = [];
   const configured = exists(root, "config/languages.ts");
@@ -130,7 +147,12 @@ export function validate(root) {
                 ["labelKey", "messageKey", "titleKey"].includes(node.name.text)
               ? node.initializer
               : undefined;
-        if (arg && ts.isStringLiteralLike(arg) && !keys.has(arg.text))
+        if (
+          arg &&
+          ts.isStringLiteralLike(arg) &&
+          !keys.has(arg.text) &&
+          !pluralCall(node, arg.text, keys)
+        )
           errors.push(file + ": missing translation " + arg.text);
       });
     }

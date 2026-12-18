@@ -232,6 +232,18 @@ test("ESLint keeps UI source on design-system tokens and off inline styles", asy
       "inlineStyle",
     ],
     [
+      'import classes from "./example.module.css"; export function Example(){return <div className={[classes.root,"raw"].join(" ")}/>}',
+      "styleOutsideModule",
+    ],
+    [
+      'import classes from "./example.module.css"; export function Example(){return <div className={[classes.root].join(" raw ")}/>}',
+      "styleOutsideModule",
+    ],
+    [
+      'import classes from "./example.module.css"; export function Example(){return <div className={[classes.root].filter(transform).join(" ")}/>}',
+      "styleOutsideModule",
+    ],
+    [
       "const classes = {};\nexport function Example() { return <div classNames={classes} />; }",
       "styleOutsideModule",
     ],
@@ -242,6 +254,8 @@ test("ESLint keeps UI source on design-system tokens and off inline styles", asy
   }
   for (const code of [
     'import classes from "./example.module.css"; export function Example(){return <div className={classes.root}/>}',
+    'import classes from "./example.module.css"; export function Example(){return <div className={[classes.root,classes.active].join(" ")}/>}',
+    'import classes from "./example.module.css"; export function Example({active}){return <div className={[classes.root,active ? classes.active : ""].filter(Boolean).join(" ")}/>}',
     'import classes from "./example.style.module.css"; export function Example(){return <Button classNames={classes}/>}',
   ]) {
     assert.equal((await messages(code, uiFile)).length, 0, code);
@@ -439,6 +453,30 @@ test("command inventory accepts real aliases and rejects missing, stale and fals
   rejects(commands(root), /needs a row/);
   write(root, "package.json", { scripts: { dev: "npm run gone" } });
   rejects(commands(root), /missing script gone/);
+});
+
+test("plural keys require a count option and both forms", (t) => {
+  const root = fixture(t);
+  write(
+    root,
+    "lib/i18n/index.ts",
+    'export const supportedLanguages = ["en", "es"] as const; export const defaultLanguage = "en";',
+  );
+  for (const lang of ["en", "es"])
+    write(root, "lib/i18n/locales/" + lang + "/common.json", {
+      rows_one: "{{count}}",
+      rows_other: "{{count}}",
+      partial_other: "{{count}}",
+    });
+  write(root, "app/page.tsx", 't("rows",{count: 3}); t("rows",{count})');
+  assert.deepEqual(i18n(root), []);
+  write(
+    root,
+    "app/page.tsx",
+    't("rows",{hint:"count"});t("partial",{count:1})',
+  );
+  rejects(i18n(root), /missing translation rows/);
+  rejects(i18n(root), /missing translation partial/);
 });
 
 test("translations enforce shape, interpolation, escaping, nonempty values and namespaces", (t) => {

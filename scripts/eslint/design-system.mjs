@@ -157,6 +157,31 @@ export const designSystemRule = {
       return false;
     }
 
+    function methodCall(node, name) {
+      return (
+        node.type === "CallExpression" &&
+        node.callee.type === "MemberExpression" &&
+        !node.callee.computed &&
+        node.callee.property.name === name &&
+        node.arguments.length === 1
+      );
+    }
+    function composedClasses(node) {
+      if (!methodCall(node, "join") || node.arguments[0].value !== " ")
+        return false;
+      let list = node.callee.object;
+      if (methodCall(list, "filter") && list.arguments[0].name === "Boolean")
+        list = list.callee.object;
+      return (
+        list.type === "ArrayExpression" &&
+        list.elements.length > 0 &&
+        list.elements.every((item) =>
+          item?.type === "ConditionalExpression" && item.alternate.value === ""
+            ? allowedStyleExpression(item.consequent)
+            : allowedStyleExpression(item),
+        )
+      );
+    }
     function allowedStyleExpression(expression) {
       if (!expression) return false;
       switch (expression.type) {
@@ -312,7 +337,10 @@ export const designSystemRule = {
           if (expression?.type === "JSXEmptyExpression") return;
           if (inlineStyleNodes.has(expression?.type)) {
             context.report({ node, messageId: "inlineStyle" });
-          } else if (!allowedStyleExpression(expression)) {
+          } else if (
+            !allowedStyleExpression(expression) &&
+            !(name === "className" && expression && composedClasses(expression))
+          ) {
             context.report({
               node,
               messageId: "styleOutsideModule",
