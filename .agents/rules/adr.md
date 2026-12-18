@@ -16,6 +16,7 @@ or replacing decision records.
 ## Format and Lifecycle
 - Use `.agents/templates/adr.md`. Store one decision per
   `.agents/adr/NNNN-short-title.md`, with a stable sequential `ADR-NNNN` ID.
+  Derived projects reserve `app-NNNN-short-title.md` and `ADR-APP-NNNN` for their own sequence.
   Complete all fields; keep the record brief (usually 150–300 words).
 - Use statuses `proposed`, `accepted`, `rejected`, or `superseded`. Mark accepted
   only with explicit user confirmation; identify its source in `Authority`.

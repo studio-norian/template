@@ -13,9 +13,7 @@ Validate a multi-commit change set once on its complete final tree. The local
 `validate:batch` command runs `check:all`, then writes a local receipt for that tree.
 Intermediate commits may reuse the receipt only when the complete working tree still
 matches the validated tree and each commit contains only content that survives unchanged
-into it. The final commit receives the tree-bound `Local-Validation` trailer; intermediate
-commits do not. The factory seeds the same receipt from the verifier's latest exact-tree
-gate check capture instead of rerunning `check:all`.
+into it. Only the final commit receives the tree-bound `Local-Validation` trailer.
 
 ## Context
 
@@ -40,8 +38,6 @@ still runs hosted checks.
 - Any file change, index change or unrelated work invalidates the batch; rerun
   `validate:batch` or cancel it.
 - The batch receipt is a local trusted assertion, not a tamper-proof attestation.
-- Factory delivery uses the verifier's gate capture as the single validation; the
-  publisher must not rerun `check:all` per commit.
 
 ## Revisit When
 

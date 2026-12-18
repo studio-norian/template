@@ -5,9 +5,9 @@ check("ADRs", (fail) => {
   const records = new Map();
   for (const file of files(".agents/adr").filter((file) => file.endsWith(".md"))) {
     if (["README.md", "AGENTS.md"].includes(path.basename(file))) continue;
-    const number = path.basename(file).match(/^(\d{4})-[a-z0-9]+(?:-[a-z0-9]+)*\.md$/)?.[1];
-    if (!number || number === "0000") { fail(file, "expected NNNN-kebab-case-title.md (starting at 0001)"); continue; }
-    const id = `ADR-${number}`;
+    const number = path.basename(file).match(/^((?:app-)?\d{4})-[a-z0-9]+(?:-[a-z0-9]+)*\.md$/)?.[1];
+    if (!number || number.endsWith("0000")) { fail(file, "expected NNNN-kebab-case-title.md or app-NNNN-kebab-case-title.md (starting at 0001)"); continue; }
+    const id = `ADR-${number.toUpperCase()}`;
     const text = read(file);
     if (!new RegExp(`^# ${id}: .+`, "m").test(text)) fail(file, "title ID must match filename");
     if (records.has(id)) fail(file, `duplicate ID: ${id}`);
@@ -33,7 +33,7 @@ check("ADRs", (fail) => {
     for (const [field, reciprocal] of [["Supersedes", "Superseded by"], ["Superseded by", "Supersedes"]]) {
       const value = fields[field];
       if (value === "none") continue;
-      const target = value.match(/^\[(ADR-\d{4})\]\(([^)]+)\)$/);
+      const target = value.match(/^\[(ADR-(?:APP-)?\d{4})\]\(([^)]+)\)$/);
       const other = target && records.get(target[1]);
       if (!other || target[1] === id) { fail(file, `${field} must link to another existing ADR or be none`); continue; }
       if (path.normalize(path.join(path.dirname(file), target[2])) !== other.file) fail(file, `${field} link and ID disagree`);
