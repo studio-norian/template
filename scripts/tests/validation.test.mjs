@@ -120,7 +120,23 @@ test("ESLint keeps UI source on design-system tokens and off inline styles", asy
   };
   const uiFile = "components/shared/example.tsx";
 
+  // Conditional class composition must keep both the separator and filter safe.
+  assert.deepEqual(
+    await messages(
+      'import classes from "./example.module.css"; export function Example({active}){return <div className={[classes.root,active ? classes.active : ""].filter(Boolean).join(" ")}/>}',
+      uiFile,
+    ),
+    [],
+  );
   for (const [code, messageId] of [
+    [
+      'import classes from "./example.module.css"; export function Example(){return <div className={[classes.root].join(" raw ")}/>}',
+      "styleOutsideModule",
+    ],
+    [
+      'import classes from "./example.module.css"; export function Example(){return <div className={[classes.root].filter(transform).join(" ")}/>}',
+      "styleOutsideModule",
+    ],
     ['export const tone = "#ff0000";', "rawColor"],
     ["export const tone = `rgb(0 0 0 / 50%)`;", "rawColor"],
     [
@@ -236,14 +252,6 @@ test("ESLint keeps UI source on design-system tokens and off inline styles", asy
       "styleOutsideModule",
     ],
     [
-      'import classes from "./example.module.css"; export function Example(){return <div className={[classes.root].join(" raw ")}/>}',
-      "styleOutsideModule",
-    ],
-    [
-      'import classes from "./example.module.css"; export function Example(){return <div className={[classes.root].filter(transform).join(" ")}/>}',
-      "styleOutsideModule",
-    ],
-    [
       "const classes = {};\nexport function Example() { return <div classNames={classes} />; }",
       "styleOutsideModule",
     ],
@@ -255,7 +263,6 @@ test("ESLint keeps UI source on design-system tokens and off inline styles", asy
   for (const code of [
     'import classes from "./example.module.css"; export function Example(){return <div className={classes.root}/>}',
     'import classes from "./example.module.css"; export function Example(){return <div className={[classes.root,classes.active].join(" ")}/>}',
-    'import classes from "./example.module.css"; export function Example({active}){return <div className={[classes.root,active ? classes.active : ""].filter(Boolean).join(" ")}/>}',
     'import classes from "./example.style.module.css"; export function Example(){return <Button classNames={classes}/>}',
   ]) {
     assert.equal((await messages(code, uiFile)).length, 0, code);
@@ -468,13 +475,9 @@ test("plural keys require a count option and both forms", (t) => {
       rows_other: "{{count}}",
       partial_other: "{{count}}",
     });
-  write(root, "app/page.tsx", 't("rows",{count: 3}); t("rows",{count})');
+  write(root, "app/page.tsx", 't("rows",{count: 3})');
   assert.deepEqual(i18n(root), []);
-  write(
-    root,
-    "app/page.tsx",
-    't("rows",{hint:"count"});t("partial",{count:1})',
-  );
+  write(root, "app/page.tsx", 't("rows");t("partial",{count:1})');
   rejects(i18n(root), /missing translation rows/);
   rejects(i18n(root), /missing translation partial/);
 });
@@ -1421,4 +1424,22 @@ test("spacing audit distinguishes flush lists, clipped labels and painted contro
           f.kind === kind && f.state === "error" && f.severity === "blocker",
       ),
     );
+});
+
+test("plural detection checks option properties instead of matching count in text", (t) => {
+  const root = fixture(t);
+  write(
+    root,
+    "lib/i18n/index.ts",
+    'export const supportedLanguages = ["en", "es"] as const; export const defaultLanguage = "en";',
+  );
+  for (const lang of ["en", "es"])
+    write(root, "lib/i18n/locales/" + lang + "/common.json", {
+      rows_one: "{{count}}",
+      rows_other: "{{count}}",
+    });
+  write(root, "app/page.tsx", 't("rows",{count})');
+  assert.deepEqual(i18n(root), []);
+  write(root, "app/page.tsx", 't("rows",{hint:"count"})');
+  rejects(i18n(root), /missing translation rows/);
 });
