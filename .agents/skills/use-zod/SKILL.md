@@ -5,6 +5,12 @@ description: Build, explain, debug, test, and migrate Zod schemas. Use for runti
 
 # Use Zod
 
+## Responsibility
+
+Own runtime parsing and inferred contracts. Delegate form interaction to use-react-hook-form.
+
+**Acceptance.** Exercise valid, invalid and boundary inputs including transformed outputs.
+
 ## Purpose and Scope
 
 Turn external data into a deliberate validated contract, with explicit input/output

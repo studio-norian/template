@@ -5,6 +5,12 @@ description: Build, explain, debug, test, and migrate React Hook Form forms. Use
 
 # Use React Hook Form
 
+## Responsibility
+
+Own draft state and form interactions. Delegate parsing to use-zod.
+
+**Acceptance.** Exercise invalid submission, correction, successful submit and reset.
+
 ## Purpose and Scope
 
 Build forms with a deliberate value model, validation strategy, submission boundary,
@@ -35,6 +41,8 @@ before using recently introduced APIs. [Sources](references/sources.md) maps off
 Reference paths are skill-relative; application paths/commands are project-root-relative.
 
 ## Workflow
+
+Preserve drafts after failure, announce the error and focus the first invalid control. Test pending, retry, cancellation and double submission.
 
 1. **Inspect.** Identify form ownership, current defaults, registered names, controllers,
    resolver, submit handler, and the reproduction. Preserve unrelated work.

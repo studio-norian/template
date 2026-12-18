@@ -5,6 +5,12 @@ description: Build, explain, debug, configure, migrate, and verify Next.js appli
 
 # Use Next.js
 
+## Responsibility
+
+Own routes, rendering and export constraints. Delegate native packaging to use-tauri2.
+
+**Acceptance.** Verify direct load, navigation and the absence of runtime server dependencies.
+
 ## Purpose and Scope
 
 Translate a Next.js request into a version-correct implementation or explanation,

@@ -5,11 +5,10 @@ Sources: [calling Rust](https://v2.tauri.app/develop/calling-rust/),
 
 ## Command implementation
 
-**Project path:** add specta::specta metadata, collect commands with tauri-specta and
-use its builder.invoke_handler(), then call generated functions. Read use-specta for
-the exact installed tuple and error mode. The plain Tauri example below explains the
-underlying transport; it does not supersede generated contracts or authorize duplicate
-handwritten TypeScript signatures. Plugin APIs may still use their official JS wrappers.
+Inspect the app's command registration first. This starter has no Specta
+integration. If a derived app generates bindings, follow [use-specta](../../use-specta/SKILL.md)
+and its existing handler instead of maintaining duplicate TypeScript signatures.
+Keep test instrumentation outside the distributed app.
 
 Define `#[tauri::command]` functions, register them together with
 `Builder::invoke_handler(tauri::generate_handler![...])`, then invoke the registered

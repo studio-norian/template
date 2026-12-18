@@ -5,6 +5,12 @@ description: Configure, run, fix and troubleshoot this repository's ESLint, Pret
 
 # Use Quality Tools
 
+## Responsibility
+
+Diagnose tool output and validator logic. Delegate Git operations to use-git.
+
+**Acceptance.** Reproduce the diagnostic and confirm a failing fixture remains detectable.
+
 ## Purpose and Scope
 
 Maintain the quality tools actually installed or implemented in this repository.
@@ -39,6 +45,8 @@ paths in this skill are relative to the repository root. Official sources are li
 per tool; summaries describe this project's setup, not every upstream feature.
 
 ## Workflow
+
+Run npm run lint:css for tokens and CSS Modules alongside ESLint. Test both a rejected example and an accepted one.
 
 1. **Inspect:** Capture the failing command, file/rule, installed versions, and
    actual coverage. Check whether a file is generated or a stored upstream example.

@@ -5,13 +5,23 @@ description: Create, update, review, or troubleshoot reusable AI agent skills, i
 
 # Make Skill
 
-## Purpose
+## Responsibility
+
+Edit or audit skill definitions. Leave product features to their implementation skills.
+
+**Acceptance.** Validate resource discovery and compare one matching request with an unrelated request.
+
+## Purpose and Scope
 
 Turn a repeatable task into a focused, actionable skill that another AI agent can
 execute with minimal context. Produce complete instructions without unnecessary
 background, duplicated rules, or unsupported claims about tool compatibility.
 
-## Reference routing
+## Inputs and Prerequisites
+
+Identify the audience, trigger, available tools and completion evidence.
+
+## Reference Routing
 
 - Use `references/index.md` as the section index; read only the references needed
   for the task. Each source section has its own `<section>.md`.
@@ -132,6 +142,12 @@ preserve unrelated configuration. Never relax permissions to hide a loading erro
 
 ### 7. Validate
 
+Run `npm run check:agents` from the project root with installed dependencies.
+Inspect `npm run check:skills:context` for growth. Extend the scenarios in
+`.agents/scripts/skill-contract.test.mjs` when responsibilities change.
+Use a single primary owner and name any contract requiring a companion.
+
+
 - Confirm the filename is exactly `SKILL.md`, the directory ID is valid and
   unique in the inspected sources, and frontmatter is syntactically valid YAML.
 - Confirm `name` matches the intended ID and `description` clearly states triggers.
@@ -153,8 +169,16 @@ Report the skill ID, created or updated paths, intended use, and verification
 actually performed. For OpenCode, show `@<skill-id>` as the invocation example.
 Mention concrete unresolved limitations without claiming universal discovery.
 
-## Completion criteria
+## Expected Output and Completion
 
 The requested skill exists in the correct location, has accurate metadata,
 provides a complete executable workflow, references only available resources,
 preserves project conventions, and has been reviewed against its intended task.
+
+## Failure and Recovery
+
+If discovery fails, compare the exact ID, YAML, index and host capabilities. Keep static and runtime results separate.
+
+## Example
+
+For a request to audit test guidance, trace a real test task from the skill index to its executable check.

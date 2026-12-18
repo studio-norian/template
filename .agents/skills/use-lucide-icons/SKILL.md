@@ -5,6 +5,12 @@ description: Build, style, select, debug and migrate Lucide React icons. Use for
 
 # Use Lucide Icons
 
+## Responsibility
+
+Own icon choice and semantics. Delegate component behavior to use-mantine.
+
+**Acceptance.** Check the accessible name, decorative hiding and size against project tokens.
+
 ## Purpose and Scope
 
 Use Lucide React to produce consistent, accessible application iconography. Select
@@ -29,6 +35,8 @@ Start with [index](references/index.md) and only the relevant topic. Check
 skill-relative; commands for application checks run at the project root.
 
 ## Workflow
+
+Choose detail, control, action, feature or empty roles from uiTokens.icons. Keep optical weight consistent and hide decorative duplicates from assistive technology.
 
 1. **Select:** find an appropriate official icon and confirm its export in the actual
    installation. Prefer consistent metaphors; don't invent names from memory.

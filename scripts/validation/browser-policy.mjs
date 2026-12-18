@@ -18,7 +18,7 @@ export function validateBrowserPolicy(root) {
     "`npm run web:build && npm run web:preview -- --port ${e2ePort}`";
   if (text(variablesByName.get("e2ePort")) !== expectedPort)
     fail(
-      `e2ePort must be ${expectedPort} so factory runs can isolate the preview server`,
+      `e2ePort must be ${expectedPort} so concurrent runs can isolate their preview servers`,
     );
   if (text(variablesByName.get("e2eUrl")) !== expectedUrl)
     fail("e2eUrl must derive from e2ePort");

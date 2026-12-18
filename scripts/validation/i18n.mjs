@@ -1,5 +1,6 @@
-import { files, json } from "./common.mjs";
-import { parse, variables, ts } from "./source.mjs";
+import { checkRegistry } from "../project/registry.mjs";
+import { exists, files, json } from "./common.mjs";
+import { parse, variables, ts, walk } from "./source.mjs";
 
 function flatten(value, prefix, output, errors, file) {
   if (typeof value === "string") {
@@ -27,27 +28,34 @@ function tokens(value) {
 }
 export function validate(root) {
   const errors = [];
-  const declarations = variables(parse(root, "lib/i18n/index.ts"));
+  const configured = exists(root, "config/languages.ts");
+  const declarations = variables(
+    parse(root, configured ? "config/languages.ts" : "lib/i18n/index.ts"),
+  );
   const supported = declarations.get("supportedLanguages");
-  const fallback = declarations.get("defaultLanguage");
+  const declared = declarations.get("defaultLanguage");
+  const fallback = configured
+    ? json(root, "config/app.json").defaultLanguage
+    : declared && ts.isStringLiteral(declared)
+      ? declared.text
+      : undefined;
   if (
     !supported ||
     !ts.isArrayLiteralExpression(supported) ||
     !supported.elements.every(ts.isStringLiteral) ||
-    !fallback ||
-    !ts.isStringLiteral(fallback)
+    typeof fallback !== "string"
   ) {
     return [
-      "lib/i18n/index.ts: declare supportedLanguages as a literal array and defaultLanguage as a literal string so resources can be validated",
+      "Declare supportedLanguages as a literal array and defaultLanguage as a string in the language configuration",
     ];
   }
   const languages = supported.elements.map((e) => e.text);
   if (
-    !languages.includes(fallback.text) ||
+    !languages.includes(fallback) ||
     new Set(languages).size !== languages.length
   )
     errors.push(
-      "lib/i18n/index.ts: defaultLanguage must be supported and language codes must be unique",
+      "Language configuration: defaultLanguage must be supported and language codes must be unique",
     );
   const resources = new Map();
   for (const file of files(root, "lib/i18n/locales").filter((f) =>
@@ -71,7 +79,7 @@ export function validate(root) {
   if (!namespaces.length)
     errors.push("lib/i18n/locales: add at least one translation namespace");
   for (const namespace of namespaces) {
-    const reference = resources.get(`${fallback.text}/${namespace}`);
+    const reference = resources.get(`${fallback}/${namespace}`);
     for (const language of languages) {
       const file = `lib/i18n/locales/${language}/${namespace}.json`;
       const messages = resources.get(`${language}/${namespace}`);
@@ -83,14 +91,50 @@ export function validate(root) {
       for (const key of new Set([...reference.keys(), ...messages.keys()])) {
         if (!messages.has(key) || !reference.has(key))
           errors.push(
-            `${file}: ${key} differs from ${fallback.text}; align message keys`,
+            `${file}: ${key} differs from ${fallback}; align message keys`,
           );
         else if (tokens(reference.get(key)) !== tokens(messages.get(key)))
           errors.push(
-            `${file}: ${key} has incompatible interpolation variables; match ${fallback.text}`,
+            `${file}: ${key} has incompatible interpolation variables; match ${fallback}`,
           );
       }
     }
   }
+  const keys = new Set();
+  for (const namespace of namespaces) {
+    for (const key of resources.get(fallback + "/" + namespace)?.keys() ?? []) {
+      if (keys.has(key))
+        errors.push(namespace + ": duplicate translation " + key);
+      keys.add(key);
+    }
+  }
+  for (const dir of [
+    "app",
+    "components",
+    "features",
+    "config",
+    "lib",
+    "providers",
+    "stores",
+  ]) {
+    for (const file of files(root, dir)) {
+      if (!/\.tsx?$/.test(file) || file.includes("/testing/")) continue;
+      walk(parse(root, file), (node) => {
+        const arg =
+          ts.isCallExpression(node) &&
+          (ts.isIdentifier(node.expression) ||
+            ts.isPropertyAccessExpression(node.expression)) &&
+          (node.expression.name ?? node.expression).text === "t"
+            ? node.arguments[0]
+            : ts.isPropertyAssignment(node) &&
+                ["labelKey", "messageKey", "titleKey"].includes(node.name.text)
+              ? node.initializer
+              : undefined;
+        if (arg && ts.isStringLiteralLike(arg) && !keys.has(arg.text))
+          errors.push(file + ": missing translation " + arg.text);
+      });
+    }
+  }
+  if (configured) errors.push(...checkRegistry(root, keys));
   return errors;
 }

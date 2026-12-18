@@ -3,9 +3,8 @@
 Sources: [testing](https://react-hook-form.com/advanced-usage/testing),
 [FAQ](https://react-hook-form.com/faqs).
 
-Follow project verification rules and use existing tooling. This starter has no
-frontend test runner; installing one is a dependency/configuration decision. Don't
-add implementation-mirroring tests for a small reversible presentation change.
+Use [Vitest](../../use-vitest/SKILL.md) for behavioral regression tests and the
+[verification rules](../../../rules/verification.md) to select checks.
 
 ## Meaningful form tests
 

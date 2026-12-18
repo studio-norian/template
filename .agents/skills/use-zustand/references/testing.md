@@ -2,9 +2,8 @@
 
 Source: [Testing](https://zustand.docs.pmnd.rs/learn/guides/testing).
 
-Follow project verification rules and existing tooling. This starter has no test
-runner configured; don't install one merely to validate documentation or a cosmetic
-change. Choose behavioral checks that exercise a real invariant or regression.
+Use [Vitest](../../use-vitest/SKILL.md) for behavioral regression tests and the
+[verification rules](../../../rules/verification.md) to select checks.
 
 ## Store and UI checks
 

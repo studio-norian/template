@@ -8,17 +8,21 @@
     "check:validation-policy",
     "check:tracked-files",
     "test:validation",
-    "test:factory",
-    "test:models",
     "test:template",
-    "test:council",
     "test:unit",
     "format:check",
     "lint",
+    "lint:css",
     "typecheck",
     "format:rust:check",
     "lint:rust",
     "test:e2e:critical"
   ],
-  "quality": ["lint", "format:check", "format:rust:check", "lint:rust"]
+  "quality": [
+    "lint",
+    "lint:css",
+    "format:check",
+    "format:rust:check",
+    "lint:rust"
+  ]
 }

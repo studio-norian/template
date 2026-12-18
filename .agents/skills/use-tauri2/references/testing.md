@@ -13,10 +13,30 @@ Sources: [tests](https://v2.tauri.app/develop/tests/),
 - Installed-artifact checks validate packaging, resources, signing and launch behavior.
 
 Follow root verification requirements. The frontend uses
-[Vitest unit/component tests](../../../state/quality.md); native E2E is deferred.
+[Vitest unit/component tests](../../../state/quality.md); see [native evidence and limits](../../../state/native.md) for runtime coverage.
 New tools require the project decision. Use existing checks for small reversible
 changes and add tests only where they meaningfully validate behavior. Native builds
 run only when explicitly requested; static checks do not prove native behavior.
+
+## Native UX runs
+
+1. Identify the exact export, route, locale, theme, bundle ID and build mode. Record
+   OS, device or simulator, WebView, CSS viewport and pixel ratio. For web-only
+   derivatives, report any temporary native host separately from product support.
+2. Use a disposable profile and explicit device identifier. Preserve existing
+   sessions. Isolate build outputs when packaging several exports. Verify the
+   running screen by a unique product record before interpreting results.
+3. Exercise the same task on desktop and mobile. Save entry, recoverable error
+   and completion with the selected record, scroll offset and active control.
+   Capture after hydration, fonts and images settle. Compare the full device
+   frame with WebView measurements. Label content-only screenshots.
+4. Separate scripted DOM activation, OS input and physical interaction. Repeat
+   the critical action through the OS when possible. Record timeouts and
+   unsupported actions as gaps. Test restart without resetting data before
+   claiming persistence. See [mobile checks](mobile.md#native-extensions-and-verification).
+5. Keep probes in disposable copies. Never ship a test bridge or broaden production
+   permissions. Retain sanitized evidence outside distributable sources, stop
+   owned processes and remove only test-created profiles and build outputs.
 
 ## Rust and IPC
 

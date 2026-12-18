@@ -5,6 +5,12 @@ description: Build, explain, debug and migrate Specta and tauri-specta contracts
 
 # Use Specta
 
+## Responsibility
+
+Use only for adoption or maintenance of generated Rust contracts. Ordinary IPC belongs to use-tauri2.
+
+**Acceptance.** Check deterministic regeneration and the serialized payload across IPC.
+
 ## Purpose and Scope
 
 Generate TypeScript contracts from Rust with Specta and typed Tauri v2 IPC bindings

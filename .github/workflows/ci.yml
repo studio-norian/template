@@ -34,18 +34,21 @@ jobs:
         with:
           node-version: "24"
           cache: npm
+      - name: Read platform profile
+        id: profile
+        run: node -e "console.log('native=' + require('./config/capabilities.json').platforms.some(p=>p!=='web'))" >> "$GITHUB_OUTPUT"
       - name: Install Tauri Linux prerequisites
-        if: steps.local.outputs.required == 'true'
+        if: steps.local.outputs.required == 'true' && steps.profile.outputs.native == 'true'
         run: |
           sudo apt-get update
           sudo apt-get install --no-install-recommends -y libwebkit2gtk-4.1-dev build-essential curl wget file libxdo-dev libssl-dev librsvg2-dev libayatana-appindicator3-dev patchelf
       - name: Set up Rust
-        if: steps.local.outputs.required == 'true'
+        if: steps.local.outputs.required == 'true' && steps.profile.outputs.native == 'true'
         run: |
           rustup toolchain install 1.100.0 --profile minimal --component clippy --component rustfmt
           rustup override set 1.100.0
       - uses: actions/cache@v4
-        if: steps.local.outputs.required == 'true'
+        if: steps.local.outputs.required == 'true' && steps.profile.outputs.native == 'true'
         with:
           path: |
             ~/.cargo/registry

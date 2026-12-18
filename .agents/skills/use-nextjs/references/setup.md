@@ -43,7 +43,7 @@ Run existing npm scripts from the application root. Typical Next commands are
 `next dev`, `next build`, and `next start`; `start` serves a server build, not `out/`.
 `next lint` and `next export` are removed. Use the configured lint tool separately
 and `output: 'export'` plus build for static export. This starter uses `npm run lint`
-for ESLint; no JavaScript test runner is configured. See `use-quality-tools` for
+for ESLint; use Vitest for components and Playwright for exported pages. See `use-quality-tools` for
 the quality-check workflow.
 
 Verify a new route with a direct visit and navigation from another route. Confirm

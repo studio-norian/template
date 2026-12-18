@@ -6,7 +6,7 @@ Sources: [CSS](https://nextjs.org/docs/app/getting-started/css),
 
 ## Choose the existing system
 
-This project uses plain CSS. Reuse its layout, naming, tokens, and responsive rules.
+Mantine owns components and tokens alongside project CSS. Reuse its layout, naming, tokens, and responsive rules.
 CSS Modules (`*.module.css`) provide local class scoping when useful. Keep global
 resets/tokens in the root stylesheet and avoid unrelated global selectors for a
 single component. App Router permits stylesheet imports in its hierarchy, but

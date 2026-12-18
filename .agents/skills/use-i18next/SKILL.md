@@ -5,6 +5,12 @@ description: Build, explain, debug and migrate i18next and react-i18next localiz
 
 # Use i18next
 
+## Responsibility
+
+Own localized messages and language selection. Leave layout decisions to design-ui-ux.
+
+**Acceptance.** Check resource parity, fallback, switching and reload in the selected languages.
+
 ## Purpose and Scope
 
 Implement reliable multilingual interfaces with i18next and react-i18next. Cover
@@ -12,6 +18,8 @@ resource design, runtime loading, React lifecycle, typing and verification. Tran
 management services are optional; do not introduce one as a prerequisite.
 
 ## Inputs and Prerequisites
+
+Start with `config/languages.ts`, `config/app.json` and the feature files in `lib/i18n/locales/`. Run `npm run i18n:generate` after adding or retiring namespaces. Check both generated resource exports and registered defaults. Keep top-level keys unique across files.
 
 Inspect manifests/lockfiles, current initialization, resources, supported languages,
 default locale, persistence owner and rendering environment. Determine whether the
@@ -30,6 +38,8 @@ Start with [index](references/index.md); read only the task's topic guides. Chec
 All reference paths are skill-relative; application paths are project-root-relative.
 
 ## Workflow
+
+Stress layouts with long localized domain terms, plural counts and empty content. Keep implementation details out of product copy.
 
 1. **Inspect:** find the actual instance/provider and initialization promise; establish
    installed versions rather than copying the latest site's defaults.

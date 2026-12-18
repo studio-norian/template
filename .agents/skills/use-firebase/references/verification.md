@@ -18,9 +18,7 @@ Sources: [Emulator Suite](https://firebase.google.com/docs/emulator-suite),
    deployed function region and real platform APIs.
 8. For Tauri, distinguish browser preview, native dev and installed release evidence.
 
-No JS test runner or Firebase project is configured merely by loading this skill.
-Add meaningful test infrastructure when implementing the feature, not tests that
-only repeat static documentation. Follow root verification rules for application edits.
+Check available scripts before running tests. Use the existing authorization suite when available and add cases for the changed rule. Follow root verification rules for application edits.
 
 ## Fault isolation
 

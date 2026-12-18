@@ -9,6 +9,7 @@ Use [Project Commands](../commands.md) for executable commands and prerequisites
 That inventory owns command descriptions; this file owns when checks are required.
 
 ## Required Checks
+- Web-only profiles omit rustfmt and Clippy while preserving the Chromium gate and configuration checks. Native activation restores both Rust checks.
 - For frontend changes, run type-check; its script generates Next.js declarations
   without building the app, including on a fresh checkout.
 - Local `check:all` and commit hooks include `test:e2e:critical`: a fresh static export
@@ -35,7 +36,7 @@ That inventory owns command descriptions; this file owns when checks are require
 
 - UI-visible changes require runtime browser verification in addition to the
   automated checks above, following `.agents/rules/design-system.md` and the
-  `design-ui-ux` skill. Inspect affected routes and states at 390px, 768px,
+  `design-ui-ux` skill. Inspect affected routes and states at 320px, 390px, 768px,
   1280px and a wide desktop in light and dark themes, exercising keyboard and
   focus behavior and long English/Spanish copy. Report what was observed and any
   unverified limitation; static review or one screenshot is not visual or
@@ -44,7 +45,7 @@ That inventory owns command descriptions; this file owns when checks are require
   `npm run test:e2e:critical` when behavior or a critical journey changes. The
   critical Chromium gate includes axe serious/critical checks per view.
 - For UI-visible changes, run `npm run ui:audit` when Playwright Chromium is
-  available; fix serious/critical axe violations, horizontal overflow, console or
+  available; review spacing warnings and fix spacing blockers, serious/critical axe violations, horizontal overflow, console or
   page errors and missing captures. Cite `.ui-audit/report.md` and inspect
   affected screenshots; this audit complements, not replaces, interactive
   keyboard and state review.

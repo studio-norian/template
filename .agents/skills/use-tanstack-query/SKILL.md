@@ -5,6 +5,12 @@ description: Build, explain, debug, test and migrate TanStack Query for React. U
 
 # Use TanStack Query
 
+## Responsibility
+
+Own asynchronous server or native data. Keep UI-only preferences in use-zustand.
+
+**Acceptance.** Test key separation, invalidation and failure recovery without leaking cached identities.
+
 ## Purpose and Scope
 
 Manage asynchronous remote/native-backed data with @tanstack/react-query. Keep

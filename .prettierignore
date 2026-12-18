@@ -1,6 +1,5 @@
 # Dependencies, build output, and generated contracts
 node_modules/
-.factory/
 .next/
 out/
 build/
@@ -12,3 +11,6 @@ package-lock.json
 # Agent resources have their own validators and include upstream snapshots.
 .agents/
 AGENTS.md
+
+.template/history/
+.template-sync.json

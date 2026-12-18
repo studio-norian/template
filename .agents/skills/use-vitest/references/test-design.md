@@ -61,7 +61,7 @@ Do not assert render counts or mock React internals to prove business behavior.
 
 ## Representative project examples
 
-Read `features/items/schemas/testing/item.test.ts` for data-contract tests and
-`components/shared/testing/error-state.test.tsx` for a Mantine interaction test.
+Only in Example, consult `features/items/schemas/testing/item.test.ts` for data-contract tests.
+In both modes use `components/shared/testing/error-state.test.tsx` for a Mantine interaction test.
 These are project-root paths, not reusable source snapshots. Extend their patterns
 with the actual component contract rather than copying names and assertions blindly.

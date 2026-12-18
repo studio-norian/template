@@ -1,6 +1,6 @@
 import { spawn } from "node:child_process";
 import { fileURLToPath } from "node:url";
-import { readFileSync } from "node:fs";
+import { readFileSync, existsSync } from "node:fs";
 import { isWarningLine } from "./validation/warnings.mjs";
 
 const args = process.argv.slice(2);
@@ -16,16 +16,21 @@ const profiles = JSON.parse(
   readFileSync(new URL("./validation/checks.json", import.meta.url), "utf8"),
 );
 // CI's budget-saving exception is explicit; CI=true must never weaken local hooks.
-const checks =
+const selected =
   args[0] === "--quality-only"
     ? profiles.quality
     : profiles.all.filter(
         (name) => args[0] !== "--ci" || name !== "test:e2e:critical",
       );
 
-// CLI warning markers: npm, Cargo, Prettier, Next.js and Node.js, plus numeric
-// summaries. The shared parser keeps this gate aligned with factory captures and
-// does not treat progress on stderr or a zero-warning summary as a failure.
+const config = new URL("../config/capabilities.json", import.meta.url);
+const web =
+  existsSync(config) &&
+  JSON.stringify(JSON.parse(readFileSync(config)).platforms) === '["web"]';
+const checks = selected.filter(
+  (name) => !web || !["lint:rust", "format:rust:check"].includes(name),
+);
+// Count warning diagnostics on both streams, even when the command exits zero.
 const root = fileURLToPath(new URL("../", import.meta.url));
 
 async function runCheck(name) {

@@ -39,6 +39,7 @@ export function validate(root) {
   for (const file of [
     "app",
     "components",
+    "config",
     "features",
     "lib",
     "providers",
@@ -133,5 +134,61 @@ export function validate(root) {
       if (local) clients.push(local);
     }
   }
+  boundaries(root, sources, errors);
   return errors;
+}
+
+function boundaries(root, sources, errors) {
+  const graph = new Map();
+  const domain = (f) => /^features\/([^/]+)\//.exec(f)?.[1];
+  for (const [file, source] of sources) {
+    const from = domain(file);
+    const edges = new Set();
+    graph.set(file, edges);
+    const runtime = new Set(imports(source));
+    const refs = new Set(runtime);
+    walk(source, (n) => {
+      if (
+        (ts.isImportDeclaration(n) || ts.isExportDeclaration(n)) &&
+        n.moduleSpecifier
+      )
+        refs.add(n.moduleSpecifier.text);
+      if (ts.isImportTypeNode(n) && ts.isLiteralTypeNode(n.argument))
+        refs.add(n.argument.literal.text);
+    });
+    for (const ref of refs) {
+      const target = resolveLocal(root, file, ref);
+      if (!target) continue;
+      const to = domain(target);
+      if (to && from !== to) {
+        if (/^(components|lib|config|stores|styles)\//.test(file))
+          errors.push(file + ": shared infrastructure cannot depend on " + to);
+        else if (!/^features\/[^/]+\/public(?:-types)?\.tsx?$/.test(target))
+          errors.push(
+            file + ": import features/" + to + "/public instead of " + target,
+          );
+      }
+      if (runtime.has(ref)) edges.add(target);
+    }
+  }
+  const done = new Set(),
+    stack = new Set();
+  function visit(file) {
+    if (stack.has(file)) {
+      errors.push(
+        "Dependency cycle: " +
+          [
+            ...Array.from(stack).slice(Array.from(stack).indexOf(file)),
+            file,
+          ].join(" -> "),
+      );
+      return;
+    }
+    if (done.has(file)) return;
+    stack.add(file);
+    for (const next of graph.get(file) ?? []) visit(next);
+    stack.delete(file);
+    done.add(file);
+  }
+  for (const file of graph.keys()) visit(file);
 }

@@ -7,6 +7,7 @@ import { execFileSync, spawnSync } from "node:child_process";
 import { ESLint } from "eslint";
 import { projectRoot, json, read } from "../validation/common.mjs";
 import { validate as commands } from "../validation/commands.mjs";
+import { register } from "../project/registry.mjs";
 import { validate as i18n } from "../validation/i18n.mjs";
 import { validate as architecture } from "../validation/architecture.mjs";
 import { validate as tauri } from "../validation/tauri-config.mjs";
@@ -141,25 +142,33 @@ test("ESLint keeps UI source on design-system tokens and off inline styles", asy
     2,
   );
   for (const code of [
+    'export function Example(){return <Box p="md"/>}',
+    "export function Example(){return <style />}",
+    "export function Example(){return React.createElement(Box, props)}",
+    'export function Example(node){node.style.color = "red"}',
+    'export function Example(node){node.setAttribute("style","opacity:1")}',
+    'export function Example(node){node.style.setProperty("opacity","1")}',
+    "export function Example(){return <Box sx={{opacity:1}}/>}",
+    "export function Example(){return <Box {...{style:{opacity:1}}}/>}",
+    'import s from "./foo.style"; export function Example(){return <Box style={s.root}/>}',
     "export function Example() { return <Stack gap={4} />; }",
-    'export function Example() { return <Stack gap="16px" />; }',
     'export function Example() { return <Stack p={{ base: 8, sm: "md" }} />; }',
     "export function Example() { return <Stack px={`${4}px`} />; }",
     "export function Example() { return <Stack m={`${4}px`} />; }",
   ]) {
     const [violation, ...rest] = await messages(code, uiFile);
     assert.equal(rest.length, 0, code);
-    assert.equal(violation?.messageId, "rawSpacing", code);
+    assert.equal(violation?.messageId, "inlineStyle", code);
   }
   for (const [code, messageId] of [
     [
       "export function Example() { return <Icon size={18} />; }",
       "rawDimension",
     ],
-    ["export function Example() { return <Box w={420} />; }", "rawDimension"],
+    ["export function Example() { return <Box w={420} />; }", "inlineStyle"],
     [
       'export function Example() { return <Stack maw="420px" />; }',
-      "rawDimension",
+      "inlineStyle",
     ],
     [
       "export function Example() { return <Text>Hello</Text>; }",
@@ -189,10 +198,7 @@ test("ESLint keeps UI source on design-system tokens and off inline styles", asy
   }
   for (const code of [
     'export function Example() { return <Button color="red" variant="light" />; }',
-    'export function Example() { return <Stack gap="md" p="xs" m="auto" mx="lg" />; }',
-    'export function Example() { return <Stack gap={{ base: "sm", md: "lg" }} />; }',
     "export function Example() { return <Icon size={uiTokens.icons.control} />; }",
-    'export function Example() { return <Stack w="100%" mih="60vh" />; }',
     'export function Example() { return <Text>{t("items.title")}</Text>; }',
     "export function Example() { return <Text>404</Text>; }",
     'import { motion, useReducedMotion } from "motion/react";\nexport const value = [motion, useReducedMotion];',
@@ -215,7 +221,7 @@ test("ESLint keeps UI source on design-system tokens and off inline styles", asy
   for (const [code, messageId] of [
     [
       "const card = {};\nexport function Example() { return <div style={card} />; }",
-      "styleOutsideModule",
+      "inlineStyle",
     ],
     [
       'export function Example() { return <div className="card" />; }',
@@ -235,19 +241,19 @@ test("ESLint keeps UI source on design-system tokens and off inline styles", asy
     assert.equal(violation?.messageId, messageId, code);
   }
   for (const code of [
-    'import { card } from "./example.style";\nexport function Example() { return <div style={card} styles={card} className={card.root} />; }',
-    'import * as styles from "./example.style";\nexport function Example() { return <div style={styles.card} />; }',
+    'import classes from "./example.module.css"; export function Example(){return <div className={classes.root}/>}',
+    'import classes from "./example.style.module.css"; export function Example(){return <Button classNames={classes}/>}',
   ]) {
     assert.equal((await messages(code, uiFile)).length, 0, code);
   }
   assert.equal(
     (
       await messages(
-        'export const card = { background: "#f8fafc" };',
+        'export const card={background:"#f8fafc"}',
         "app/global-error.style.ts",
       )
     ).length,
-    0,
+    1,
   );
 });
 test("design review scorer measures recall, precision, severity, false blockers and incomplete findings", () => {
@@ -451,6 +457,8 @@ test("translations enforce shape, interpolation, escaping, nonempty values and n
     nested: { total: "{{ count, number }}" },
   });
   assert.deepEqual(i18n(root), []);
+  write(root, "app/page.tsx", 't("home.missing");');
+  rejects(i18n(root), /missing translation home.missing/);
   write(root, "lib/i18n/locales/es/common.json", {
     welcome: "Hola {{- name}}",
     nested: { total: "" },
@@ -541,12 +549,18 @@ test("Tauri identity permits debug suffix/minor-version differences and catches 
     "src-tauri/icons",
     "src-tauri/capabilities",
     "src-tauri/gen/android/app/build.gradle.kts",
+    "src-tauri/gen/android/app/src/main/res/values/strings.xml",
+    `src-tauri/gen/android/app/src/main/java/${json(projectRoot, "src-tauri/tauri.conf.json").identifier.replaceAll(".", "/")}/MainActivity.kt`,
     "src-tauri/gen/apple/project.yml",
     "src-tauri/gen/apple/app_iOS/Info.plist",
     "src-tauri/gen/apple/app.xcodeproj/project.pbxproj",
   ])
     copy(root, file);
   assert.deepEqual(tauri(root), []);
+  const strings = "src-tauri/gen/android/app/src/main/res/values/strings.xml";
+  write(root, strings, "<resources/>");
+  rejects(tauri(root), /align app_name/);
+  copy(root, strings);
   const android = "src-tauri/gen/android/app/build.gradle.kts";
   write(
     root,
@@ -565,7 +579,7 @@ test("Tauri identity permits debug suffix/minor-version differences and catches 
     plist,
     fs
       .readFileSync(path.join(root, plist), "utf8")
-      .replaceAll("0.1.0", "0.2.0"),
+      .replaceAll(json(root, "package.json").version, "invalid-version"),
   );
   rejects(tauri(root), /Info.plist: align CFBundle/);
   const config = json(root, "src-tauri/tauri.conf.json");
@@ -635,39 +649,24 @@ test("validation policy rejects omissions, builds through aliases/lifecycle, rel
   rejects(policy(root), /e2e.yml.*workflow_dispatch-only/);
   write(root, ".github/workflows/e2e.yml", originalBrowserWorkflow);
   assert.deepEqual(policy(root), []);
-  const factoryChecks = json(root, "scripts/validation/checks.json");
-  const originalChecks = structuredClone(factoryChecks);
-  factoryChecks.all = factoryChecks.all.filter(
-    (name) => name !== "test:e2e:critical",
-  );
-  write(root, "scripts/validation/checks.json", factoryChecks);
-  rejects(policy(root), /restore mandatory check test:e2e:critical/);
-  factoryChecks.all = [...originalChecks.all];
-  factoryChecks.all = factoryChecks.all.filter(
-    (name) => name !== "test:factory",
-  );
-  write(root, "scripts/validation/checks.json", factoryChecks);
-  rejects(policy(root), /restore mandatory check test:factory/);
+  const originalChecks = json(root, "scripts/validation/checks.json");
+  for (const name of ["test:e2e:critical", "test:template"]) {
+    write(root, "scripts/validation/checks.json", {
+      ...originalChecks,
+      all: originalChecks.all.filter((check) => check !== name),
+    });
+    rejects(policy(root), new RegExp(`restore mandatory check ${name}`));
+  }
   write(root, "scripts/validation/checks.json", originalChecks);
-  const factoryPackage = json(root, "package.json");
-  const originalPackage = structuredClone(factoryPackage);
-  factoryPackage.scripts["test:factory"] =
-    "node --test scripts/tests/validation.test.mjs";
-  write(root, "package.json", factoryPackage);
+  const originalPackage = json(root, "package.json");
+  const pkg = structuredClone(originalPackage);
+  pkg.scripts["test:template"] = originalPackage.scripts["test:validation"];
+  write(root, "package.json", pkg);
   rejects(
     policy(root),
-    /test:factory must execute the factory regression suite/,
+    /test:template must execute the template sync regression suite/,
   );
-  write(root, "package.json", originalPackage);
-  factoryPackage.scripts["test:factory"] =
-    "node --test scripts/tests/factory.test.mjs";
-  write(root, "package.json", factoryPackage);
-  rejects(
-    policy(root),
-    /test:factory must execute the factory regression suite/,
-  );
-  write(root, "package.json", originalPackage);
-  const pkg = json(root, "package.json");
+  pkg.scripts["test:template"] = originalPackage.scripts["test:template"];
   pkg.scripts["test:e2e:critical"] =
     "playwright test --project=chromium --workers=1 --pass-with-no-tests";
   write(root, "package.json", pkg);
@@ -746,7 +745,7 @@ test("tracked-file validator allows native source projects and rejects staged ge
     "src-tauri/gen/android/app/build/out.apk",
     "src-tauri/gen/apple/Externals/libapp.a",
     "next-env.d.ts",
-    ".factory/worktrees/run/app/page.tsx",
+    "build/app.js",
   ])
     assert.equal(validatePaths([file]).length, 1, file);
   const root = fixture(t);
@@ -808,8 +807,8 @@ test("resource validator catches broken anchors and missing state/product index 
   write(root, "docs/guide.md", "# Product Guide\n");
   write(
     root,
-    ".factory/worktrees/other-run/README.md",
-    "[Unrelated run](missing.md)\n",
+    "node_modules/example/README.md",
+    "[Dependency link](missing.md)\n",
   );
   assert.equal(
     node(root, ".agents/scripts/check-agent-resources.mjs").status,
@@ -1077,4 +1076,311 @@ test("batch validation blocks drift and invalid receipts", (t) => {
   const invalid = commit(root, "feat: invalid", { MODE: "error" });
   assert.notEqual(invalid.status, 0);
   assert.match(invalid.stderr, /Batch validation receipt is invalid/i);
+});
+
+test("feature boundaries reject cycles, private access and reverse dependencies", (t) => {
+  const dir = fs.mkdtempSync(path.join(projectRoot, "node_modules/graph-"));
+  t.after(() => fs.rmSync(dir, { recursive: true }));
+  const put = (file, content) => {
+    fs.mkdirSync(path.dirname(path.join(dir, file)), { recursive: true });
+    fs.writeFileSync(path.join(dir, file), content);
+  };
+  put("next.config.ts", read(projectRoot, "next.config.ts"));
+  put("features/a/public.ts", 'export * from "../b/public"');
+  put("features/b/public.ts", 'export * from "./private"');
+  put("features/b/private.ts", "export const b=1");
+  assert.deepEqual(architecture(dir), []);
+  put("features/b/private.ts", 'export * from "@/features/a/public"');
+  put("components/test.ts", 'import type { X } from "@/features/b/public"');
+  put("features/a/page.ts", 'import "@/features/b/private"');
+  const errors = architecture(dir).join();
+  for (const issue of [
+    "Dependency cycle",
+    "shared infrastructure",
+    "import features/b/public",
+  ])
+    assert.ok(errors.includes(issue), errors);
+});
+
+test("generated views catch missing resources, collisions and uncovered journeys", (t) => {
+  const root = fixture(t);
+  write(root, "config/app.json", { defaultLanguage: "en" });
+  write(
+    root,
+    "config/languages.ts",
+    'export const supportedLanguages=["en","es"] as const;',
+  );
+  write(root, "config/views.json", [
+    {
+      id: "home",
+      path: "/",
+      titleKey: "nav.home",
+      icon: "House",
+      labelKey: "nav.home",
+      journey: "app",
+      test: "Home",
+    },
+  ]);
+  write(root, "app/page.tsx", "export default function Page(){return null}");
+  write(root, "testing/e2e/app.spec.ts", 'test("Home: opens",()=>{})');
+  for (const lang of ["en", "es"])
+    write(root, "lib/i18n/locales/" + lang + "/navigation.json", {
+      nav: { home: "Home" },
+    });
+  const plan = new Map();
+  register(plan, root);
+  for (const [file, content] of plan) write(root, file, content);
+  assert.deepEqual(i18n(root), []);
+  for (const language of ["en", "es"])
+    write(root, "lib/i18n/locales/" + language + "/extra.json", {
+      extra: { title: "Example" },
+    });
+  rejects(i18n(root), /stale registration/);
+  write(root, "lib/i18n/locales/en/extra.json", {
+    nav: { different: "Example" },
+  });
+  rejects(i18n(root), /overlapping translation group/);
+  for (const language of ["en", "es"])
+    fs.unlinkSync(
+      path.join(root, "lib/i18n/locales/" + language + "/extra.json"),
+    );
+  write(
+    root,
+    "app/extra/page.tsx",
+    "export default function Page(){return null}",
+  );
+  rejects(i18n(root), /unregistered page/);
+  write(root, "testing/e2e/app.spec.ts", '// test("Home: invalid")');
+  rejects(i18n(root), /missing critical journey/);
+});
+
+test("product ADRs have an independent numbered namespace", (t) => {
+  const root = fixture(t);
+  copy(root, ".agents/scripts");
+  const script = ".agents/scripts/check-adrs.mjs";
+  const file = ".agents/adr/app-0001-local.md";
+  const body = `# ADR-APP-0001: Local storage
+- Status: proposed
+- Date: 2026-01-02
+- Scope: Product
+- Authority: Product owner
+- Supersedes: none
+- Superseded by: none
+
+## Decision
+Keep preferences local.
+## Context
+The product is offline.
+## Rationale
+No service is needed.
+## Consequences
+Preferences stay on the device.
+## Revisit When
+Users request synchronization.
+`;
+  write(root, file, body);
+  write(
+    root,
+    "AGENTS.md",
+    "## Decisions Index\n| ADR-APP-0001 | [Local](" +
+      file +
+      ") | proposed | Read for storage |\n",
+  );
+  const valid = node(root, script);
+  assert.equal(valid.status, 0, valid.stderr);
+  write(root, file, body.replace("ADR-APP-0001", "ADR-0001"));
+  assert.match(node(root, script).stderr, /title ID/);
+});
+
+test("Norian rejects unsafe CSS and permits semantic structural styles", (t) => {
+  const root = fixture(t);
+  copy(root, "scripts/lint-css.mjs");
+  copy(root, "styles/tokens.css");
+  const file = "components/widget.module.css";
+  write(root, file, ".root { padding: var(--space-card); width: 100%; }");
+  const check = () => node(root, "scripts/lint-css.mjs");
+  const good = check();
+  assert.equal(good.status, 0, good.stderr);
+  write(
+    root,
+    file,
+    ".root {padding:13px; color:#445566!important; z-index:55; gap:var(--unknown)} @media(min-width:431px){.root{opacity:1}}",
+  );
+  const bad = check();
+  assert.equal(bad.status, 1);
+  for (const msg of [
+    "registered role",
+    "important",
+    "z-index",
+    "Unknown token",
+    "Unknown breakpoint",
+  ])
+    assert.ok(bad.stderr.includes(msg), bad.stderr);
+});
+test("a design blocker overrides perfect visual marks", async () => {
+  const { score } = await import("../design-score.mjs");
+  const shape = JSON.parse(
+    node(projectRoot, "scripts/design-score.mjs").stdout,
+  );
+  assert.throws(() => score(shape));
+  for (const key of Object.keys(shape.criteria))
+    shape.criteria[key] = {
+      rating: 5,
+      evidence: "Settings 390 dark screenshot",
+    };
+  assert.equal(score(shape).total, 100);
+  assert.equal(score(shape).verdict, "review");
+  for (const [key, criterion] of Object.entries(shape.criteria))
+    criterion.evidence = `Settings 390 dark screenshot, observed ${key}`;
+  assert.equal(score(shape).verdict, "excellent");
+  for (const key of ["accessibility", "responsive", "usability"]) {
+    shape.criteria[key].rating = 0;
+    const result = score(shape);
+    assert.equal(result.verdict, "blocked");
+    assert.ok(result.blockers.some((reason) => reason.includes(key)));
+    assert.deepEqual(shape.blockers, []);
+    shape.criteria[key].rating = 5;
+  }
+  shape.criteria.identity.rating = 1;
+  assert.equal(score(shape).verdict, "adjust");
+  shape.criteria.identity.rating = 5;
+  shape.blockers.push("Cannot recover a draft");
+  assert.equal(score(shape).verdict, "blocked");
+});
+
+test("prototype audit requires a separate output and a local entry with a language", (t) => {
+  const dir = path.join(projectRoot, ".ui-audit");
+  fs.mkdirSync(dir, { recursive: true });
+  const source = fs.mkdtempSync(path.join(dir, "test-proposal-"));
+  t.after(() => fs.rmSync(source, { recursive: true, force: true }));
+  const run = (...args) =>
+    node(projectRoot, "scripts/ui-audit.mjs", ["--prototype", source, ...args]);
+  assert.match(run().stderr, /Use --prototype/);
+  const out = path.join(source, "report");
+  fs.writeFileSync(
+    path.join(source, "index.html"),
+    "<html><main>Draft</main></html>",
+  );
+  assert.match(run("--out", out).stderr, /Specify the prototype language/);
+  assert.match(run("--out", source).stderr, /empty custom audit/);
+  assert.equal(fs.existsSync(out), false);
+});
+
+test("UI comparisons reject ambiguous, absent and incomplete proposal pairs before launching a browser", (t) => {
+  const dir = fixture(t);
+  const entry = {
+    language: "es-CO",
+    state: "B",
+    theme: "light",
+    width: 390,
+    height: 844,
+    screenshot: "entry.png",
+  };
+  function compare(rows, themes = ["light"]) {
+    write(dir, "report.json", {
+      results: rows,
+      failures: [],
+      themes,
+      viewports: [{ width: 390, height: 844 }],
+    });
+    const child = node(projectRoot, "scripts/compare-ui.mjs", [
+      dir,
+      dir,
+      "--pair",
+      "es-CO:B",
+      "es:home",
+    ]);
+    assert.notEqual(child.status, 0);
+    return child.stderr;
+  }
+  assert.match(compare([entry]), /No audit entries for es:home/);
+  assert.match(compare([entry, entry]), /Duplicate audit entry/);
+  assert.match(
+    compare([entry], ["light", "dark"]),
+    /Missing audit entry dark-390-844/,
+  );
+});
+
+test("product tokens extend shared CSS without introducing a reverse dependency or a style bypass", (t) => {
+  const root = fixture(t);
+  copy(root, "scripts/lint-css.mjs");
+  write(root, "styles/tokens.css", ":root { --space: 1rem; }");
+  write(
+    root,
+    "styles/brand.css",
+    ":root { --paper: #fffbef; --gutter: var(--space); }",
+  );
+  write(
+    root,
+    "components/card.module.css",
+    ".card { background:var(--paper); padding: var(--gutter); }",
+  );
+  const check = () => node(root, "scripts/lint-css.mjs");
+  const good = check();
+  assert.equal(good.status, 0, good.stderr);
+  write(
+    root,
+    "styles/brand.css",
+    ":root { --paper: #222; color:red; --gutter:var(--missing); }",
+  );
+  write(root, "styles/tokens.css", ":root { --ink: var(--paper); }");
+  const bad = check();
+  assert.equal(bad.status, 1);
+  for (const msg of [
+    "only custom properties",
+    "Unknown token --missing",
+    "Unknown token --paper",
+  ])
+    assert.ok(bad.stderr.includes(msg), bad.stderr);
+});
+
+test("spacing audit distinguishes flush lists, clipped labels and painted controls", async (t) => {
+  const { chromium } = await import("@playwright/test");
+  if (!fs.existsSync(chromium.executablePath()))
+    return t.skip("Install Playwright Chromium for spacing checks");
+  const { auditSpacing, measureSpacing } = await import("../ui-spacing.mjs");
+  const browser = await chromium.launch();
+  t.after(() => browser.close());
+  const page = await browser.newPage({ viewport: { width: 320, height: 700 } });
+  await page.setContent(`<style>
+    body{margin:0;padding:16px}
+    button{display:block;background:transparent;border:none;padding:8px 0}
+    button:hover,button:focus-visible{background:peachpuff}
+    span{display:block;max-width:100px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+    </style><main><button>Saturday</button><span>Very long editorial label repeated over many lines but deliberately truncated</span></main>`);
+  assert.deepEqual(await page.evaluate(measureSpacing), []);
+  const { findings } = await auditSpacing(page);
+  for (const state of ["hover", "focus"])
+    assert.ok(
+      findings.some(
+        (f) =>
+          f.state === state &&
+          f.kind === "button" &&
+          f.actual === 0 &&
+          f.severity === "blocker",
+      ),
+    );
+  await page.addStyleTag({ content: "button{padding-inline:12px}" });
+  assert.deepEqual((await auditSpacing(page)).findings, []);
+  for (const [width, minimum] of [
+    [320, 16],
+    [768, 24],
+    [1280, 32],
+  ]) {
+    await page.setViewportSize({ width, height: 700 });
+    await page.setContent("<body><main>Flush text</main></body>");
+    const [issue] = await page.evaluate(measureSpacing);
+    assert.equal(issue.minimum, minimum);
+    assert.equal(issue.actual, 8);
+  }
+  await page.setContent(`<main><div data-spacing="section">One</div><div data-spacing="section">Two</div>
+    <section data-spacing="card"><div role="alert" data-spacing="alert">Retry</div></section></main>`);
+  const issues = await page.evaluate(measureSpacing, "error");
+  for (const kind of ["section", "alert", "card"])
+    assert.ok(
+      issues.some(
+        (f) =>
+          f.kind === kind && f.state === "error" && f.severity === "blocker",
+      ),
+    );
 });

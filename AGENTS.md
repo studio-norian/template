@@ -39,8 +39,8 @@ documented claim is true.
 
 Next.js/React/TypeScript + Tauri 2/Rust; Mantine (including notifications), Lucide,
 Motion and i18next for UI; React Hook Form/Zod for forms; Zustand for client state
-and TanStack Query for async data. SQL, Log and Opener are installed native plugins;
-Items does not use SQL.
+and TanStack Query for async data. Log and Opener are installed native plugins. SQLite is opt-in.
+Check `config/capabilities.json` for generated project options. Items belongs to Example.
 
 UI/UX work starts with the local `design-ui-ux` workflow, which applies
 `how-design` criteria, project patterns in `docs/ui-patterns.md`, content rules
@@ -54,18 +54,16 @@ provider boundaries. Manifests/lockfiles own versions; consult
 
 ## Current State
 
-- Home, Items, Settings, localization, route fallbacks and transient toast feedback
+- Home, Items (Example only), Settings, localization, route fallbacks and transient toast feedback
   are implemented; data remains local. UI/UX delivery uses the `design-ui-ux`
   workflow and `how-design` criteria; Mantine owns tokens and components.
 - Optional Firebase client/session and private rules are implemented; emulator
   authorization tests pass. Cloud setup is external.
 - All five Tauri platforms have build targets, native environment configuration and
   signing inputs; manual artifact CI is configured.
-- Local validation/receipt-based CI (ADR-0002, ADR-0003), factory tooling, council
-  deliberation (five proposers, one adversarial opponent, preflight, locked state,
-  helper/config freeze, harness session check, citation/hash revalidation and audit
-  manifest), unit tests, critical per-view Chromium E2E in the local gate and scoped
-  template sync are configured; the multi-browser workflow is manual.
+- Local validation and receipt-based CI (ADR-0002, ADR-0003) cover project checks
+  and unit tests. The local gate also runs critical Chromium journeys for each view.
+  Multi-browser runs are manual. Scoped template sync is configured.
 - Web, macOS universal, Android and iOS simulator builds have local evidence; native
   flow coverage, other hosts, signing and hosted builds remain limited/unverified.
 
@@ -76,6 +74,7 @@ relevant to the task.
 
 | Path | Purpose |
 | --- | --- |
+| `config/` | Product identity, deployment targets, feature choices, routes, storage keys and languages. |
 | `app/` | Routes, layouts, metadata, loading/error/404 boundaries and global CSS. |
 | `features/` | Feature components, schemas, stores and utilities. |
 | `components/` | Shared UI and navigation shell. |
@@ -83,20 +82,19 @@ relevant to the task.
 | `providers/`, `stores/`, `styles/` | App bootstrap/providers, global preferences and Mantine theme. |
 | `src-tauri/` | Rust shell, capabilities, icons and platform configuration overlays. |
 | `src-tauri/gen/android/`, `src-tauri/gen/apple/` | Included native project sources; generated outputs are ignored separately. |
+| `starter/` (source checkout only) | Generator, distribution inventory, scaffolds and product creation tests. |
 | `scripts/`, `.githooks/` | Project tooling, template sync, web preview, local validation and commit receipts. |
 | `testing/`, `vitest.config.mts` | Shared unit/component test setup and rendering helpers; tests live in source-local `testing/` directories. |
 | `testing/e2e/`, `playwright.config.ts` | Critical per-view E2E against a fresh static export; Chromium in the local gate, full browser matrix manual. |
 | `.github/workflows/` | Receipt-based validation and manual testing builds. |
 | `.agents/rules/`, `.agents/adr/` | Scoped rules and architectural decisions. |
 | `.agents/state/` | Brief current state, one Markdown file per system. |
-| `.council/` | Ignored council run artifacts: briefs, proposals, opponent challenges, votes, audit manifest, report and plan. |
 | `.agents/commands.md` | Complete npm command inventory. |
 | `docs/` | Durable product and domain knowledge in Markdown. |
 | `.agents/skills/` | Reusable skills and selectively loaded references. |
-| `.opencode/opencode.json` | OpenCode V2 factory profiles, `/factory` prompt command and permissions. |
-| `.opencode/factory-models.json` | Editable per-agent cost tiers/catalog/overrides; apply with `scripts/configure-factory-models.mjs --write`. |
 | `.agents/scripts/`, `.agents/templates/` | Agent-resource validators and authoring templates. |
 | `package.json`, `next.config.ts`, `tsconfig.json` | Frontend dependencies, scripts and configuration. |
+| `.template/` | Compatibility requirements, local update overrides and validated update history. |
 | `template-sync.json` | Template sync ownership manifest: shared, regenerated and project-local paths. |
 | `README.md` | Practical human setup and usage guide. |
 | `node_modules/next/dist/docs/` | Installed, version-matched Next.js documentation. |
@@ -104,17 +102,27 @@ relevant to the task.
 
 ## Skills Index
 
-Load the skill matching the task, then only its relevant references. Firebase client
+Start with one owner from the table. Follow its Responsibility and Acceptance sections. Load a companion only when its contract changes.
+Check `config/capabilities.json`, installed scripts and actual source files before following examples for optional modules.
+Only checkouts with `starter/` provide product generation and release tests. Firebase client
 wiring is opt-in; read its project guide before changing services or authorization.
 Specta guidance does not install or configure that integration.
 
 | Skill | Path | Load when |
 | --- | --- | --- |
+| `use-template` | [.agents/skills/use-template/SKILL.md](.agents/skills/use-template/SKILL.md) | Create a derived product, customize starter options or migrate a project between releases. |
+| `create-feature` | [.agents/skills/create-feature/SKILL.md](.agents/skills/create-feature/SKILL.md) | Build a vertical product feature spanning routes, data, UI and tests. |
+| `use-data-persistence` | [.agents/skills/use-data-persistence/SKILL.md](.agents/skills/use-data-persistence/SKILL.md) | Choose storage, design migrations and recover persisted state across browser and native targets. |
+| `use-app-security` | [.agents/skills/use-app-security/SKILL.md](.agents/skills/use-app-security/SKILL.md) | Review defensive controls for credentials, permissions, data boundaries and dependencies. |
+| `use-accessibility` | [.agents/skills/use-accessibility/SKILL.md](.agents/skills/use-accessibility/SKILL.md) | Audit or fix keyboard access, focus, assistive names, screen reader behavior, reflow and motion barriers. |
+| `use-performance` | [.agents/skills/use-performance/SKILL.md](.agents/skills/use-performance/SKILL.md) | Measure startup, bundle size, rendering, memory and responsiveness in static exports or native WebViews. |
 | `make-skill` | [.agents/skills/make-skill/SKILL.md](.agents/skills/make-skill/SKILL.md) | Authoring, reviewing or troubleshooting skills. |
 | `how-design` | [.agents/skills/how-design/SKILL.md](.agents/skills/how-design/SKILL.md) | Authoritative design criteria and review guidance for UI: hierarchy, layout, type, color, depth, imagery, states and finish. |
+| `design-direction` | [.agents/skills/design-direction/SKILL.md](.agents/skills/design-direction/SKILL.md) | Define a visual identity for a new product or a major repositioning. |
+| `design-proposal` | [.agents/skills/design-proposal/SKILL.md](.agents/skills/design-proposal/SKILL.md) | Compare alternative layouts before implementing a new product or major redesign. |
+| `design-review` | [.agents/skills/design-review/SKILL.md](.agents/skills/design-review/SKILL.md) | Critique rendered UI independently and verify fixes after implementation. |
+| `use-design-system` | [.agents/skills/use-design-system/SKILL.md](.agents/skills/use-design-system/SKILL.md) | Apply Norian tokens, component variants and CSS Modules across products. |
 | `design-ui-ux` | [.agents/skills/design-ui-ux/SKILL.md](.agents/skills/design-ui-ux/SKILL.md) | End-to-end UI/UX design, implementation, review and browser verification for ordinary project tasks. |
-| `development-factory` | [.agents/skills/development-factory/SKILL.md](.agents/skills/development-factory/SKILL.md) | Factory runs, repairs/resume, parallel orchestration or workflow maintenance; activation is governed by core rules. |
-| `council` | [.agents/skills/council/SKILL.md](.agents/skills/council/SKILL.md) | Explicit five-proposer council with one adversarial opponent, deterministic unanimity and optional plan; activation is governed by core rules. |
 | `use-quality-tools` | [.agents/skills/use-quality-tools/SKILL.md](.agents/skills/use-quality-tools/SKILL.md) | Lint, formatting, types, native checks or agent validators. |
 | `use-vitest` | [.agents/skills/use-vitest/SKILL.md](.agents/skills/use-vitest/SKILL.md) | Unit/component tests, React hooks/interactions, mocks, timers, isolation, test configuration or diagnostics. |
 | `use-playwright` | [.agents/skills/use-playwright/SKILL.md](.agents/skills/use-playwright/SKILL.md) | Browser E2E/automation, fixtures, locators, authentication, network, accessibility/visual checks, traces, CI or Android WebView tests. |
@@ -144,6 +152,7 @@ domain knowledge; implementation status and verification evidence stay in
 | [Template updates](docs/template-updates.md) | Releasing a template version or syncing a derived project. |
 | [UI patterns](docs/ui-patterns.md) | Designing, implementing or reviewing UI/UX: tokens, shared components, states, forms, feedback, accessibility, approved deviations and verification evidence. |
 | [Content and UX guide](docs/content-and-ux.md) | Designing flows, states or user-facing copy: actors, jobs, per-view state coverage, voice, message patterns and accessibility content rules. |
+| [Norian design system](docs/norian-design.md) | Designing a product, selecting patterns or evaluating UI acceptance. |
 | [Design style profiles](docs/design-style.md) | Choosing, switching or adding a visual style preset (default, Material-inspired, Fluent-inspired, minimal editorial) and profile-controlled theme values. |
 
 ## State Index
@@ -158,8 +167,6 @@ preload the directory.
 | Firebase | [Firebase](.agents/state/firebase.md) | Configuring Firebase, its client/session or authorization. |
 | Quality | [Quality](.agents/state/quality.md) | Changing commands, tests, validators, CI or toolchain constraints. |
 | Template | [Template](.agents/state/template.md) | Releasing the template, syncing a derived project or changing template ownership. |
-| Factory | [Factory](.agents/state/factory.md) | Running, resuming or maintaining the development factory, including UI/UX review access. |
-| Council | [Council](.agents/state/council.md) | Convening or maintaining the five-proposer council with one adversarial opponent, its models, unanimity rules or artifacts. |
 
 ## Decisions Index (ADR)
 
@@ -170,8 +177,7 @@ Consult relevant accepted decisions before changing their behavior or assumption
 | ADR-0001 | [Local validation and CI receipts](.agents/adr/0001-local-validation-receipts.md) | superseded | Understanding the original no-build gate and receipt rationale. |
 | ADR-0002 | [Critical E2E in the local gate](.agents/adr/0002-critical-e2e-local-gate.md) | accepted | Changing E2E scope, local/CI validation, receipts or commit policy. |
 | ADR-0003 | [Batch local validation](.agents/adr/0003-batch-local-validation.md) | accepted | Splitting one validated change set into multiple commits or changing batch/receipt behavior. |
-| ADR-0004 | [Council deliberation](.agents/adr/0004-council-deliberation.md) | accepted | Convening the six-model council or changing its roster, unanimity protocol or artifacts. |
-| ADR-0005 | [Council adversarial opposition](.agents/adr/0005-council-adversarial-opposition.md) | accepted | Assigning proposer/opponent roles, challenge objections or changing the council role composition. |
+| ADR-0004 | [Product boundaries](.agents/adr/0004-product-boundaries.md) | accepted | Changing module ownership, platform profiles or generation contracts. |
 
 <!-- BEGIN:nextjs-agent-rules -->
 

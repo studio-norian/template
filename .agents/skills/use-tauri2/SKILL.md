@@ -5,6 +5,12 @@ description: Build, explain, debug, secure, test, migrate, and distribute Tauri 
 
 # Use Tauri 2
 
+## Responsibility
+
+Own native capabilities, packaging and IPC. Browser routes belong to use-nextjs.
+
+**Acceptance.** Compare enabled capabilities to registered plugins and identify actual host evidence.
+
 ## Purpose and Scope
 
 Implement or explain Tauri v2 features with explicit frontend/native contracts,
@@ -13,6 +19,8 @@ references cover all official guide families and route exact APIs to their sourc
 Use the matching reference rather than loading the entire website or relying on v1 APIs.
 
 ## Inputs and Prerequisites
+
+Check selected targets in `config/capabilities.json`. Confirm SQLite support from Cargo features, plugin registration, JS dependency and capabilities together.
 
 - Inspect root project context, scripts, `src-tauri/Cargo.toml`, Cargo/npm lockfiles,
   `tauri.conf.*`, capabilities/permissions, Rust entry points, and affected frontend.
@@ -27,7 +35,8 @@ Use the matching reference rather than loading the entire website or relying on 
 
 ## Reference Routing
 
-Start with [index](references/index.md); load only the topic needed.
+For native UX checks follow [runtime testing](references/testing.md#native-ux-runs)
+and [design review](../design-review/SKILL.md). For other topics start with [index](references/index.md); load only the topic needed.
 For native/frontend work read [IPC](references/ipc.md) and
 [capabilities](references/capabilities.md). For this starter also consult
 [frontend integration](references/frontend.md). For a plugin follow
@@ -72,8 +81,8 @@ store entries, and uploading releases are external actions governed by the reque
 
 ## Failure and Recovery
 
-- Command absent: trace the Specta command collection/builder invoke handler (or
-  `generate_handler!` in a plain-Tauri example), plugin initialization, and versions.
+- Command absent: trace the registered invoke handler (including generated commands
+  where adopted), plugin initialization, and versions.
 - Permission denied: inspect matching labels/platforms, command allow rules, scopes,
   and OS permission separately. Do not replace them all with wildcards.
 - Browser/prerender error: call native APIs only in a real Tauri runtime; preserve

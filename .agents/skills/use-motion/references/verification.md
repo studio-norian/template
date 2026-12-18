@@ -5,30 +5,9 @@ Sources: project verification rules, [Motion performance](https://motion.dev/doc
 
 ## Application checks
 
-For frontend changes in this repository, run:
-
-```sh
-npm run typecheck
-npm run lint
-npm run build
-```
-
-For quality tooling changes, also run:
-
-```sh
-npm run check:quality
-```
-
-For native/Tauri-adjacent changes, run the applicable desktop build when
-prerequisites are available:
-
-```sh
-npm run desktop:build
-```
-
-Do not claim a native interaction was verified from a browser-only test. No
-JavaScript test runner is configured; do not add one solely to verify a small
-animation unless the user asks.
+Use [verification rules](../../../rules/verification.md) for gate and packaging scope.
+Use Vitest for interaction regressions and Playwright for browser behavior.
+Report native evidence separately.
 
 ## Motion-specific behavior
 
@@ -64,6 +43,6 @@ Check the actual interaction, not only compilation:
 
 - The requested animation is visible, interruptible and semantically accessible.
 - No Motion+ imports are present for a free-package task.
-- Typecheck/lint/build pass; native checks are reported separately.
+- Applicable project checks pass; native checks are reported separately.
 - The final report lists files, API choices, checks actually run and any limitation
   (for example "browser tested, Tauri WebView not exercised").

@@ -9,15 +9,15 @@ external documentation cannot define their project-specific validation rules.
 | Command | Implementation and responsibility |
 | --- | --- |
 | `npm run check:agent-resources` | `check-agent-resources.mjs`: local Markdown targets/anchors and root index coverage. |
-| `npm run check:skills` | `check-skills.mjs`: IDs, exact filenames, simple frontmatter, resources, and placeholders. |
+| `npm run check:skills` | `check-skills.mjs`: IDs, exact filenames, parsed YAML frontmatter, resources, and placeholders. |
 | `npm run check:adrs` | `check-adrs.mjs`: decision fields, names, statuses, indexes, and replacement links. |
 | `npm run check:mantine-references` | Existing Mantine snapshot hash, catalog and source integrity audit. |
-| `npm run check:agents` | All four sequentially; stops on the first failure. |
+| `npm run check:agents` | Runs the validators above plus skill references, consistency, coverage and regression tests. Use `npm run check:skills:context` separately for size reports. |
 
 Project contract validators and Node-based regression tests are documented in
 [validator coverage](../../../state/quality.md). They also run in `check:all`.
 
-The scripts use Node.js built-ins and `check-utils.mjs`, resolve paths from their
+The scripts use Node.js built-ins, js-yaml and `check-utils.mjs`, resolve paths from their
 own location, and do not modify source. Exit 0 means success; 1 reports errors
 with file paths. No ADRs is a valid state. Generated/dependency/symlinked directories
 are excluded; examples and templates have documented exceptions.
@@ -28,7 +28,7 @@ are excluded; examples and templates have documented exceptions.
 2. Repair the actual link, ID, metadata, or missing index entry. Do not relax a
    validator to accept an incorrectly authored resource.
 3. Review skill trigger specificity, accuracy, source provenance, and English
-   manually. Simple frontmatter checks are not a complete YAML parser.
+   manually. YAML parsing cannot establish runtime selection.
 4. Re-run `npm run check:agents`. For changes to validator logic, follow the root
    verification rule requiring valid and invalid isolated fixtures.
 5. Verify skill runtime loading separately when available. Valid files alone do

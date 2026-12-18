@@ -6,7 +6,7 @@ import { anchors, withoutFences } from "./markdown-anchors.mjs";
 export const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
 export const read = (file) => fs.readFileSync(path.join(root, file), "utf8");
 export const exists = (file) => fs.existsSync(path.resolve(root, file));
-const ignored = new Set([".git", ".factory", "node_modules", ".next", "out", "target", "gen", "playwright-report", "test-results"]);
+const ignored = new Set([".git", "node_modules", ".next", "out", "target", "gen", "playwright-report", "test-results"]);
 export function files(directory = ".") {
   if (!exists(directory)) return [];
   return fs.readdirSync(path.join(root, directory), { withFileTypes: true }).flatMap((entry) => {

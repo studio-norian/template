@@ -2,6 +2,7 @@ import { exists, files, json, read } from "./common.mjs";
 import { readdirSync } from "node:fs";
 import path from "node:path";
 
+import { identity, capabilities } from "../project/config.mjs";
 export function validate(root) {
   const errors = [];
   const config = json(root, "src-tauri/tauri.conf.json");
@@ -58,6 +59,59 @@ export function validate(root) {
         file,
         `missing icon ${icon}; restore it or update bundle.icon`,
       );
+  }
+  if (exists(root, "config/app.json")) {
+    const app = json(root, "config/app.json");
+    expect(
+      identity.safeParse(app).success,
+      "config/app.json",
+      "invalid product identity",
+    );
+    expect(
+      exists(root, "config/capabilities.json") &&
+        capabilities.safeParse(json(root, "config/capabilities.json")).success,
+      "config/capabilities.json",
+      "invalid platform or module selection",
+    );
+    if (exists(root, "config/capabilities.json")) {
+      const caps = json(root, "config/capabilities.json");
+      if (capabilities.safeParse(caps).success)
+        expect(
+          caps.platforms.some((p) => p !== "web") ===
+            Boolean(pkg.devDependencies?.["@tauri-apps/cli"]),
+          "package.json",
+          "use platform:add to align the native CLI with active platforms",
+        );
+    }
+    expect(
+      app.name === config.productName &&
+        app.identifier === config.identifier &&
+        app.version === pkg.version &&
+        app.slug === pkg.name,
+      "config/app.json",
+      "align name, slug, identifier and version with package.json and Tauri",
+    );
+  }
+  const activity = `src-tauri/gen/android/app/src/main/java/${config.identifier.replaceAll(".", "/")}/MainActivity.kt`;
+  expect(
+    exists(root, activity) &&
+      read(root, activity).match(/^package ([\w.]+)/m)?.[1] ===
+        config.identifier,
+    activity,
+    "restore MainActivity and align its Kotlin package",
+  );
+  const strings = "src-tauri/gen/android/app/src/main/res/values/strings.xml";
+  for (const key of ["app_name", "main_activity_title"]) {
+    const value =
+      exists(root, strings) &&
+      read(root, strings).match(
+        new RegExp(`<string name="${key}">"?([^"<]+)"?</string>`),
+      )?.[1];
+    expect(
+      value === config.productName,
+      strings,
+      `align ${key} with productName`,
+    );
   }
   const androidFile = "src-tauri/gen/android/app/build.gradle.kts";
   const android = read(root, androidFile);

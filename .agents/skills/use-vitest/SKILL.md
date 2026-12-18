@@ -5,6 +5,12 @@ description: Write, review, configure and debug Vitest unit/component tests with
 
 # Use Vitest
 
+## Responsibility
+
+Own isolated unit and component checks. Delegate browser journeys to use-playwright.
+
+**Acceptance.** Run the focused test and confirm isolation from persisted data and shared mocks.
+
 ## Purpose and Scope
 
 Test observable contracts with small, deterministic unit/component tests. Use the
@@ -12,6 +18,8 @@ installed Vitest runner and React Testing Library; distinguish simulated DOM evi
 from browser, native and E2E verification. This skill does not install E2E tooling.
 
 ## Inputs and Prerequisites
+
+Inspect available source-local tests. Items fixtures exist only in Example.
 
 - Read the source contract, nearby tests, applicable instructions, manifest/lockfile,
   `vitest.config.mts`, `testing/setup.ts` and `testing/render.tsx` (project-root paths).

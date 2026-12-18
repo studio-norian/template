@@ -3,7 +3,7 @@
 A frontend starter for web, desktop and mobile apps. Built with Next.js, React,
 TypeScript and Tauri 2. No backend server is required.
 
-Includes Home, Items and Settings pages, light/dark themes, English/Spanish,
+The starter checkout shows Example with Home, Items and Settings pages, light/dark themes, English/Spanish,
 validated forms, local persistence, and loading/error/404 screens.
 
 ## Get started
@@ -22,6 +22,50 @@ Open **http://127.0.0.1:3000**. Start with `app/(workspace)/page.tsx` or the exa
 feature in `features/items/`.
 
 Enable hooks once per clone. After dependency changes, run `npm ci` again.
+
+## Create a product
+
+For the default universal profile, install Rust, Clippy, rustfmt, the host prerequisites
+and Playwright Chromium (`npx playwright install chromium`). Run
+`npm run project:init` for prompts or supply the options directly.
+
+```sh
+npm run project:init -- --name "Blue Sky" --slug blue-sky --identifier io.blue.sky --language es --version 1.2.3 --platforms web,android --out ../blue-sky
+```
+
+Clean includes Home and Settings. Use `--mode example` to include Items, its
+translations and tests. Add `--firebase` for the client, provider and rules, or
+`--sqlite` for the native plugin. SQLite requires a native target. Use `--platforms web` to omit the Tauri CLI and Rust checks while retaining dormant host sources. Other presets include `desktop`, `mobile` and `universal` (default). Node, npm, Git and Playwright Chromium are required for all profiles.
+
+Choose a new directory. The generator copies only the reviewed files in `starter/distribution.json`, creates a Git
+repository, installs dependencies and hooks, and runs `npm run check:all`.
+It leaves failed output for inspection. A clean release checkout records its
+tag in `.template-sync.json`. A modified source records the commit with a null
+version until you verify the baseline. Use a published tag for repeatable starts.
+
+Product settings live in `config/app.json`. See `config/views.json`,
+`config/storage.ts` and `config/languages.ts` for routes, storage keys and
+supported languages. Locale files live under `lib/i18n/locales/<language>/`.
+Review staged paths and run `npm run project:inventory -- --write` after adding or retiring distributable files. Check the inventory diff before release.
+Use `npm run test:starter` from the source checkout to exercise both modes.
+
+## Grow a product
+
+Inspect the installed capabilities with `npm run project:info`. Check the host with `npm run project:doctor`. Preview the first feature before writing it.
+
+```sh
+npm run feature:add -- --name customers --title-es Clientes --navigation --form --persistence local --dry-run
+npm run feature:add -- --name customers --title-es Clientes --navigation --form --persistence local
+npm run check:all
+```
+
+The generated form submits a name and retains records locally. Omit persistence for an in-memory form, or omit both options for a minimal view. Replace sample copy in every locale. Generated features publish through `public.ts`. Keep data contracts and query keys inside their feature. Never store secrets or sensitive records in this sample storage.
+
+Edit `config/views.json` for route metadata and journey ownership. Use `route` for a dynamic page pattern and `path` for a concrete audit URL. Omit the icon for internal pages. Each journey title starts with the registered test prefix and a colon. Run `npm run i18n:generate` after adding message groups or changing views. It owns the locale indexes and navigation.
+
+Configure `config/brand.json` with the short name, description, scheme, logo visibility and Mantine theme overrides such as primaryColor, colors, defaultRadius and fontFamily. Replace the square icon and both logos in `public/brand/`. Use `npm run brand:check` before regenerating icons. Keep product providers and native commands in the local extensions described in [template updates](docs/template-updates.md#profile-aware-updates).
+
+Review `npm run example:remove` before using its write flag. It requires the generated snapshot and stops on changed example files. Preserve any local records separately. For later changes use `project:rename`, `project:version`, `platform:add` or `module:add` with the options in the [command guide](.agents/commands.md). Firebase adoption needs a trusted matching source checkout. Activation changes dependencies and runs validation. Start from a clean branch and inspect remaining changes if installation or verification fails.
 
 ## Daily commands
 
@@ -46,6 +90,8 @@ needs the platform SDKs and Rust targets. Android/iOS project files are already
 included; normal setup does not require running init again.
 
 ## Firebase (optional)
+
+This section applies when Firebase is included. The pinned CLI downloads on first use.
 
 Firebase Auth, Firestore, Storage, callable Functions and optional Realtime Database
 clients are wired through `FirebaseProvider`. To activate, copy `.env.example` to
@@ -154,93 +200,24 @@ for individual checks and their limits.
 To enforce checks before merging, require PRs and the `Validate` check in GitHub
 branch rules, where your plan supports them.
 
-## Development factory
-
-In OpenCode V2, run `/factory <task, issue or error>` for the complete pipeline:
-spec → isolated TDD implementation → security, UX, UI and consistency reviews →
-unanimous approval → one gate validation of the final tree → validated commits, push,
-integration into `main` and cleanup of the verified worktree/branch. The verifier's gate
-capture seeds the batch receipt; the publisher may split it into multiple commits.
-
-Each run has its own ID, branch, worktree and evidence. Reviews can run in parallel;
-main integration is serialized. This command authorizes publication of the scoped task.
-It requires OpenCode Go access, subagent/browser tools, the local `how-design` skill
-for UI-relevant reviews and the project's check prerequisites.
-Five disposable local-remote pilots exercised earlier profiles; a complete helper-bound
-publication pilot with the current model mix and hosted publication remains unverified.
-See [factory state](.agents/state/factory.md) for setup and limitations.
-
-Publication also needs a live, explicitly verified long-lived coordinator OS process
-PID for the integration lease. On this macOS/OpenCode setup, locate the persistent CLI
-service with `pgrep -fl 'opencode-cli serve'` and confirm the chosen PID with
-`ps -p <pid> -o pid=,ppid=,lstart=,command=` and `kill -0 <pid>`; record that output.
-Never pass `$$`, a shell/helper PID or a child-session ID such as `ses_...`. If no
-unique stable process can be identified, do not lock or publish: report the blocker.
-See the [publication contract](.agents/skills/development-factory/references/publication.md#coordinator-owner-pid-on-macos)
-and documented exceptional manual lock recovery.
-
-Control model costs in `.opencode/factory-models.json`: choose each agent's `tier`
-(`low`, `medium`, `high`), edit its three catalog choices, or set `modelOverride`.
-Apply with `node scripts/configure-factory-models.mjs --write`. The editable profiles
-and tiers live in that file; applied models live in `.opencode/opencode.json`. See
-[factory model guidance](.agents/skills/development-factory/references/models.md) for
-the current mix, edit workflow and capability limits. Distinct builder/security models
-are recommended, not required. Each run needs new sessions; within a run, a role may
-continue across repair rounds.
-
-## Council
-
-In OpenCode V2, run `/council <decision or task>` only when you explicitly want the
-council. It uses five proposers plus one adversarial opponent, is read-only, and writes a
-report and optional plan; it does not edit source or commit.
-
-Flow: preflight → redactor brief → five independent proposals → opponent challenge →
-redacted candidate → opponent challenge → six votes. The five proposers are DeepSeek V4.1
-Flash, GPT-6 Luna, GLM 5.3 Flash, MiMo V2.6 Flash and Claude Haiku 5.5; Qwen 3.8 Flash is
-the opponent. The opponent challenges assumptions, evidence and missing cases, and cannot
-approve while it has an open blocking objection. A decision exists only when all six
-approve the same candidate hash, the opponent binds the current challenge, and no blocking
-objection remains. The default budget is four rounds; without unanimity, an operator abort
-or an unrecoverable missing vote, the result is `no-consensus`, not a forced answer.
-
-Preflight validates the configured agents, exact models, tool allowlists and session
-format, records config/helper hashes and cross-checks sessions against the local OpenCode
-database when available. Finalize rejects a helper/config change and revalidates recorded
-artifact hashes, report metadata and the plan; it writes an audit `final.json` manifest and
-enforces optional cost/token budgets. Set `COUNCIL_REQUIRE_HARNESS=1` to require all six
-sessions to match harness metadata. The helper also writes a readable `candidate-<round>.md`
-preview while the JSON remains authoritative. Local evidence quotes are checked against
-their cited files and frozen source hashes; web sources remain unverified. Identity is
-declared or harness-observed, not provider-attested. Base model costs are clustered at
-0.10–0.15 input and 0.28–0.60 output USD/M; Haiku's 100k context tier is the main cost
-cliff, so keep packets below 100k and use `budget`/`telemetry` for limits. A live 5+1 run
-estimated 0.25–0.37 USD at catalog rates, with the opponent's cache-heavy context as the
-largest line; this is an estimate, not a provider invoice.
-
-A complete report is written to `.council/<id>/report.md`; a plan deliverable also writes
-`.council/<id>/plan.md`. The chat response contains the report. The directory is ignored
-and local; there is no automatic retention. See [council state](.agents/state/council.md)
-for limits and model prerequisites.
-
 ## Where things live
 
-| Path                  | What to put there                                                                          |
-| --------------------- | ------------------------------------------------------------------------------------------ |
-| `app/`                | Routes, layouts, loading/error screens and global CSS                                      |
-| `features/`           | Feature components, schemas and stores                                                     |
-| `components/`         | Shared UI and navigation                                                                   |
-| `lib/`                | Translations, Query setup and utilities                                                    |
-| `providers/`          | App providers and startup                                                                  |
-| `stores/`             | Shared preferences                                                                         |
-| `styles/`             | Mantine theme                                                                              |
-| `src-tauri/`          | Native app, platform settings and icons                                                    |
-| `src-tauri/gen/`      | Android/iOS projects and generated schemas                                                 |
-| `docs/`               | Product and domain knowledge, not implementation status                                    |
-| `.council/`           | Ignored council run artifacts (report, plan, proposals, challenges, votes, audit manifest) |
-| `template-sync.json`  | Template sync ownership manifest                                                           |
-| `.agents/state/`      | Brief current state, one Markdown file per system                                          |
-| `.agents/commands.md` | Complete npm command inventory                                                             |
-| `.agents/`            | Agent rules, skills and decisions                                                          |
+| Path                  | What to put there                                       |
+| --------------------- | ------------------------------------------------------- |
+| `app/`                | Routes, layouts, loading/error screens and global CSS   |
+| `features/`           | Feature components, schemas and stores                  |
+| `components/`         | Shared UI and navigation                                |
+| `lib/`                | Translations, Query setup and utilities                 |
+| `providers/`          | App providers and startup                               |
+| `stores/`             | Shared preferences                                      |
+| `styles/`             | Mantine theme                                           |
+| `src-tauri/`          | Native app, platform settings and icons                 |
+| `src-tauri/gen/`      | Android/iOS projects and generated schemas              |
+| `docs/`               | Product and domain knowledge, not implementation status |
+| `template-sync.json`  | Template sync ownership manifest                        |
+| `.agents/state/`      | Brief current state, one Markdown file per system       |
+| `.agents/commands.md` | Complete npm command inventory                          |
+| `.agents/`            | Agent rules, skills and decisions                       |
 
 ## How data and UI work
 
@@ -252,7 +229,7 @@ for limits and model prerequisites.
 - **TanStack Query:** ready for asynchronous data when a feature needs it.
 - **i18next:** English and Spanish resources in `lib/i18n/locales/`.
 
-SQLite, Log and Opener plugins are installed for native features. **Items does not
+Log and Opener are installed. SQLite is optional. **Items does not
 use SQLite**, and data does not sync between devices.
 
 Next.js exports static files; Tauri embeds them. There is no bundled Next.js server,
@@ -272,17 +249,15 @@ parallel design system or external component packages. The ownership matrix and
 change process are in the
 [design system contract](.agents/skills/how-design/references/design-system-contract.md).
 No external MCP or network connection is required for design guidance. For
-UI-relevant work, the factory's UI/UX reviewers apply the skill's audit playbook
-and record their evidence or limitations; non-UI work gets an applicability
-assessment instead.
+UI changes, apply the skill's audit playbook and record the evidence and any
+verification limits.
 
 ## Before starting a product
 
-1. Replace the example pages and Items feature with your product features.
-2. Synchronize native identity with `npm run native:identity -- --name "My App" --identifier com.company.myapp --write`.
-   Update frontend names and icons; follow [native state](.agents/state/native.md).
-3. Record the template release you started from:
-   `npm run template:sync -- --set-baseline <release-tag>`.
+1. Replace any Example pages with your product features.
+2. Update icons and store metadata. To rename the app, use
+   `npm run native:identity -- --name "My App" --identifier com.company.myapp --write`.
+3. Verify your source baseline before syncing changes.
 4. Add automated tests for your main user flows.
 5. Build, install and test on each target platform.
 
@@ -302,27 +277,17 @@ tests against a fresh static export (Chromium, Firefox and WebKit). The manual
 **Browser E2E** workflow runs the same suite; use `npm run test:e2e:report` for results.
 See [quality state](.agents/state/quality.md) for test placement and helpers.
 
+## Product design
+
+Choose one of the [visual profiles](docs/design-style.md) with `--profile professional` during generation. Edit config/design.json in the product. See [Norian](docs/norian-design.md) for the visual and accessibility contract. Use CSS Modules and semantic variables. Run `npm run lint:css` and `npm run ui:audit`. Compare reviewed captures with `npm run ui:compare -- BASELINE CURRENT`. Use `npm run design:score` to print the evidence rubric template.
+
+In the starter, `npm run catalog` opens Storybook on port 6006. Run `npm run catalog:build` to create an independent static reference in .ui-audit/catalog. The catalog and its direct Storybook dependencies are excluded from generated products.
+
 ## Updating a derived project
 
-Template releases are immutable `vX.Y.Z-template` tags. The scoped sync command
-applies only the paths listed in `template-sync.json`, keeps product code and native
-identity untouched, and never commits or pushes:
+Start with `npm run template:status` on a clean branch. Preview the selected release with `npm run template:plan -- --to TAG` and `npm run template:diff -- --to TAG`. Review local protections in `.template/overrides.json` and trust the target before running `npm run template:apply -- --to TAG --plan-id HASH`. The updater verifies a separate candidate before staging any product changes.
 
-```sh
-git switch -c chore/sync-template-v0.2.0
-npm run template:sync -- --from v0.1.0-template --to v0.2.0-template
-npm run template:sync -- --from v0.1.0-template --to v0.2.0-template --apply
-npm install
-cargo check --manifest-path src-tauri/Cargo.toml
-npm run check:all
-```
-
-Projects from `v0.1.0-template` first run the one-time
-[bootstrap upgrade](docs/template-updates.md#upgrading-from-v010-template), then
-use the commands above. Resolve conflicts before committing. The first sync of a
-copied project can use `--set-baseline <tag>`. See
-[template updates](docs/template-updates.md) for the ownership matrix, release
-notes, migration steps and conflict recovery.
+See [template updates](docs/template-updates.md) for release ownership, legacy bootstrap, group selection, conflict resolution and rollback.
 
 ## More detail
 
@@ -330,8 +295,6 @@ notes, migration steps and conflict recovery.
 - [Native platforms, builds and signing](.agents/state/native.md)
 - [Firebase setup, APIs and authorization](.agents/state/firebase.md)
 - [Quality, tests, validators and toolchain](.agents/state/quality.md)
-- [Development factory](.agents/state/factory.md)
-- [Council](.agents/state/council.md)
 - [Template releases and derived-project sync](docs/template-updates.md)
 - [Product documentation](docs/README.md)
 - [Agent instructions and skills index](AGENTS.md)

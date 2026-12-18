@@ -46,6 +46,6 @@ merely because the introductory page lists them as one setup option.
 
 Use `npm run desktop:dev` to run the configured frontend and Tauri. It invokes
 `beforeDevCommand`; do not start a duplicate frontend on the same port. Use
-`npm run desktop:build` for release bundling when required and prerequisites exist.
+`npm run desktop:build` for debug packages and `npm run desktop:build -- --release` for release bundling when required and prerequisites exist.
 Native startup was previously verified on macOS; that is not proof of release
 packaging or other targets. Follow root verification rules for the current change.

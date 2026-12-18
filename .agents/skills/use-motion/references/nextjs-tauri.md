@@ -63,12 +63,10 @@ If adding a root `MotionConfig`:
 1. Keep `"use client"` at the provider module.
 2. Place it inside `MantineProvider`/`QueryClientProvider`/`I18nextProvider` in
    `providers/app-providers.tsx`.
-3. Keep the existing client bootstrap gate; do not add a second hydration boundary.
-4. Verify the exported static build and the Tauri window.
+3. Preserve prerendered content and restore client preferences after mount.
 
 ## Verification
 
-- `npm run typecheck`, `npm run lint`, `npm run build`.
-- Open the exported app in a browser and in Tauri.
+- Follow [verification rules](../../../rules/verification.md) for export and native checks.
 - Exercise mount, update, exit, scroll, reduced motion and cleanup.
 - Do not claim native runtime verification from a browser-only test.

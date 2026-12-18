@@ -14,20 +14,22 @@ constraints.
   source-local `testing/` directories.
 - ESLint project rules enforce private component ownership
   (`project/component-privacy`) and UI design-system rules
-  (`project/design-system`: component styles live in imported `*.style` modules
+  (`project/design-system`: component styles live in imported `*.module.css` modules
   with no inline styles; no raw colors, raw spacing/dimension literals,
   hardcoded copy, non-Lucide icons, inline SVG or unreduced-motion imports in UI
   source, with no providerless exception).
+- Stylelint validates CSS Modules, product-only custom properties in optional styles/brand.css, semantic roles and registered breakpoints through lint:css in both gates. Browser reports include runtime style origins for review.
 - UI runtime verification: critical E2E journeys include axe WCAG/best-practice
   checks and narrow-width overflow assertions; `npm run ui:audit` builds a static
-  export and runs a 48-capture axe/overflow/console/screenshot audit under
+  export and runs a registry-driven axe/spacing/overflow/console/screenshot audit under
   ignored `.ui-audit/` (not in `check:all`). Design-review calibration uses
   seeded fixtures and `npm run score:design-review`.
 - Local gate: `check:all` runs validators/regressions, unit tests, formatting, lint,
-  types, Rust and critical E2E. CI `check:ci` omits E2E.
-- Validation suites: `check:agents`, `test:validation`, `test:factory`,
-  `test:models`, `test:template` and `test:council`; hooks generate final-tree receipts.
-  Multi-commit
+  types, Rust for active native targets and critical E2E. CI `check:ci` omits E2E.
+- `npm run test:starter` exercises generated Clean and Example projects and compares the historical migration with the published Git tree when both tags are available. It runs outside the local gate to avoid recursive generation.
+- Skill validation checks YAML, local links, topic reachability, responsibility coverage, known conflicting guidance and module presence. Offline scenarios check routes and prerequisites. Host selection and output quality require separate observation.
+- Validation suites include `check:agents`, `test:validation` and `test:template`.
+  Hooks generate receipts for the final tree. Multi-commit
   change sets use one `validate:batch` gate under ADR-0003; intermediate commits reuse
   the batch receipt and the final commit receives the trailer.
 - Known audit limits: the full npm audit is not clean; development
@@ -35,11 +37,11 @@ constraints.
 
 ## Browser E2E
 
-Playwright covers Home, Items, Settings and not-found. Chromium runs in the local
+Playwright covers Home, Items (Example only), Settings and not-found. Chromium runs in the local
 gate; the full Chromium/Firefox/WebKit matrix is manual. `E2E_PORT` overrides the
 default 4183 so concurrent worktrees can serve distinct previews. `@axe-core/playwright`
 supplies the accessibility checks; `npm run ui:audit` provides the broader runtime
-and screenshot matrix outside the gate.
+and screenshot matrix across installed locales outside the gate.
 
 ## Limits
 

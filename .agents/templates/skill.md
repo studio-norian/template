@@ -5,6 +5,12 @@ description: <What this skill does and which specific requests should trigger it
 
 # <Skill Title>
 
+## Responsibility
+
+<When to activate, exclusions and handoff to another owner.>
+
+**Acceptance.** <One observable result.>
+
 ## Purpose and Scope
 
 <Define the task, intended result, and boundaries. Keep this skill focused on one

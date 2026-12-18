@@ -5,6 +5,12 @@ description: Inspect and operate Git repositories, explain Git concepts, manage 
 
 # Use Git
 
+## Responsibility
+
+Operate Git only for requested repository tasks. Ordinary edits follow the core rules.
+
+**Acceptance.** Compare refs, status and intended paths with the starting state.
+
 ## Purpose and Scope
 
 Execute the requested Git task with a known starting state, a deliberate operation,
@@ -108,6 +114,10 @@ Do not begin another merge/rebase or remove lock files without diagnosing owners
 State what changed, the branch/ref/commit involved, checks actually performed,
 remaining conflicts or blockers, and whether anything was published. Never claim
 a commit, push, recovered file, or passing check without observed evidence.
+
+## Expected Output
+
+Report the affected refs, working tree changes and remaining conflicts.
 
 ## Failure and Recovery
 

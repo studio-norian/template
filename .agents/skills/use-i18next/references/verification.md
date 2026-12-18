@@ -24,5 +24,5 @@ Check supported locales, fallback, zero/one/many, region matching, formatting ti
 Trans links, accessibility labels, RTL, long text, reload and failed resource loading.
 On upgrades review both i18next and react-i18next migration guides, types and plugin
 compatibility. Do not apply old `_plural` or historical Trans subscription guidance
-without checking versions. Run the project's build/type-check for application changes;
+without checking versions. Follow the project verification rules for application changes;
 for this skill's documentation maintenance use check:agents only.

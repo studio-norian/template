@@ -90,7 +90,7 @@ do not weaken CSP to make animations work.
 - `providers/app-providers.tsx` is the client bootstrap. Add a Motion provider there
   only if tree-wide defaults are needed.
 - Keep `MotionConfig` inside the existing Mantine/Query/i18n provider tree.
-- A root provider is a client component; the static export still renders a loader
-  before the client bootstrap, so do not create a second hydration boundary.
+- A root provider is a client component; preserve the exported content during
+  hydration and restore preferences after mount.
 - Motion+ `Motion UI` components require a separate paid package and registry setup;
   they are outside this template.

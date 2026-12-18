@@ -5,6 +5,12 @@ description: Build, explain, debug and migrate Motion (motion.dev) animations in
 
 # Use Motion
 
+## Responsibility
+
+Own animation behavior. Delegate static spacing and color to use-mantine.
+
+**Acceptance.** Check interruption, cleanup and reduced motion.
+
 ## Purpose and Scope
 
 Create production-quality UI animation with the free `motion` package (formerly
@@ -69,6 +75,8 @@ relative to this skill directory; application paths are project-root-relative.
 
 ## Workflow
 
+Select semantic motion roles. Disable nonessential transitions under reduced motion or the product motion preference. Verify the same success state without animation.
+
 1. **Inspect:** Read the current component, imports, package version and client
    boundary. Check whether the element is a `motion` component, a custom component,
    a reorderable list or a plain DOM target.
@@ -91,8 +99,7 @@ relative to this skill directory; application paths are project-root-relative.
 5. **Implement:** Keep animation concerns in the component or a feature component.
    Use `MotionConfig` for shared policy and `LazyMotion` only when bundle size
    justifies the extra boundary. Do not introduce Motion+ imports.
-6. **Verify:** Run the repository's applicable checks (`npm run typecheck`,
-   `npm run lint`, `npm run build`; native changes also need the desktop build).
+6. **Verify:** Select checks from [verification rules](../../rules/verification.md).
    Exercise the real interaction, reduced-motion mode, unmount/cleanup and the
    target WebView. Follow `references/verification.md`.
 7. **Report:** State files changed, API/version choice, reduced-motion behavior,
@@ -111,7 +118,7 @@ relative to this skill directory; application paths are project-root-relative.
   stale values or leaked listeners.
 - Unmounting removes observers, animation controls and exit children correctly.
 - Reduced Motion is respected without changing the semantic content.
-- `npm run typecheck`, `npm run lint` and `npm run build` pass for frontend work.
+- Applicable frontend checks pass.
 - Native/WebView behavior is not claimed unless exercised in the Tauri runtime.
 
 ## Failure and Recovery

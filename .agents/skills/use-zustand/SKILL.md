@@ -5,6 +5,12 @@ description: Build, explain, debug, test, and migrate Zustand state management. 
 
 # Use Zustand
 
+## Responsibility
+
+Own client stores and hydration. Keep remote cache policy in use-tanstack-query.
+
+**Acceptance.** Test hydration, invalid storage, reset and selector behavior.
+
 ## Purpose and Scope
 
 Implement predictable shared state with explicit ownership, immutable transitions,
@@ -13,6 +19,8 @@ Zustand/React versions. References synthesize the official Learn and Reference g
 including historical migrations and source-verified documentation discrepancies.
 
 ## Inputs and Prerequisites
+
+Use `config/storage.ts` for keys. Inspect preference restoration in `providers/app-providers.tsx` before changing hydration.
 
 - Inspect project rules, manifests/lockfiles, current stores, React/runtime versions,
   existing state/form/query libraries, persistence adapters and available checks.

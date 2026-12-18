@@ -29,13 +29,8 @@ some host variables require host:port without a URL scheme.
 
 ## Workflow
 
-```sh
-firebase emulators:start --project demo-notes --only auth,firestore,storage,functions
-firebase emulators:exec --project demo-notes --only auth,firestore "npm run test:firebase"
-```
-
-These are example commands after configuring the corresponding emulators and a real
-test:firebase script. This starter has no JS test runner configured by this skill.
+When the integration is enabled, use the [project commands](../../../commands.md#firebase)
+for the pinned CLI and local authorization suite. Check Java and emulator ports first.
 Use versioned non-sensitive fixture imports/exports when needed; isolate concurrent
 test identities, reset data and call test environment cleanup.
 

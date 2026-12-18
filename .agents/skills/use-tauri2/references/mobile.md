@@ -17,6 +17,11 @@ customizations. Inspect before reinitializing or applying template migrations.
 Keep native Android manifest/Gradle and iOS plist/entitlements/privacy changes in
 the supported configuration path for the requested feature.
 
+When testing several derived apps, give each its own Cargo target directory
+and generated project. If Android cannot resolve `TauriActivity`, check the
+application namespace, generated Kotlin package and build-script output for
+that app. Retry with isolated build artifacts before editing generated code.
+
 ## Runtime differences
 
 - A phone's localhost is not the development host; configure a reachable dev URL
@@ -40,6 +45,18 @@ For file associations declare supported content types/intent/document handling a
 the recipe specifies. Handle cold-start files and later open requests, validate
 types/size, and respect access lifetime. Deep links/universal/app links have their
 own association and signing requirements; see [links](plugins-links.md).
+
+## Mobile UX checks
+
+- Compare the first actionable screen and the recovery state with system bars
+  visible. Check top and bottom insets, cutouts, target centers and the last
+  action above the keyboard where applicable. Measure the visible WebView.
+- Rotate with a selection active. Wait for both bounds and content to stabilize.
+  Compare the selected item, scroll position and action visibility. Capture
+  transient clipping separately from persistent clipping.
+- Try system Back and the in-app return path separately. Background and resume,
+  then cold-start with the same profile for durable data. Check for loss,
+  duplicates and stale success messages. Report which lifecycle paths ran.
 
 ## Native extensions and verification
 

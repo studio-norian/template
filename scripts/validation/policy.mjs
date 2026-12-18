@@ -6,6 +6,11 @@ export function validate(root) {
   const scripts = json(root, "package.json").scripts;
   const profiles = json(root, "scripts/validation/checks.json");
   const fail = (file, message) => errors.push(`${file}: ${message}`);
+  if (
+    scripts["lint:css"] !== "node scripts/lint-css.mjs" ||
+    !profiles.quality.includes("lint:css")
+  )
+    fail("package.json", "restore mandatory Stylelint check");
   const required = [
     "check:agents",
     "check:commands",
@@ -15,13 +20,11 @@ export function validate(root) {
     "check:validation-policy",
     "check:tracked-files",
     "test:validation",
-    "test:factory",
-    "test:models",
     "test:template",
-    "test:council",
     "test:unit",
     "format:check",
     "lint",
+    "lint:css",
     "typecheck",
     "format:rust:check",
     "lint:rust",
@@ -58,32 +61,11 @@ export function validate(root) {
       "package.json",
       "test:validation must execute the validation regression suite",
     );
-  if (
-    scripts["test:models"] !==
-    "node --test scripts/tests/model-evaluation.test.mjs"
-  )
-    fail(
-      "package.json",
-      "test:models must execute model evaluation regressions",
-    );
-  const factoryCommand =
-    "node --test scripts/tests/factory.test.mjs scripts/tests/factory-context.test.mjs";
-  if (scripts["test:factory"] !== factoryCommand)
-    fail(
-      "package.json",
-      "test:factory must execute the factory regression suite",
-    );
   const templateCommand = "node --test scripts/tests/template-sync.test.mjs";
   if (scripts["test:template"] !== templateCommand)
     fail(
       "package.json",
       "test:template must execute the template sync regression suite",
-    );
-  const councilCommand = "node --test scripts/tests/council.test.mjs";
-  if (scripts["test:council"] !== councilCommand)
-    fail(
-      "package.json",
-      "test:council must execute the council consensus regression suite",
     );
   const criticalE2ECommand = "playwright test --project=chromium --workers=1";
   if (scripts["test:e2e:critical"] !== criticalE2ECommand)
@@ -129,7 +111,7 @@ export function validate(root) {
       "lint:rust must use --locked --all-targets -- -D warnings",
     );
   const allowed =
-    /^(?:eslint \. --max-warnings 0|prettier \. --check|next typegen|node node_modules\/@typescript\/native\/bin\/tsc --noEmit|cargo fmt --manifest-path src-tauri\/Cargo.toml --all -- --check|cargo clippy --manifest-path src-tauri\/Cargo.toml --locked --all-targets -- -D warnings|node --test scripts\/tests\/(?:validation|factory|council)\.test\.mjs|node (?:\.agents\/scripts\/check-[\w-]+\.mjs|\.agents\/skills\/use-mantine\/scripts\/check-references\.mjs|scripts\/check-project\.mjs [\w-]+))$/;
+    /^(?:eslint \. --max-warnings 0|prettier \. --check|next typegen|node node_modules\/@typescript\/native\/bin\/tsc --noEmit|cargo fmt --manifest-path src-tauri\/Cargo.toml --all -- --check|cargo clippy --manifest-path src-tauri\/Cargo.toml --locked --all-targets -- -D warnings|node --test scripts\/tests\/validation\.test\.mjs|node (?:\.agents\/scripts\/check-[\w-]+\.mjs|\.agents\/skills\/use-mantine\/scripts\/check-references\.mjs|scripts\/check-project\.mjs [\w-]+))$/;
   const visiting = new Set();
   const visited = new Set();
   function visit(name) {
@@ -150,14 +132,19 @@ export function validate(root) {
       if (alias) visit(alias);
       else if (
         !allowed.test(command) &&
-        !(name === "test:factory" && command === factoryCommand) &&
+        !(name === "lint:css" && command === "node scripts/lint-css.mjs") &&
+        !["references", "coverage", "consistency"].some(
+          (mode) =>
+            name === "check:skills:" + mode &&
+            command === "node .agents/scripts/check-skill-catalog.mjs " + mode,
+        ) &&
+        !(
+          name === "test:skills" &&
+          command === "node --test .agents/scripts/skill-contract.test.mjs"
+        ) &&
         !(name === "test:template" && command === templateCommand) &&
         !(name === "test:e2e:critical" && command === criticalE2ECommand) &&
-        !(name === "test:unit" && command === "vitest run") &&
-        !(
-          name === "test:models" &&
-          command === "node --test scripts/tests/model-evaluation.test.mjs"
-        )
+        !(name === "test:unit" && command === "vitest run")
       )
         fail(
           "package.json",
@@ -189,6 +176,10 @@ export function validate(root) {
   for (const name of [
     "check:agent-resources",
     "check:skills",
+    "check:skills:references",
+    "check:skills:consistency",
+    "check:skills:coverage",
+    "test:skills",
     "check:adrs",
     "check:mantine-references",
   ]) {

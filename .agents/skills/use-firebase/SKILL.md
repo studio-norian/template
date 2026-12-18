@@ -5,6 +5,12 @@ description: Build, explain, debug, test and migrate Firebase integrations. Use 
 
 # Use Firebase
 
+## Responsibility
+
+Own Firebase client and service integration. For a local-only store use use-zustand.
+
+**Acceptance.** Test authorized access and expected denial against emulators before any deployment.
+
 ## Purpose and Scope
 
 Implement Firebase features from official product documentation with explicit SDK,
@@ -13,6 +19,8 @@ cover the product families and route native-only and advanced features to their
 platform guides. This is an operational synthesis, not a copy of every API symbol.
 
 ## Inputs and Prerequisites
+
+Check `config/capabilities.json`, the SDK, provider, rules and npm scripts. If omitted, distinguish adding the integration from configuring an existing client. Never assume a cloud target.
 
 Inspect manifests/lockfiles, existing initialization, Firebase project/app/database
 IDs, regions, edition, providers, rules, indexes, firebase.json, CLI targets and
@@ -46,7 +54,7 @@ relative unless a separate backend working directory is stated.
 7. **Deliver:** use [deployment](references/deployment.md) for requested deployments;
    report files, targets, actual checks and remaining runtime verification.
 
-## Output and Completion
+## Expected Output and Completion
 
 Produce the requested code/configuration or diagnosis with exact resource ownership,
 setup prerequisites and commands. Include rules/indexes/generated connector artifacts
