@@ -46,7 +46,7 @@ From the project root, after dependencies exist:
 ```sh
 npm run test:e2e -- --list
 npm run test:e2e -- testing/e2e/app.spec.ts --project=firefox
-npm run test:e2e -- --grep "persists language" --project=chromium
+npm run test:e2e -- --grep "persists preferences" --project=chromium
 ```
 
 `--list` is discovery only. The other commands build and run according to the

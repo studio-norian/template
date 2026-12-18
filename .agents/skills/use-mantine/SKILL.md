@@ -5,6 +5,12 @@ description: Build, organize, style, explain, debug, and migrate Mantine interfa
 
 # Use Mantine
 
+## Responsibility
+
+Own component APIs and theme implementation. Leave visual priorities to how-design.
+
+**Acceptance.** Exercise the component with keyboard, both themes and its narrowest supported width.
+
 ## Purpose and Scope
 
 Create coherent, accessible interfaces using Mantine's actual component contracts,
@@ -68,6 +74,8 @@ public exports, documentation, hooks, helpers, stories or tests.
 
 ## Workflow
 
+Prefer an existing pattern, then theme variant, then a Mantine primitive with imported CSS Modules. Adapt examples to [Norian](../../../docs/norian-design.md). Never copy presentation props.
+
 1. **Inspect and define.** Trace the existing UI, dependencies and data owner. Define
    observable acceptance criteria, semantic hierarchy and interaction states.
 2. **Select.** Choose layout primitives, inputs, navigation, overlays and feedback
@@ -93,6 +101,16 @@ public exports, documentation, hooks, helpers, stories or tests.
    remaining native/browser limitations. A screenshot alone does not verify behavior.
    For skill/reference maintenance, also run the read-only
    `node .agents/skills/use-mantine/scripts/check-references.mjs` from project root.
+
+### Preserve component insets
+
+Map [spacing roles](../../../docs/ui-patterns.md#spacing-contract) to the
+surface that draws the background or border. Inspect the rendered root and
+label slots, including UnstyledButton, compact density and wrapped text.
+Use theme defaults or CSS Module classes through className or classNames.
+Keep the same inset when an interactive row changes color. Check the final
+computed rule after Mantine loads. Avoid duplicate padding on nested wrappers
+and keep icon-only controls square with an accessible name.
 
 ## Expected Output
 

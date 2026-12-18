@@ -1,7 +1,10 @@
+import { auditSpacing } from "./ui-spacing.mjs";
+import app from "../config/app.json" with { type: "json" };
+import { readFileSync, readdirSync } from "node:fs";
 import AxeBuilder from "@axe-core/playwright";
 import { chromium } from "@playwright/test";
 import { spawn, spawnSync } from "node:child_process";
-import { rm, mkdir, writeFile } from "node:fs/promises";
+import { mkdir, writeFile, readdir, realpath } from "node:fs/promises";
 import { createServer } from "node:net";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -10,98 +13,104 @@ import { parseArgs } from "node:util";
 const root = fileURLToPath(new URL("../", import.meta.url));
 const { values } = parseArgs({
   options: {
+    languages: { type: "string" },
+    prototype: { type: "string" },
     "no-build": { type: "boolean", default: false },
     out: { type: "string", default: ".ui-audit" },
   },
 });
+const prototype = values.prototype !== undefined;
+if (prototype && (values.languages !== undefined || values.out === ".ui-audit"))
+  throw Error("Use --prototype DIR --out EMPTY_DIR without --languages");
 const outDir = path.resolve(root, values.out);
+if (prototype && outDir === path.resolve(root, ".ui-audit"))
+  throw Error("Choose a separate prototype report directory");
+if (values.out !== ".ui-audit") {
+  const contents = await readdir(outDir).catch((error) => {
+    if (error.code === "ENOENT") return [];
+    throw error;
+  });
+  if (contents.length) throw Error("Choose an empty custom audit directory");
+}
 const viewports = [
+  { name: "320", width: 320, height: 700 },
   { name: "390", width: 390, height: 844 },
   { name: "768", width: 768, height: 1024 },
   { name: "1280", width: 1280, height: 800 },
   { name: "1440", width: 1440, height: 900 },
 ];
 const themes = ["light", "dark"];
-const sampleItems = [
-  {
-    id: "ui-audit-item-1",
-    title: "Quarterly planning checklist for the desktop workspace",
-    description:
-      "A longer sample description that checks wrapping, list truncation and detail layout with realistic product copy.",
-  },
-  {
-    id: "ui-audit-item-2",
-    title: "Groceries",
-    description: "Milk, bread and coffee",
-  },
-];
-const states = [
-  {
-    name: "home",
-    path: "/",
-    setup: async (page) => {
-      await page
-        .getByRole("heading", {
-          name: "Welcome to your desktop template",
-          exact: true,
-        })
-        .waitFor();
-    },
-    items: null,
-  },
-  {
-    name: "items-empty",
-    path: "/items",
-    setup: async (page) => {
-      await page.getByRole("heading", { name: "Items", exact: true }).waitFor();
-      await page.getByText("No items yet", { exact: true }).waitFor();
-    },
-    items: [],
-  },
-  {
-    name: "items-populated",
-    path: "/items",
-    setup: async (page) => {
-      await page.getByRole("heading", { name: "Items", exact: true }).waitFor();
-      await page.getByRole("button", { name: /Groceries/ }).waitFor();
-    },
-    items: sampleItems,
-  },
-  {
-    name: "items-create",
-    path: "/items",
-    setup: async (page) => {
-      await page
-        .getByRole("button", { name: "New item", exact: true })
-        .first()
-        .click();
-      await page
-        .getByRole("button", { name: "Create item", exact: true })
-        .waitFor();
-    },
-    items: sampleItems,
-  },
-  {
-    name: "settings",
-    path: "/settings",
-    setup: async (page) => {
-      await page
-        .getByRole("heading", { name: "Settings", exact: true })
-        .waitFor();
-    },
-    items: null,
-  },
-  {
-    name: "not-found",
-    path: "/missing-ui-audit-route",
-    setup: async (page) => {
-      await page
-        .getByRole("heading", { name: "Page not found", exact: true })
-        .waitFor();
-    },
-    items: null,
-  },
-];
+async function auditPlan() {
+  if (prototype) {
+    const sandbox = path.resolve(root, ".ui-audit") + path.sep;
+    const folder = await realpath(path.resolve(root, values.prototype));
+    if (!folder.startsWith(sandbox))
+      throw Error("Keep prototypes in a subdirectory of .ui-audit");
+    const entry = await realpath(path.join(folder, "index.html"));
+    if (!entry.startsWith(folder + path.sep))
+      throw Error("Keep prototypes in a subdirectory of .ui-audit");
+    const html = readFileSync(entry, "utf8");
+    const lang = html.match(
+      /<html\b[^>]*?\slang\s*=\s*["']([a-zA-Z0-9-]+)["']/i,
+    )?.[1];
+    if (!lang) throw Error("Specify the prototype language on html");
+    return {
+      folder,
+      languages: [lang],
+      states: ["A", "B", "C"].map((variant) => ({
+        language: lang,
+        name: variant,
+        path: "/index.html?variant=" + variant,
+        setup: async (page) => {
+          await page.locator("main").waitFor({ timeout: 3000 });
+        },
+      })),
+    };
+  }
+  const localeRoot = path.join(root, "lib/i18n/locales");
+  const available = readdirSync(localeRoot, { withFileTypes: true })
+    .filter((f) => f.isDirectory())
+    .map((f) => f.name);
+  const languages = [
+    ...new Set(values.languages?.split(",").map((s) => s.trim()) ?? available),
+  ];
+  if (!languages.length || languages.some((lang) => !available.includes(lang)))
+    throw Error("Choose languages from " + available.join(", "));
+  const views = JSON.parse(
+    readFileSync(path.join(root, "config/views.json"), "utf8"),
+  );
+  const example = views.some((v) => v.audit === "example")
+    ? (await import("../testing/example-audit.mjs")).default
+    : null;
+  const states = languages.flatMap((language) => {
+    const dir = path.join(localeRoot, language);
+    const copy = Object.assign(
+      {},
+      ...readdirSync(dir, { recursive: true })
+        .filter((f) => f.endsWith(".json"))
+        .map((f) => JSON.parse(readFileSync(path.join(dir, f), "utf8"))),
+    );
+    return views
+      .flatMap((v) => {
+        if (v.audit === false) return [];
+        if (v.audit === "example") return example(copy.items);
+        const title = v.titleKey.split(".").reduce((obj, k) => obj[k], copy);
+        return [
+          {
+            name: v.id,
+            path: v.path,
+            setup: (page) =>
+              page
+                .getByRole("heading", { name: title, level: 1, exact: true })
+                .waitFor(),
+          },
+        ];
+      })
+      .map((state) => ({ ...state, language }));
+  });
+  return { languages, states };
+}
+const { languages, states, folder } = await auditPlan();
 const seriousImpacts = new Set(["serious", "critical"]);
 
 async function findFreePort() {
@@ -136,7 +145,7 @@ async function waitForServer(url, child) {
 }
 
 async function buildIfNeeded() {
-  if (values["no-build"]) return;
+  if (prototype || values["no-build"]) return;
   const npm = process.env.npm_execpath;
   const command = npm ? process.execPath : "npm";
   const args = [...(npm ? [npm] : []), "run", "build"];
@@ -167,21 +176,25 @@ function formatViolations(violations) {
 
 async function main() {
   await buildIfNeeded();
-  await rm(outDir, { recursive: true, force: true });
+  // Preserve unrelated files in the output directory.
   const screenshotDir = path.join(outDir, "screenshots");
   await mkdir(screenshotDir, { recursive: true });
 
-  const port = await findFreePort();
-  const baseUrl = `http://127.0.0.1:${port}`;
-  const preview = spawn(
-    process.execPath,
-    ["scripts/web-preview.mjs", "--port", String(port)],
-    { cwd: root, stdio: ["ignore", "pipe", "pipe"] },
-  );
+  const port = prototype ? null : await findFreePort();
+  const baseUrl = prototype
+    ? "http://prototype.localhost"
+    : `http://127.0.0.1:${port}`;
+  const preview = prototype
+    ? null
+    : spawn(
+        process.execPath,
+        ["scripts/web-preview.mjs", "--port", String(port)],
+        { cwd: root, stdio: ["ignore", "pipe", "pipe"] },
+      );
   let browser;
   const results = [];
   try {
-    await waitForServer(baseUrl, preview);
+    if (preview) await waitForServer(baseUrl, preview);
     browser = await chromium.launch();
     for (const theme of themes) {
       for (const viewport of viewports) {
@@ -189,31 +202,58 @@ async function main() {
           const context = await browser.newContext({
             viewport: { width: viewport.width, height: viewport.height },
             colorScheme: theme,
+            ...(prototype
+              ? { serviceWorkers: "block", locale: state.language }
+              : {}),
           });
-          await context.addInitScript(
-            ({ themeName, items }) => {
-              window.localStorage.setItem(
-                "mantine-color-scheme-value",
-                themeName,
-              );
-              window.localStorage.setItem(
-                "template.preferences",
-                JSON.stringify({
-                  state: { language: "en", sidebarCollapsed: false },
-                  version: 1,
-                }),
-              );
-              if (items === null) {
-                window.localStorage.removeItem("template.items");
-              } else {
-                window.localStorage.setItem(
-                  "template.items",
-                  JSON.stringify({ state: { items }, version: 1 }),
+          if (prototype) {
+            // Fulfill the browser's same-origin HTTP requests without opening a server.
+            await context.route("**/*", async (route) => {
+              const url = new URL(route.request().url());
+              if (url.origin !== baseUrl) return route.abort();
+              try {
+                const file = await realpath(
+                  path.resolve(folder, "." + decodeURIComponent(url.pathname)),
                 );
+                if (file.startsWith(folder + path.sep))
+                  return await route.fulfill({ path: file });
+              } catch {
+                // A missing asset must show up in the browser report.
               }
-            },
-            { themeName: theme, items: state.items },
-          );
+              return route.fulfill({
+                status: 404,
+                body: "Missing prototype asset",
+              });
+            });
+          } else
+            await context.addInitScript(
+              ({ themeName, seed, prefix, language }) => {
+                window.localStorage.setItem(
+                  prefix === "template"
+                    ? "mantine-color-scheme-value"
+                    : prefix + ".theme",
+                  themeName,
+                );
+                window.localStorage.setItem(
+                  prefix + ".preferences",
+                  JSON.stringify({
+                    state: { language, sidebarCollapsed: false },
+                    version: 1,
+                  }),
+                );
+                if (seed)
+                  window.localStorage.setItem(
+                    prefix + "." + seed.key,
+                    JSON.stringify(seed.value),
+                  );
+              },
+              {
+                language: state.language,
+                themeName: theme,
+                seed: state.seed,
+                prefix: app.storagePrefix,
+              },
+            );
           const page = await context.newPage();
           const consoleErrors = [];
           const pageErrors = [];
@@ -234,13 +274,24 @@ async function main() {
           let failure = null;
           try {
             const response = await page.goto(`${baseUrl}${state.path}`, {
-              waitUntil: "networkidle",
+              waitUntil: prototype ? "load" : "networkidle",
             });
             if (state.name !== "not-found" && response && !response.ok()) {
               failure = `unexpected HTTP ${response.status()}`;
             }
+            await page
+              .locator(`html[lang="${state.language}"]`)
+              .waitFor({ state: "attached", timeout: 5000 });
             await state.setup(page);
-            await page.waitForTimeout(100);
+            await page.evaluate(() => document.fonts.ready);
+            await page.waitForTimeout(150);
+            const runtimeStyles = await page.evaluate(() =>
+              Array.from(document.querySelectorAll("[style]"), (el) => ({
+                tag: el.tagName,
+                classes: el.className?.toString(),
+                properties: Array.from(el.style),
+              })),
+            );
             const overflow = await page.evaluate(() => {
               const root = document.documentElement;
               return root.scrollWidth - root.clientWidth;
@@ -258,14 +309,42 @@ async function main() {
             const failing = analysis.violations.filter((violation) =>
               seriousImpacts.has(violation.impact ?? ""),
             );
-            if (overflow > 1) {
+            if (
+              prototype &&
+              (runtimeStyles.length || (await page.locator("style").count()))
+            ) {
+              failure = "Inline prototype styles";
+            } else if (overflow > 1) {
               failure = `horizontal overflow ${overflow}px`;
             } else if (pageErrors.length || consoleErrors.length) {
               failure = `console/page errors: ${[...pageErrors, ...consoleErrors].join("; ")}`;
             } else if (failing.length) {
               failure = `${failing.length} serious/critical axe violation(s)`;
             }
+            await page.screenshot({
+              path: path.join(
+                screenshotDir,
+                `${state.language}-${state.name}-${theme}-${viewport.name}.png`,
+              ),
+              fullPage: true,
+              animations: "disabled",
+              caret: "hide",
+            });
+            // Preserve the entry screenshot before moving the pointer or focus.
+            const spacing = await auditSpacing(page);
+            const blocked = spacing.findings.filter(
+              (f) => f.severity === "blocker",
+            );
+            if (blocked.length) {
+              failure = [failure, `${blocked.length} spacing blocker(s)`]
+                .filter(Boolean)
+                .join("; ");
+            }
+            if (!failure && (pageErrors.length || consoleErrors.length))
+              failure = "console/page errors during interaction";
             results.push({
+              spacing,
+              language: state.language,
               state: state.name,
               path: state.path,
               theme,
@@ -273,6 +352,7 @@ async function main() {
               width: viewport.width,
               height: viewport.height,
               overflow,
+              runtimeStyles,
               violations: analysis.violations.map((violation) => ({
                 id: violation.id,
                 impact: violation.impact,
@@ -290,7 +370,7 @@ async function main() {
                   root,
                   path.join(
                     screenshotDir,
-                    `${state.name}-${theme}-${viewport.name}.png`,
+                    `${state.language}-${state.name}-${theme}-${viewport.name}.png`,
                   ),
                 )
                 .split(path.sep)
@@ -298,22 +378,16 @@ async function main() {
             });
             if (failure) {
               console.error(
-                `FAIL ${state.name} ${theme} ${viewport.width}px: ${failure}`,
+                `FAIL ${state.language} ${state.name} ${theme} ${viewport.width}px: ${failure}`,
               );
               if (analysis.violations.length) {
                 console.error(formatViolations(analysis.violations));
               }
             }
-            await page.screenshot({
-              path: path.join(
-                screenshotDir,
-                `${state.name}-${theme}-${viewport.name}.png`,
-              ),
-              fullPage: true,
-            });
           } catch (error) {
             failure = error.message;
             results.push({
+              language: state.language,
               state: state.name,
               path: state.path,
               theme,
@@ -326,7 +400,7 @@ async function main() {
               pageErrors,
             });
             console.error(
-              `FAIL ${state.name} ${theme} ${viewport.width}px: ${failure}`,
+              `FAIL ${state.language} ${state.name} ${theme} ${viewport.width}px: ${failure}`,
             );
           } finally {
             await context.close();
@@ -336,12 +410,13 @@ async function main() {
     }
   } finally {
     if (browser) await browser.close();
-    preview.kill();
+    preview?.kill();
   }
 
   const failures = results.filter((result) => result.failure);
   const allViolations = results.flatMap((result) =>
     result.violations.map((violation) => ({
+      language: result.language,
       state: result.state,
       theme: result.theme,
       viewport: result.viewport,
@@ -353,9 +428,11 @@ async function main() {
     baseUrl,
     viewports,
     themes,
-    states: states.map((state) => state.name),
+    languages,
+    states: [...new Set(states.map((state) => state.name))],
     results,
     failures: failures.map((result) => ({
+      language: result.language,
       state: result.state,
       theme: result.theme,
       viewport: result.viewport,
@@ -372,10 +449,10 @@ async function main() {
     `${JSON.stringify(report, null, 2)}\n`,
   );
   const lines = [
-    "# UI Audit",
+    prototype ? "# Static proposal audit" : "# UI Audit",
     "",
     `Generated: ${report.generatedAt}`,
-    `Matrix: ${states.length} states x ${viewports.length} viewports x ${themes.length} themes = ${results.length} captures`,
+    `Matrix: ${languages.length} languages (${languages.join(", ")}) x ${report.states.length} states x ${viewports.length} viewports x ${themes.length} themes = ${results.length} captures`,
     `Screenshots: \`${path.relative(root, screenshotDir)}/\``,
     "",
     `Result: ${failures.length ? `FAIL (${failures.length})` : "PASS"}`,
@@ -385,22 +462,49 @@ async function main() {
     ...(failures.length
       ? failures.map(
           (result) =>
-            `- ${result.state} / ${result.theme} / ${result.viewport}: ${result.failure}`,
+            `- ${result.language} / ${result.state} / ${result.theme} / ${result.viewport}: ${result.failure}`,
         )
       : ["- None"]),
+    "",
+    "## Spacing",
+    "",
+    "Measured in CSS pixels. Review unsampled controls and task transitions separately.",
+    `Sampled ${results.reduce((total, r) => total + (r.spacing?.samples.hover ?? 0), 0)} hover targets and ${results.reduce((total, r) => total + (r.spacing?.samples.focus ?? 0), 0)} keyboard stops. Entry screenshots precede interaction.`,
+    "",
+    ...results.flatMap((r) =>
+      (r.spacing?.findings ?? []).map(
+        (f) =>
+          `- ${r.language} / ${r.state} / ${r.theme} / ${r.viewport} · ${f.severity} · ${f.state} · \`${f.target}\` (${f.kind}) · ${f.side} ${f.actual}px, minimum ${f.minimum}px`,
+      ),
+    ),
     "",
     "## Axe violations",
     "",
     ...(allViolations.length
       ? allViolations.map(
           (violation) =>
-            `- ${violation.state} / ${violation.theme} / ${violation.viewport}: [${violation.impact ?? "unknown"}] ${violation.id} — ${violation.help}`,
+            `- ${violation.language} / ${violation.state} / ${violation.theme} / ${violation.viewport}: [${violation.impact ?? "unknown"}] ${violation.id} — ${violation.help}`,
         )
       : ["- None"]),
     "",
+    ...(prototype
+      ? [
+          "## Proposal captures",
+          "",
+          ...results
+            .filter((r) => r.screenshot)
+            .map(
+              (r) =>
+                `- [${r.state} · ${r.viewport}px · ${r.theme}](screenshots/${path.basename(r.screenshot)})`,
+            ),
+          "",
+          "These are entry states. Compare the layouts and exercise success, failure, retry and return separately.",
+          "",
+        ]
+      : []),
     "## Notes",
     "",
-    "- Fails on axe serious/critical violations, horizontal overflow, console/page errors or missing captures.",
+    "- Fails on spacing blockers, serious/critical axe violations, horizontal overflow, console/page errors or missing captures.",
     "- Screenshots are saved for human or agent visual inspection; this report does not replace design review.",
     "",
   ];

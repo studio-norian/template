@@ -19,92 +19,75 @@ These are the project's durable UI conventions; the workflow lives in the
 | Copy and localization                                | `lib/i18n/locales/{en,es}/common.json`                                    |
 | Hard UI constraints                                  | [design-system rule](../.agents/rules/design-system.md)                   |
 
-Use theme values, Mantine props/CSS variables and existing patterns. If a
-semantic token is missing, add it to `styles/theme.ts` or `app/globals.css`
-deliberately; never add a parallel token system. Standard layout and visual
-roles use Mantine token props directly; component-specific custom style values
-live in an imported `*.style.ts` (or `*.style.module.css`) module, never inline
-in JSX or scattered in component files. The hard constraints live in
-[the design-system rule](../.agents/rules/design-system.md) and are enforced by
-the `project/design-system` ESLint rule.
+Use [Norian](norian-design.md) and imported CSS Modules. The theme owns component contracts.
 
 ## Layout and responsiveness
 
 ### Spacing token decision table
 
-The project spacing scale is Mantine's scale plus the `xxs` token added in
-`styles/theme.ts`. Spacing props (`gap`, `p*`, `m*`) accept only these token
-names (`auto` is additionally allowed for margins). Raw numbers such as
-`gap={4}` or raw lengths such as `p="16px"` are lint errors.
+### Spacing contract
 
-| Token | Value | Mandatory use                                                                       |
-| ----- | ----- | ----------------------------------------------------------------------------------- |
-| `xxs` | 4px   | Title + description, label + helper, tight icon + text pairs                        |
-| `xs`  | 10px  | Compact header/toolbar groups, scroll-area inner padding                            |
-| `sm`  | 12px  | Button/action groups, icon + label in controls, list headers                        |
-| `md`  | 16px  | Form field stack, card content groups, list stack                                   |
-| `lg`  | 20px  | Card padding (`padding="lg"`), grid gap, settings section stack, `AppShell` padding |
-| `xl`  | 32px  | Page root between sections, vertical padding of empty/loading areas                 |
+Use these CSS pixel baselines at default zoom in proposals and products. Scale
+with the root font. Apply page gutters once to the content column inside the
+shell. A centered max-width can supply the gutter. Measure text against the
+visible surface, including its borders, after wrapping and in both directions.
 
-Use `gap` on `Stack`/`Group`/`Grid` instead of margins; `ml="auto"` is the only
-margin exception, used to push a form action group to the right. If a role is
-not in this table, reuse the nearest existing token and pattern instead of
-inventing a value.
+| Boundary                         | Token                      | Minimum | Preferred |
+| -------------------------------- | -------------------------- | ------- | --------- |
+| Page below 48em                  | --space-page               | 16      | 20–24     |
+| Page from 48em                   | --space-page               | 24      | 32        |
+| Page from 62em                   | --space-page               | 32      | 48–64     |
+| Card or surfaced form, all sides | --space-card, --space-form | 16      | 20–24     |
+| Text button, inline              | --space-button             | 12      | 16–20     |
+| Alert, all sides                 | --space-alert              | 12      | 16        |
+| Interactive row, inline          | --space-row                | 12      | 16        |
+| Between independent sections     | --space-section            | 24      | 32–48     |
+
+Keep smaller gaps within a group. Preserve the touch target independently.
+Full-bleed media and rules can touch the boundary. Flush editorial links or
+lists may align to a padded parent while transparent and unboxed. If hover,
+selection, error or focus paints a surface, retain the inset in every state
+to prevent a layout shift. An external focus ring alone needs clearance from
+clipping, not extra internal padding. Record the alignment reason and evidence
+for exceptions. Never exempt a whole subtree or remove feedback to pass.
+
+Run `npm run ui:audit` on entry screens. The report flags measured gaps
+below the minimum (0.5px rounding tolerance) for review. Gaps below half the
+minimum block the audit. Inspect the reported side in the stated interaction.
+Automatic detection covers page text and common painted controls and panels.
+Use `data-spacing="card"`, `form`, `button`, `alert` or `row` on custom surfaces.
+Mark consecutive independent sections with `data-spacing="section"` to measure
+vertical separation. No attribute is required on ordinary transparent lists.
+Check icons, input text, clipping, sticky overlays and dynamic states manually.
+
+Use space-control within controls, space-card inside panels and space-group between related groups. Use the spacing scale for precise internal alignment. Use logical properties and intrinsic dimensions.
 
 ### Structural rules
 
-- Workspace routes render inside `WorkspaceShell`'s `AppShell.Main` with
-  `padding="lg"`. The header is fixed at 60px; the navbar is 260px at the `sm`
-  breakpoint and collapses to a mobile `Burger` drawer.
-- Page roots use `Stack gap="xl"`. Sections use smaller `Stack` gaps from the
-  decision table.
-- Content surfaces use Mantine `Card` with `padding="md"` or `"lg"` and no
-  manual `withBorder`/`radius`/`shadow` props: the active style profile supplies
-  Card defaults and `defaultRadius`. Avoid custom card shadows or radius values.
-- Use `SimpleGrid` or `Grid` with Mantine breakpoint objects, starting from one
-  column at `base`. Forms and reading content stay constrained rather than
-  stretching across the full window.
-- Verify 390px, 768px, 1280px and a wide desktop. No horizontal scroll, clipped
-  text or hidden controls; long English and Spanish strings wrap without
-  breaking actions. The critical E2E journeys include deterministic
-  no-horizontal-overflow assertions.
-- Light and dark themes both use Mantine's color scheme attributes; verify
-  surfaces, borders, dimmed text, focus rings and semantic colors in both.
+Preserve reading order. Bound long prose, keep controls close to their results and recompose multi-pane views at narrow widths.
 
 ### Standard page blueprint
 
-```tsx
-<Stack gap="xl">
-  <PageHeader title={t("...")} description={t("...")} actions={primaryAction} />
-  <Card padding="lg">
-    <Stack gap="lg">{groupsAndControls}</Stack>
-  </Card>
-</Stack>
-```
-
-Every workspace page follows this order: page header first, then content
-sections/cards in reading order. Cards are separated by `Stack gap="xl"` (via the
-page root) or a `Grid`/`SimpleGrid` with `gap="lg"`; inside a card use
-`Stack gap="lg"` between groups and `gap="md"` inside a form or list.
+Use PageContainer, PageHeader, optional Toolbar, PageSection and meaningful loading, empty, result and recovery states. Include one primary action per decision context.
 
 ### Placement decision table
 
-| Element                                    | Required location and pattern                                                                                                       |
-| ------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------- |
-| Page title, description and primary action | `PageHeader`; one solid primary `Button` with a Lucide `leftSection` icon in `actions`                                              |
-| Secondary page actions                     | `PageHeader` `actions`, `variant="light"` or `"default"`                                                                            |
-| Global utilities (theme, language)         | `WorkspaceShell` header right, icon-only `ActionIcon` with translated `aria-label`                                                  |
-| Primary navigation                         | `WorkspaceShell` navbar `NavLink`; active item uses `aria-current="page"`                                                           |
-| List filters/search                        | Above the list inside its card, only when there is data to filter                                                                   |
-| Empty state                                | Replaces the content area with `EmptyState`; hide unusable controls                                                                 |
-| No-match state                             | Keeps the search input visible and shows a dimmed explanation in place of results                                                   |
-| Form fields                                | Single-column `Stack gap="md"`; label above input, inline validation error below it                                                 |
-| Form actions                               | `Group gap="sm"` at the bottom; destructive action on the left as subtle red, Cancel then primary submit on the right (`ml="auto"`) |
-| Destructive confirmation                   | `Modal` with consequence copy, Cancel (`variant="default"`) left and red confirm `Button` right                                     |
-| Storage/root form failure                  | Inline `Alert` at the top of the form; preserve draft and allow retry                                                               |
-| Transient success                          | `showToast` after completion; never the sole feedback for failure                                                                   |
-| Loading                                    | Route `loading.tsx` or `LoadingState` in the content area                                                                           |
-| Recoverable page error                     | `ErrorState` or route `error.tsx` with retry where a handler exists                                                                 |
+| Element                                    | Required location and pattern                                                                                              |
+| ------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------- |
+| Page title, description and primary action | `PageHeader`; one solid primary `Button` with a Lucide `leftSection` icon in `actions`                                     |
+| Secondary page actions                     | `PageHeader` `actions`, `variant="light"` or `"default"`                                                                   |
+| Global utilities (theme, language)         | `WorkspaceShell` header right, icon-only `ActionIcon` with translated `aria-label`                                         |
+| Primary navigation                         | `WorkspaceShell` navbar `NavLink`; active item uses `aria-current="page"`                                                  |
+| List filters/search                        | Above the list inside its card, only when there is data to filter                                                          |
+| Empty state                                | Replaces the content area with `EmptyState`; hide unusable controls                                                        |
+| No-match state                             | Keeps the search input visible and shows a dimmed explanation in place of results                                          |
+| Form fields                                | Single-column `Stack`; label above input, inline validation error below it                                                 |
+| Form actions                               | `Group` at the bottom; destructive action on the left as subtle red, Cancel then primary submit on the right (`ml="auto"`) |
+| Destructive confirmation                   | `Modal` with consequence copy, Cancel (`variant="default"`) left and red confirm `Button` right                            |
+| Storage/root form failure                  | Inline `Alert` at the top of the form; preserve draft and allow retry                                                      |
+| Transient success                          | `showToast` after completion; never the sole feedback for failure                                                          |
+| Loading                                    | Route `loading.tsx` or `LoadingState` in the content area                                                                  |
+| Recoverable page error                     | `ErrorState` or route `error.tsx` with retry where a handler exists                                                        |
 
 ## Page and section patterns
 
@@ -118,11 +101,7 @@ the title instead of overlapping it.
 
 ### Master-detail (Items)
 
-`features/items/components/items-page.tsx` is the reference pattern: a responsive
-`Grid` with list and detail `Card`s (`base: 12`, split at `md`), selection with
-`NavLink` (`active`, `variant="light"`), search shown only when items exist, and
-empty/no-match states distinguished from each other. Keep list and form state
-separate; one primary action creates a new item.
+Use AdaptiveSplitView. Keep a full list and detail on wide screens. On narrow screens show a single step, restore focus and preserve the search on return. Cap long lists without forcing empty height.
 
 ### Settings and grouped controls
 
@@ -197,29 +176,15 @@ Design every relevant state before styling:
 
 ## Token catalog
 
-All tokens live in `styles/theme.ts` and `app/globals.css`; the tables below
+Tokens live in `styles/theme.ts` and `styles/tokens.css`; the tables below
 describe their semantic roles. Custom component styles live in imported
-`*.style.ts` modules; lint enforces the constraints in
+`*.module.css` modules; lint enforces the constraints in
 [the design-system rule](../.agents/rules/design-system.md).
 
 ### Spacing, radius, typography and color
 
-- Spacing: use only the decision table above (`xxs`, `xs`, `sm`, `md`, `lg`,
-  `xl`; `auto` margins only).
-- Radius: the active profile's `defaultRadius` controls cards, controls and
-  inputs (Mantine scale: `xs` 2px, `sm` 4px, `md` 8px, `lg` 16px, `xl` 32px).
-  Do not pass explicit `radius` to Cards/controls; use `xl` only for round/pill
-  elements such as `EmptyState`'s `ThemeIcon`.
-- Typography: family and heading weight come from the active profile (default:
-  system sans, headings 600). Mantine sizes: `xs` 12, `sm` 14, `md` 16, `lg`
-  18, `xl` 20; heading roles `h1` 34px, `h2` 26px, `h3` 22px, `h4` 18px with
-  Mantine line-heights. Use `Title order`/`size` and `Text size`/`fw` props;
-  never one-off CSS sizes.
-- Color: primary color/shade comes from the active profile (default: `blue`
-  shade 8 light/dark). Success `green`, info `blue`, danger/error `red`, neutral
-  `gray`; occasional `grape` only for the secondary Home destination.
-  Dimmed/placeholder text uses the contrast overrides in `app/globals.css`.
-  Never use color as the only status cue.
+- Use semantic CSS variables from styles/tokens.css for spacing, text, color and geometry. Resolve theme choices using config/design.json and brand overrides. Preserve control variants and sizes in shared patterns.
+- Define product focus, validation and selection states in both schemes. Use document contrast overrides for secondary text.
 
 ### Elevation, depth and layering
 
@@ -236,13 +201,13 @@ describe their semantic roles. Custom component styles live in imported
 Import these from `@/styles/theme`; do not duplicate numeric literals in UI
 source.
 
-| Group       | Tokens                                                                                                         | Use                                                                                 |
-| ----------- | -------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------- |
-| `icons`     | `detail: 14`, `control: 16`, `action: 18`, `feature: 22`, `empty: 24`                                          | Menu/indicators, buttons/search, shell controls/alerts, feature tiles, empty states |
-| `iconTiles` | `compact: 34`, `feature: 44`, `empty: 52`                                                                      | `ThemeIcon` sizes for compact rows, feature cards, empty states                     |
-| `motion`    | `fast: 150`, `normal: 250`, `slow: 350` (ms)                                                                   | Feedback transitions; notifications use `normal` and `0` with reduced motion        |
-| `layout`    | `headerHeight: 60`, `navbarWidth: 260`, `emptyStateMaxWidth: 420`, `listMaxHeight: 420`, `selectMaxWidth: 280` | Shell and shared component dimensions                                               |
-| `feedback`  | `toastLimit: 4`, `toastAutoClose: 5000`                                                                        | Single notifications root and `showToast`                                           |
+| Group       | Tokens                                                                | Use                                                                                 |
+| ----------- | --------------------------------------------------------------------- | ----------------------------------------------------------------------------------- |
+| `icons`     | `detail: 14`, `control: 16`, `action: 18`, `feature: 22`, `empty: 24` | Menu/indicators, buttons/search, shell controls/alerts, feature tiles, empty states |
+| `iconTiles` | `compact: 34`, `feature: 44`, `empty: 52`                             | `ThemeIcon` sizes for compact rows, feature cards, empty states                     |
+| `motion`    | `fast: 150`, `normal: 250`, `slow: 350` (ms)                          | Feedback transitions; notifications use `normal` and `0` with reduced motion        |
+| `layout`    | `headerHeight: 60`, `navbarWidth: 232`, `compactNavbar: 192`          | Shell and shared component dimensions                                               |
+| `feedback`  | `toastLimit: 4`, `toastAutoClose: 5000`                               | Single notifications root and `showToast`                                           |
 
 - Icons come only from `lucide-react`, imported with meaningful aliases
   (`FileText as FileTextIcon`). Decorative icons are hidden from assistive tech;
@@ -265,7 +230,7 @@ source.
 Material deviations from these conventions must be recorded here with location,
 reason and verification evidence before or with the change. There are currently
 no active deviations; the providerless root fallback keeps its styles in
-`app/global-error.style.ts` under the normal style-module rule.
+`app/global-error.module.css` under the normal style-module rule.
 
 No file may opt out of `project/design-system` without updating this registry
 and the design-system rule.
@@ -300,7 +265,7 @@ target widths and themes. Record evidence in the response or PR:
 - Keyboard/focus path and any overlay behavior checked.
 - Commands run with actual results, including `npm run ui:audit` when runtime
   audit is available (`.ui-audit/report.md` captures axe, overflow, console and
-  screenshot evidence for 48 route/state/viewport/theme combinations).
+  screenshot evidence for the active language, route, state, viewport and theme combinations).
 - What could not be verified (for example no browser runtime or native device).
 
 A checklist, source inspection or single screenshot is not proof of visual,
@@ -309,7 +274,7 @@ keyboard or accessibility correctness; state limitations instead.
 ## Anti-patterns
 
 - Hardcoded colors, inline style props or style-bearing props defined outside
-  an imported `*.style` module, raw numeric/length spacing props or one-off
+  an imported `*.module.css` module, raw numeric/length spacing props or one-off
   spacing/radius/font values.
 - Raw fixed dimensions (`size={18}`, `maw={420}`) instead of `uiTokens` or
   relative layout values.

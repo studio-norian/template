@@ -5,6 +5,12 @@ description: Build, explain, debug and maintain Playwright Test and browser auto
 
 # Use Playwright
 
+## Responsibility
+
+Own user journeys in real browsers. Route isolated component assertions to use-vitest.
+
+**Acceptance.** Exercise the observable result with fresh data and inspect browser errors.
+
 ## Purpose and Scope
 
 Create reliable tests of observable behavior using Playwright Test, or explicit
@@ -18,6 +24,8 @@ The in-app `browser` skill owns interactive harness browser tools; this skill ow
 Playwright code, configuration and CLI workflows.
 
 ## Inputs and Prerequisites
+
+Discover active specs in `testing/e2e/`. Reuse axe helpers in the fixture and the UI audit for responsive evidence.
 
 - Inspect the installed package/lockfile, Node version, `playwright.config.*`, tests,
   fixtures, application start command and relevant CI workflow.
@@ -53,6 +61,8 @@ Load only references needed by the task. Supporting paths above are skill-relati
 application/configuration paths in the guides are project-root-relative.
 
 ## Workflow
+
+Capture comparable screenshots with deterministic data and inspect reflow at 320 CSS pixels. Keep cosmetic comparisons separate from critical journeys.
 
 1. **Inspect:** Read the affected feature and existing tests. Reproduce a reported
    failure with the smallest relevant project/file/title filter. Inspect the trace

@@ -16,6 +16,17 @@ Overflow assertions alone do not prove readability: inspect screenshots for clip
 labels, overlapping controls and unreachable content. Test zoom/text enlargement
 deliberately and describe the technique; changing CSS font-size is not browser zoom.
 
+## Spacing checks
+
+Run the audit against the [spacing contract](../../../../docs/ui-patterns.md#spacing-contract).
+The entry screenshot precedes interaction. The JSON includes sample counts
+for up to twelve representative hover targets and six Tab stops. Reproduce
+findings with a named locator. For each task transition call
+`await page.evaluate(measureSpacing, "error")` with the exported function
+from scripts/ui-spacing.mjs, capture the state and inspect the reported gaps.
+Use separate checks for states unavailable on entry. Avoid activating a
+transaction merely to sample pressed styles.
+
 ## axe integration when available
 
 The official guide uses the separate `@axe-core/playwright` package. It is not
@@ -49,6 +60,8 @@ Use `await expect(page).toHaveScreenshot("settings-light.png")` for regression
 comparison, or locator screenshots for focused regions. Screenshot assertions wait
 for stable consecutive captures; a plain `page.screenshot()` only records evidence.
 Existing reflow attachments in this repository are not baseline comparisons.
+
+For proposal transfers follow [implementation fidelity](../../design-ui-ux/references/calibration.md#implementation-fidelity). Scope role queries to the relevant landmark when a router also announces route changes. Wait for the actual state, font readiness and visible image decoding before measuring focus and scrolling. A fixed sleep alone cannot establish readiness.
 
 Control browser/OS/font versions, viewport, theme, data and time. Keep separate
 baselines where projects/platforms render differently. Animation disabling and

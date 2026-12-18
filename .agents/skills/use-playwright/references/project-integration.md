@@ -10,8 +10,8 @@ current project behavior; this reference explains how to work with it.
 - `playwright.config.ts` owns the three projects, server, artifacts and run policy.
 - `testing/e2e/fixtures.ts` exports `test`/`expect`; import from it in E2E tests,
   rather than bypassing its browser launch configuration.
-- `testing/e2e/app.spec.ts` contains exactly four critical journeys: Home, Items,
-  Settings and Not found. Related keyboard/modal and storage recovery steps belong
+- `testing/e2e/app.spec.ts` covers Home, Settings and Not found. Example adds
+  `testing/e2e/items.spec.ts` for Items. Related keyboard/modal and storage recovery steps belong
   to those journeys; there are no separate cosmetic contrast/reflow cases.
 - `.github/workflows/e2e.yml` is the manual hosted workflow; generated reports in
   `test-results/` and `playwright-report/` are ignored.
@@ -20,6 +20,11 @@ The server builds a fresh Next.js static export, then previews it at `E2E_PORT`
 (default 4183); `reuseExistingServer` is false. Tests disable Firebase during that build. Keep
 existing frontend/native configuration in `.env.example`/`.env.local` according to
 project rules instead of adding a second environment-example file.
+
+Use the existing axe and overflow helpers from the project fixture. For runtime
+screenshots, `npm run ui:audit` covers both themes and every locale folder.
+Inspect the language field in each result and the language-prefixed PNGs.
+Use `-- --languages es` for a focused rerun and report the narrower scope.
 
 ## Commands and effects
 
@@ -30,7 +35,7 @@ Run from the project root with locked dependencies installed:
 | `npm run test:e2e:install`                | Downloads the matching Chromium, Firefox and WebKit binaries.                    |
 | `npm run test:e2e:install -- --with-deps` | Also installs required OS packages on supported Linux hosts.                     |
 | `npm run test:e2e`                        | Builds static files, serves them, runs the configured matrix and writes reports. |
-| `npm run test:e2e:critical`               | Same fresh-export lifecycle, four journeys in Chromium with one worker; local gate default. |
+| `npm run test:e2e:critical`               | Same fresh-export lifecycle, active journeys in Chromium with one worker; local gate default. |
 | `npm run test:e2e -- --project=firefox`   | Same lifecycle, limited to the named project.                                    |
 | `npm run test:e2e:report`                 | Opens/serves the latest local report; stop when finished.                        |
 

@@ -1,0 +1,89 @@
+import stylelint from "stylelint";
+import { existsSync, readFileSync } from "node:fs";
+import path from "node:path";
+const name = "norian/tokens";
+const brandFile = "styles/brand.css";
+function declaredTokens(file) {
+  const css = readFileSync(file, "utf8").replace(/\/\*[\s\S]*?\*\//g, "");
+  return Array.from(css.matchAll(/(--[\w-]+)\s*:/g), (match) => match[1]);
+}
+const sharedTokens = new Set(declaredTokens("styles/tokens.css"));
+const tokens = new Set([
+  ...sharedTokens,
+  ...(existsSync(brandFile) ? declaredTokens(brandFile) : []),
+]);
+const plugin = stylelint.createPlugin(name, () => (root, result) => {
+  const file = path
+    .relative(process.cwd(), root.source.input.file)
+    .replaceAll("\\", "/");
+  const foundation = file === "styles/tokens.css";
+  const brand = file === brandFile;
+  const global = foundation || brand || file === "app/globals.css";
+  const fail = (node, message) =>
+    stylelint.utils.report({ node, result, ruleName: name, message });
+  if (!global && !file.endsWith(".module.css")) fail(root, "Use a CSS Module");
+  root.walkRules((rule) => {
+    if (
+      !global &&
+      (!rule.selector.includes(".") ||
+        /:global(?!\(\[data-mantine-color-scheme=)/.test(rule.selector))
+    )
+      fail(rule, "Scope styles locally");
+  });
+  root.walkAtRules("media", (node) => {
+    for (const [value] of node.params.matchAll(/[\d.]+(?:px|rem|em)/g))
+      if (!["36em", "48em", "62em", "75em", "88em"].includes(value))
+        fail(node, "Unknown breakpoint " + value);
+  });
+  root.walkDecls((node) => {
+    const { prop, value } = node;
+    if (brand && !prop.startsWith("--"))
+      fail(node, "Brand CSS accepts only custom properties");
+    const available = foundation ? sharedTokens : tokens;
+    for (const [, token] of value.matchAll(/var\(\s*(--[\w-]+)/g))
+      if (!available.has(token) && !token.startsWith("--mantine-"))
+        fail(node, "Unknown token " + token);
+    if (foundation || brand) return;
+    if (prop.startsWith("--") && !global)
+      fail(node, "Declare tokens in foundations");
+    const raw = value.replace(/var\([^)]+\)/g, "").trim();
+    if (
+      /#(?:[a-f\d]{3,8})\b|(?:rgba?|hsla?|oklch|hwb|color)\(|[\d.]+(?:px|rem|em|ms|s|pt|vh|vw|ch)\b/i.test(
+        raw,
+      )
+    )
+      fail(node, "Use a registered role for " + prop);
+    if (
+      /^(?:(?:background-)?color|background|(?:border|outline)-color|box-shadow|text-shadow|font(?:-size|-family|-weight)?|z-index|line-height|border-radius|transition-duration|animation-duration)$/.test(
+        prop,
+      ) &&
+      raw &&
+      !/^(?:0|none|inherit|normal|transparent|currentColor|Canvas|CanvasText|system-ui, sans-serif)$/i.test(
+        raw,
+      )
+    )
+      fail(node, "Use a semantic token for " + prop);
+  });
+});
+const result = await stylelint.lint({
+  files: ["{app,styles,components,features,providers,lib,stores}/**/*.css"],
+  config: {
+    plugins: [plugin],
+    rules: {
+      [name]: true,
+      "declaration-no-important": true,
+      "declaration-block-no-duplicate-properties": true,
+      "declaration-block-no-duplicate-custom-properties": true,
+      "selector-max-id": 0,
+      "selector-max-specificity": "0,4,2",
+      "property-no-unknown": true,
+      "block-no-empty": true,
+      "color-no-invalid-hex": true,
+      "no-duplicate-selectors": true,
+    },
+  },
+  formatter: "string",
+});
+if (result.report) console.error(result.report);
+if (result.errored || result.results.some((r) => r.warnings.length))
+  process.exitCode = 1;

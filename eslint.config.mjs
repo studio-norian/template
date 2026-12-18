@@ -25,18 +25,13 @@ export default defineConfig([
   },
   {
     files: [
+      "**/*.{jsx,tsx}",
       "app/**/*.{ts,tsx}",
       "components/**/*.{ts,tsx}",
       "features/**/*.{ts,tsx}",
       "providers/**/*.{ts,tsx}",
     ],
-    ignores: [
-      "**/testing/**",
-      "**/*.style.ts",
-      "**/*.style.tsx",
-      "**/*.style.js",
-      "**/*.style.jsx",
-    ],
+    ignores: ["**/testing/**"],
     rules: { "project/design-system": "error" },
   },
   {
@@ -56,8 +51,8 @@ export default defineConfig([
   },
   prettier,
   globalIgnores([
-    ".factory/**",
     ".next/**",
+    ".ui-audit/**",
     "out/**",
     "playwright-report/**",
     "test-results/**",

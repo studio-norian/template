@@ -6,9 +6,9 @@ sections in [catalog](catalog.md).
 
 ## Project checks
 
-For application work follow project verification rules. Use existing typecheck/build
-commands after relevant code/config/dependency changes. This starter does not have a
-test runner configured; don't install one for documentation or low-impact styling.
+Select applicable checks from the [verification rules](../../../rules/verification.md).
+Use Vitest and Testing Library for component behavior and Playwright for real
+browser interactions. Use the existing test helpers in the project testing directory.
 Documentation-only skill edits use `npm run check:agents` and resource review.
 Also run `node .agents/skills/use-mantine/scripts/check-references.mjs` to verify the
 library/UI snapshot integrity, source completeness and selective indexes. This audit

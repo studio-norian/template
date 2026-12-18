@@ -73,3 +73,17 @@ Use these as regression targets, not as substitutes for runtime verification:
 Record the date, model/configuration and scores in the team's calibration record
 (do not commit model session logs). Re-run after any relevant skill, rule, token
 or component-library change and when changing models.
+
+## Product review
+
+Use `npm --silent run design:score` to obtain the JSON template. Rate each dimension from 0 (absent) to 5 (excellent) and cite a task, width, theme and screenshot or test per criterion. List broken tasks, inaccessible actions, clipped essentials, missing recovery and code policy failures as blockers. Run `npm run design:score -- FILE.json`. Rate 0 for an absent capability, 1 for a broken path, 2 for partial completion needing a workaround, 3 for reliable baseline completion, 4 for strong execution under stress and 5 for exemplary execution with evidence. Leave unobserved criteria unscored and report the review as incomplete until verified. A declared blocker or a score below 3 for accessibility, usability or responsive behavior blocks approval regardless of the total. Other ratings below 3 require adjustment before approval. Identical evidence across all criteria requires review. The tool checks structure and ratings. The reviewer must verify the evidence. Numeric grades guide iteration and never replace human judgment. Keep this separate from the blind benchmark above.
+
+Use `npm run ui:compare -- BASELINE CURRENT` after two successful audits under the same browser, fonts, data and host. Inspect every changed pair. Approve deliberate changes explicitly before replacing a baseline. Record manual keyboard and screen reader gaps separately.
+
+## Implementation fidelity
+
+Keep the source report and its screenshots together. Generate a separate application audit using the same browser, fonts, device scale, data and themes. For example run `npm run ui:compare -- PROPOSAL APP --pair es-CO:B es:home` to compare the Colombian Spanish B variant to the Spanish home route. Use the actual language and state IDs in each report. Without the pair option, the full audit comparison still uses matching filenames.
+
+Each pair is aligned at the top left with no resizing. A changed pixel differs in at least one decoded channel. Extra rows or columns count as changed. Exact match for one capture is 100 × (1 − change / totalPixels). If aggregating, report the sample count, arithmetic mean across equally weighted captures and worst capture. A nonzero exit requires investigation. Check missing counterparts, browser errors and incomplete reports before interpreting differences.
+
+A large unchanged background can dominate this number. Compare control geometry and exercise the workflow in addition to inspecting the images. Use matching scroll positions and wait for fonts, image decoding and the final state. Separate full-page entry captures from viewport captures of transitions. Report untested interactions. The visual match is independent of the design score.
