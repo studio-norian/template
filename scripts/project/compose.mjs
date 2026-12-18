@@ -9,6 +9,34 @@ export function compose(app, { read, write, available }) {
     if (!result?.trim()) throw Error("Empty transform for " + f);
     write(f, result);
   };
+  for (const lang of ["en", "es"]) {
+    const dir = "lib/i18n/locales/" + lang + "/";
+    const common = json(dir + "common.json");
+    common.app = { name: app.name, shortName: app.name, stackLabel: app.slug };
+    write(dir + "common.json", common);
+    if (app.mode === "clean") {
+      const copy = json(dir + "navigation.json");
+      delete copy.nav.items;
+      copy.home = {
+        title: copy.nav.home,
+        description:
+          lang === "es"
+            ? "Personaliza el idioma y la apariencia de tu espacio."
+            : "Choose the language and appearance of your workspace.",
+      };
+      write(dir + "navigation.json", copy);
+    }
+  }
+  if (app.mode === "clean") {
+    write(
+      "features/home/components/home-view.tsx",
+      read("scripts/project/clean-home.tsx.txt"),
+    );
+    write(
+      "config/views.json",
+      json("config/views.json").filter((v) => v.id !== "items"),
+    );
+  }
   const pkg = json("package.json");
   pkg.name = app.slug;
   pkg.version = app.version;

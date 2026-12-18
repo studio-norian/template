@@ -40,11 +40,17 @@ function combine(a, b, c, nested) {
     else if (next === base || local === next || k === "## Current State")
       output.push(local);
     else if (!nested && base && local && next)
-      output.push(combine(rows(base), rows(local), rows(next), true));
-    else throw Error("Conflicting index entry " + k);
+      output.push(combine(rows(base), rows(local), rows(next), k));
+    else
+      throw Error(
+        "Conflicting index entry " +
+          (nested || "") +
+          " " +
+          (k.startsWith("#") ? "prose line " + (Number(k.slice(1)) + 1) : k),
+      );
   }
   return output.filter((v) => v !== undefined).join(nested ? "\n" : "");
 }
 export function mergeIndex(file, base, local, next) {
-  return combine(sections(base), sections(local), sections(next), false);
+  return combine(sections(base), sections(local), sections(next), "");
 }

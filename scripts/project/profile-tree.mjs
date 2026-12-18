@@ -4,6 +4,7 @@ import { execFileSync } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
 import { format } from "prettier";
+import { register } from "./registry.mjs";
 import { compose } from "./compose.mjs";
 import { selectFiles } from "./modules.mjs";
 import { json, encode } from "./files.mjs";
@@ -33,6 +34,17 @@ const manifest = compose(app, {
     changes.set(f, typeof data === "string" ? data : encode(data)),
   available: (p) => [...selected].some((f) => f === p || f.startsWith(p + "/")),
 });
+// Register only the release's selected locales and views. A downstream
+// checkout can have a different route tree and extra translation namespaces.
+const registration = new Map([
+  ["config/views.json", read("config/views.json")],
+]);
+for (const file of selected)
+  if (file.startsWith("lib/i18n/locales/") && file.endsWith(".json"))
+    registration.set(file, read(file));
+register(registration, undefined, []);
+for (const [file, data] of registration)
+  if (file.endsWith(".ts")) changes.set(file, data);
 if (supplied) {
   for (const [file, keys] of [
     [
@@ -73,11 +85,13 @@ try {
       !manifest.sync.some((p) => f === p || f.startsWith(p + "/")) &&
       f !== "README.md" &&
       !f.startsWith(".agents/state/") &&
-      !f.startsWith("config/")
+      !f.startsWith("config/") &&
+      !f.startsWith("lib/i18n/locales/") &&
+      f !== "features/home/components/home-view.tsx"
     )
       continue;
     const content =
-      f === "README.md" || /\.(json|yml|tsx)$/.test(f)
+      f === "README.md" || /\.(json|yml|tsx?)$/.test(f)
         ? await format(data, { filepath: f, proseWrap: "preserve" })
         : data;
     const oid = git(["hash-object", "-w", "--stdin"], content).trim();

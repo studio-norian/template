@@ -1,8 +1,10 @@
 # Template Updates
 
-Use immutable `vX.Y.Z-template` tags and a clean product branch. Check `npm run template:status` first. Use Git and Node with the toolchain described in the [commands guide](../.agents/commands.md). The updater never commits or pushes.
+Prefer immutable `vX.Y.Z-template` tags and a clean product branch. Check `npm run template:status` first. Use Git and Node with the toolchain described in the [commands guide](../.agents/commands.md). The updater never commits or pushes.
 
 ## Update a derived project
+
+Start with `git status --short`. Decide which existing changes belong to the product before syncing. Keep unrelated work in its original checkout. A clean checkout at HEAD excludes uncommitted edits. If those edits also belong in the delivery, validate and commit them separately with authorization before planning. Never auto-stash or force a branch update.
 
 Choose a trusted release with `npm run template:sync -- --list`. Replace TAG and HASH below with the selected tag and the plan identifier. Provide `--from TAG` for a verified product without a recorded baseline. Use the same source, selection and release in each command.
 
@@ -19,9 +21,15 @@ Inspect code, scripts, workflows, hooks, dependencies, permissions and release n
 
 Review and commit the entire staged change together, including generated lockfiles, `.template-sync.json` and the report under `.template/history/`. Refresh dependencies in the product with `npm ci` after an upgrade. Use `npm run template:history` to inspect reports. Reports include paths, hashes and source metadata. Avoid private source paths when publishing.
 
+## Updating between releases
+
+When the desired change is newer than the latest tag, use a reviewed full commit ID from the configured template source as TAG in all three commands above. Keep the plan ID separate from the commit ID. Apply requires `--plan-id` for an untagged target. Branch names, short hashes and non-descendants fail. Without `--to`, selection still uses the latest tag. A stale tag cannot move a newer pinned product backwards.
+
+Use the external updater procedure below if the installed version accepts only tags. Online mode fetches the exact object from the source. With `--no-fetch`, verify the provenance of local objects yourself. A commit ID identifies content without authenticating the publisher. Adoption and `--signed` require tags. Keep using verified tags throughout if signed updates are required.
+
 ## Profile-aware updates
 
-Reconstruction uses the installed generator, release distribution and current identity, language, targets and enabled modules. Keep generator versions compatible. Brand, providers and Rust extensions belong in `config/brand.json`, `public/brand/`, `styles/brand.ts`, optional `styles/brand.css`, `providers/product-providers.tsx` and `src-tauri/src/product.rs`. A legacy migration seeds missing extensions once. It derives the initial identity from npm and Tauri and detects existing SQL grants. Review inferred language and storage settings before adoption. Existing business data stays outside template migrations.
+Reconstruction uses the installed generator, release distribution and current identity, language, targets and enabled modules. Keep generator versions compatible. Brand, providers and Rust extensions belong in `config/brand.json`, `public/brand/`, `styles/brand.ts`, optional `styles/brand.css`, `providers/product-providers.tsx` and `src-tauri/src/product.rs`. A legacy migration seeds missing extensions once. It derives the initial identity from npm and Tauri and detects existing SQL grants. The preview shows the inferred profile. Legacy projects with the original Items page and component, or the Example audit, use Example. Other legacy products use Clean. A literal English or Spanish default in lib/i18n/index.ts is recognized. Check these choices, the storage prefix, native identifier and capabilities before applying. Newly introduced product routes require a manual view registry during bootstrap. Use the proposed config/views.json as a reference, retain product routes, match each critical test and regenerate navigation and locale imports with `npm run i18n:generate` in the candidate. Check for overlapping translation namespaces and obsolete demo keys. Existing business data stays outside template migrations.
 
 ## Norian migration
 
@@ -67,10 +75,12 @@ For a project already aligned to a known release use `npm run template:adopt -- 
 
 ### After a conflict
 
-1. Locate the temporary candidate via the link under `$(git rev-parse --absolute-git-dir)/template-update/candidate`. Compare the sibling base and incoming directories for review entries. Missing sides can represent deletions. Review the printed paths and any Git conflicts with `git status` in the candidate.
+1. Run `npm run template:status` to see the candidate path and pending review list. Locate the temporary candidate via the link under `$(git rev-parse --absolute-git-dir)/template-update/candidate`. Compare the sibling base and incoming directories for review entries. Missing sides can represent deletions. Review the printed paths and any Git conflicts with `git status` in the candidate.
 2. Resolve and stage each affected path inside the candidate. Keep the candidate HEAD fixed. An unchanged manual entry retains the product version. Run `npm run template:continue -- --accept-reviewed` from the product to accept all reviewed entries and revalidate. For a failed environmental check retry with `npm run template:continue`. Unexpected staged paths block publication.
-3. Use `npm run template:abort` to discard the candidate and its resolutions. For fixes outside the plan, first preserve any needed resolutions, abort, commit the product fixes separately and replan.
+3. If a new contract requires edits in local code, stage and inspect the exact files in the candidate. From the original checkout run, for example, `npm run template:continue -- --accept-reviewed --adapt features/orders/public.ts --adapt features/orders/list.module.css`. Repeat the flags on retries. Each additional file must belong to a local path in the original manifest or an active migration. Protected paths, shared files, metadata, executable files and symlinks cannot be added this way. Accepted files are recorded in history and restored by rollback. For other changes, preserve the work separately, use `npm run template:abort`, commit the prerequisites with authorization and replan.
 4. After committing a successful update, use `npm run template:rollback` on a clean branch to verify and stage its inverse. Changes to affected files block automatic rollback. Review the staged result. Git retains the audit trail of reverted reports. External services and user data need their own recovery procedures.
+
+When a patch changes the root .gitignore, review `newlyVisible` in the JSON preview. It lists local paths the isolated candidate may expose. Local Git exclusions can differ. Keep private files out of commits and check `git status --short` again before staging anything else. The updater omits these local paths from tracked reports.
 
 ## Release a template version
 

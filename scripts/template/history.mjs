@@ -2,8 +2,8 @@ import { repository } from "./git.mjs";
 import { materialize, patchFor } from "./transaction.mjs";
 import { treeIndex, writeJSON, readJSON } from "./state.mjs";
 import { assertResolved } from "./validation.mjs";
-import { verifyMigrations } from "./migrations.mjs";
-import { safe, validatePolicies } from "./ownership.mjs";
+import { registry, verifyMigrations } from "./migrations.mjs";
+import { matches, safe, validatePolicies } from "./ownership.mjs";
 export const blocked = (row) => ["review", "conflict"].includes(row.action);
 const historyPath = (id) => ".template/history/" + id + ".json";
 const diff = (repo) =>
@@ -18,10 +18,46 @@ function verify(repo, allowed) {
       .some((l) => l && l[1] !== " ")
   )
     throw Error("Stage all resolutions in the candidate");
-  for (const file of diff(repo))
-    if (!allowed.has(file)) throw Error("Unexpected staged file " + file);
+  const extra = diff(repo).filter((file) => !allowed.has(file));
+  if (extra.length)
+    throw Error(
+      "Unexpected staged file(s): " +
+        extra.join(", ") +
+        ". Review the candidate. Use --accept-reviewed --adapt PATH for each intentional product adaptation.",
+    );
 }
-export function finish(root, tx, p, accept, check) {
+// Authorize only exact, reviewed product files. Never let a staged manifest
+// expand its own permissions. The accepted blobs also belong to rollback.
+function reviewAdaptations(root, repo, p, allowed, paths) {
+  if (!paths.length) return;
+  const policy = readJSON(root, "template-sync.json", {});
+  const { protect } = readJSON(root, ".template/overrides.json", {});
+  const migrationPaths = registry
+    .filter((m) => p.migrations.includes(m.id))
+    .flatMap((m) => m.paths);
+  const changed = new Set(diff(repo));
+  const tree = treeIndex(repo, repo("write-tree"));
+  for (const file of paths) {
+    const entry = tree.get(file);
+    if (
+      !safe(file) ||
+      !changed.has(file) ||
+      allowed.has(file) ||
+      file === p.file ||
+      file.startsWith(".template/") ||
+      matches(protect, file) ||
+      matches(policy.sync, file) ||
+      matches(policy.regenerate, file) ||
+      (!matches(policy.local, file) && !matches(migrationPaths, file)) ||
+      (entry && entry.mode !== "100644")
+    )
+      throw Error(
+        "Expected an unprotected, staged product file for --adapt: " + file,
+      );
+    allowed.add(file);
+  }
+}
+export function finish(root, tx, p, accept, check, adaptations = []) {
   if (!tx.sandbox || !tx.owned())
     throw Error("Candidate unavailable. Abort and replan");
   const repo = repository(tx.sandbox);
@@ -38,7 +74,10 @@ export function finish(root, tx, p, accept, check) {
   );
   const locks = ["package-lock.json", "src-tauri/Cargo.lock"];
   for (const f of locks) allowed.add(f);
+  assertResolved(repo);
+  reviewAdaptations(root, repo, p, allowed, adaptations);
   verify(repo, allowed);
+  const reviewedTree = repo("write-tree");
   const errors = validatePolicies(
     readJSON(tx.sandbox, "template-sync.json", {}),
   );
@@ -57,6 +96,21 @@ export function finish(root, tx, p, accept, check) {
     throw error;
   }
   verify(repo, allowed);
+  if (
+    repo(
+      "diff",
+      "--no-renames",
+      "--name-only",
+      reviewedTree,
+      repo("write-tree"),
+      "-z",
+    )
+      .split("\0")
+      .some((f) => f && !locks.includes(f))
+  )
+    throw Error(
+      "Validation changed reviewed files. Inspect the candidate before continuing",
+    );
   const after = treeIndex(repo, repo("write-tree"));
   const files = Object.fromEntries(
     diff(repo).map((f) => [f, after.get(f) ?? null]),
@@ -67,6 +121,7 @@ export function finish(root, tx, p, accept, check) {
     ...p,
     files,
     validated: true,
+    adaptations,
     reviewed: p.rows.filter(blocked).map((r) => r.file),
   });
   writeJSON(tx.sandbox, p.file, { ...p.state, lastUpdate: p.id });

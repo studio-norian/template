@@ -21,7 +21,11 @@ const schema = z
   )
   .nonempty();
 const base = "lib/i18n/locales/";
-export function register(plan, root = process.cwd()) {
+export function register(
+  plan,
+  root = process.cwd(),
+  sourceFiles = files(root, base.slice(0, -1)),
+) {
   const content = (f) => (plan.has(f) ? plan.get(f) : read(root, f));
   const views = schema.parse(JSON.parse(content("config/views.json")));
   const nav = views.filter((v) => v.icon);
@@ -63,7 +67,7 @@ export function register(plan, root = process.cwd()) {
         "] as const satisfies readonly {href:string;labelKey:MessageKey;icon:LucideIcon}[];",
     ].join("\n"),
   );
-  const all = [...new Set([...files(root, base.slice(0, -1)), ...plan.keys()])]
+  const all = [...new Set([...sourceFiles, ...plan.keys()])]
     .filter(
       (f) => f.startsWith(base) && f.endsWith(".json") && plan.get(f) !== null,
     )

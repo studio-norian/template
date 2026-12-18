@@ -465,6 +465,71 @@ test("migrate a v0.2 product to the current distribution", (t) => {
   );
   git(repo, "tag", to);
   git(repo, "checkout", "-q", "--detach", from);
+  // A legacy product may have replaced the entire example domain before
+  // profiles existed. Rehearse this separately from the pristine upgrade.
+  const custom = fixture(t);
+  git(repo, "clone", "-q", "--no-hardlinks", "--template=", repo, custom);
+  git(
+    custom,
+    "rm",
+    "-qr",
+    "--",
+    "features/items",
+    "features/home",
+    "app/(workspace)/items",
+  );
+  const route = path.join(custom, "app/reports/page.tsx");
+  fs.mkdirSync(path.dirname(route), { recursive: true });
+  fs.writeFileSync(route, "export default function Reports(){return null}");
+  fs.writeFileSync(
+    path.join(custom, "lib/i18n/index.ts"),
+    read(custom, "lib/i18n/index.ts").replace(
+      'SupportedLanguage = "en"',
+      'SupportedLanguage = "es"',
+    ),
+  );
+  git(custom, "add", "--", ".");
+  git(
+    custom,
+    "-c",
+    "user.name=Fixture",
+    "-c",
+    "user.email=test@example.com",
+    "commit",
+    "-qm",
+    "test: replace starter routes",
+  );
+  let report;
+  assert.equal(
+    run(["plan", "--json", "--no-fetch", "--from", from, "--to", to], {
+      cwd: custom,
+      log: (m) => (report = JSON.parse(m)),
+      logError: (m) => assert.equal(m, "Review required"),
+    }),
+    1,
+  );
+  assert.equal(report.profile.mode, "clean");
+  assert.equal(report.profile.defaultLanguage, "es");
+  const views = report.rows.find((r) => r.file === "config/views.json");
+  assert.equal(views.action, "review");
+  assert.ok(
+    !JSON.parse(git(custom, "cat-file", "blob", views.next)).some(
+      (v) => v.id === "items",
+    ),
+  );
+  assert.equal(
+    report.rows.find((r) => r.file === "features/home/public.ts").action,
+    "preserve",
+  );
+  assert.ok(
+    !report.rows.some(
+      (r) =>
+        r.file === "testing/e2e/items.spec.ts" &&
+        r.action === "patch" &&
+        r.next,
+    ),
+  );
+  assert.equal(git(custom, "status", "--porcelain"), "");
   const status = run(["--no-fetch", "--from", from, "--to", to, "--apply"], {
     cwd: repo,
     log: (m) => {

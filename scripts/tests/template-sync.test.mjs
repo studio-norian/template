@@ -1,3 +1,4 @@
+import { newlyVisible, repository } from "../template/git.mjs";
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
 import fs from "node:fs";
@@ -532,6 +533,119 @@ test("index merges preserve product rows and reject two edits to a shared row", 
   );
   assert.throws(
     () => merge("AGENTS.md", doc(a), doc("| Shared | custom |"), doc(b)),
-    /Conflicting index/,
+    /Conflicting index entry ## Index Shared/,
   );
+});
+
+test("explicit untagged commits require reviewed plans and stay pinned", (t) => {
+  const template = createTemplate(t),
+    { root } = createProject(t, template);
+  write(template, "shared/tool.txt", "unreleased\n");
+  commit(template, "next");
+  const sha = git(template, "rev-parse", "HEAD");
+  const args = [...range(template).slice(0, -1), sha];
+  const preview = run(root, ["plan", ...args, "--json"]);
+  assert.equal(preview.status, 0, preview.stderr);
+  const { id, to } = JSON.parse(preview.stdout);
+  assert.deepEqual(to, { version: sha, commit: sha });
+  assert.match(run(root, ["apply", ...args]).stderr, /--plan-id/);
+  assert.match(
+    run(root, ["apply", ...args, "--plan-id", "wrong"]).stderr,
+    /Stale plan/,
+  );
+  assert.match(run(root, ["plan", ...args, "--signed"]).stderr, /release tag/);
+  assert.match(
+    run(root, ["plan", ...args.slice(0, -1), sha.slice(0, 8)]).stderr,
+    /release tag/,
+  );
+  assert.match(
+    run(root, ["adopt", "--template", template, "--to", sha]).stderr,
+    /release tag/,
+  );
+  const applied = run(root, ["apply", ...args, "--plan-id", id]);
+  assert.equal(applied.status, 0, applied.stderr);
+  assert.equal(read(root, "shared/tool.txt"), "unreleased\n");
+  assert.equal(JSON.parse(read(root, ".template-sync.json")).commit, sha);
+  commit(root, "update");
+  assert.match(run(root, ["plan"]).stderr, /does not descend/);
+  git(template, "tag", "v0.3.0-template");
+  assert.match(run(root, ["plan"]).stdout, /No changes/);
+});
+test("reviewed product adaptations are exact, protected and reversible", (t) => {
+  const template = createTemplate(t),
+    { root } = createProject(t, template);
+  write(root, ".template/overrides.json", {
+    manual: ["shared/tool.txt"],
+    protect: ["app/brand"],
+  });
+  commit(root, "review");
+  assert.equal(run(root, ["apply", ...range(template)]).status, 1);
+  const { candidate, review } = JSON.parse(run(root, ["status"]).stdout);
+  assert.ok(review.some((r) => r.file === "shared/tool.txt"));
+  const args = ["continue", "--accept-reviewed"];
+  write(candidate, "app/brand/logo.txt", "blocked");
+  git(candidate, "add", "app/brand/logo.txt");
+  assert.match(
+    run(root, [...args, "--adapt", "app/brand/logo.txt"]).stderr,
+    /unprotected/,
+  );
+  git(candidate, "rm", "-q", "-f", "app/brand/logo.txt");
+  write(candidate, "app/local.txt", "adjusted\n");
+  write(candidate, "app/new.ts", "export {};\n");
+  git(candidate, "add", "app");
+  assert.match(run(root, args).stderr, /Unexpected staged/);
+  assert.match(run(root, [...args, "--adapt", "app"]).stderr, /unprotected/);
+  assert.throws(
+    () => parseArgs(["continue", "--adapt", "app/local.txt"]),
+    /Conflicting/,
+  );
+  assert.equal(read(root, "app/local.txt"), "downstream\n");
+  const result = run(root, [
+    ...args,
+    "--adapt",
+    "app/local.txt",
+    "--adapt",
+    "app/new.ts",
+  ]);
+  assert.equal(result.status, 0, result.stderr);
+  assert.deepEqual(JSON.parse(run(root, ["history"]).stdout)[0].adaptations, [
+    "app/local.txt",
+    "app/new.ts",
+  ]);
+  commit(root, "migration");
+  const rolled = run(root, ["rollback"]);
+  assert.equal(rolled.status, 0, rolled.stderr);
+  assert.equal(read(root, "app/local.txt"), "downstream\n");
+  assert.ok(!fs.existsSync(path.join(root, "app/new.ts")));
+});
+test("validation cannot silently rewrite a reviewed file", (t) => {
+  const template = createTemplate(t),
+    { root } = createProject(t, template);
+  let error;
+  const code = sync(["apply", ...range(template)], {
+    cwd: root,
+    log: () => {},
+    logError: (m) => (error = m),
+    verifyMigration(dir) {
+      write(dir, "shared/tool.txt", "changed\n");
+      git(dir, "add", "shared/tool.txt");
+    },
+  });
+  assert.equal(code, 1);
+  assert.match(error, /changed reviewed files/);
+  assert.equal(git(root, "status", "--porcelain"), "");
+});
+
+test("ignore drift lists local paths without reading their contents", (t) => {
+  const root = fixture(t),
+    incoming = fixture(t);
+  init(root);
+  init(incoming);
+  write(root, ".gitignore", "cache/\nprivate/\n");
+  write(incoming, ".gitignore", "cache/\n");
+  write(root, "cache/file", "ignored");
+  write(root, "private/notes", "local");
+  assert.deepEqual(newlyVisible(repository(root), repository(incoming)), [
+    "private/",
+  ]);
 });

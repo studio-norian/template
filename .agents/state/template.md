@@ -9,6 +9,7 @@ ownership.
 - Product profiles use active capabilities and local composition tools to compare equivalent shared trees. Brand overrides including optional styles/brand.css, product providers and Rust handlers stay local.
 - `template-sync.json` owns the shared, regenerated and project-local path lists.
 - Schema 2 supports product overrides, release pins per group, isolated Git candidates, structured merges, validation, tracked history and rollback. Keep existing schema 1 manifests during initial migration.
+- Explicit full commit targets require a reviewed plan ID at apply. Signed workflows and adoption use tags. Legacy planning infers the Items profile and literal en/es defaults. Candidate continuation supports reviewed per-file product adaptations and records them for rollback.
 - Local planning uses trusted generator code. Apply runs target checks with host access. Inspect code before accepting a release.
 - The latest published template tag is `v0.2.0-template`; it publishes the sync
   tooling, UI/UX agent guidance, runtime audit/calibration tooling and shared UI
@@ -21,5 +22,5 @@ ownership.
 
 ## Limits
 
-- Conflicts need explicit review. Changes to the active branch or unrelated candidate files require replanning.
+- Conflicts need explicit review. Changes to the active branch or unrelated candidate files require replanning. Custom route registration and product-specific UI changes require review.
 - Native and browser checks require host prerequisites. Signing, service migrations and deployment remain separate.

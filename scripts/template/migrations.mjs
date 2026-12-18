@@ -15,6 +15,7 @@ export const norian = {
     "features/items",
     "lib/i18n/locales",
     "styles/brand.ts",
+    "styles/brand.css",
   ],
   required: [
     "config/design.json",
@@ -70,6 +71,29 @@ export function migratePath(file, ctx) {
     (ctx.norian && matches(norian.paths, file)) ||
     (ctx.bootstrap && registry.some((m) => matches(m.paths, file)))
   );
+}
+// The original starter shipped Items and a literal i18next default. Read the
+// committed source without executing product code or importing its environment.
+export function legacyProfile(git) {
+  const paths = new Set(
+    git("ls-tree", "-r", "--name-only", "-z", "HEAD").split("\0"),
+  );
+  const example =
+    paths.has("testing/example-audit.mjs") ||
+    (paths.has("app/(workspace)/items/page.tsx") &&
+      paths.has("features/items/components/items-page.tsx"));
+  const locale =
+    !paths.has("config/app.json") &&
+    paths.has("lib/i18n/index.ts") &&
+    git
+      .text("HEAD", "lib/i18n/index.ts")
+      .match(
+        /^export\s+const\s+defaultLanguage(?:\s*:\s*SupportedLanguage)?\s*=\s*["'](en|es)["']/m,
+      );
+  return {
+    mode: example ? "example" : "clean",
+    ...(locale ? { defaultLanguage: locale[1] } : {}),
+  };
 }
 export function inspect(root) {
   const pkg = readJSON(root, "package.json", {});

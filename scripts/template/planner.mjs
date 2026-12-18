@@ -9,6 +9,21 @@ export function planRange(git, range, context) {
     next = treeIndex(git, right),
     local = treeIndex(git, "HEAD");
   const entries = [];
+  const feature = (file) => file.match(/^features\/[^/]+\//)?.[0];
+  const page = (file) => file.startsWith("app/") && /\/page\.tsx?$/.test(file);
+  const removedFeatures = new Set();
+  let customRoutes = false;
+  if (context.bootstrap) {
+    for (const file of base.keys()) {
+      const dir = feature(file);
+      if (dir) removedFeatures.add(dir);
+      if (page(file) && next.has(file) && !local.has(file)) customRoutes = true;
+    }
+    for (const file of local.keys()) {
+      removedFeatures.delete(feature(file));
+      if (page(file) && !base.has(file)) customRoutes = true;
+    }
+  }
   for (const file of new Set([...base.keys(), ...next.keys()])) {
     const group = groupFor(file);
     if (!groups.includes(group)) continue;
@@ -38,6 +53,7 @@ export function planRange(git, range, context) {
     };
     let action = "patch";
     if (
+      removedFeatures.has(feature(file)) ||
       matches(context.override.protect, file) ||
       mode === "generated" ||
       kind === "customized" ||
@@ -80,6 +96,11 @@ export function planRange(git, range, context) {
         file === ".agents/commands.md")
     )
       action = "combine";
+    if (customRoutes && file === "config/views.json" && action === "patch") {
+      action = "review";
+      row.reason =
+        "Custom pages detected. Register product routes and critical journeys, then run npm run i18n:generate.";
+    }
     if (
       action !== "preserve" &&
       [a, b, c].some((x) => x && !["100644", "100755"].includes(x.mode))

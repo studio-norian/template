@@ -32,8 +32,36 @@ export function repository(cwd) {
   git.invoke = invoke;
   git.text = (ref, f) => invoke(["show", ref + ":" + f]).stdout;
   git.clean = () => {
-    if (git("status", "--porcelain", "--untracked-files=all"))
-      throw Error("The worktree is not clean");
+    const changes = git("status", "--porcelain", "--untracked-files=all");
+    if (changes)
+      throw Error(
+        "The worktree is not clean. Commit intended changes or use a clean checkout before syncing.\n" +
+          changes.split("\n").slice(0, 12).join("\n"),
+      );
   };
   return git;
+}
+
+// Compare Git's own ignore decisions without opening ignored files. Keep this
+// machine-specific diagnostic out of tracked history and plan identifiers.
+export function newlyVisible(git, candidate) {
+  const ignored = git(
+    "ls-files",
+    "--others",
+    "--ignored",
+    "--exclude-standard",
+    "--directory",
+    "--no-empty-directory",
+    "-z",
+  );
+  if (!ignored) return [];
+  const result = candidate.invoke(
+    ["check-ignore", "--no-index", "--stdin", "-z"],
+    ignored,
+    true,
+  );
+  if (result.status !== 0 && result.status !== 1)
+    throw Error("Cannot check candidate ignore rules");
+  const retained = new Set(result.stdout.split("\0"));
+  return ignored.split("\0").filter((file) => file && !retained.has(file));
 }
