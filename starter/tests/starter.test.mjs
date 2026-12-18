@@ -1,0 +1,494 @@
+import { distributable, distribution } from "../inventory.mjs";
+import { withoutFirebase } from "../../scripts/project/transform.mjs";
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { execFileSync } from "node:child_process";
+import fs from "node:fs";
+import path from "node:path";
+import { JSDOM } from "jsdom";
+import { run } from "../../scripts/template-sync.mjs";
+import {
+  projectRoot,
+  json,
+  exists,
+  read,
+} from "../../scripts/validation/common.mjs";
+
+const cache = path.join(projectRoot, "src-tauri/target");
+function fixture(t) {
+  fs.mkdirSync(cache, { recursive: true });
+  const dir = fs.mkdtempSync(path.join(cache, "starter-"));
+  t.after(() => {
+    const cwd = path.join(dir, "product");
+    if (fs.existsSync(path.join(cwd, ".git/template-update/owned")))
+      run(["abort"], { cwd });
+    fs.rmSync(dir, { recursive: true, force: true });
+  });
+  return path.join(dir, "product");
+}
+
+for (const example of [false, true]) {
+  test(
+    example ? "Example with Firebase and SQLite" : "Clean in Spanish",
+    (t) => {
+      const root = fixture(t);
+      const options = example
+        ? ["--mode", "example", "--sqlite", "--firebase"]
+        : ["--language", "es", "--platforms", "web"];
+      const env = { ...process.env, CARGO_TARGET_DIR: cache };
+      // The generated project runs its own node:test processes.
+      delete env.NODE_TEST_CONTEXT;
+      execFileSync(
+        process.execPath,
+        [
+          "starter/project-init.mjs",
+          "--name",
+          "Blue Sky",
+          "--slug",
+          "blue-sky",
+          "--version",
+          "1.2.3",
+          "--identifier",
+          "io.blue.sky",
+          "--out",
+          root,
+          ...options,
+        ],
+        {
+          cwd: projectRoot,
+          stdio: "inherit",
+          env,
+        },
+      );
+      if (!example) {
+        execFileSync(process.execPath, ["scripts/ui-audit.mjs", "--no-build"], {
+          cwd: root,
+          stdio: "inherit",
+          env,
+        });
+        const audit = json(root, ".ui-audit/report.json");
+        assert.deepEqual(audit.languages, ["en", "es"]);
+        assert.equal(audit.results.length, 60);
+        fs.cpSync(
+          path.join(root, ".ui-audit"),
+          path.join(projectRoot, ".ui-audit/clean"),
+          { recursive: true },
+        );
+      }
+      const cli = (...args) =>
+        execFileSync(process.execPath, args, {
+          cwd: root,
+          env,
+          stdio: "inherit",
+        });
+      if (!example) {
+        cli("scripts/project/manage.mjs", "rename", "--name", "Clínica Ágil");
+        cli("scripts/project/manage.mjs", "version", "--set", "2.1.0");
+        cli("scripts/check-project.mjs", "tauri-config");
+        cli("scripts/project/manage.mjs", "version", "--set", "1.2.3");
+        cli(
+          "scripts/project/feature.mjs",
+          "--name",
+          "customers",
+          "--title-es",
+          "Clientes",
+          "--navigation",
+          "--form",
+          "--persistence",
+          "local",
+        );
+        cli(
+          "scripts/project/activate.mjs",
+          "module",
+          "--name",
+          "firebase",
+          "--source",
+          projectRoot,
+          "--dry-run",
+        );
+        cli(
+          "scripts/project/activate.mjs",
+          "platform",
+          "--target",
+          "android",
+          "--dry-run",
+        );
+        cli("scripts/check-all.mjs");
+      } else {
+        const file = path.join(root, "features/items/public.ts"),
+          original = fs.readFileSync(file);
+        fs.appendFileSync(file, "// product customization");
+        assert.throws(() =>
+          execFileSync(
+            process.execPath,
+            ["scripts/project/example.mjs", "--write"],
+            { cwd: root, env, stdio: "pipe" },
+          ),
+        );
+        fs.writeFileSync(file, original);
+        cli("scripts/project/example.mjs", "--dry-run");
+      }
+      const pkg = json(root, "package.json");
+      assert.ok(!pkg.scripts["project:init"] && !pkg.scripts["test:starter"]);
+      assert.ok(!exists(root, "starter"));
+      assert.ok(!pkg.devDependencies.storybook && !pkg.scripts.catalog);
+      assert.equal(json(root, "config/design.json").profile, "professional");
+      assert.ok(!pkg.scripts["project:inventory"]);
+      assert.match(read(root, "README.md"), /Blue Sky/);
+      assert.equal(pkg.name, "blue-sky");
+      assert.equal(pkg.version, "1.2.3");
+      assert.equal(!!pkg.dependencies.firebase, example);
+      assert.equal(!!pkg.dependencies["@tauri-apps/plugin-sql"], example);
+      assert.equal(exists(root, "features/items"), example);
+      assert.equal(exists(root, "out/items.html"), example);
+      if (example) {
+        cli("scripts/project/example.mjs", "--write");
+        cli("scripts/check-project.mjs", "i18n");
+        cli("scripts/check-project.mjs", "architecture");
+        assert.ok(!exists(root, "features/items/public.ts"));
+      }
+      assert.ok(exists(root, ".template-sync.json"));
+      assert.ok(!exists(root, ".env.local"));
+      for (const page of [
+        "index",
+        "settings",
+        "404",
+        ...(example ? ["items"] : []),
+      ]) {
+        const doc = new JSDOM(read(root, "out/" + page + ".html")).window
+          .document;
+        assert.equal(doc.documentElement.lang, example ? "en" : "es");
+        assert.ok(doc.querySelector("h1")?.textContent.trim(), page);
+        assert.ok(doc.links.length, page);
+      }
+    },
+  );
+}
+
+test("historical migration reproduces the released tree without running old code", (t) => {
+  const source = path.resolve(process.env.TEMPLATE_TEST_REPO ?? projectRoot);
+  const git = (cwd, ...args) =>
+    execFileSync("git", args, { cwd, encoding: "utf8" }).trim();
+  const from = "v0.1.0-template",
+    to = "v0.2.0-template";
+  const tags = git(source, "tag", "--list").split("\n");
+  if (
+    !process.env.TEMPLATE_TEST_REPO &&
+    ![from, to].every((tag) => tags.includes(tag))
+  )
+    return t.skip("Historical tags unavailable");
+  const root = fixture(t);
+  git(
+    projectRoot,
+    "clone",
+    "-q",
+    "--no-hardlinks",
+    "--no-checkout",
+    source,
+    root,
+  );
+  git(root, "checkout", "-q", "--detach", from);
+  let verified = false;
+  const status = run(["--no-fetch", "--from", from, "--to", to, "--apply"], {
+    cwd: root,
+    log: () => {},
+    verifyMigration(dir) {
+      execFileSync(
+        "npm",
+        [
+          "install",
+          "--ignore-scripts",
+          "--package-lock-only",
+          "--no-fund",
+          "--no-audit",
+          "--prefer-offline",
+        ],
+        { cwd: dir, shell: process.platform === "win32" },
+      );
+      git(dir, "add", "--", "package-lock.json");
+      assert.equal(git(dir, "diff", "--name-only", to), "");
+      assert.equal(git(dir, "diff", "--cached", "--name-only", to), "");
+      verified = true;
+    },
+  });
+  assert.equal(status, 0);
+  assert.ok(verified);
+  assert.equal(json(root, ".template-sync.json").version, to);
+});
+
+import { selectFiles } from "../../scripts/project/modules.mjs";
+import { settings, generate, configure } from "../project-init.mjs";
+test("initialization defaults to a clean universal project and refuses destructive destinations", (t) => {
+  const input = {
+    name: "Example",
+    slug: "example",
+    identifier: "org.example.app",
+  };
+  const app = settings(input);
+  assert.deepEqual(app.platforms, [
+    "web",
+    "macos",
+    "windows",
+    "linux",
+    "android",
+    "ios",
+  ]);
+  assert.equal(app.mode, "clean");
+  assert.equal(app.sqlite, false);
+  assert.equal(app.firebase, false);
+  for (const invalid of [
+    { slug: "../app" },
+    { version: "01.0.0" },
+    { language: "zz" },
+    { platforms: "unknown" },
+    { mode: "unknown" },
+  ])
+    assert.throws(() => settings({ ...input, ...invalid }));
+  const root = fixture(t);
+  fs.mkdirSync(root);
+  fs.writeFileSync(path.join(root, "sentinel"), "original");
+  assert.throws(
+    () => generate({ ...input, out: root }),
+    /new output directory/,
+  );
+  assert.equal(read(root, "sentinel"), "original");
+});
+
+test("distribution rejects private paths and arbitrary local scripts", () => {
+  for (const name of [
+    "../app",
+    ".env.local",
+    "starter/project-init.mjs",
+    "src-tauri/target/output",
+    "keys/signing.p12",
+  ])
+    assert.ok(!distributable(name));
+  assert.ok(!distribution().includes("scripts/untracked-local-only.mjs"));
+});
+test("provider transformation preserves children across formatting changes", () => {
+  const source =
+    "import { FirebaseProvider } from './firebase-provider';\nconst content=<Shell><FirebaseProvider> {children} </FirebaseProvider></Shell>";
+  assert.match(withoutFirebase(source), /<Shell> \{children\} <\/Shell>/);
+  assert.throws(() => withoutFirebase("const empty = 1"));
+});
+
+test("upgrade a customized generated web product without resurrecting optional modules", (t) => {
+  const repo = fixture(t),
+    product = fixture(t);
+  const git = (dir, ...args) =>
+    execFileSync("git", args, {
+      cwd: dir,
+      encoding: "utf8",
+      env: Object.fromEntries(
+        Object.entries(process.env).filter(([k]) => !k.startsWith("GIT_")),
+      ),
+    }).trim();
+  const put = (dir, file, value) => {
+    const full = path.join(dir, file);
+    fs.mkdirSync(path.dirname(full), { recursive: true });
+    fs.writeFileSync(full, value);
+  };
+  const checkpoint = (dir, message) => {
+    git(dir, "add", "-f", "--", ".");
+    git(
+      dir,
+      "-c",
+      "user.name=Fixture",
+      "-c",
+      "user.email=test@example.com",
+      "commit",
+      "-qm",
+      message,
+    );
+  };
+  const init = (dir) => {
+    fs.mkdirSync(dir);
+    git(dir, "init", "--template=", "-q", "-b", "main");
+  };
+  init(repo);
+  init(product);
+  const app = settings({
+    name: "Blue Sky",
+    slug: "blue-sky",
+    identifier: "io.blue.sky",
+    platforms: "web",
+  });
+  for (const file of distribution()) {
+    let value = fs.readFileSync(path.join(projectRoot, file));
+    if (file.endsWith(".bat"))
+      value = value.toString().replace(/\r?\n/g, "\r\n");
+    put(repo, file, value);
+    if (selectFiles([file], app).length) put(product, file, value);
+  }
+  put(
+    repo,
+    "starter/distribution.json",
+    read(projectRoot, "starter/distribution.json"),
+  );
+  checkpoint(repo, "base");
+  git(repo, "tag", "v1.0.0-template");
+  configure(product, app);
+  const custom = "export const customer = 1;\n";
+  put(product, "features/customers/public.ts", custom);
+  put(product, "config/brand.json", '{"shortName":"Brand"}\n');
+  const pkg = json(product, "package.json");
+  pkg.scripts.product = "node product.mjs";
+  put(product, "package.json", JSON.stringify(pkg, null, 2) + "\n");
+  put(
+    product,
+    "config/design.json",
+    JSON.stringify({
+      ...json(product, "config/design.json"),
+      profile: "premium",
+    }),
+  );
+  checkpoint(product, "customized product");
+  const release = json(repo, "package.json");
+  release.dependencies.firebase = "99.0.0";
+  release.scripts = { "check:release": "node release.mjs", ...release.scripts };
+
+  put(repo, "package.json", JSON.stringify(release, null, 2) + "\n");
+  put(
+    repo,
+    "providers/app-providers.tsx",
+    read(repo, "providers/app-providers.tsx").replace(
+      "<FirebaseProvider>",
+      '<FirebaseProvider mode="new">',
+    ),
+  );
+  put(repo, "lib/firebase/extra.ts", "export {}");
+  put(repo, "config/brand.json", "{}");
+  checkpoint(repo, "new release");
+  git(repo, "tag", "v1.1.0-template");
+  const args = [
+    "--from",
+    "v1.0.0-template",
+    "--to",
+    "v1.1.0-template",
+    "--template",
+    repo,
+  ];
+  const opts = { cwd: product, verifyMigration: () => {}, log: () => {} };
+  assert.equal(run(args, opts), 0);
+  assert.equal(git(product, "status", "--porcelain"), "");
+  assert.equal(run([...args, "--apply"], opts), 0);
+  assert.equal(read(product, "features/customers/public.ts"), custom);
+  assert.equal(json(product, "config/brand.json").shortName, "Brand");
+  assert.equal(json(product, "config/design.json").profile, "premium");
+  assert.equal(
+    json(product, "package.json").scripts.product,
+    "node product.mjs",
+  );
+  assert.equal(
+    json(product, "package.json").scripts["check:release"],
+    "node release.mjs",
+  );
+  assert.ok(!exists(product, "lib/firebase"));
+  assert.ok(!json(product, "package.json").dependencies.firebase);
+  assert.equal(json(product, ".template-sync.json").profile.mode, "clean");
+});
+
+test("profiles select compatible module files and keep a native activation path", () => {
+  const list = distribution();
+  for (const platforms of ["web", "desktop", "mobile", "universal"]) {
+    for (const mode of ["clean", "example"])
+      for (const firebase of [false, true])
+        for (const sqlite of [false, true]) {
+          const input = {
+            name: "Clínica Ágil",
+            slug: "clinica",
+            identifier: "io.blue.sky",
+            platforms,
+            mode,
+            firebase,
+            sqlite,
+          };
+          if (platforms === "web" && sqlite) {
+            assert.throws(() => settings(input));
+            continue;
+          }
+          const app = settings(input);
+          const paths = selectFiles(list, app);
+          assert.equal(
+            paths.includes("features/items/public.ts"),
+            mode === "example",
+          );
+          assert.equal(
+            paths.includes("providers/firebase-provider.tsx"),
+            firebase,
+          );
+          assert.ok(paths.includes("src-tauri/src/product.rs"));
+          assert.equal(app.platforms.length > 1, platforms !== "web");
+        }
+  }
+});
+
+test("migrate a v0.2 product to the current distribution", (t) => {
+  const source = path.resolve(process.env.TEMPLATE_TEST_REPO ?? projectRoot);
+  const git = (cwd, ...args) =>
+    execFileSync("git", args, { cwd, encoding: "utf8" }).trim();
+  const from = "v0.2.0-template",
+    to = "v999999.0.0-template";
+  if (!git(source, "tag", "--list", from))
+    return t.skip("Historical release unavailable");
+  const repo = fixture(t);
+  git(
+    projectRoot,
+    "clone",
+    "-q",
+    "--no-hardlinks",
+    "--no-checkout",
+    source,
+    repo,
+  );
+  git(repo, "checkout", "-q", "--detach", from);
+  git(repo, "rm", "-qr", "--", ".");
+  for (const file of [...distribution(), "starter/distribution.json"]) {
+    fs.mkdirSync(path.dirname(path.join(repo, file)), { recursive: true });
+    if (file.endsWith(".bat"))
+      fs.writeFileSync(
+        path.join(repo, file),
+        read(projectRoot, file).replace(/\r?\n/g, "\r\n"),
+      );
+    else fs.copyFileSync(path.join(projectRoot, file), path.join(repo, file));
+  }
+  git(repo, "add", "--", ".");
+  git(
+    repo,
+    "-c",
+    "user.name=Fixture",
+    "-c",
+    "user.email=test@example.com",
+    "commit",
+    "-qm",
+    "test: simulate next release",
+  );
+  git(repo, "tag", to);
+  git(repo, "checkout", "-q", "--detach", from);
+  const status = run(["--no-fetch", "--from", from, "--to", to, "--apply"], {
+    cwd: repo,
+    log: (m) => {
+      if (/review |conflict /.test(m)) console.log(m);
+    },
+    verifyMigration(dir) {
+      assert.equal(json(dir, "config/capabilities.json").sqlite, true);
+      assert.ok(!json(dir, "package.json").scripts["project:init"]);
+      assert.ok(exists(dir, "config/views.json"));
+      assert.ok(exists(dir, ".template/overrides.json"));
+      const env = { ...process.env, CARGO_TARGET_DIR: cache };
+      delete env.NODE_TEST_CONTEXT;
+      execFileSync(
+        process.execPath,
+        [
+          "--input-type=module",
+          "-e",
+          'import {verifyProject} from "./scripts/template/validation.mjs"; verifyProject(process.argv[1])',
+          dir,
+        ],
+        { cwd: projectRoot, stdio: "inherit", env },
+      );
+    },
+  });
+  assert.equal(status, 0);
+  assert.equal(json(repo, ".template-sync.json").migrations.length, 5);
+});

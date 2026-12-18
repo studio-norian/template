@@ -1,0 +1,26 @@
+import record from "./record.module.css"
+import {Stack,Button,Text,TextInput} from "@mantine/core"
+import {useForm} from "react-hook-form"
+import {useMutation,useQuery,useQueryClient} from "@tanstack/react-query"
+import {records,recordName,recordKey} from "../data/records"
+export function FeaturePage(){
+const {t}=useTranslation()
+const client=useQueryClient()
+const {register,reset,handleSubmit,formState:{errors}}=useForm<{name:string}>()
+const list=useQuery({queryKey:recordKey,queryFn:records.list,retry:false})
+const save=useMutation({mutationFn:records.add,onSuccess:async()=>{reset();await client.invalidateQueries({queryKey:recordKey})}})
+const {name:fieldName,onChange,onBlur,ref}=register("name",{validate:value=>recordName.safeParse(value).success})
+return <PageContainer reading>
+<PageHeader title={t("__id__.title")}/>
+<form onSubmit={handleSubmit(({name})=>save.mutate(name))}>
+<Stack className={record.stack}>
+<TextInput label={t("__id__.field")} name={fieldName} onChange={onChange} onBlur={onBlur} ref={ref} error={errors.name&&t("__id__.invalid")} readOnly={save.isPending}/>
+<Button type="submit" loading={save.isPending} disabled={!list.isSuccess}>{t("common.save")}</Button>
+{save.isError&&<Text role="alert">{t("__id__.failed")}</Text>}
+</Stack>
+</form>
+{list.isError?<Stack><Text role="alert">{t("__id__.loadFailed")}</Text><Button onClick={()=>list.refetch()}>{t("common.retry")}</Button></Stack>:<Stack aria-live="polite">
+{list.isPending?<Text>{t("common.loading")}</Text>:list.data.length?list.data.map(entry=><Text key={entry.id} className={record.value}>{entry.name}</Text>):<Text>{t("__id__.empty")}</Text>}
+</Stack>}
+</PageContainer>
+}

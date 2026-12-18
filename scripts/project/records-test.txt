@@ -1,0 +1,23 @@
+import {it,expect} from "vitest"
+import {createRepository,type RecordsRepository} from "../records"
+it("substitutes memory and local adapters without changing the client",async()=>{
+ let text:string|null=null
+ const store=()=>({getItem:()=>text,setItem:(_:string,value:string)=>{text=value}})
+ for(const repo of [createRepository(),createRepository(store)] satisfies RecordsRepository[]){
+ await expect(repo.add(" ")).rejects.toThrow()
+ await repo.add(" Test ")
+ expect(await repo.list()).toMatchObject([{name:"Test"}])
+ }
+ expect(await createRepository(store).list()).toHaveLength(1)
+ text='[{"id":"old","name":"first"}]'
+ await createRepository(store).add("second")
+ expect(await createRepository(store).list()).toHaveLength(2)
+ for(const invalid of ["bad",'{"version":2,"rows":[]}']){
+ text=invalid
+ await expect(createRepository(store).add("new")).rejects.toThrow()
+ expect(text).toBe(invalid)
+ }
+ const failed=createRepository(()=>({getItem:()=>null,setItem:()=>{throw Error("quota")}}))
+ await expect(failed.add("valid")).rejects.toThrow("quota")
+ expect(await failed.list()).toEqual([])
+})

@@ -1,0 +1,23 @@
+"use client";
+
+import {PageContainer,Panel} from "@/components/shared/patterns"
+import { Button } from "@mantine/core";
+import Link from "next/link";
+import { useTranslation } from "react-i18next";
+import { PageHeader } from "@/components/shared/page-header";
+import { routes } from "@/config/navigation";
+
+export function HomeView() {
+  const { t } = useTranslation();
+  return (
+    <PageContainer reading><Panel><PageHeader
+      title={t("home.title")}
+      description={t("home.description")}
+      actions={
+        <Button component={Link} href={routes.settings} variant="filled">
+          {t("nav.settings")}
+        </Button>
+      }
+    /></Panel></PageContainer>
+  );
+}

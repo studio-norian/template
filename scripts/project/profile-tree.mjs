@@ -1,0 +1,89 @@
+// Materialize only generated overrides in an isolated Git index. Read tag data
+// through Git plumbing. Never import modules or Prettier config from a tag.
+import { execFileSync } from "node:child_process";
+import fs from "node:fs";
+import path from "node:path";
+import { format } from "prettier";
+import { compose } from "./compose.mjs";
+import { selectFiles } from "./modules.mjs";
+import { json, encode } from "./files.mjs";
+import { identity, capabilities } from "./config.mjs";
+const [ref, serialized] = process.argv.slice(2);
+const supplied = serialized ? JSON.parse(serialized) : null;
+const app = {
+  ...identity.parse(supplied ?? json("config/app.json")),
+  ...capabilities.parse(supplied ?? json("config/capabilities.json")),
+  mode:
+    supplied?.mode ??
+    (fs.existsSync("testing/example-audit.mjs") ? "example" : "clean"),
+};
+const git = (args, input) =>
+  execFileSync("git", args, {
+    encoding: "utf8",
+    input,
+    maxBuffer: 16 * 1024 * 1024,
+  });
+const changes = new Map();
+const read = (f) => changes.get(f) ?? git(["show", ref + ":" + f]);
+const all = JSON.parse(read("starter/distribution.json"));
+const selected = new Set(selectFiles(all, app));
+const manifest = compose(app, {
+  read,
+  write: (f, data) =>
+    changes.set(f, typeof data === "string" ? data : encode(data)),
+  available: (p) => [...selected].some((f) => f === p || f.startsWith(p + "/")),
+});
+if (supplied) {
+  for (const [file, keys] of [
+    [
+      "config/app.json",
+      [
+        "name",
+        "slug",
+        "identifier",
+        "version",
+        "defaultLanguage",
+        "storagePrefix",
+      ],
+    ],
+    ["config/capabilities.json", ["platforms", "firebase", "sqlite"]],
+  ]) {
+    changes.set(
+      file,
+      encode({
+        ...JSON.parse(read(file)),
+        ...Object.fromEntries(keys.map((k) => [k, app[k]])),
+      }),
+    );
+  }
+}
+fs.mkdirSync("node_modules/.cache", { recursive: true });
+const temp = fs.mkdtempSync(path.resolve("node_modules/.cache/profile-"));
+try {
+  process.env.GIT_INDEX_FILE = path.join(temp, "index");
+  git(["read-tree", ref]);
+  for (const f of all)
+    if (!selected.has(f)) {
+      if (f.includes("..") || f.startsWith("/") || f.includes("\\"))
+        throw Error("Invalid module path");
+      git(["update-index", "--force-remove", "--", f]);
+    }
+  for (const [f, data] of changes) {
+    if (
+      !manifest.sync.some((p) => f === p || f.startsWith(p + "/")) &&
+      f !== "README.md" &&
+      !f.startsWith(".agents/state/") &&
+      !f.startsWith("config/")
+    )
+      continue;
+    const content =
+      f === "README.md" || /\.(json|yml|tsx)$/.test(f)
+        ? await format(data, { filepath: f, proseWrap: "preserve" })
+        : data;
+    const oid = git(["hash-object", "-w", "--stdin"], content).trim();
+    git(["update-index", "--add", "--cacheinfo", "100644", oid, f]);
+  }
+  process.stdout.write(git(["write-tree"]).trim());
+} finally {
+  fs.rmSync(temp, { recursive: true, force: true });
+}

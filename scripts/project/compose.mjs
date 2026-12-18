@@ -1,0 +1,55 @@
+import { native } from "./config.mjs";
+import { sqlitePlan } from "./modules.mjs";
+import { productDocs } from "./product-docs.mjs";
+import { withoutFirebase, withoutFirebaseEnv } from "./transform.mjs";
+export function compose(app, { read, write, available }) {
+  const json = (f) => JSON.parse(read(f));
+  const edit = (f, fn) => {
+    const result = fn(read(f));
+    if (!result?.trim()) throw Error("Empty transform for " + f);
+    write(f, result);
+  };
+  const pkg = json("package.json");
+  pkg.name = app.slug;
+  pkg.version = app.version;
+  edit("src-tauri/Cargo.toml", (s) =>
+    s.replace(/^version = "[^"]+"/m, `version = "${app.version}"`),
+  );
+  if (!app.firebase) {
+    edit(".env.example", (s) =>
+      s.replace(
+        /# Permissions come[\s\S]*?# Next.js tooling/,
+        "\n# Next.js tooling",
+      ),
+    );
+    edit(".github/workflows/builds.yml", withoutFirebaseEnv);
+    delete pkg.dependencies.firebase;
+    delete pkg.overrides["@firebase/firestore"];
+    if (!Object.keys(pkg.overrides).length) delete pkg.overrides;
+    edit("providers/app-providers.tsx", withoutFirebase);
+    for (const k of Object.keys(pkg.scripts))
+      if (k.includes("firebase")) delete pkg.scripts[k];
+    edit(".agents/commands.md", (s) =>
+      s.replace(
+        /## Firebase\n[\s\S]*?## Native development/,
+        "## Firebase\n\nFirebase disabled.\n\n## Native development",
+      ),
+    );
+  }
+  if (app.sqlite) {
+    for (const [f, data] of sqlitePlan(read)) write(f, data);
+  } else delete pkg.dependencies["@tauri-apps/plugin-sql"];
+  if (!native(app)) delete pkg.devDependencies["@tauri-apps/cli"];
+  delete pkg.scripts["project:inventory"];
+  delete pkg.scripts["project:init"];
+  delete pkg.scripts["test:starter"];
+  for (const key of ["catalog", "catalog:build"]) delete pkg.scripts[key];
+  for (const key of ["@storybook/react-vite", "storybook", "vite"])
+    delete pkg.devDependencies[key];
+  productDocs(app, { write, edit });
+  write("package.json", pkg);
+  const manifest = json("template-sync.json");
+  manifest.sync = manifest.sync.filter((f) => available(f));
+  write("template-sync.json", manifest);
+  return manifest;
+}
