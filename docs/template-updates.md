@@ -1,154 +1,82 @@
 # Template Updates
 
-This repository is a versioned application template. Derived projects keep their
-product code, native identity and configuration while receiving selected tooling,
-agent guidance and shared UI infrastructure from template releases.
-
-The source of truth for what moves is [`template-sync.json`](../template-sync.json).
-The `sync` paths are applied with a 3-way merge; `regenerate` paths are lockfiles
-that must be refreshed locally; `local` paths are examples of project-owned files
-that are never overwritten. Anything not listed in `sync` is project-owned.
-
-## Versioning
-
-- Releases are immutable tags named `vX.Y.Z-template`.
-- `main` is development. Derived projects sync from tags, not from `main`.
-- New projects should start from a release tag and record it as their baseline.
-- Do not move or reuse a published template tag.
-
-## Ownership
-
-| Area                 | Examples                                                                                                                                                                              | Treatment                                                          |
-| -------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------ |
-| Shared tooling       | `scripts/`, `.githooks/`, `.github/workflows/`, configs, `testing/` helpers, `template-sync.json`, `eslint.config.mjs`                                                                | Applied by `template:sync`                                         |
-| Shared guidance      | `.agents/rules/`, `.agents/skills/`, `.agents/adr/`, `AGENTS.md`, `docs/ui-patterns.md`, `docs/content-and-ux.md`, `docs/design-style.md`, this page                                  | Applied by `template:sync`                                         |
-| Shared UI foundation | `styles/theme.ts`, `styles/style-profiles.ts`, `app/global-error.tsx`, `app/global-error.style.ts`, `lib/notifications.ts`                                                            | Applied with a 3-way merge; review theme/profile conflicts         |
-| Merge-sensitive      | `package.json`, `src-tauri/Cargo.toml`, providers, capabilities, README                                                                                                               | Applied with a 3-way merge; review conflicts and project additions |
-| Project-owned        | remaining `app/` files, `features/`, `components/`, `stores/`, other `styles/`, locale resources, product docs, Firebase rules, native identity, icons, signing, lockfiles, E2E tests | Never overwritten                                                  |
-
-`.agents/state/` is project-specific, except `template.md`, which documents this
-sync mechanism and travels with the tooling. Template updates may change the rules
-or skills that describe a system, but they do not replace a project's current state.
-
-## Release a template version
-
-1. Update `template-sync.json` when shared paths are added, removed or reclassified.
-2. Update `.agents/state/template.md` with the new release tag and any tooling changes.
-3. Run `npm run check:all`.
-4. Create an annotated tag and push it:
-
-   ```sh
-   git tag -a v0.2.0-template -m "Template v0.2.0"
-   git push origin v0.2.0-template
-   ```
-
-5. Publish release notes that call out:
-   - added, removed or reclassified sync paths;
-   - dependency and lockfile changes;
-   - native, Firebase or configuration changes that need manual review;
-   - migration steps and known conflicts.
-
-The tag must point at the exact validated tree. Never rewrite a published tag.
+Use immutable `vX.Y.Z-template` tags and a clean product branch. Check `npm run template:status` first. Use Git and Node with the toolchain described in the [commands guide](../.agents/commands.md). The updater never commits or pushes.
 
 ## Update a derived project
 
-Prerequisites: a clean worktree, Git access to the template repository, Node.js
-and the Rust toolchain for the project checks.
+Choose a trusted release with `npm run template:sync -- --list`. Replace TAG and HASH below with the selected tag and the plan identifier. Provide `--from TAG` for a verified product without a recorded baseline. Use the same source, selection and release in each command.
 
-1. Create a review branch:
+```sh
+npm run template:plan -- --to TAG
+npm run template:diff -- --to TAG
+npm run template:apply -- --to TAG --plan-id HASH
+git diff --cached
+```
 
-   ```sh
-   git switch -c chore/sync-template-v0.2.0
-   ```
+Use `npm run --silent template:plan -- --to TAG --json` for automation. A review or error exits with status 1. The plan records paths, Git blob IDs, groups and decisions. The identifier binds the release commits, product HEAD, ownership overrides and plan. Use `--signed` on every invocation to require verified signed tags. Set up Git's trust configuration first. The updater rejects changed cached tags, changed baseline pins and non-descendant upgrades. Fetches use source-specific Git refs. Use `--no-fetch` with local tags. Keep credentials in Git's credential manager.
 
-2. Preview the scoped changes. If `.template-sync.json` exists, `--from` is
-   optional; `--to` defaults to the latest `vX.Y.Z-template` tag:
+Inspect code, scripts, workflows, hooks, dependencies, permissions and release notes before applying. Preview computes Git trees with the local generator and creates a disposable clone. Applying runs trusted release code with your account's permissions. The clone isolates Git changes only. It shares access to the host and environment. Ignored product files such as .env and local dependencies are absent. Installation skips npm lifecycle scripts. Native targets also run cargo check. The full check:all gate includes Chromium. Validation failures keep the original worktree, index and baseline intact.
 
-   ```sh
-   npm run template:sync -- --from v0.1.0-template --to v0.2.0-template
-   ```
+Review and commit the entire staged change together, including generated lockfiles, `.template-sync.json` and the report under `.template/history/`. Refresh dependencies in the product with `npm ci` after an upgrade. Use `npm run template:history` to inspect reports. Reports include paths, hashes and source metadata. Avoid private source paths when publishing.
 
-3. Apply them:
+## Profile-aware updates
 
-   ```sh
-   npm run template:sync -- --from v0.1.0-template --to v0.2.0-template --apply
-   ```
+Reconstruction uses the installed generator, release distribution and current identity, language, targets and enabled modules. Keep generator versions compatible. Brand, providers and Rust extensions belong in `config/brand.json`, `public/brand/`, `styles/brand.ts`, optional `styles/brand.css`, `providers/product-providers.tsx` and `src-tauri/src/product.rs`. A legacy migration seeds missing extensions once. It derives the initial identity from npm and Tauri and detects existing SQL grants. Review inferred language and storage settings before adoption. Existing business data stays outside template migrations.
 
-   The command fetches template tags into `refs/template-sync/tags/`, applies only
-   the manifest's `sync` paths with `git apply --3way`, writes the new baseline to
-   `.template-sync.json`, and stages the result. It never commits or pushes.
+## Norian migration
 
-4. Resolve conflicts and review merge-sensitive files, especially `package.json`,
-   `AGENTS.md`, `README.md`, providers, capabilities and `src-tauri/Cargo.toml`.
+Migration 005 seeds config/design.json, adds shared tokens and upgrades matching original layouts. Existing identity, custom layouts and local components remain product-owned. Reconcile preserved JSX with the CSS Modules policy before upgrading when the new validators flag existing code. Keep generated Storybook files outside distribution. The previous release notes below describe historical conventions.
 
-5. Refresh lockfiles and run the project gate:
+## Ownership
 
-   ```sh
-   npm install
-   cargo check --manifest-path src-tauri/Cargo.toml
-   npm run check:all
-   ```
+[The manifest](../template-sync.json) supports the original path lists and schema 2. Paths are repository relative, with directory descendants included. Commit local policy in `.template/overrides.json` before planning.
 
-6. Commit the sync and open a pull request. Do not merge it until the full gate
-   passes.
+```json
+{
+  "protect": ["styles/theme.ts"],
+  "manual": [".github/workflows"],
+  "disabledModules": ["firebase"]
+}
+```
+
+| Policy            | Behavior                                                                                                                                                                 |
+| ----------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| protect and local | Keep product files. Explicit protection also applies during bootstrap.                                                                                                   |
+| manual            | Require a decision in the isolated candidate.                                                                                                                            |
+| sync              | Use Git three-way patches. Review name collisions. Keep local deletions.                                                                                                 |
+| managed           | Require review when product and release both edit the file.                                                                                                              |
+| structured        | Compare JSON keys and simple Cargo settings. Keep package identity and local additions. Review divergent values, exact dependency downgrades and new native permissions. |
+| regenerate        | Use package managers to update applicable locks.                                                                                                                         |
+| seed and retired  | Initialize absent extension points once. Delete removed shared files only when unchanged. Preserve customized retired paths.                                             |
+
+Product features, routes, translations, native identity, icons, signing, E2E journeys and product documentation stay local outside explicit migrations. Use `app-` for product skills and `ADR-APP-NNNN` for product decisions. Give each index entry a distinct first column. Divergent entries require review.
+
+## Partial updates
+
+Use `--only design,i18n` or `--exclude ci`. Other groups include core, tooling, agents, quality, testing, native, sqlite and firebase. Tooling and quality travel together and are required by agents, testing and CI. Native and SQLite are coupled for active native updates. Package metadata belongs to core. Include core if new dependencies or commands are required. A partial update still runs the complete product gate. The global pin catches up when all groups converge. The next full plan starts each group from its own pin.
+
+Use disabledModules for inactive firebase, sqlite or native groups. Change active capabilities with project tooling first. Initial migrations require a full update.
 
 ### Upgrading from v0.1.0-template
 
-`v0.1.0-template` predates the sync manifest and tooling, so it needs a one-time
-bootstrap commit before the normal sync flow. Commit the bootstrap files first so
-`--apply` runs against a clean worktree, then apply the scoped patch:
-
-```sh
-git switch -c chore/sync-template-v0.2.0
-git fetch --no-tags git@github.com:studio-norian/template.git '+refs/tags/*:refs/template-sync/tags/*'
-mkdir -p scripts
-git show refs/template-sync/tags/v0.2.0-template:template-sync.json > template-sync.json
-git show refs/template-sync/tags/v0.2.0-template:scripts/template-sync.mjs > scripts/template-sync.mjs
-git add template-sync.json scripts/template-sync.mjs
-git commit -m "chore: bootstrap template sync"
-node scripts/template-sync.mjs --from v0.1.0-template --to v0.2.0-template --apply --no-fetch
-```
-
-Then resolve any conflicts, run `npm install`, `cargo check --manifest-path
-src-tauri/Cargo.toml` and `npm run check:all`, and commit the sync on the branch.
-After this bootstrap, future updates use `npm run template:sync` directly.
-
-Projects on `v0.2.0-template` or later skip the bootstrap section.
+Older versions may lack the current updater. Keep a separate, trusted checkout of the new template with dependencies installed. From the clean product root invoke `node /absolute/path/to/template/scripts/template-sync.mjs plan --template URL --from v0.1.0-template --to TAG`. Inspect the plan and use the same external command with apply and the plan ID. Use the external CLI through recovery if needed. The same procedure works from v0.2.0-template. Review custom legacy components, locale keys, active modules and product identity.
 
 ### First sync of a copied project
 
-Projects created with GitHub's "Use this template" do not share Git history with
-this repository. That is supported: the script does not merge histories, it applies
-a scoped 3-way patch. Fetching template tags supplies the base blobs.
-
-Use the tag the project was copied from as `--from`. If it was copied from `main`
-between releases, use the nearest release tag and review the preview carefully.
-If no state file exists, record the baseline explicitly:
-
-```sh
-npm run template:sync -- --set-baseline v0.1.0-template
-```
+For a project already aligned to a known release use `npm run template:adopt -- --to TAG` once. This validates the product and records the declared origin. It cannot infer provenance or prove byte equality. A modified starter with a null version needs a verified source before using --from or adoption. Existing pins cannot be replaced with adoption.
 
 ### After a conflict
 
-A failed apply leaves the conflicted index in place and does **not** advance the
-baseline. Resolve the files, stage them and run the checks. Then record the
-resolved target as the new baseline:
+1. Locate the temporary candidate via the link under `$(git rev-parse --absolute-git-dir)/template-update/candidate`. Compare the sibling base and incoming directories for review entries. Missing sides can represent deletions. Review the printed paths and any Git conflicts with `git status` in the candidate.
+2. Resolve and stage each affected path inside the candidate. Keep the candidate HEAD fixed. An unchanged manual entry retains the product version. Run `npm run template:continue -- --accept-reviewed` from the product to accept all reviewed entries and revalidate. For a failed environmental check retry with `npm run template:continue`. Unexpected staged paths block publication.
+3. Use `npm run template:abort` to discard the candidate and its resolutions. For fixes outside the plan, first preserve any needed resolutions, abort, commit the product fixes separately and replan.
+4. After committing a successful update, use `npm run template:rollback` on a clean branch to verify and stage its inverse. Changes to affected files block automatic rollback. Review the staged result. Git retains the audit trail of reverted reports. External services and user data need their own recovery procedures.
 
-```sh
-git add <resolved-paths>
-npm run check:all
-npm run template:sync -- --set-baseline v0.2.0-template
-```
+## Release a template version
 
-If the sync should be abandoned instead, reset the branch before committing:
+Review ownership, the staged inventory with `npm run project:inventory -- --index`, compatibility metadata and migration IDs. Use a major change for breaking contracts, minor for additive features and patch for compatible fixes. Record required runtimes and generator, breaking changes and any data migration in `.template/compatibility.json`. Unsupported migrations stop planning. Publish migration guidance for new, removed and reclassified paths, dependency changes and permissions.
 
-```sh
-git reset --hard HEAD
-```
-
-This discards all uncommitted work in the checkout; confirm the branch and back up
-anything you need first.
+Run `npm run check:all` and `npm run test:starter` with TEMPLATE_TEST_REPO pointing to a trusted local clone containing the historical tags. Review both generated profiles and the legacy upgrade. Tag the exact validated commit once, preferably with a signed annotated tag. Never move a published release.
 
 ## Release notes: v0.2.0-template
 
@@ -179,28 +107,3 @@ anything you need first.
   `app/global-error.tsx`, `package.json`, `AGENTS.md` or `README.md` should
   review the 3-way merge; style profiles can be selected with
   `activeDesignStyle` in `styles/style-profiles.ts`.
-
-## Command behavior
-
-The [command inventory](../.agents/commands.md#template-updates) owns flags,
-prerequisites and side effects. The sequences above show the minimal workflow: preview,
-apply, refresh lockfiles, resolve conflicts and record the resulting baseline.
-`--no-fetch` uses refs already present locally. `--state <path>` changes the baseline
-file. `--template <url>` or `TEMPLATE_REPO_URL` overrides the repository URL for forks
-and mirrors.
-
-## Limits
-
-- The command does not auto-merge, commit, push or resolve conflicts.
-- It does not update native identity, icons, signing, Firebase configuration or
-  product code.
-- Lockfiles are regenerated, not patched. `cargo check` may update
-  `src-tauri/Cargo.lock` after `Cargo.toml` changes.
-- The target release's `template-sync.json` controls which paths are applied; the
-  command validates it and includes it in the patch.
-- A breaking manifest schema or sync-script change may need a manual bootstrap;
-  release notes must call it out.
-- Template tags and the template remote must be reachable; SSH credentials or a
-  local path are required.
-- The command can run in CI to preview a sync or open a pull request after review;
-  CI must not auto-merge.

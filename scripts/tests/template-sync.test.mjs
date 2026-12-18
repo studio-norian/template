@@ -1,11 +1,15 @@
 import assert from "node:assert/strict";
-import { execFileSync, spawnSync } from "node:child_process";
+import { execFileSync } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
+import { merge } from "../template/merge.mjs";
+import { select } from "../template/groups.mjs";
+import { classify } from "../template/state.mjs";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 import {
   loadManifest,
+  run as sync,
   parseArgs,
   validateManifest,
 } from "../template-sync.mjs";
@@ -23,7 +27,11 @@ function fixture(t) {
   );
   fs.mkdirSync(directory, { recursive: true });
   const root = fs.mkdtempSync(path.join(directory, "case-"));
-  t.after(() => fs.rmSync(root, { recursive: true, force: true }));
+  t.after(() => {
+    if (fs.existsSync(path.join(root, ".git/template-update/owned")))
+      run(root, ["abort"]);
+    fs.rmSync(root, { recursive: true, force: true });
+  });
   return root;
 }
 
@@ -132,12 +140,15 @@ function createProject(t, templateRoot) {
 }
 
 function run(root, args) {
-  return spawnSync(process.execPath, [script, ...args], {
+  let stdout = "",
+    stderr = "";
+  const status = sync(args, {
     cwd: root,
-    env,
-    encoding: "utf8",
-    timeout: 30_000,
+    log: (v) => (stdout += v + "\n"),
+    logError: (v) => (stderr += v + "\n"),
+    verifyMigration: () => {},
   });
+  return { status, stdout, stderr };
 }
 
 test("manifest validation rejects unsafe, duplicate and overlapping paths", () => {
@@ -263,10 +274,10 @@ test("apply updates sync paths, preserves local paths and records the baseline",
     scripts: {},
     devDependencies: { downstream: "1.0.0" },
   });
-  assert.deepEqual(JSON.parse(read(root, ".template-sync.json")), {
-    template: templateRoot,
-    version: "v0.2.0-template",
-  });
+  const state = JSON.parse(read(root, ".template-sync.json"));
+  assert.equal(state.template, templateRoot);
+  assert.equal(state.version, "v0.2.0-template");
+  assert.ok(state.lastUpdate);
   const staged = git(root, "diff", "--cached", "--name-only").split("\n");
   for (const file of [
     "shared/tool.txt",
@@ -280,6 +291,7 @@ test("apply updates sync paths, preserves local paths and records the baseline",
   assert.ok(!staged.includes("package-lock.json"));
   assert.ok(!staged.includes("app/local.txt"));
 
+  commit(root, "verified update");
   const rerun = run(root, ["--from", "v0.2.0-template"]);
   assert.equal(rerun.status, 0, rerun.stdout + rerun.stderr);
   assert.match(rerun.stdout, /No changes to sync/);
@@ -300,10 +312,10 @@ test("list and set-baseline resolve template tags without applying", (t) => {
     templateRoot,
   ]);
   assert.equal(baseline.status, 0, baseline.stdout + baseline.stderr);
-  assert.deepEqual(JSON.parse(read(root, ".template-sync.json")), {
-    template: templateRoot,
-    version: "v0.2.0-template",
-  });
+  const state = JSON.parse(read(root, ".template-sync.json"));
+  assert.equal(state.template, templateRoot);
+  assert.equal(state.version, "v0.2.0-template");
+  assert.ok(state.lastUpdate);
 });
 
 test("conflicts are reported and do not advance the baseline", (t) => {
@@ -323,8 +335,203 @@ test("conflicts are reported and do not advance the baseline", (t) => {
   assert.equal(result.status, 1);
   assert.match(result.stderr, /Patch did not apply cleanly/);
   assert.match(
-    git(root, "diff", "--name-only", "--diff-filter=U"),
+    git(
+      path.join(root, ".git/template-update/candidate"),
+      "diff",
+      "--name-only",
+      "--diff-filter=U",
+    ),
     /shared\/tool\.txt/,
   );
   assert.equal(fs.existsSync(path.join(root, ".template-sync.json")), false);
+});
+
+test("even an empty update refuses a dirty project", (t) => {
+  const { root } = createProject(t, createTemplate(t));
+  write(root, "unfinished.txt", "local");
+  const result = run(root, [
+    "--from",
+    "v0.1.0-template",
+    "--to",
+    "v0.1.0-template",
+    "--no-fetch",
+    "--apply",
+  ]);
+  assert.match(result.stderr, /not clean/);
+  assert.ok(!fs.existsSync(path.join(root, ".template-sync.json")));
+});
+
+test("a failed migration check keeps the previous baseline", (t) => {
+  const template = createTemplate(t);
+  const { root } = createProject(t, template);
+  const result = sync(
+    [
+      "--template",
+      template,
+      "--from",
+      "v0.1.0-template",
+      "--to",
+      "v0.2.0-template",
+      "--apply",
+    ],
+    {
+      cwd: root,
+      log: () => {},
+      logError: () => {},
+      verifyMigration(dir) {
+        write(dir, "package-lock.json", "regenerated\n");
+        throw Error("migration failed");
+      },
+    },
+  );
+  assert.equal(result, 1);
+  assert.equal(read(root, "shared/tool.txt"), "v1\n");
+  assert.ok(!fs.existsSync(path.join(root, ".template-sync.json")));
+  assert.equal(run(root, ["continue"]).status, 0);
+  assert.equal(read(root, "package-lock.json"), "regenerated\n");
+});
+
+const range = (template) => [
+  "--template",
+  template,
+  "--from",
+  "v0.1.0-template",
+  "--to",
+  "v0.2.0-template",
+];
+test("bind plans to the product and protect local overrides", (t) => {
+  const template = createTemplate(t),
+    { root } = createProject(t, template);
+  const args = range(template);
+  const { id } = JSON.parse(run(root, ["plan", "--json", ...args]).stdout);
+  write(root, ".template/overrides.json", { protect: ["shared/tool.txt"] });
+  commit(root, "protect customization");
+  assert.match(
+    run(root, ["apply", ...args, "--plan-id", id]).stderr,
+    /Stale plan/,
+  );
+  assert.equal(run(root, ["apply", ...args]).status, 0);
+  assert.equal(read(root, "shared/tool.txt"), "v1\n");
+  assert.equal(read(root, "shared/new.txt"), "added\n");
+});
+test("manual review stays isolated until accepted, abort discards only candidate", (t) => {
+  const template = createTemplate(t),
+    { root } = createProject(t, template);
+  write(root, ".template/overrides.json", { manual: ["shared/tool.txt"] });
+  commit(root, "manual review");
+  const args = ["apply", ...range(template)];
+  assert.equal(run(root, args).status, 1);
+  assert.equal(
+    read(root, ".git/template-update/incoming/shared/tool.txt"),
+    "v2\n",
+  );
+  assert.equal(run(root, ["continue"]).status, 1);
+  assert.equal(run(root, ["abort"]).status, 0);
+  assert.equal(git(root, "status", "--porcelain"), "");
+  assert.equal(run(root, args).status, 1);
+  const dir = path.join(root, ".git/template-update/candidate");
+  write(dir, "shared/tool.txt", "integrated\n");
+  git(dir, "add", "shared/tool.txt");
+  const result = run(root, ["continue", "--accept-reviewed"]);
+  assert.equal(result.status, 0, result.stderr);
+  assert.equal(read(root, "shared/tool.txt"), "integrated\n");
+});
+test("partial sync pins groups separately and completes the remaining groups", (t) => {
+  const template = createTemplate(t),
+    { root } = createProject(t, template);
+  const result = run(root, ["apply", ...range(template), "--only", "core"]);
+  assert.equal(result.status, 0, result.stderr);
+  const state = JSON.parse(read(root, ".template-sync.json"));
+  assert.equal(state.version, "v0.1.0-template");
+  assert.equal(state.groups.core.version, "v0.2.0-template");
+  assert.equal(state.groups.tooling.version, state.version);
+  commit(root, "partial");
+  const next = run(root, ["apply"]);
+  assert.equal(next.status, 0, next.stderr);
+  assert.equal(
+    JSON.parse(read(root, ".template-sync.json")).version,
+    "v0.2.0-template",
+  );
+});
+test("rollback restores touched paths and refuses subsequent edits", (t) => {
+  const template = createTemplate(t),
+    { root } = createProject(t, template);
+  const previous = git(root, "rev-parse", "HEAD");
+  assert.equal(run(root, ["apply", ...range(template)]).status, 0);
+  commit(root, "applied");
+  assert.equal(JSON.parse(run(root, ["history"]).stdout).length, 1);
+  write(root, "shared/tool.txt", "changed later");
+  commit(root, "changed");
+  assert.match(run(root, ["rollback"]).stderr, /Changed since update/);
+  write(root, "shared/tool.txt", "v2\n");
+  commit(root, "restored");
+  const result = run(root, ["rollback"]);
+  assert.equal(result.status, 0, result.stderr);
+  assert.equal(git(root, "diff", "--name-only", previous), "");
+});
+test("moved tags and missing verification are rejected", (t) => {
+  const template = createTemplate(t),
+    { root } = createProject(t, template);
+  const args = range(template);
+  assert.equal(run(root, args).status, 0);
+  const errors = [];
+  assert.equal(
+    sync(["apply", ...args], {
+      cwd: root,
+      log: () => {},
+      logError: (m) => errors.push(m),
+    }),
+    1,
+  );
+  assert.match(errors.join(" "), /mandatory check:all/);
+  assert.equal(run(root, ["abort"]).status, 0);
+  git(template, "tag", "-f", "v0.2.0-template", "HEAD~1");
+  assert.match(run(root, args).stderr, /Moved template tag/);
+});
+
+test("conflict matrix preserves deletion and distinguishes additions and retirements", () => {
+  assert.equal(classify("old", undefined, "updated"), "deleted-locally");
+  assert.equal(classify(undefined, "local", "release"), "collision");
+  assert.equal(classify("old", "new", undefined), "modified-retirement");
+  assert.equal(classify("old", "old", undefined), "remove");
+  assert.equal(classify("old", "new", "new"), "identical");
+  assert.throws(
+    () => select({ only: "testing", exclude: "tooling" }),
+    /required group/,
+  );
+  assert.ok(select({ only: "agents" }).includes("quality"));
+});
+test("package merges keep identity and flag conflicting or inconsistent versions", () => {
+  const pkg = (name, dependencies) => JSON.stringify({ name, dependencies });
+  const a = pkg("starter", { react: "2.0.0", "react-dom": "2.0.0" });
+  const b = pkg("product", {
+    react: "2.0.0",
+    "react-dom": "2.0.0",
+    local: "1",
+  });
+  const combine = (c) => merge("package.json", a, b, pkg("renamed", c));
+  assert.throws(() => combine({ react: "1.0.0" }), /downgrade/);
+  assert.throws(
+    () => combine({ react: "3.0.0", "react-dom": "2.0.0" }),
+    /related/,
+  );
+  assert.throws(() => combine({ local: "2" }), /Both sides/);
+  assert.equal(
+    JSON.parse(combine({ react: "3.0.0", "react-dom": "3.0.0" })).name,
+    "product",
+  );
+});
+test("index merges preserve product rows and reject two edits to a shared row", () => {
+  const doc = (rows) => "# Guide\n\n## Index\n\n" + rows + "\n";
+  const a = "| Shared | one |",
+    b = "| Shared | two |",
+    extra = "| Product | local |";
+  assert.equal(
+    merge("AGENTS.md", doc(a), doc(a + "\n" + extra), doc(b)),
+    doc(b + "\n" + extra),
+  );
+  assert.throws(
+    () => merge("AGENTS.md", doc(a), doc("| Shared | custom |"), doc(b)),
+    /Conflicting index/,
+  );
 });

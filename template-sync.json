@@ -1,5 +1,5 @@
 {
-  "schemaVersion": 1,
+  "schemaVersion": 2,
   "template": "git@github.com:studio-norian/template.git",
   "sync": [
     ".agents/adr",
@@ -14,12 +14,9 @@
     ".githooks",
     ".github/workflows",
     ".gitignore",
-    ".opencode",
     ".prettierignore",
     ".prettierrc.json",
     "AGENTS.md",
-    "README.md",
-    "app/global-error.style.ts",
     "app/global-error.tsx",
     "docs/content-and-ux.md",
     "docs/design-style.md",
@@ -29,6 +26,7 @@
     "lib/firebase",
     "lib/i18n/index.ts",
     "lib/notifications.ts",
+    "lib/use-hydrated.ts",
     "lib/platform",
     "lib/query",
     "next.config.ts",
@@ -42,7 +40,6 @@
     "src-tauri/build.rs",
     "src-tauri/capabilities",
     "src-tauri/rustfmt.toml",
-    "src-tauri/src",
     "src-tauri/tauri.linux.conf.json",
     "src-tauri/tauri.macos.conf.json",
     "src-tauri/tauri.windows.conf.json",
@@ -53,17 +50,23 @@
     "testing/render.tsx",
     "testing/setup.ts",
     "tsconfig.json",
-    "vitest.config.mts"
+    "vitest.config.mts",
+    "src-tauri/src/lib.rs",
+    "src-tauri/src/main.rs",
+    ".template/compatibility.json",
+    "app/global-error.module.css",
+    "styles/layout.module.css",
+    "styles/tokens.css",
+    "docs/norian-design.md"
   ],
   "regenerate": ["package-lock.json", "src-tauri/Cargo.lock"],
   "local": [
+    "README.md",
+    "starter",
     ".agents/state/app.md",
-    ".agents/state/factory.md",
     ".agents/state/firebase.md",
     ".agents/state/native.md",
     ".agents/state/quality.md",
-    ".council",
-    ".factory",
     ".next",
     "app/(workspace)",
     "app/error.tsx",
@@ -90,6 +93,32 @@
     "src-tauri/target",
     "stores",
     "test-results",
-    "testing/e2e"
-  ]
+    "testing/e2e",
+    "config",
+    "testing/example-audit.mjs",
+    "src-tauri/src/product.rs",
+    "styles/brand.ts",
+    "styles/brand.css",
+    "providers/product-providers.tsx",
+    "public/brand"
+  ],
+  "managed": ["scripts/validation", ".agents/scripts"],
+  "structured": [
+    "package.json",
+    "tsconfig.json",
+    "src-tauri/Cargo.toml",
+    "src-tauri/capabilities",
+    "template-sync.json"
+  ],
+  "seed": [
+    "providers/product-providers.tsx",
+    "styles/brand.ts",
+    "src-tauri/src/product.rs",
+    "public/brand",
+    "config/brand.json",
+    ".template/overrides.json",
+    "config/design.json"
+  ],
+  "manual": [],
+  "retired": []
 }

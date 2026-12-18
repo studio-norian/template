@@ -5,28 +5,21 @@ ownership.
 
 ## Current
 
+- In the original starter only, `project:init` creates a separate Git checkout with Clean (default) or Example, optional modules and a source baseline. Local edits leave the baseline version unset until verified.
+- Product profiles use active capabilities and local composition tools to compare equivalent shared trees. Brand overrides including optional styles/brand.css, product providers and Rust handlers stay local.
 - `template-sync.json` owns the shared, regenerated and project-local path lists.
-- `npm run template:sync` fetches `vX.Y.Z-template` tags into
-  `refs/template-sync/tags/`, previews or applies a scoped 3-way patch, and
-  writes/stages `.template-sync.json`; it never commits or pushes.
+- Schema 2 supports product overrides, release pins per group, isolated Git candidates, structured merges, validation, tracked history and rollback. Keep existing schema 1 manifests during initial migration.
+- Local planning uses trusted generator code. Apply runs target checks with host access. Inspect code before accepting a release.
 - The latest published template tag is `v0.2.0-template`; it publishes the sync
   tooling, UI/UX agent guidance, runtime audit/calibration tooling and shared UI
   foundation (`docs/ui-patterns.md`, `docs/content-and-ux.md`,
   `docs/design-style.md`, `styles/theme.ts`, `styles/style-profiles.ts`,
   `app/global-error.tsx`, `app/global-error.style.ts`).
-- Projects upgrading from `v0.1.0-template` need the one-time bootstrap commit
+- Projects upgrading from `v0.1.0-template` need the one-time external bootstrap
   documented in [template updates](../../docs/template-updates.md#upgrading-from-v010-template).
 - The workflow is documented in [template updates](../../docs/template-updates.md).
 
 ## Limits
 
-- Conflicts are resolved manually; there is no automatic merge or PR creation.
-- Native identity, icons, signing, Firebase, product code and lockfiles are not
-  patched. Lockfiles are regenerated locally.
-- The command needs Git, network/SSH access to the template repository and a clean
-  worktree for `--apply`.
-- The target release's manifest controls the current sync and is included in the
-  patch; the command validates its paths before applying.
-- The synced design-system lint may require derived projects to migrate custom
-  inline styles or raw style values into imported `*.style` modules before
-  `npm run check:all` passes.
+- Conflicts need explicit review. Changes to the active branch or unrelated candidate files require replanning.
+- Native and browser checks require host prerequisites. Signing, service migrations and deployment remain separate.
