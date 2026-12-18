@@ -1,0 +1,5 @@
+{
+  "platforms": ["web", "macos", "windows", "linux", "android", "ios"],
+  "firebase": true,
+  "sqlite": false
+}

@@ -12,3 +12,5 @@ Read before changing code, dependencies, or application configuration.
   prerendering or assume they exist in a normal browser.
 - Before architectural changes, apply `.agents/rules/adr.md` and consult only
   relevant accepted records from the root ADR index.
+- Import features across boundaries through public.ts or public-types.ts. Shared infrastructure must remain independent of features. Keep runtime imports acyclic.
+- Add product providers in providers/product-providers.tsx and native handlers in src-tauri/src/product.rs. Keep brand settings and view registration in config/.

@@ -106,6 +106,19 @@ try {
     );
     process.exitCode = missing ? 1 : 0;
   } else if (action === "build" || action === "dev") {
+    const platforms = JSON.parse(
+      readFileSync(path.join(root, "config/capabilities.json")),
+    ).platforms;
+    const selected =
+      name === "desktop"
+        ? { darwin: "macos", linux: "linux", win32: "windows" }[
+            process.platform
+          ]
+        : name.split(":")[0];
+    if (!platforms.includes(selected))
+      throw Error(
+        "Enable platform first with platform:add -- --target " + selected,
+      );
     let args;
     if (action === "dev") {
       if (!["desktop", "android", "ios"].includes(name))

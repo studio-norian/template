@@ -1,0 +1,37 @@
+[
+  {
+    "id": "home",
+    "path": "/",
+    "titleKey": "home.title",
+    "labelKey": "nav.home",
+    "icon": "House",
+    "journey": "app",
+    "test": "Home"
+  },
+  {
+    "id": "items",
+    "path": "/items",
+    "titleKey": "items.title",
+    "labelKey": "nav.items",
+    "icon": "List",
+    "journey": "items",
+    "test": "Items",
+    "audit": "example"
+  },
+  {
+    "id": "settings",
+    "path": "/settings",
+    "titleKey": "settings.title",
+    "labelKey": "nav.settings",
+    "icon": "Settings",
+    "journey": "app",
+    "test": "Settings"
+  },
+  {
+    "id": "not-found",
+    "path": "/missing-ui-audit-route",
+    "titleKey": "notFound.title",
+    "journey": "app",
+    "test": "Not found"
+  }
+]

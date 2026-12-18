@@ -1,3 +1,4 @@
+import { storageKey } from "../../config/storage";
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test as base, type Page } from "@playwright/test";
 import { mkdir } from "node:fs/promises";
@@ -59,6 +60,21 @@ export const test = base.extend({
     await mkdir(home, { recursive: true });
     await provide({ env: { ...process.env, CFFIXED_USER_HOME: home } });
   },
+  // Start each journey in English once. Reloads retain the user's actual preference.
+  page: async ({ page }, provide) => {
+    await page.addInitScript((key) => {
+      if (!sessionStorage.getItem("journey")) {
+        sessionStorage.setItem("journey", "started");
+        localStorage.setItem(
+          key,
+          JSON.stringify({
+            state: { language: "en", sidebarCollapsed: false },
+            version: 1,
+          }),
+        );
+      }
+    }, storageKey("preferences"));
+    await provide(page);
+  },
 });
-
 export { expect };

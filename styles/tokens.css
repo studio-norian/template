@@ -1,0 +1,110 @@
+:root {
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.25rem;
+  --space-6: 1.5rem;
+  --space-8: 2rem;
+  --space-10: 2.5rem;
+  --space-12: 3rem;
+  --space-16: 4rem;
+  --type-caption: 0.75rem;
+  --type-aux: 0.875rem;
+  --type-body: 1rem;
+  --type-component: 1.125rem;
+  --type-section: 1.5rem;
+  --type-title: 2rem;
+  --type-display: 2.5rem;
+  --type-hero: 3rem;
+  --weight-body: 400;
+  --weight-label: 500;
+  --weight-semibold: 600;
+  --weight-bold: 700;
+  --radius-control: var(--mantine-radius-default);
+  --radius-card: var(--radius-control);
+  --radius-round: 50%;
+  --motion-fast: 150ms;
+  --motion-normal: 250ms;
+  --motion-slow: 350ms;
+  --border-width: 1px;
+  --focus-width: 2px;
+  --target-touch: 2.75rem;
+  --surface-canvas: var(--mantine-color-body);
+  --surface-default: var(--mantine-color-default);
+  --surface-elevated: var(--mantine-color-default);
+  --surface-hover: var(--mantine-color-default-hover);
+  --text-primary: var(--mantine-color-text);
+  --text-secondary: var(--mantine-color-dimmed);
+  --text-disabled: var(--mantine-color-disabled-color);
+  --text-inverse: var(--mantine-color-white);
+  --border-subtle: var(--mantine-color-default-border);
+  --border-strong: var(--text-secondary);
+  --focus-ring: var(--mantine-primary-color-light-color);
+  --action-primary: var(--mantine-primary-color-filled);
+  --action-hover: var(--mantine-primary-color-filled-hover);
+  --action-secondary: var(--mantine-primary-color-light);
+  --status-error: var(--mantine-color-red-text);
+  --status-success: var(--mantine-color-teal-text);
+  --status-warning: var(--mantine-color-orange-text);
+  --status-info: var(--mantine-color-blue-text);
+  --space-page: var(--space-4);
+  --space-card: var(--space-5);
+  --space-section: var(--space-8);
+  --space-form: var(--space-card);
+  --space-button: var(--space-4);
+  --space-alert: var(--space-4);
+  --space-row: var(--space-4);
+  --space-group: var(--space-6);
+  --space-control: var(--space-3);
+  --card-background: var(--surface-default);
+  --card-border: var(--border-subtle);
+  --input-border: var(--border-strong);
+  --input-focus: var(--focus-ring);
+  --button-background: var(--action-primary);
+  --button-hover: var(--action-hover);
+  --nav-selected: var(--action-secondary);
+  --dialog-elevation: var(--mantine-shadow-lg);
+  --measure-settings: 46rem;
+  --measure-list: 26.25rem;
+  --measure-select: 17.5rem;
+  --measure-empty: 26.25rem;
+  --measure-page: 86rem;
+  --loading-height: 60vh;
+}
+@media (min-width: 48em) {
+  :root {
+    --space-page: var(--space-6);
+  }
+}
+@media (min-width: 62em) {
+  :root {
+    --space-page: var(--space-8);
+  }
+}
+:root[data-density="compact"] {
+  --space-card: var(--space-4);
+  --space-section: var(--space-6);
+  --space-button: var(--space-3);
+  --space-alert: var(--space-3);
+  --space-row: var(--space-3);
+  --space-group: var(--space-4);
+  --space-control: var(--space-2);
+}
+:root[data-density="relaxed"] {
+  --space-card: var(--space-8);
+  --space-group: var(--space-10);
+  --space-control: var(--space-4);
+}
+:root[data-motion="none"] {
+  --motion-fast: 0ms;
+  --motion-normal: 0ms;
+  --motion-slow: 0ms;
+}
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --motion-fast: 0ms;
+    --motion-normal: 0ms;
+    --motion-slow: 0ms;
+  }
+}

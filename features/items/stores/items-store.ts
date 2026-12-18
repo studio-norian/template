@@ -1,3 +1,4 @@
+import { storageKey } from "@/config/storage";
 import { create } from "zustand";
 import {
   createJSONStorage,
@@ -87,7 +88,7 @@ export const useItemsStore = create<ItemsState>()(
       };
     },
     {
-      name: "template.items",
+      name: storageKey("items"),
       version: 1,
       storage: createJSONStorage<PersistedItems>(() => browserStorage),
       partialize: (state) => ({ items: state.items }),

@@ -1,6 +1,10 @@
 "use client";
 
+import ui from "@/styles/layout.module.css";
 import { useEffect, type ReactNode } from "react";
+import logoClass from "./brand.module.css";
+import brand from "@/config/brand.json";
+import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
@@ -11,25 +15,15 @@ import {
   ScrollArea,
   Stack,
   Text,
-  Title,
 } from "@mantine/core";
 import { useDisclosure } from "@mantine/hooks";
-import {
-  House as HouseIcon,
-  List as ListIcon,
-  Settings as SettingsIcon,
-} from "lucide-react";
+import { navigation } from "@/config/navigation";
 import { useTranslation } from "react-i18next";
 import { usePreferencesStore } from "@/stores/preferences";
+import { productDesign } from "@/styles/style-profiles";
 import { uiTokens } from "@/styles/theme";
 import { LanguageMenu } from "./language-menu";
 import { ThemeToggle } from "./theme-toggle";
-
-const navigation = [
-  { href: "/", labelKey: "nav.home", icon: HouseIcon },
-  { href: "/items", labelKey: "nav.items", icon: ListIcon },
-  { href: "/settings", labelKey: "nav.settings", icon: SettingsIcon },
-] as const;
 
 export function WorkspaceShell({ children }: { children: ReactNode }) {
   const { t } = useTranslation();
@@ -44,24 +38,28 @@ export function WorkspaceShell({ children }: { children: ReactNode }) {
   }, [pathname, closeMobile]);
 
   const isActive = (href: string) =>
-    href === "/" ? pathname === "/" : pathname.startsWith(href);
+    href === "/"
+      ? pathname === "/"
+      : pathname === href || pathname.startsWith(`${href}/`);
 
   return (
     <AppShell
       header={{ height: uiTokens.layout.headerHeight }}
       navbar={{
-        width: uiTokens.layout.navbarWidth,
+        width:
+          productDesign.navigation === "compact"
+            ? uiTokens.layout.compactNavbar
+            : uiTokens.layout.navbarWidth,
         breakpoint: "sm",
         collapsed: {
           mobile: !mobileOpened,
           desktop: collapsed,
         },
       }}
-      padding="lg"
     >
       <AppShell.Header>
-        <Group h="100%" px="md" justify="space-between" wrap="nowrap">
-          <Group gap="sm" wrap="nowrap">
+        <Group className={ui.fillBar} justify="space-between" wrap="nowrap">
+          <Group className={ui.gapSM} wrap="nowrap">
             <Burger
               hiddenFrom="sm"
               opened={mobileOpened}
@@ -82,17 +80,32 @@ export function WorkspaceShell({ children }: { children: ReactNode }) {
               aria-controls="workspace-navigation"
               size="sm"
             />
-            <Group gap="xs" wrap="nowrap">
-              <Title order={2} size="h4">
+            <Group className={ui.gapXS} wrap="nowrap">
+              {brand.showLogo && (
+                <>
+                  <Image
+                    className={logoClass.light}
+                    src="/brand/logo.svg"
+                    alt=""
+                    width={uiTokens.icons.feature}
+                    height={uiTokens.icons.feature}
+                  />
+                  <Image
+                    className={logoClass.dark}
+                    src="/brand/logo-dark.svg"
+                    alt=""
+                    width={uiTokens.icons.feature}
+                    height={uiTokens.icons.feature}
+                  />
+                </>
+              )}
+              <Text className={ui.bold} size="lg" lineClamp={1}>
                 {t("app.shortName")}
-              </Title>
-              <Text size="xs" c="dimmed" visibleFrom="sm">
-                {t("app.stackLabel")}
               </Text>
             </Group>
           </Group>
 
-          <Group gap="xs" wrap="nowrap">
+          <Group className={ui.gapXS} wrap="nowrap">
             <LanguageMenu />
             <ThemeToggle />
           </Group>
@@ -100,13 +113,14 @@ export function WorkspaceShell({ children }: { children: ReactNode }) {
       </AppShell.Header>
 
       <AppShell.Navbar
+        className={ui.panel}
         id="workspace-navigation"
-        p="md"
+
         aria-label={t("nav.toggleNavigation")}
       >
         <AppShell.Section grow>
-          <ScrollArea h="100%" type="auto">
-            <Stack gap="xxs">
+          <ScrollArea className={ui.fill} type="auto">
+            <Stack className={ui.gapXXS}>
               {navigation.map((item) => {
                 const Icon = item.icon;
 
@@ -127,15 +141,11 @@ export function WorkspaceShell({ children }: { children: ReactNode }) {
             </Stack>
           </ScrollArea>
         </AppShell.Section>
-
-        <AppShell.Section>
-          <Text size="xs" c="dimmed" ta="center" py="xs">
-            {t("app.name")}
-          </Text>
-        </AppShell.Section>
       </AppShell.Navbar>
 
-      <AppShell.Main>{children}</AppShell.Main>
+      <AppShell.Main>
+        <div className={ui.workspace}>{children}</div>
+      </AppShell.Main>
     </AppShell>
   );
 }

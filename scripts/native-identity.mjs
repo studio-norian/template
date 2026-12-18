@@ -10,9 +10,9 @@ import { fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";
 
 export function identityPlan(root, name, identifier) {
-  if (!/^[A-Za-z][A-Za-z0-9 -]{0,59}$/.test(name))
+  if (!/^\p{L}[\p{L}\p{M}0-9 -]{0,59}$/u.test(name))
     throw new Error(
-      "Name must be 1-60 ASCII letters, numbers, spaces or hyphens, starting with a letter.",
+      "Name must be 1-60 Unicode letters, numbers, spaces or hyphens, starting with a letter.",
     );
   if (!/^[a-z][a-z0-9]*(\.[a-z][a-z0-9]*){2,}$/.test(identifier))
     throw new Error(
@@ -23,6 +23,13 @@ export function identityPlan(root, name, identifier) {
   const oldIdentifier = config.identifier;
   const oldName = config.productName;
   const changes = new Map();
+  if (existsSync(path.join(root, "config/app.json"))) {
+    const product = JSON.parse(read("config/app.json"));
+    changes.set(
+      "config/app.json",
+      JSON.stringify({ ...product, name, identifier }, null, 2) + "\n",
+    );
+  }
   config.identifier = identifier;
   config.productName = name;
   for (const window of config.app.windows)
@@ -109,7 +116,7 @@ if (
       }
     }
     console.log(
-      "Native identity only. Update frontend translations, icons and store metadata separately; run check:tauri-config.",
+      "Identity updated in the plan. Update icons and store metadata separately; run check:tauri-config.",
     );
   } catch (error) {
     console.error(error.message);

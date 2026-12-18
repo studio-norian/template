@@ -1,0 +1,49 @@
+{
+  "items": {
+    "storageError": "Changes could not be saved locally. Check browser storage and try again.",
+    "title": "Items",
+    "description": "Find, create and edit records on this device.",
+    "new": "New item",
+    "searchPlaceholder": "Search items",
+    "emptyTitle": "No items yet",
+    "emptyDescription": "Create an item to start your list.",
+    "noMatches": "No items match your search.",
+    "selectTitle": "Select an item",
+    "selectDescription": "Choose an item from the list or create a new one.",
+    "createTitle": "Create item",
+    "editTitle": "Edit item",
+    "form": {
+      "title": "Title",
+      "titlePlaceholder": "Item title",
+      "description": "Description",
+      "descriptionPlaceholder": "Optional details",
+      "submitCreate": "Create item",
+      "submitSave": "Save changes"
+    },
+    "validation": {
+      "titleRequired": "Title is required",
+      "titleTooLong": "Title must be 120 characters or fewer",
+      "descriptionTooLong": "Description must be 2000 characters or fewer"
+    },
+    "delete": {
+      "title": "Delete item",
+      "description": "This action cannot be undone. The item will be removed from local storage.",
+      "confirm": "Delete item"
+    },
+    "back": "Back to list"
+  },
+  "toast": {
+    "itemCreated": {
+      "title": "Item created",
+      "message": "{{title}} was saved locally."
+    },
+    "itemUpdated": {
+      "title": "Changes saved",
+      "message": "{{title}} was updated locally."
+    },
+    "itemDeleted": {
+      "title": "Item deleted",
+      "message": "{{title}} was removed from local storage."
+    }
+  }
+}

@@ -1,14 +1,7 @@
 "use client";
 
-import {
-  Badge,
-  Group,
-  NavLink,
-  ScrollArea,
-  Stack,
-  Text,
-  TextInput,
-} from "@mantine/core";
+import ui from "@/styles/layout.module.css";
+import { Badge, Group, NavLink, Stack, Text, TextInput } from "@mantine/core";
 import { FileText as FileTextIcon, Search as SearchIcon } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { EmptyState } from "@/components/shared/empty-state";
@@ -37,9 +30,9 @@ export function ItemList({
   const { t } = useTranslation();
 
   return (
-    <Stack gap="md">
-      <Group justify="space-between" gap="sm">
-        <Text fw={600}>{t("items.title")}</Text>
+    <Stack className={ui.gapMD}>
+      <Group className={ui.gapSM} justify="space-between">
+        <Text className={ui.strong}>{t("items.title")}</Text>
         <Badge variant="light" color="gray">
           {totalCount}
         </Badge>
@@ -64,16 +57,10 @@ export function ItemList({
           onAction={onCreate}
         />
       ) : items.length === 0 ? (
-        <Text c="dimmed" ta="center" py="xl">
-          {t("items.noMatches")}
-        </Text>
+        <Text className={ui.mutedBlockCenter}>{t("items.noMatches")}</Text>
       ) : (
-        <ScrollArea
-          h={uiTokens.layout.listMaxHeight}
-          type="auto"
-          offsetScrollbars
-        >
-          <Stack gap="xxs" pr="xs">
+        <div className={ui.list}>
+          <Stack className={ui.insetGapXXS}>
             {items.map((item) => (
               <NavLink
                 key={item.id}
@@ -88,7 +75,7 @@ export function ItemList({
               />
             ))}
           </Stack>
-        </ScrollArea>
+        </div>
       )}
     </Stack>
   );

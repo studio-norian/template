@@ -3,14 +3,9 @@
 import { ActionIcon, Menu } from "@mantine/core";
 import { Check as CheckIcon, Languages as LanguagesIcon } from "lucide-react";
 import { useTranslation } from "react-i18next";
-import { supportedLanguages, type SupportedLanguage } from "@/lib/i18n";
+import { supportedLanguages, languageLabelKeys } from "@/lib/i18n";
 import { usePreferencesStore } from "@/stores/preferences";
 import { uiTokens } from "@/styles/theme";
-
-const languageLabelKeys: Record<SupportedLanguage, string> = {
-  en: "settings.language.english",
-  es: "settings.language.spanish",
-};
 
 export function LanguageMenu() {
   const { t } = useTranslation();

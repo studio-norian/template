@@ -1,8 +1,9 @@
+import appConfig from "@/config/app.json";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { parseFirebaseConfig } from "../config";
 
 const mocks = vi.hoisted(() => ({
-  app: { name: "template-client" },
+  app: { name: "mock-client" },
   initializeApp: vi.fn(),
   deleteApp: vi.fn(),
   initializeAuth: vi.fn(),
@@ -46,7 +47,7 @@ vi.mock("firebase/database", () => ({
 }));
 
 afterEach(() => {
-  Reflect.deleteProperty(globalThis, "__templateFirebase");
+  Reflect.deleteProperty(globalThis, "__" + appConfig.slug + "Firebase");
   vi.unstubAllGlobals();
   vi.resetAllMocks();
   vi.resetModules();

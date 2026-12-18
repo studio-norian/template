@@ -1,3 +1,5 @@
+import { DEFAULT_THEME, luminance, mergeMantineTheme } from "@mantine/core";
+import { brandTheme } from "@/styles/brand";
 import { describe, expect, it } from "vitest";
 import {
   activeDesignStyle,
@@ -43,9 +45,23 @@ describe("design style profiles", () => {
     }
   });
 
+  it.each(designStyleIds)(
+    "keeps white primary action labels readable in %s",
+    (id) => {
+      const { primaryColor, primaryShade } = designStyleProfiles[id];
+      const palette = mergeMantineTheme(DEFAULT_THEME, createAppTheme(id))
+        .colors[primaryColor];
+      for (const shade of [primaryShade.light, primaryShade.dark]) {
+        const ratio = 1.05 / (luminance(palette[shade]) + 0.05);
+        expect(ratio).toBeGreaterThanOrEqual(4.5);
+      }
+    },
+  );
+
   it("exports the active profile theme and shared ui tokens", () => {
     expect(theme.primaryColor).toBe(
-      designStyleProfiles[activeDesignStyle].primaryColor,
+      brandTheme.primaryColor ??
+        designStyleProfiles[activeDesignStyle].primaryColor,
     );
     expect(uiTokens.icons.control).toBe(16);
     expect(uiTokens.motion.normal).toBe(250);

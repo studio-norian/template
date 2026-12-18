@@ -1,5 +1,6 @@
 "use client";
 
+import ui from "@/styles/layout.module.css";
 import { zodResolver } from "@hookform/resolvers/zod";
 import {
   Alert,
@@ -57,7 +58,7 @@ export function ItemForm({
 
   return (
     <form onSubmit={submit} noValidate>
-      <Stack gap="md">
+      <Stack className={ui.gapMD}>
         {errorMessage || form.formState.errors.root?.storage ? (
           <Alert color="red" variant="light">
             {errorMessage ?? t("items.storageError")}
@@ -115,8 +116,9 @@ export function ItemForm({
         />
 
         <Group
+          className={ui.gapSM}
           justify={onDelete ? "space-between" : "flex-end"}
-          gap="sm"
+
           wrap="wrap"
         >
           {onDelete ? (
@@ -132,7 +134,7 @@ export function ItemForm({
             </Button>
           ) : null}
 
-          <Group gap="sm" ml="auto">
+          <Group className={ui.endGapSM}>
             <Button variant="default" onClick={onCancel} disabled={pending}>
               {t("common.cancel")}
             </Button>

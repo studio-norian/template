@@ -1,3 +1,5 @@
+import { messages } from "@/config/languages";
+import { storageKey } from "@/config/storage";
 import { afterEach, beforeEach, expect, it } from "vitest";
 import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
@@ -10,6 +12,7 @@ import { SettingsPage } from "../settings-page";
 
 beforeEach(() => {
   usePreferencesStore.getState().resetPreferences();
+  usePreferencesStore.getState().setLanguage("en");
   localStorage.clear();
 });
 afterEach(() => {
@@ -38,7 +41,7 @@ it("changes language with the keyboard, updates document language and persists i
     screen.getByRole("heading", { name: "Configuración", level: 1 }),
   ).toBeInTheDocument();
   expect(
-    JSON.parse(localStorage.getItem("template.preferences")!).state.language,
+    JSON.parse(localStorage.getItem(storageKey("preferences"))!).state.language,
   ).toBe("es");
 });
 
@@ -61,7 +64,9 @@ it("persists theme across remount and resets theme and layout", async () => {
   expect(usePreferencesStore.getState().sidebarCollapsed).toBe(true);
   await user.click(screen.getByRole("button", { name: "Reset preferences" }));
   expect(sidebar).not.toBeChecked();
-  expect(screen.getByLabelText("System", { exact: true })).toBeChecked();
+  expect(
+    screen.getByLabelText(messages.settings.appearance.auto, { exact: true }),
+  ).toBeChecked();
   expect(localStorage.getItem("mantine-color-scheme-value")).toBe("auto");
 });
 

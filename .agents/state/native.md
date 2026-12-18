@@ -6,11 +6,13 @@ or signing.
 ## Current
 
 - Tauri 2 and a Rust shell embed the static Next.js export.
+- Active targets come from `config/capabilities.json`. Web-only products keep dormant sources and omit the Tauri CLI and Rust checks. Product commands belong in `src-tauri/src/product.rs`.
 - Targets: macOS (host/universal), Windows x64/ARM64, Linux x64/ARM64/ARMv7,
   Android APK/AAB and iOS simulator/device.
 - Minimums: Windows 10 1809+ with WebView2 Edge 111+, macOS 13.3+, iOS 16.4+,
   Android 8/API 26 and Linux WebKitGTK 4.1/2.40+.
-- Plugins: SQL (SQLite), Log and Opener. Items does not use SQLite.
+- Log and Opener are enabled. Generating with `--sqlite` enables the optional Cargo feature, JavaScript plugin and load/select/execute permissions. Items remains localStorage-backed.
+- `config/app.json` identity is checked against npm, Cargo and the native projects. `native:identity` updates the name and identifier together.
 - Android and Apple native projects are versioned; init is only for deliberate
   regeneration.
 - Builds are debug by default; `--release` uses host signing inputs. No store

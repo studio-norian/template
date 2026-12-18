@@ -1,0 +1,16 @@
+.body {
+  margin: 0;
+  background: Canvas;
+  color: CanvasText;
+  font-family: system-ui, sans-serif;
+}
+.main {
+  max-inline-size: var(--measure-settings, 46rem);
+  margin: var(--space-12, 3rem) auto;
+  padding: var(--space-6, 1.5rem);
+}
+.button {
+  padding: var(--space-3, 0.75rem) var(--space-4, 1rem);
+  font: inherit;
+  cursor: pointer;
+}

@@ -1,0 +1,29 @@
+{
+  "settings": {
+    "title": "Configuración",
+    "description": "Los cambios se guardan automáticamente en este dispositivo.",
+    "appearance": {
+      "title": "Apariencia",
+      "description": "Elige cómo sigue la interfaz el esquema de color del sistema.",
+      "light": "Claro",
+      "dark": "Oscuro",
+      "auto": "Sistema"
+    },
+    "language": {
+      "title": "Idioma",
+      "description": "El idioma seleccionado se aplica de inmediato y se conserva para el próximo inicio.",
+      "english": "Inglés",
+      "spanish": "Español"
+    },
+    "layout": {
+      "title": "Diseño",
+      "description": "Mantén la navegación compacta en ventanas pequeñas.",
+      "collapseSidebar": "Contraer barra lateral"
+    },
+    "reset": {
+      "title": "Restablecer preferencias",
+      "description": "Restaura el idioma, el esquema de color y el diseño predeterminados.",
+      "action": "Restablecer preferencias"
+    }
+  }
+}

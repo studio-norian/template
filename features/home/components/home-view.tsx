@@ -1,5 +1,7 @@
 "use client";
 
+import ui from "@/styles/layout.module.css";
+import { routes } from "@/config/navigation";
 import Link from "next/link";
 import {
   Badge,
@@ -36,7 +38,7 @@ export function HomeView() {
   const { t } = useTranslation();
 
   return (
-    <Stack gap="xl">
+    <Stack className={ui.gapXL}>
       <PageHeader
         title={t("home.title")}
         description={t("home.description")}
@@ -48,8 +50,8 @@ export function HomeView() {
       />
 
       <SimpleGrid cols={{ base: 1, md: 2 }} spacing="lg">
-        <Card padding="lg">
-          <Stack gap="md">
+        <Card className={ui.card}>
+          <Stack className={ui.gapMD}>
             <ThemeIcon
               size={uiTokens.iconTiles.feature}
               radius="md"
@@ -57,47 +59,46 @@ export function HomeView() {
             >
               <ListIcon size={uiTokens.icons.feature} />
             </ThemeIcon>
-            <Stack gap="xxs">
+            <Stack className={ui.gapXXS}>
               <Title order={2} size="h3">
                 {t("home.items.title")}
               </Title>
-              <Text c="dimmed">{t("home.items.description")}</Text>
+              <Text className={ui.muted}>{t("home.items.description")}</Text>
             </Stack>
             <Button
               component={Link}
-              href="/items"
-              variant="light"
+              href={routes.items}
+              variant="filled"
               rightSection={<ArrowRightIcon size={uiTokens.icons.control} />}
-              w="fit-content"
+              className={ui.fit}
             >
               {t("home.items.action")}
             </Button>
           </Stack>
         </Card>
 
-        <Card padding="lg">
-          <Stack gap="md">
+        <Card className={ui.card}>
+          <Stack className={ui.gapMD}>
             <ThemeIcon
               size={uiTokens.iconTiles.feature}
               radius="md"
               variant="light"
-              color="grape"
             >
               <SettingsIcon size={uiTokens.icons.feature} />
             </ThemeIcon>
-            <Stack gap="xxs">
+            <Stack className={ui.gapXXS}>
               <Title order={2} size="h3">
                 {t("home.settings.title")}
               </Title>
-              <Text c="dimmed">{t("home.settings.description")}</Text>
+              <Text className={ui.muted}>{t("home.settings.description")}</Text>
             </Stack>
             <Button
               component={Link}
-              href="/settings"
+              href={routes.settings}
               variant="light"
-              color="grape"
+
               rightSection={<ArrowRightIcon size={uiTokens.icons.control} />}
-              w="fit-content"
+              className={ui.fit}
             >
               {t("home.settings.action")}
             </Button>
@@ -105,18 +106,25 @@ export function HomeView() {
         </Card>
       </SimpleGrid>
 
-      <Card padding="lg">
-        <Stack gap="lg">
-          <Stack gap="xxs">
+      <Card className={ui.card}>
+        <Stack className={ui.gapLG}>
+          <Stack className={ui.gapXXS}>
             <Title order={2} size="h3">
               {t("home.foundations.title")}
             </Title>
-            <Text c="dimmed">{t("home.foundations.description")}</Text>
+            <Text className={ui.muted}>
+              {t("home.foundations.description")}
+            </Text>
           </Stack>
 
           <SimpleGrid cols={{ base: 1, sm: 2 }} spacing="md">
             {foundations.map(({ key, icon: Icon }) => (
-              <Group key={key} gap="sm" wrap="nowrap" align="flex-start">
+              <Group
+                className={ui.gapSM}
+                key={key}
+                wrap="nowrap"
+                align="flex-start"
+              >
                 <ThemeIcon
                   size={uiTokens.iconTiles.compact}
                   radius="md"

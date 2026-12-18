@@ -1,7 +1,6 @@
 import { defineConfig, devices } from "@playwright/test";
 
-// Keep 4183 as the local default; factory runs set E2E_PORT so their gates do
-// not contend for the same preview server.
+// Use a distinct E2E_PORT for each concurrent preview server.
 const e2ePort = process.env.E2E_PORT ?? "4183";
 const e2eUrl = `http://127.0.0.1:${e2ePort}`;
 

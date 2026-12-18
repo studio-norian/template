@@ -1,3 +1,4 @@
+import { messages } from "@/config/languages";
 import { Notifications, notifications } from "@mantine/notifications";
 import { screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
@@ -19,9 +20,8 @@ function Trigger() {
       type="button"
       onClick={() =>
         showToast({
-          titleKey: "toast.itemCreated.title",
-          messageKey: "toast.itemCreated.message",
-          values: { title: "Shopping" },
+          titleKey: "settings.title",
+          messageKey: "settings.description",
           tone: "success",
         })
       }
@@ -42,8 +42,10 @@ it("renders translated feedback with a tone and an accessible close button", asy
 
   await user.click(screen.getByRole("button", { name: "Show toast" }));
 
-  expect(await screen.findByText("Item created")).toBeInTheDocument();
-  expect(screen.getByText("Shopping was saved locally.")).toBeInTheDocument();
-  expect(screen.getByRole("status")).toHaveTextContent("Item created");
-  expect(screen.getByRole("button", { name: "Close" })).toBeInTheDocument();
+  expect(await screen.findByText(messages.settings.title)).toBeInTheDocument();
+  expect(screen.getByText(messages.settings.description)).toBeInTheDocument();
+  expect(screen.getByRole("status")).toHaveTextContent(messages.settings.title);
+  expect(
+    screen.getByRole("button", { name: messages.common.close }),
+  ).toBeInTheDocument();
 });

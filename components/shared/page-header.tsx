@@ -1,5 +1,6 @@
 "use client";
 
+import ui from "@/styles/layout.module.css";
 import { Group, Stack, Text, Title, type GroupProps } from "@mantine/core";
 import type { ReactNode } from "react";
 
@@ -17,15 +18,20 @@ export function PageHeader({
   align = "flex-start",
 }: PageHeaderProps) {
   return (
-    <Group justify="space-between" align={align} gap="md" wrap="wrap">
-      <Stack gap="xxs">
+    <Group
+      className={ui.gapMD}
+      justify="space-between"
+      align={align}
+      wrap="wrap"
+    >
+      <Stack className={ui.gapXXS}>
         <Title order={1} size="h2">
           {title}
         </Title>
-        {description ? <Text c="dimmed">{description}</Text> : null}
+        {description ? <Text className={ui.muted}>{description}</Text> : null}
       </Stack>
       {actions ? (
-        <Group gap="sm" wrap="wrap">
+        <Group className={ui.gapSM} wrap="wrap">
           {actions}
         </Group>
       ) : null}

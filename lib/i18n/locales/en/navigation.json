@@ -1,0 +1,33 @@
+{
+  "nav": {
+    "home": "Home",
+    "items": "Items",
+    "settings": "Settings",
+    "openNavigation": "Open navigation",
+    "closeNavigation": "Close navigation",
+    "toggleNavigation": "Toggle navigation"
+  },
+  "home": {
+    "title": "Welcome to your desktop template",
+    "description": "A generic starting point for Next.js and Tauri applications. Replace the example feature with your product domain.",
+    "badge": "Starter ready",
+    "items": {
+      "title": "Items",
+      "description": "Create and organize records on this device.",
+      "action": "Open items"
+    },
+    "settings": {
+      "title": "Preferences",
+      "description": "Choose your language, appearance and navigation.",
+      "action": "Open settings"
+    },
+    "foundations": {
+      "title": "Included foundations",
+      "description": "The template demonstrates the approved stack without coupling the starter to a specific product.",
+      "persistence": "Local persistence with Zustand",
+      "query": "Async data and caching with TanStack Query",
+      "forms": "Validated forms with React Hook Form and Zod",
+      "i18n": "English and Spanish resources with i18next"
+    }
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "error": {
+    "title": "Algo salió mal",
+    "description": "La interfaz encontró un error inesperado. Vuelve a intentar la acción."
+  },
+  "notFound": {
+    "title": "Página no encontrada",
+    "description": "La pantalla solicitada no existe en esta aplicación.",
+    "backHome": "Volver al inicio"
+  },
+  "validation": {
+    "required": "Este campo es obligatorio"
+  }
+}

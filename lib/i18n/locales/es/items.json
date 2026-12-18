@@ -1,0 +1,49 @@
+{
+  "items": {
+    "storageError": "No se pudieron guardar los cambios localmente. Revisa el almacenamiento del navegador e inténtalo de nuevo.",
+    "title": "Elementos",
+    "description": "Busca, crea y edita tus registros en este dispositivo.",
+    "new": "Nuevo elemento",
+    "searchPlaceholder": "Buscar elementos",
+    "emptyTitle": "Todavía no hay elementos",
+    "emptyDescription": "Crea un elemento para empezar tu lista.",
+    "noMatches": "Ningún elemento coincide con la búsqueda.",
+    "selectTitle": "Selecciona un elemento",
+    "selectDescription": "Elige un elemento del listado o crea uno nuevo.",
+    "createTitle": "Crear elemento",
+    "editTitle": "Editar elemento",
+    "form": {
+      "title": "Título",
+      "titlePlaceholder": "Título del elemento",
+      "description": "Descripción",
+      "descriptionPlaceholder": "Detalles opcionales",
+      "submitCreate": "Crear elemento",
+      "submitSave": "Guardar cambios"
+    },
+    "validation": {
+      "titleRequired": "El título es obligatorio",
+      "titleTooLong": "El título debe tener 120 caracteres o menos",
+      "descriptionTooLong": "La descripción debe tener 2000 caracteres o menos"
+    },
+    "delete": {
+      "title": "Eliminar elemento",
+      "description": "Esta acción no se puede deshacer. El elemento se eliminará del almacenamiento local.",
+      "confirm": "Eliminar elemento"
+    },
+    "back": "Volver al listado"
+  },
+  "toast": {
+    "itemCreated": {
+      "title": "Elemento creado",
+      "message": "{{title}} se guardó localmente."
+    },
+    "itemUpdated": {
+      "title": "Cambios guardados",
+      "message": "{{title}} se actualizó localmente."
+    },
+    "itemDeleted": {
+      "title": "Elemento eliminado",
+      "message": "{{title}} se eliminó del almacenamiento local."
+    }
+  }
+}

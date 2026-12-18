@@ -1,0 +1,29 @@
+{
+  "settings": {
+    "title": "Settings",
+    "description": "Changes are saved automatically on this device.",
+    "appearance": {
+      "title": "Appearance",
+      "description": "Choose how the interface follows the system color scheme.",
+      "light": "Light",
+      "dark": "Dark",
+      "auto": "System"
+    },
+    "language": {
+      "title": "Language",
+      "description": "The selected language is applied immediately and persisted for the next launch.",
+      "english": "English",
+      "spanish": "Spanish"
+    },
+    "layout": {
+      "title": "Layout",
+      "description": "Keep the navigation compact on small windows.",
+      "collapseSidebar": "Collapse sidebar"
+    },
+    "reset": {
+      "title": "Reset preferences",
+      "description": "Restore the default language, color scheme and layout.",
+      "action": "Reset preferences"
+    }
+  }
+}

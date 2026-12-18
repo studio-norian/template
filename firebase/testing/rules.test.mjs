@@ -188,8 +188,9 @@ test("Firebase emulators enforce private namespaces and deny all other paths", a
     );
   } finally {
     await Promise.all(
-      clients.map(async ({ app, rtdb }) => {
+      clients.map(async ({ app, auth, rtdb }) => {
         goOffline(rtdb);
+        if (auth.currentUser) await signOut(auth);
         await deleteApp(app);
       }),
     );

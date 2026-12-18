@@ -1,10 +1,10 @@
 import type { Metadata } from "next";
-import en from "@/lib/i18n/locales/en/common.json";
-import { ItemsPage } from "@/features/items/components/items-page";
+import { messages } from "@/config/languages";
+import { ItemsPage } from "@/features/items/public";
 
 export const metadata: Metadata = {
-  title: en.nav.items,
-  description: en.items.description,
+  title: messages.nav.items,
+  description: messages.items.description,
 };
 
 export default function ItemsRoute() {

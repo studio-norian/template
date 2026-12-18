@@ -1,5 +1,7 @@
 "use client";
 
+import { PageContainer } from "@/components/shared/patterns";
+import ui from "@/styles/layout.module.css";
 import {
   Button,
   Card,
@@ -13,18 +15,18 @@ import {
   Title,
   useMantineColorScheme,
 } from "@mantine/core";
+import { useHydrated } from "@/lib/use-hydrated";
 import { useTranslation } from "react-i18next";
-import { isSupportedLanguage, supportedLanguages } from "@/lib/i18n";
+import {
+  isSupportedLanguage,
+  supportedLanguages,
+  languageLabelKeys,
+} from "@/lib/i18n";
 import { usePreferencesStore } from "@/stores/preferences";
 import { PageHeader } from "@/components/shared/page-header";
-import { uiTokens } from "@/styles/theme";
-
-const languageLabelKeys = {
-  en: "settings.language.english",
-  es: "settings.language.spanish",
-} as const;
 
 export function SettingsPage() {
+  const hydrated = useHydrated();
   const { t } = useTranslation();
   const { colorScheme, setColorScheme } = useMantineColorScheme();
   const language = usePreferencesStore((state) => state.language);
@@ -45,24 +47,25 @@ export function SettingsPage() {
   }));
 
   return (
-    <Stack gap="xl">
+    <PageContainer reading>
       <PageHeader
         title={t("settings.title")}
         description={t("settings.description")}
       />
 
-      <Card padding="lg">
-        <Stack gap="lg">
-          <Stack gap="xxs">
+      <Card className={ui.card}>
+        <Stack className={ui.gapLG}>
+          <Stack className={ui.gapXXS}>
             <Title order={2} size="h3">
               {t("settings.appearance.title")}
             </Title>
-            <Text c="dimmed">{t("settings.appearance.description")}</Text>
+            <Text className={ui.muted}>
+              {t("settings.appearance.description")}
+            </Text>
           </Stack>
-
           <SegmentedControl
             aria-label={t("settings.appearance.title")}
-            value={colorScheme}
+            value={hydrated ? colorScheme : "auto"}
             onChange={(value) => {
               if (value === "auto" || value === "light" || value === "dark") {
                 setColorScheme(value);
@@ -82,18 +85,17 @@ export function SettingsPage() {
                 label: t("settings.appearance.dark"),
               },
             ]}
-            w="fit-content"
+            className={ui.fit}
           />
-
           <Divider />
-
-          <Stack gap="xxs">
+          <Stack className={ui.gapXXS}>
             <Title order={2} size="h3">
               {t("settings.language.title")}
             </Title>
-            <Text c="dimmed">{t("settings.language.description")}</Text>
+            <Text className={ui.muted}>
+              {t("settings.language.description")}
+            </Text>
           </Stack>
-
           <Select
             data={languageOptions}
             value={language}
@@ -103,33 +105,36 @@ export function SettingsPage() {
               }
             }}
             allowDeselect={false}
-            w={{ base: "100%", sm: uiTokens.layout.selectMaxWidth }}
+            className={ui.select}
             aria-label={t("settings.language.title")}
           />
-
-          <Divider />
-
-          <Stack gap="xxs">
-            <Title order={2} size="h3">
-              {t("settings.layout.title")}
-            </Title>
-            <Text c="dimmed">{t("settings.layout.description")}</Text>
-          </Stack>
-
-          <Switch
-            checked={sidebarCollapsed}
-            onChange={(event) =>
-              setSidebarCollapsed(event.currentTarget.checked)
-            }
-            label={t("settings.layout.collapseSidebar")}
-          />
-
-          <Divider />
-
+          <section className={ui.desktop}>
+            {" "}
+            <Divider />
+            <Stack className={ui.gapXXS}>
+              <Title order={2} size="h3">
+                {t("settings.layout.title")}
+              </Title>
+              <Text className={ui.muted}>
+                {t("settings.layout.description")}
+              </Text>
+            </Stack>
+            <Switch
+              checked={sidebarCollapsed}
+              onChange={(event) =>
+                setSidebarCollapsed(event.currentTarget.checked)
+              }
+              label={t("settings.layout.collapseSidebar")}
+            />
+          </section>{" "}
+        </Stack>
+      </Card>
+      <Card className={ui.card}>
+        <Stack>
           <Group justify="space-between" align="center" wrap="wrap">
-            <Stack gap="xxs">
-              <Text fw={600}>{t("settings.reset.title")}</Text>
-              <Text size="sm" c="dimmed">
+            <Stack className={ui.gapXXS}>
+              <Text className={ui.strong}>{t("settings.reset.title")}</Text>
+              <Text className={ui.muted} size="sm">
                 {t("settings.reset.description")}
               </Text>
             </Stack>
@@ -145,6 +150,6 @@ export function SettingsPage() {
           </Group>
         </Stack>
       </Card>
-    </Stack>
+    </PageContainer>
   );
 }

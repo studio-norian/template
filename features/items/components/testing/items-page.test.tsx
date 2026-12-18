@@ -1,3 +1,4 @@
+import { storageKey } from "@/config/storage";
 import { beforeEach, expect, it, vi } from "vitest";
 import { screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
@@ -51,7 +52,7 @@ it("creates, edits, searches and deletes through the real form and store", async
   await user.click(within(dialog).getByRole("button", { name: "Delete item" }));
   expect(await screen.findByText("No items yet")).toBeInTheDocument();
   expect(
-    JSON.parse(localStorage.getItem("template.items")!).state.items,
+    JSON.parse(localStorage.getItem(storageKey("items"))!).state.items,
   ).toEqual([]);
 });
 

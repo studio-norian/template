@@ -1,3 +1,5 @@
+import { defaultLanguage } from "@/config/languages";
+import { storageKey } from "@/config/storage";
 import { beforeEach, expect, it } from "vitest";
 import { usePreferencesStore as store } from "../preferences";
 
@@ -9,9 +11,9 @@ beforeEach(() => {
 it("restores language and sidebar, then persists reset defaults", async () => {
   store.getState().setLanguage("es");
   store.getState().toggleSidebar();
-  const saved = localStorage.getItem("template.preferences")!;
+  const saved = localStorage.getItem(storageKey("preferences"))!;
   store.getState().resetPreferences();
-  localStorage.setItem("template.preferences", saved);
+  localStorage.setItem(storageKey("preferences"), saved);
   await store.persist.rehydrate();
   expect(store.getState()).toMatchObject({
     language: "es",
@@ -19,15 +21,15 @@ it("restores language and sidebar, then persists reset defaults", async () => {
   });
   store.getState().resetPreferences();
   expect(
-    JSON.parse(localStorage.getItem("template.preferences")!).state,
-  ).toEqual({ language: "en", sidebarCollapsed: false });
+    JSON.parse(localStorage.getItem(storageKey("preferences"))!).state,
+  ).toEqual({ language: defaultLanguage, sidebarCollapsed: false });
 });
 
 it.each([0, 1])(
   "sanitizes invalid persisted fields at version %i",
   async (version) => {
     localStorage.setItem(
-      "template.preferences",
+      storageKey("preferences"),
       JSON.stringify({
         version,
         state: {
@@ -39,7 +41,7 @@ it.each([0, 1])(
     );
     await store.persist.rehydrate();
     expect(store.getState()).toMatchObject({
-      language: "en",
+      language: defaultLanguage,
       sidebarCollapsed: false,
     });
     store.getState().setLanguage("es");
@@ -48,12 +50,12 @@ it.each([0, 1])(
 );
 
 it("keeps defaults after malformed JSON and overwrites it on the next change", async () => {
-  localStorage.setItem("template.preferences", "{");
+  localStorage.setItem(storageKey("preferences"), "{");
   await store.persist.rehydrate();
-  expect(store.getState().language).toBe("en");
+  expect(store.getState().language).toBe(defaultLanguage);
   store.getState().setSidebarCollapsed(true);
   expect(
-    JSON.parse(localStorage.getItem("template.preferences")!).state
+    JSON.parse(localStorage.getItem(storageKey("preferences"))!).state
       .sidebarCollapsed,
   ).toBe(true);
 });

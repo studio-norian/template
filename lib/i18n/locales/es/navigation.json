@@ -1,0 +1,33 @@
+{
+  "nav": {
+    "home": "Inicio",
+    "items": "Elementos",
+    "settings": "Configuración",
+    "openNavigation": "Abrir navegación",
+    "closeNavigation": "Cerrar navegación",
+    "toggleNavigation": "Alternar navegación"
+  },
+  "home": {
+    "title": "Bienvenido a tu plantilla de escritorio",
+    "description": "Un punto de partida genérico para aplicaciones Next.js y Tauri. Reemplaza la funcionalidad de ejemplo por el dominio de tu producto.",
+    "badge": "Plantilla lista",
+    "items": {
+      "title": "Elementos",
+      "description": "Crea y organiza tus registros en este dispositivo.",
+      "action": "Abrir elementos"
+    },
+    "settings": {
+      "title": "Preferencias",
+      "description": "Elige el idioma, el tema y la navegación.",
+      "action": "Abrir configuración"
+    },
+    "foundations": {
+      "title": "Bases incluidas",
+      "description": "La plantilla demuestra el stack aprobado sin acoplar el inicio a un producto concreto.",
+      "persistence": "Persistencia local con Zustand",
+      "query": "Datos asíncronos y caché con TanStack Query",
+      "forms": "Formularios validados con React Hook Form y Zod",
+      "i18n": "Recursos en inglés y español con i18next"
+    }
+  }
+}

@@ -7,10 +7,12 @@ guidance or library ownership.
 
 - Next.js App Router static export; Tauri embeds `out/`. No backend, runtime API
   route or Server Actions.
-- Routes: Home, Items, Settings and not-found, with loading/error boundaries,
+- `config/app.json` owns product identity, storage prefix, initial language and version. Active targets and integrations live in `config/capabilities.json`. View metadata in `config/views.json` drives navigation, critical journey validation and audits. Navigation, languages and keys live under `config/`. Locale resources are grouped by feature.
+- Static pages include content before hydration. Preferences restore on mount and theme controls initially match the exported markup.
+- Routes: Home, Items (Example only), Settings and not-found, with loading/error boundaries,
   light/dark themes and English/Spanish copy.
-- Items: local CRUD/search with Zustand persisted to `localStorage`
-  (`template.items`); no SQL or database.
+- Example only. Items uses local CRUD/search with Zustand persisted to `localStorage`
+  (`<storagePrefix>.items`); no SQL or database.
 - Preferences: separate persisted Zustand store for language/sidebar; theme is
   managed by Mantine.
 - Forms: React Hook Form drafts plus Zod validation. UI: Mantine, Lucide, Motion
@@ -23,9 +25,9 @@ guidance or library ownership.
   maps them to Mantine patterns and `uiTokens` (`styles/theme.ts`),
   [content and UX guide](../../docs/content-and-ux.md) owns actors, flows, state
   coverage and copy style, and [design style profiles](../../docs/design-style.md)
-  + `styles/style-profiles.ts` own the visual direction. The active profile is
-  `mantine-default`; Material-inspired, Fluent-inspired and minimal-editorial
-  presets are available. Mantine theme values and components own
+  + `styles/style-profiles.ts` own the visual direction. Read the active profile from
+  `config/design.json`. New projects default to `professional`. Eight product
+  profiles and four legacy identifiers are supported. Mantine theme values and components own
   implementation. No external design-system MCP or packages are configured.
 - TanStack Query is configured for asynchronous data; no remote data source is
   active.
@@ -52,13 +54,13 @@ Keep validation and storage failures inline; see the
 
 ## Verify
 
-- Unit/component tests and four critical E2E journeys cover the current routes.
+- Unit/component tests and mode-specific critical E2E journeys cover the current routes.
   See [quality state](quality.md).
 - `npm run check:agents` validates the local design skills' structure and links.
   The `project/design-system` ESLint rule enforces the design-system rule:
-  component styles live in imported `*.style` modules (no inline styles),
+  component styles live in imported `*.module.css` modules (no inline styles),
   plus token, copy, icon and motion guards in UI source. Critical E2E journeys
   assert no horizontal overflow and run axe WCAG/best-practice checks;
-  `npm run ui:audit` captures 48 state/viewport/theme axe + screenshot results
+  `npm run ui:audit` captures mode-specific state/viewport/theme spacing, axe and screenshot results
   under ignored `.ui-audit/`. Style profiles are covered by theme/profile unit
-  tests; no pixel-baseline visual-regression check is installed.
+  tests. Compare approved audit directories with `npm run ui:compare`. Review visual differences separately from the critical gate.

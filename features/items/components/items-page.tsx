@@ -1,7 +1,9 @@
 "use client";
 
+import { AdaptiveSplitView, PageContainer } from "@/components/shared/patterns";
+import ui from "@/styles/layout.module.css";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { Alert, Button, Card, Grid, Modal, Stack, Text } from "@mantine/core";
+import { Alert, Button, Card, Modal, Stack, Text } from "@mantine/core";
 import { FileText as FileTextIcon, Plus as PlusIcon } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { EmptyState } from "@/components/shared/empty-state";
@@ -31,6 +33,14 @@ export function ItemsPage() {
   const [isCreating, setIsCreating] = useState(false);
   const [deleteOpened, setDeleteOpened] = useState(false);
   const [deleteFailed, setDeleteFailed] = useState(false);
+  const createButtonRef = useRef<HTMLButtonElement>(null);
+  const returnToHeader = useRef(false);
+  useEffect(() => {
+    if (!isCreating && !selectedItemId && returnToHeader.current) {
+      returnToHeader.current = false;
+      createButtonRef.current?.focus();
+    }
+  }, [isCreating, selectedItemId]);
   const deleteButtonRef = useRef<HTMLButtonElement>(null);
 
   const filteredItems = useMemo(() => {
@@ -59,11 +69,13 @@ export function ItemsPage() {
   }, [clearSelection, items, selectedItemId]);
 
   const startCreate = () => {
+    returnToHeader.current = document.activeElement === createButtonRef.current;
     setIsCreating(true);
     clearSelection();
   };
 
   const handleSelect = (id: string) => {
+    returnToHeader.current = false;
     setIsCreating(false);
     selectItem(id);
   };
@@ -122,23 +134,29 @@ export function ItemsPage() {
   };
 
   return (
-    <Stack gap="xl">
+    <PageContainer>
       <PageHeader
         title={t("items.title")}
         description={t("items.description")}
         actions={
-          <Button
-            leftSection={<PlusIcon size={uiTokens.icons.control} />}
-            onClick={startCreate}
-          >
-            {t("items.new")}
-          </Button>
+          !isCreating && (
+            <Button
+              ref={createButtonRef}
+              leftSection={<PlusIcon size={uiTokens.icons.control} />}
+              onClick={startCreate}
+            >
+              {t("items.new")}
+            </Button>
+          )
         }
       />
 
-      <Grid gap="lg">
-        <Grid.Col span={{ base: 12, md: 5 }}>
-          <Card padding="md" h="100%">
+      <AdaptiveSplitView
+        active={!!selectedItem || isCreating}
+        back={t("items.back")}
+        onBack={handleCancel}
+        list={
+          <Card className={ui.fillPanel}>
             <ItemList
               items={filteredItems}
               totalCount={items.length}
@@ -149,55 +167,54 @@ export function ItemsPage() {
               onCreate={startCreate}
             />
           </Card>
-        </Grid.Col>
-
-        <Grid.Col span={{ base: 12, md: 7 }}>
-          <Card padding="lg" h="100%">
-            {isCreating ? (
-              <ItemForm
-                key="new"
-                mode="create"
-                initialValues={{ title: "", description: "" }}
-                isSubmitting={false}
-                onSubmit={handleCreate}
-                onCancel={handleCancel}
-              />
-            ) : selectedItem ? (
-              <ItemForm
-                key={selectedItem.id}
-                mode="edit"
-                initialValues={{
-                  title: selectedItem.title,
-                  description: selectedItem.description,
-                }}
-                isSubmitting={false}
-                onSubmit={handleUpdate}
-                onCancel={handleCancel}
-                deleteButtonRef={deleteButtonRef}
-                onDelete={() => {
-                  setDeleteFailed(false);
-                  setDeleteOpened(true);
-                }}
-              />
-            ) : (
-              <EmptyState
-                icon={<FileTextIcon size={uiTokens.icons.empty} />}
-                title={t("items.selectTitle")}
-                description={t("items.selectDescription")}
-              />
-            )}
-          </Card>
-        </Grid.Col>
-      </Grid>
+        }
+      >
+        <Card className={ui.fillCard}>
+          {isCreating ? (
+            <ItemForm
+              key="new"
+              mode="create"
+              initialValues={{ title: "", description: "" }}
+              isSubmitting={false}
+              onSubmit={handleCreate}
+              onCancel={handleCancel}
+            />
+          ) : selectedItem ? (
+            <ItemForm
+              key={selectedItem.id}
+              mode="edit"
+              initialValues={{
+                title: selectedItem.title,
+                description: selectedItem.description,
+              }}
+              isSubmitting={false}
+              onSubmit={handleUpdate}
+              onCancel={handleCancel}
+              deleteButtonRef={deleteButtonRef}
+              onDelete={() => {
+                setDeleteFailed(false);
+                setDeleteOpened(true);
+              }}
+            />
+          ) : (
+            <EmptyState
+              icon={<FileTextIcon size={uiTokens.icons.empty} />}
+              title={t("items.selectTitle")}
+              description={t("items.selectDescription")}
+            />
+          )}
+        </Card>
+      </AdaptiveSplitView>
 
       <Modal
         opened={deleteOpened}
         onClose={() => setDeleteOpened(false)}
         onExitTransitionEnd={() => deleteButtonRef.current?.focus()}
         title={t("items.delete.title")}
+        closeButtonProps={{ "aria-label": t("common.cancel") }}
         centered
       >
-        <Stack gap="md">
+        <Stack className={ui.gapMD}>
           <Text>{t("items.delete.description")}</Text>
           {deleteFailed ? (
             <Alert color="red">{t("items.storageError")}</Alert>
@@ -212,6 +229,6 @@ export function ItemsPage() {
           </Button>
         </Stack>
       </Modal>
-    </Stack>
+    </PageContainer>
   );
 }

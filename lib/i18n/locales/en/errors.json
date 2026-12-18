@@ -1,0 +1,14 @@
+{
+  "error": {
+    "title": "Something went wrong",
+    "description": "The interface hit an unexpected error. Try the action again."
+  },
+  "notFound": {
+    "title": "Page not found",
+    "description": "The requested screen does not exist in this application.",
+    "backHome": "Back to home"
+  },
+  "validation": {
+    "required": "This field is required"
+  }
+}

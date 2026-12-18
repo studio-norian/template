@@ -1,3 +1,5 @@
+import appConfig from "@/config/app.json";
+const runtimeKey = "__" + appConfig.slug + "Firebase";
 import { deleteApp, initializeApp, type FirebaseApp } from "firebase/app";
 import {
   browserLocalPersistence,
@@ -41,7 +43,7 @@ export interface FirebaseClient {
 
 type Runtime = { fingerprint: string; promise: Promise<FirebaseClient> };
 const runtimeGlobal = globalThis as typeof globalThis & {
-  __templateFirebase?: Runtime;
+  [key: string]: Runtime | undefined;
 };
 
 export function initializeFirebaseClient(
@@ -50,7 +52,7 @@ export function initializeFirebaseClient(
   if (typeof window === "undefined")
     throw new Error("Firebase requires the browser runtime.");
   const fingerprint = JSON.stringify(config);
-  const previous = runtimeGlobal.__templateFirebase;
+  const previous = runtimeGlobal[runtimeKey];
   if (previous) {
     if (previous.fingerprint !== fingerprint) {
       throw new Error(
@@ -63,7 +65,7 @@ export function initializeFirebaseClient(
   const runtime: Runtime = {
     fingerprint,
     promise: Promise.resolve().then(async () => {
-      const app = initializeApp(config.options, "template-client");
+      const app = initializeApp(config.options, appConfig.slug + "-client");
       try {
         const auth = initializeAuth(app, {
           persistence: [
@@ -93,7 +95,7 @@ export function initializeFirebaseClient(
       }
     }),
   };
-  runtimeGlobal.__templateFirebase = runtime;
+  runtimeGlobal[runtimeKey] = runtime;
   // Keep a failed initialization failed until reload rather than reusing partial services.
   return runtime.promise;
 }

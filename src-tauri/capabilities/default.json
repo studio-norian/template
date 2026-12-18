@@ -7,12 +7,16 @@
   "permissions": [
     "core:default",
     "log:default",
-    "sql:allow-load",
-    "sql:allow-select",
-    "sql:allow-execute",
     {
       "identifier": "opener:allow-open-url",
-      "allow": [{ "url": "https://*" }, { "url": "http://*" }]
+      "allow": [
+        {
+          "url": "https://*"
+        },
+        {
+          "url": "http://*"
+        }
+      ]
     }
   ]
 }

@@ -1,6 +1,12 @@
-import { createTheme, type DefaultMantineSize } from "@mantine/core";
+import { brandTheme } from "./brand";
+import {
+  mergeThemeOverrides,
+  createTheme,
+  type DefaultMantineSize,
+} from "@mantine/core";
 import {
   activeDesignStyle,
+  resolveDesign,
   designStyleProfiles,
   type DesignStyleId,
 } from "./style-profiles";
@@ -33,10 +39,8 @@ export const uiTokens = {
   },
   layout: {
     headerHeight: 60,
-    navbarWidth: 260,
-    emptyStateMaxWidth: 420,
-    listMaxHeight: 420,
-    selectMaxWidth: 280,
+    navbarWidth: 232,
+    compactNavbar: 192,
   },
   feedback: {
     toastLimit: 4,
@@ -46,8 +50,23 @@ export const uiTokens = {
 
 export function createAppTheme(styleId: DesignStyleId = activeDesignStyle) {
   const profile = designStyleProfiles[styleId];
+  const productDesign = resolveDesign(styleId);
 
   return createTheme({
+    colors: {
+      teal: [
+        "#e8faf6",
+        "#c9f3e8",
+        "#98e3d1",
+        "#67d1bb",
+        "#41bfa6",
+        "#22ab91",
+        "#118d78",
+        "#097362",
+        "#075f52",
+        "#064d44",
+      ],
+    },
     primaryColor: profile.primaryColor,
     primaryShade: profile.primaryShade,
     defaultRadius: profile.defaultRadius,
@@ -58,7 +77,26 @@ export function createAppTheme(styleId: DesignStyleId = activeDesignStyle) {
     headings: {
       fontWeight: profile.headingWeight,
     },
+    respectReducedMotion: true,
     components: {
+      Button: {
+        defaultProps: {
+          size: productDesign.density === "compact" ? "xs" : "sm",
+        },
+      },
+      Table: {
+        defaultProps: {
+          verticalSpacing: productDesign.density === "compact" ? "xs" : "md",
+        },
+      },
+      Modal: {
+        defaultProps: {
+          transitionProps: {
+            duration:
+              productDesign.motion === "none" ? 0 : uiTokens.motion.fast,
+          },
+        },
+      },
       Card: {
         defaultProps: {
           withBorder: profile.card.withBorder,
@@ -69,4 +107,24 @@ export function createAppTheme(styleId: DesignStyleId = activeDesignStyle) {
   });
 }
 
-export const theme = createAppTheme();
+export function resolveTheme(id: DesignStyleId) {
+  const productDesign = resolveDesign(id);
+  return mergeThemeOverrides(
+    createAppTheme(id),
+    {
+      ...(productDesign.radius === "profile"
+        ? {}
+        : { defaultRadius: productDesign.radius }),
+      ...(productDesign.typography === "profile"
+        ? {}
+        : {
+            fontFamily:
+              productDesign.typography === "serif"
+                ? "Georgia, serif"
+                : "system-ui, sans-serif",
+          }),
+    },
+    brandTheme,
+  );
+}
+export const theme = resolveTheme(activeDesignStyle);

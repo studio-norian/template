@@ -1,5 +1,6 @@
 "use client";
 
+import ui from "@/styles/layout.module.css";
 import { Button, Center, Stack, Text, ThemeIcon, Title } from "@mantine/core";
 import type { ReactNode } from "react";
 import { uiTokens } from "@/styles/theme";
@@ -20,18 +21,16 @@ export function EmptyState({
   onAction,
 }: EmptyStateProps) {
   return (
-    <Center py="xl">
-      <Stack align="center" gap="sm" maw={uiTokens.layout.emptyStateMaxWidth}>
+    <Center className={ui.block}>
+      <Stack className={ui.emptyGapSM} align="center">
         <ThemeIcon size={uiTokens.iconTiles.empty} radius="xl" variant="light">
           {icon}
         </ThemeIcon>
-        <Title order={2} size="h4" ta="center">
+        <Title className={ui.center} order={2} size="h4">
           {title}
         </Title>
         {description ? (
-          <Text c="dimmed" ta="center">
-            {description}
-          </Text>
+          <Text className={ui.mutedCenter}>{description}</Text>
         ) : null}
         {actionLabel && onAction ? (
           <Button onClick={onAction}>{actionLabel}</Button>

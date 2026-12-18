@@ -1,0 +1,8 @@
+{
+  "name": "Template",
+  "slug": "template",
+  "identifier": "com.example.template",
+  "version": "0.1.0",
+  "defaultLanguage": "en",
+  "storagePrefix": "template"
+}

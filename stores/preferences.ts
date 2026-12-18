@@ -1,3 +1,4 @@
+import { storageKey } from "@/config/storage";
 import { create } from "zustand";
 import {
   createJSONStorage,
@@ -43,7 +44,7 @@ export const usePreferencesStore = create<PreferencesState>()(
         set({ language: defaultLanguage, sidebarCollapsed: false }),
     }),
     {
-      name: "template.preferences",
+      name: storageKey("preferences"),
       version: 1,
       storage: createJSONStorage<PersistedPreferences>(() =>
         typeof window === "undefined" ? noopStorage : window.localStorage,
