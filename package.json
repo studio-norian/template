@@ -141,6 +141,12 @@
     "zod": "4.6.7",
     "zustand": "5.1.0"
   },
+  "allowScripts": {
+    "@firebase/util": false,
+    "esbuild": false,
+    "fsevents": false,
+    "protobufjs": false
+  },
   "overrides": {
     "@firebase/firestore": {
       "@grpc/grpc-js": "1.14.7"
