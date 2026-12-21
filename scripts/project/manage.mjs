@@ -85,14 +85,24 @@ else if (action === "doctor") {
           return ["Refresh package-lock.json for " + key];
     }
   });
-  if (app.identifier.startsWith("com.example."))
+  if (
+    typeof app?.identifier === "string" &&
+    app.identifier.startsWith("com.example.")
+  )
     console.log(
       "Before release replace the example identifier with project:rename.",
     );
-  if (errors.length) throw Error(errors.join("\n"));
-  console.log(
-    "Toolchain, capabilities and identity OK. Host SDKs and signing require separate verification.",
-  );
+  if (errors.length) {
+    console.error(errors.join("\n"));
+    process.exitCode = 1;
+  } else
+    console.log(
+      v.target
+        ? "Project and " +
+            v.target +
+            " prerequisites OK. Signing and runtime checks remain separate."
+        : "Toolchain, capabilities and identity OK. Host SDKs and signing require separate verification.",
+    );
 } else {
   if (action === "rename") {
     if (!v.name && !v.identifier) throw Error("Supply --name or --identifier");

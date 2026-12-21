@@ -384,6 +384,22 @@ function node(root, file, args = [], extraEnv = {}) {
     timeout: 20_000,
   });
 }
+test("generator flag typos stop before reading or writing product files", (t) => {
+  const root = fixture(t);
+  for (const [file, args] of [
+    ["generate", []],
+    ["brand", ["icons"]],
+  ]) {
+    const result = node(
+      root,
+      path.join(projectRoot, "scripts/project/" + file + ".mjs"),
+      [...args, "--dryrun"],
+    );
+    assert.notEqual(result.status, 0);
+    assert.match(result.stderr, /Unknown option.*dryrun/);
+    assert.deepEqual(fs.readdirSync(root), []);
+  }
+});
 test("agent resources ignore browser artifacts but still validate source links", (t) => {
   const root = fixture(t);
   copy(root, ".agents/scripts/check-utils.mjs");
@@ -599,6 +615,12 @@ test("Tauri identity permits debug suffix/minor-version differences and catches 
   ])
     copy(root, file);
   assert.deepEqual(tauri(root), []);
+  const configFile = "src-tauri/tauri.conf.json";
+  for (const identifier of [null, "com.example.class"]) {
+    write(root, configFile, { ...json(projectRoot, configFile), identifier });
+    rejects(tauri(root), /invalid Android package identifier/);
+  }
+  copy(root, configFile);
   copy(root, "config/app.json");
   write(root, "config/capabilities.json", {
     platforms: ["web"],

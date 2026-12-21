@@ -29,8 +29,16 @@ function run(command, args, stdio = "inherit") {
   });
 }
 
+const usage =
+  "Usage: node scripts/native.mjs list | doctor <target> | build <target> [--release] [--ci] | dev <desktop|android|ios>";
 try {
-  if (action === "list") {
+  if (
+    ["--help", "-h"].includes(action) ||
+    (["build", "dev"].includes(action) &&
+      ["--help", "-h"].includes(requestedName))
+  ) {
+    console.log(usage);
+  } else if (action === "list") {
     for (const [key, target] of Object.entries(nativeTargets))
       console.log(
         `${key}: host=${target.host ?? "macOS/Windows/Linux"}; Rust=${target.rust.join(", ") || "host target"}`,
@@ -106,6 +114,9 @@ try {
     );
     process.exitCode = missing ? 1 : 0;
   } else if (action === "build" || action === "dev") {
+    if (action === "build") targetFor(name);
+    if (action === "dev" && !["desktop", "android", "ios"].includes(name))
+      throw new Error("Dev target must be desktop, android or ios.");
     let args;
     if (rest.includes("--help") || rest.includes("-h")) {
       const platform = name.split(":")[0];
@@ -115,8 +126,6 @@ try {
         "--help",
       ];
     } else if (action === "dev") {
-      if (!["desktop", "android", "ios"].includes(name))
-        throw new Error("Dev target must be desktop, android or ios.");
       if (name === "ios" && process.platform !== "darwin")
         throw new Error("iOS development requires macOS.");
       args = name === "desktop" ? ["dev", ...rest] : [name, "dev", ...rest];
@@ -146,9 +155,7 @@ try {
     if (result.error) throw result.error;
     process.exitCode = result.status ?? 1;
   } else {
-    throw new Error(
-      "Usage: node scripts/native.mjs list | doctor <target> | build <target> [--release] [--ci] | dev <desktop|android|ios>",
-    );
+    throw new Error(usage);
   }
 } catch (error) {
   console.error(error.message);

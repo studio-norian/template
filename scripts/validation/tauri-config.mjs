@@ -2,7 +2,11 @@ import { exists, files, json, read } from "./common.mjs";
 import { readdirSync } from "node:fs";
 import path from "node:path";
 
-import { identity, capabilities } from "../project/config.mjs";
+import {
+  identity,
+  capabilities,
+  packageIdentifier,
+} from "../project/config.mjs";
 export function validate(root) {
   const errors = [];
   if (!exists(root, "src-tauri/tauri.conf.json"))
@@ -92,7 +96,7 @@ export function validate(root) {
         "missing build command " + script,
       );
     expect(
-      app.name === config.productName &&
+      app?.name === config.productName &&
         app.identifier === config.identifier &&
         app.version === pkg.version &&
         app.slug === pkg.name,
@@ -100,14 +104,20 @@ export function validate(root) {
       "align name, slug, identifier and version with package.json and Tauri",
     );
   }
-  const activity = `src-tauri/gen/android/app/src/main/java/${config.identifier.replaceAll(".", "/")}/MainActivity.kt`;
-  expect(
-    exists(root, activity) &&
-      read(root, activity).match(/^package ([\w.]+)/m)?.[1] ===
-        config.identifier,
-    activity,
-    "restore MainActivity and align its Kotlin package",
-  );
+  if (!packageIdentifier.safeParse(config.identifier).success)
+    errors.push(
+      "src-tauri/tauri.conf.json: invalid Android package identifier",
+    );
+  else {
+    const activity = `src-tauri/gen/android/app/src/main/java/${config.identifier.replaceAll(".", "/")}/MainActivity.kt`;
+    expect(
+      exists(root, activity) &&
+        read(root, activity).match(/^package ([\w.]+)/m)?.[1] ===
+          config.identifier,
+      activity,
+      "restore MainActivity and align its Kotlin package",
+    );
+  }
   const strings = "src-tauri/gen/android/app/src/main/res/values/strings.xml";
   for (const key of ["app_name", "main_activity_title"]) {
     const value =

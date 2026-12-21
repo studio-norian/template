@@ -1,3 +1,4 @@
+import { parseArgs } from "node:util";
 import {
   readFileSync,
   mkdirSync,
@@ -9,6 +10,12 @@ import { execFileSync } from "node:child_process";
 import { z } from "zod";
 import path from "node:path";
 import { apply, json, read } from "./files.mjs";
+const { values } = parseArgs({
+  args: process.argv.slice(3),
+  options: { "dry-run": { type: "boolean" } },
+});
+if (!["icons", "check"].includes(process.argv[2]))
+  throw Error("Choose icons or check");
 const brand = json("config/brand.json");
 z.object({
   shortName: z.string(),
@@ -67,6 +74,6 @@ if (process.argv[2] === "icons") {
     data.toString("base64") +
     '"/></svg>\n';
   plan.set("app/icon.svg", svg);
-  await apply(plan, !process.argv.includes("--dry-run"));
+  await apply(plan, !values["dry-run"]);
 }
 console.log("Brand assets OK");

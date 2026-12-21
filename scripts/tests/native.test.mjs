@@ -1,3 +1,4 @@
+import { spawnSync } from "node:child_process";
 import test from "node:test";
 import assert from "node:assert/strict";
 import { fileURLToPath } from "node:url";
@@ -84,4 +85,18 @@ test("identity plan synchronizes native projects without mutating the template",
     () => identityPlan(root, "Product", "../outside"),
     /identifier/,
   );
+});
+
+test("native help validates targets without requiring SDKs or signing", () => {
+  const cli = fileURLToPath(new URL("../native.mjs", import.meta.url));
+  const run = (...args) =>
+    spawnSync(process.execPath, [cli, ...args], { encoding: "utf8" });
+  assert.match(run("build", "--help").stdout, /Usage:/);
+  assert.match(
+    run("build", "unknown", "--help").stderr,
+    /Unknown native target/,
+  );
+  const ios = run("build", "ios:device", "--help");
+  assert.equal(ios.status, 0, ios.stderr);
+  assert.match(ios.stdout, /--archive-only/);
 });
