@@ -1,3 +1,7 @@
+import com.android.build.api.variant.LibraryAndroidComponentsExtension
+import org.jetbrains.kotlin.gradle.dsl.JvmTarget
+import org.jetbrains.kotlin.gradle.dsl.KotlinAndroidProjectExtension
+
 buildscript {
     repositories {
         google()
@@ -13,6 +17,19 @@ allprojects {
     repositories {
         google()
         mavenCentral()
+    }
+}
+
+// Tauri Android libraries still declare Java 8. Keep Kotlin and javac aligned
+// with the app on JDK 21 without changing the minimum Android API.
+subprojects {
+    pluginManager.withPlugin("com.android.library") {
+        extensions.getByType<LibraryAndroidComponentsExtension>().finalizeDsl { library ->
+            library.compileOptions.sourceCompatibility = JavaVersion.VERSION_17
+            library.compileOptions.targetCompatibility = JavaVersion.VERSION_17
+            extensions.findByType<KotlinAndroidProjectExtension>()
+                ?.compilerOptions?.jvmTarget?.set(JvmTarget.JVM_17)
+        }
     }
 }
 

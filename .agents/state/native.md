@@ -13,6 +13,7 @@ or signing.
   Android 8/API 26 and Linux WebKitGTK 4.1/2.40+.
 - Log and Opener are enabled. Generating with `--sqlite` enables the optional Cargo feature, JavaScript plugin and load/select/execute permissions. Items remains localStorage-backed.
 - `config/app.json` identity is checked against npm, Cargo and the native projects. `native:identity` updates the name and identifier together.
+- Android builds target Java and Kotlin bytecode 17 with JDK 21. The Tauri libraries use the same target through the Android project configuration. Gradle uses a fresh process per build to avoid stale SDK paths and retains the configuration cache. If an old entry points to a removed SDK, regenerate the Android configuration cache.
 - Android and Apple native projects are versioned; init is only for deliberate
   regeneration.
 - Builds are debug by default; `--release` uses host signing inputs. No store
@@ -27,10 +28,12 @@ Verified 2026-11-24 on macOS ARM64:
   Items CRUD, and iOS ARM64 simulator launch.
 - Four critical journeys across Chromium, Firefox and WebKit (12 browser runs).
 
+The 2026-12-21 [template release build](https://github.com/studio-norian/template/actions/runs/50854664643) produced web, Android, iOS simulator, macOS universal, Windows and Linux test artifacts for v0.3.0-template.
+
 ## Limits
 
 - Windows/Linux runtimes, physical devices, Intel iOS simulator, signing,
-  notarization, store distribution and hosted workflows remain unverified.
+  notarization and store distribution remain unverified.
 - Native CRUD/IPC, keyboard/rotation and screen-reader coverage are limited.
 - Android builds emit upstream deprecation warnings; Xcode emits an
   ambiguous-destination warning.
