@@ -1,7 +1,7 @@
 import { parseArgs } from "node:util";
 import { exampleFile } from "./modules.mjs";
 import { files } from "../validation/common.mjs";
-import { validate } from "../validation/i18n.mjs";
+import { validate, configuredLanguages } from "../validation/i18n.mjs";
 import fs from "node:fs";
 import { apply, hash, json, encode, read } from "./files.mjs";
 const { values } = parseArgs({
@@ -28,7 +28,7 @@ plan.set(
   "features/home/components/home-view.tsx",
   read("scripts/project/clean-home.tsx.txt"),
 );
-for (const lang of ["en", "es"]) {
+for (const lang of configuredLanguages(read("config/languages.ts"))) {
   const dir = "lib/i18n/locales/" + lang + "/";
   const copy = json(dir + "navigation.json");
   delete copy.nav.items;
@@ -47,4 +47,4 @@ delete state.exampleFiles;
 plan.set(file, encode(state));
 const { register } = await import("./registry.mjs");
 register(plan);
-await apply(plan, values.write && !values["dry-run"]);
+await apply(plan, values.write && !values["dry-run"], { verify: validate });

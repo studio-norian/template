@@ -10,23 +10,23 @@ Maintain this inventory as required by the [core rules](rules/core.md).
 | --- | --- |
 | `npm run check` | Alias of `check:all`. Full local gate with Chromium export and active Rust checks. |
 | `npm run test` | Alias of `test:unit`. Run Vitest with installed dependencies. |
-| `npm run doctor` | Alias of `project:doctor`. Read-only checks with installed dependencies. |
+| `npm run doctor` | Same checks as `project:doctor`. Pass -- --target android or another native target for SDK checks. Read-only checks with installed dependencies. |
 | `npm run template:update` | Alias of `template:plan`. Preview only, requires a Git product and accessible release. Review and use template:apply separately. |
 | `npm run skill:read` | Print one offline reference with Node using -- use-git/references/remotes.md. Works with source files and the compact archive. |
 | `npm run example:remove` | Generated Example only. Preview removal, pass -- --write to replace unmodified demo files with Clean. Requires installed dependencies and matching snapshot. --dry-run forces preview. |
-| `npm run project:doctor` | Inspect Git, npm, Node, selected Rust tools, installed Playwright Chromium, identity, modules, translation registry, profile and dependency lock. Read-only. Requires installed dependencies. |
-| `npm run project:info` | Show local identity, capabilities and origin. Read-only. Requires installed dependencies. |
+| `npm run project:doctor` | Inspect Git, npm, Node, selected Rust tools, installed Playwright Chromium, identity, modules, translation registry, design options, brand, dependency lock and optional --target SDK. Read-only. Requires installed dependencies. |
+| `npm run project:info` | Show daily commands, local identity, validation, capabilities and origin. Read-only. Requires installed dependencies. |
 | `npm run project:rename` | Pass -- --name <name> and/or --identifier <id> to update app and native identity. Requires installed dependencies. Use --dry-run to preview writes. |
 | `npm run project:version` | Pass -- --set 1.2.3 to align application, Apple, npm and Cargo versions. Requires installed dependencies. Use --dry-run to preview writes. |
 | `npm run project:sync-config` | Synchronize identity from config/app.json across manifests and native files. Requires installed dependencies. Use --dry-run to preview writes. |
-| `npm run i18n:generate` | Regenerate navigation and locale indexes from views and messages. Requires installed dependencies. Overwrites generated files. |
+| `npm run i18n:generate` | Regenerate navigation and locale indexes from views and messages. Requires installed dependencies. Overwrites generated files. Pass -- --dry-run to preview. |
 | `npm run i18n:check` | Validate translations, generated indexes, routes and journey coverage with installed dependencies. Read-only. |
 | `npm run feature:add` | Scaffold a static view, locales, public entry, tests and optional form. Requires installed dependencies. Pass -- --name customers [--route clients] [--title-es Clientes] [--title-en Customers] [--navigation] [--form] [--persistence local] [--dry-run]. |
-| `npm run module:add` | Enable -- --name sqlite (native) or --name firebase --source <trusted matching starter>. Use --dry-run for preview. Updates files, installs npm dependencies, validates with applicable toolchains and Chromium. Review changes on failure. |
+| `npm run module:add` | Enable -- --name sqlite (native) or --name firebase --source <trusted matching starter>. Use --dry-run for preview. Updates files, installs npm dependencies, validates with applicable toolchains and Chromium. A failed check restores sources and locks. Use npm ci to refresh installed dependencies if needed. |
 | `npm run platform:add` | Add a validation target with -- --target android, ios, linux, windows, macos or web. Use --dry-run for preview. Refreshes locks and validates with Chromium and applicable Rust tools. All build targets are available before this command. |
 | `npm run brand:check` | Check local brand settings, logo markup and PNG dimensions with installed dependencies. Read-only. |
-| `npm run brand:icons` | Replace web icon from public/brand/icon.png and generate Tauri icons when the native CLI is installed. Inspect generated assets before packaging. |
-| `npm run project:init [-- --name <name> --slug <slug> --identifier <id> --out <new-folder> --profile professional]` | Generate and validate a fresh Git project with hooks. Requires installed dependencies, Git, Chromium and Rust for native targets. Universal validation is the default. Web, mobile, desktop and individual profiles all keep the complete toolchain entry points. Without arguments asks for name, targets, language and advanced mode. Slug and identifier default from name. Optional flags include `--mode clean\|example`, `--language en\|es`, `--platforms web,android`, `--version`, `--firebase` and `--sqlite`. No commits or pushes. |
+| `npm run brand:icons` | Replace web icon from public/brand/icon.png and generate Tauri icons with the installed native CLI. Pass -- --dry-run to preview. Inspect generated assets before packaging. |
+| `npm run project:init [-- --name <name> --slug <slug> --identifier <id> --out <new-folder> --profile professional]` | Generate and validate a fresh Git project with hooks. Requires installed dependencies, Git, Chromium and Rust for native targets. Use --dry-run to preview. Choose --validation full (default) or quick (skip Rust) instead of a legacy --platforms list. Web, mobile, desktop and individual profiles all keep the complete toolchain entry points. Without arguments asks for name, language and advanced mode. Slug and identifier default from name. Optional flags include `--mode clean\|example`, `--language en\|es`, `--platforms web,android`, `--version`, `--firebase` and `--sqlite`. No commits or pushes. |
 | `npm ci` | Install locked dependencies; requires Node.js/npm and replaces `node_modules/`. |
 | `npm run hooks:install` | Enable versioned Git hooks for this checkout; changes local Git configuration. |
 | `npm run dev` | Start Next.js development at `127.0.0.1:3000`. |

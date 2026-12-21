@@ -27,7 +27,7 @@ Enable hooks once per clone. After dependency changes, run `npm ci` again.
 
 For the default universal profile, install Rust, Clippy, rustfmt, the host prerequisites
 and Playwright Chromium (`npx playwright install chromium`). Run
-`npm run project:init` for four prompts covering name, platforms, language and advanced options. The default Clean project derives its slug and a provisional identifier from the name. Replace `com.example.*` before publication. For example, start a web app with `npm run project:init -- --name "Blue Sky" --platforms web`. Override any defaults directly.
+`npm run project:init` for three prompts covering name, language and advanced options. The default Clean project derives its slug and a provisional identifier from the name. Replace `com.example.*` before publication. For example, preview a new project with `npm run project:init -- --name "Blue Sky" --validation quick --dry-run`. Override any defaults directly.
 
 ```sh
 npm run project:init -- --name "Blue Sky" --slug blue-sky --identifier io.blue.sky --language es --version 1.2.3 --platforms web,android --out ../blue-sky
@@ -35,7 +35,7 @@ npm run project:init -- --name "Blue Sky" --slug blue-sky --identifier io.blue.s
 
 Clean includes Home and Settings. Use `--mode example` to include Items, its
 translations and tests. Add `--firebase` for the client, provider and rules, or
-`--sqlite` for the native plugin. SQLite requires a native target. Use `--platforms web` to skip Rust checks during web development. Every profile includes the Tauri CLI and all native sources. Other presets include `desktop`, `mobile` and `universal` (default). Node, npm, Git and Playwright Chromium are required for all profiles.
+`--sqlite` for the native plugin. SQLite requires a native target. Choose `--validation full` (default) for Rust checks or `--validation quick` to skip them during web development. The initializer validates a temporary project before moving it into the new folder. Failed module activation restores source files and lockfiles. Run `npm ci` to reset installed dependencies if needed. Every profile includes the Tauri CLI and all native sources. Legacy `--platforms` presets include `web`, `desktop`, `mobile` and `universal` (default). Node, npm, Git and Playwright Chromium are required for all profiles.
 
 Choose a new directory. The generator copies only the reviewed files in `starter/distribution.json`, creates a Git
 repository, installs dependencies and hooks, and runs `npm run check:all`.
@@ -51,7 +51,7 @@ Use `npm run test:starter` from the source checkout to exercise both modes.
 
 ## Grow a product
 
-Inspect the installed capabilities with `npm run project:info`. Check the host with `npm run project:doctor`. Preview the first feature before writing it.
+Inspect the installed capabilities with `npm run project:info`. Check setup with `npm run doctor` or include SDK checks with `npm run doctor -- --target android`. Preview the first feature before writing it.
 
 ```sh
 npm run feature:add -- --name customers --title-es Clientes --navigation --form --persistence local --dry-run

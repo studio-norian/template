@@ -366,7 +366,10 @@ test("upgrade a customized generated web product without resurrecting optional m
   );
   checkpoint(repo, "base");
   git(repo, "tag", "v1.0.0-template");
-  configure(product, app);
+  configure(product, app, repo);
+  const baseline = json(product, ".template-sync.json");
+  assert.equal(baseline.version, "v1.0.0-template");
+  assert.equal(baseline.sourceCommit, git(repo, "rev-parse", "HEAD"));
   const custom = "export const customer = 1;\n";
   put(product, "features/customers/public.ts", custom);
   put(product, "config/brand.json", '{"shortName":"Brand"}\n');
@@ -600,19 +603,19 @@ test("migrate a v0.2 product to the current distribution", (t) => {
   assert.equal(json(repo, ".template-sync.json").migrations.length, 5);
 });
 
-test("quick start needs four answers and preserves advanced overrides", async () => {
-  const answers = ["Clínica Ágil", "web", "es", ""];
+test("quick start needs three answers and preserves advanced overrides", async () => {
+  const answers = ["Clínica Ágil", "es", ""];
   const quick = settings(await promptSettings(async () => answers.shift()));
   assert.equal(answers.length, 0);
   assert.equal(quick.slug, "clinica-agil");
-  assert.equal(quick.identifier, "com.example.clinicaagil");
-  assert.deepEqual(quick.platforms, ["web"]);
+  assert.match(quick.identifier, /^com\.example\.appclinicaagil[a-f0-9]{12}$/);
+  assert.equal(quick.platforms.length, 6);
   assert.equal(quick.defaultLanguage, "es");
   const advanced = [
     "Blue Sky",
-    "web",
     "",
     "yes",
+    "quick",
     "blue",
     "org.blue.app",
     "2.3.4",
@@ -643,4 +646,98 @@ test("packed references retain their contents and reject traversal", () => {
       { stdio: "pipe" },
     ),
   );
+});
+
+test("portable identities and validation presets keep builds available", (t) => {
+  const name = "Class";
+  assert.equal(settings({ name }).identifier, settings({ name }).identifier);
+  assert.notEqual(
+    settings({ name: "MiApp" }).identifier,
+    settings({ name: "Mi App" }).identifier,
+  );
+  for (const identifier of [
+    "com.example.class",
+    "com.when.app",
+    "org.example.null",
+  ])
+    assert.throws(() => settings({ name, identifier }), /identifier/);
+  assert.throws(() => settings({ name, validation: "fast" }));
+  assert.throws(() =>
+    settings({ name, validation: "quick", platforms: "web" }),
+  );
+  const quick = settings({ name, validation: "quick" });
+  assert.deepEqual(quick.platforms, ["web"]);
+  assert.deepEqual(
+    selectFiles(distribution(), quick),
+    selectFiles(distribution(), settings({ name, validation: "full" })),
+  );
+  const out = fixture(t);
+  generate({ name, out, "dry-run": true });
+  assert.equal(fs.existsSync(out), false);
+});
+
+test("CRLF input supports Clean and Example composition", (t) => {
+  for (const mode of ["clean", "example"]) {
+    const root = fixture(t);
+    const app = settings({ name: "Class", mode, firebase: mode === "example" });
+    for (const f of selectFiles(distribution(), app)) {
+      const dest = path.join(root, f);
+      fs.mkdirSync(path.dirname(dest), { recursive: true });
+      if (/\.(md|toml|lock|yml|tsx?|json|kt|kts)$/.test(f))
+        fs.writeFileSync(dest, read(projectRoot, f).replace(/\r?\n/g, "\r\n"));
+      else fs.copyFileSync(path.join(projectRoot, f), dest);
+    }
+    configure(root, app);
+    assert.equal(
+      read(root, ".github/workflows/builds.yml").includes(
+        "NEXT_PUBLIC_FIREBASE_",
+      ),
+      app.firebase,
+    );
+    assert.equal(
+      json(root, "scripts/project/versions.json").firebase,
+      json(projectRoot, "package.json").dependencies.firebase,
+    );
+  }
+});
+
+test("failed module installation restores a retryable project", (t) => {
+  const root = fixture(t);
+  const files = [
+    "config/capabilities.json",
+    "package.json",
+    "package-lock.json",
+    "src-tauri/Cargo.toml",
+    "src-tauri/Cargo.lock",
+    "src-tauri/capabilities/default.json",
+    "starter/distribution.json",
+  ];
+  for (const file of files) {
+    fs.mkdirSync(path.dirname(path.join(root, file)), { recursive: true });
+    fs.copyFileSync(path.join(projectRoot, file), path.join(root, file));
+  }
+  const env = {
+    ...process.env,
+    npm_config_offline: "true",
+    npm_config_cache: path.join(root, "empty-cache"),
+  };
+  const activate = (...flags) =>
+    execFileSync(
+      process.execPath,
+      [
+        path.join(projectRoot, "scripts/project/activate.mjs"),
+        "module",
+        "--name",
+        "sqlite",
+        ...flags,
+      ],
+      { cwd: root, env, stdio: "pipe" },
+    );
+  assert.throws(
+    () => activate(),
+    (e) => /ENOTCACHED|offline/i.test(e.stderr.toString()),
+  );
+  for (const file of files)
+    assert.equal(read(root, file), read(projectRoot, file), file);
+  activate("--dry-run");
 });

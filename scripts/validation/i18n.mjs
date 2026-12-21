@@ -43,30 +43,43 @@ function pluralCall(node, key, keys) {
     keys.has(key + "_other")
   );
 }
+function languageList(node) {
+  return node &&
+    ts.isArrayLiteralExpression(node) &&
+    node.elements.every(ts.isStringLiteral)
+    ? node.elements.map((e) => e.text)
+    : null;
+}
+export function configuredLanguages(text) {
+  const ast = ts.createSourceFile(
+    "languages.ts",
+    text,
+    ts.ScriptTarget.Latest,
+    true,
+  );
+  const list = languageList(variables(ast).get("supportedLanguages"));
+  if (!list?.length)
+    throw Error("Declare supportedLanguages as a nonempty literal array");
+  return list;
+}
 export function validate(root) {
   const errors = [];
   const configured = exists(root, "config/languages.ts");
   const declarations = variables(
     parse(root, configured ? "config/languages.ts" : "lib/i18n/index.ts"),
   );
-  const supported = declarations.get("supportedLanguages");
+  const languages = languageList(declarations.get("supportedLanguages"));
   const declared = declarations.get("defaultLanguage");
   const fallback = configured
     ? json(root, "config/app.json").defaultLanguage
     : declared && ts.isStringLiteral(declared)
       ? declared.text
       : undefined;
-  if (
-    !supported ||
-    !ts.isArrayLiteralExpression(supported) ||
-    !supported.elements.every(ts.isStringLiteral) ||
-    typeof fallback !== "string"
-  ) {
+  if (!languages || typeof fallback !== "string") {
     return [
       "Declare supportedLanguages as a literal array and defaultLanguage as a string in the language configuration",
     ];
   }
-  const languages = supported.elements.map((e) => e.text);
   if (
     !languages.includes(fallback) ||
     new Set(languages).size !== languages.length

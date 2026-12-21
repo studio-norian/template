@@ -36,7 +36,7 @@ export function withoutFirebase(text) {
 }
 
 export function withoutFirebaseEnv(workflow) {
-  const lines = workflow.split("\n");
+  const lines = workflow.split(/\r?\n/);
   const start = lines.indexOf("env:");
   if (start < 0) throw Error("Missing build environment");
   let end = start + 1;

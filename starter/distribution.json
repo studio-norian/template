@@ -1048,7 +1048,6 @@
   "scripts/project/records.txt",
   "scripts/project/registry.mjs",
   "scripts/project/transform.mjs",
-  "scripts/project/versions.json",
   "scripts/score-design-review.mjs",
   "scripts/template-sync.mjs",
   "scripts/template/git.mjs",

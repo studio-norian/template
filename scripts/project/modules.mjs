@@ -44,6 +44,15 @@ export const modules = {
     tests: ["lint:rust", "format:rust:check"],
   },
 };
+export function moduleVersions(pkg) {
+  const version = ({ section = "dependencies", dependency }) =>
+    pkg[section][dependency];
+  return {
+    cli: version(modules.native),
+    sqlite: version(modules.sqlite),
+    firebase: version(modules.firebase),
+  };
+}
 export function included(file, key) {
   return modules[key].paths.some((p) => p === file || file.startsWith(p + "/"));
 }

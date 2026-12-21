@@ -1,14 +1,20 @@
-import { sqlitePlan, starterOnly, setModule } from "./modules.mjs";
+import { configuredLanguages } from "../validation/i18n.mjs";
+import {
+  moduleVersions,
+  sqlitePlan,
+  starterOnly,
+  setModule,
+} from "./modules.mjs";
 import { productDocs } from "./product-docs.mjs";
 import { withoutFirebase, withoutFirebaseEnv } from "./transform.mjs";
 export function compose(app, { read, write, available }) {
   const json = (f) => JSON.parse(read(f));
   const edit = (f, fn) => {
-    const result = fn(read(f));
+    const result = fn(read(f).replaceAll("\r\n", "\n"));
     if (!result?.trim()) throw Error("Empty transform for " + f);
     write(f, result);
   };
-  for (const lang of ["en", "es"]) {
+  for (const lang of configuredLanguages(read("config/languages.ts"))) {
     const dir = "lib/i18n/locales/" + lang + "/";
     const common = json(dir + "common.json");
     common.app = { name: app.name, shortName: app.name, stackLabel: app.slug };
@@ -37,6 +43,7 @@ export function compose(app, { read, write, available }) {
     );
   }
   const pkg = json("package.json");
+  write("scripts/project/versions.json", moduleVersions(pkg));
   pkg.name = app.slug;
   pkg.version = app.version;
   edit("src-tauri/Cargo.toml", (s) =>

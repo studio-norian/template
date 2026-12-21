@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import { designStyleIds } from "../styles/profile-ids.mjs";
 import { bundle, pack, detailed } from "../.agents/scripts/references.mjs";
 import { nativePlan } from "../scripts/project/native-plan.mjs";
@@ -21,12 +22,18 @@ import { parseArgs } from "node:util";
 import { fileURLToPath } from "node:url";
 
 import { validate as validateNative } from "../scripts/validation/tauri-config.mjs";
-import { validate as validateLocales } from "../scripts/validation/i18n.mjs";
+import {
+  configuredLanguages,
+  validate as validateLocales,
+} from "../scripts/validation/i18n.mjs";
 
 const source = fileURLToPath(new URL("../", import.meta.url));
-const git = (...args) =>
+const languages = configuredLanguages(
+  fs.readFileSync(path.join(source, "config/languages.ts"), "utf8"),
+);
+const git = (cwd, ...args) =>
   execFileSync("git", args, {
-    cwd: source,
+    cwd,
     encoding: "utf8",
     maxBuffer: 16 * 1024 * 1024,
   }).trimEnd();
@@ -40,7 +47,13 @@ export function settings(input) {
       .toLowerCase()
       .replace(/[^a-z0-9]+/g, "-")
       .replace(/^-|-$/g, ""),
-    identifier = "com.example." + slug?.replaceAll("-", ""),
+    identifier = "com.example." +
+      "app" +
+      slug?.replaceAll("-", "").slice(0, 35) +
+      createHash("sha256")
+        .update(JSON.stringify([name, slug]))
+        .digest("hex")
+        .slice(0, 12),
     version = "0.1.0",
     language = "en",
     mode = "clean",
@@ -49,22 +62,30 @@ export function settings(input) {
   } = input;
   if (!name || !identifier || !slug || !/^[a-z][a-z0-9-]*$/.test(slug))
     throw Error("Supply --name, --identifier and a lowercase --slug");
+  if (
+    input.validation !== undefined &&
+    (input.platforms !== undefined ||
+      !["full", "quick"].includes(input.validation))
+  )
+    throw Error("Choose --validation quick or full without --platforms");
   const platforms = [
     ...new Set(
-      (input.platforms ?? "universal").split(",").flatMap(
-        (s) =>
-          ({
-            universal: targets,
-            mobile: ["web", "android", "ios"],
-            desktop: ["web", "linux", "macos", "windows"],
-          })[s.trim()] ?? [s.trim()],
-      ),
+      (input.platforms ?? (input.validation === "quick" ? "web" : "universal"))
+        .split(",")
+        .flatMap(
+          (s) =>
+            ({
+              universal: targets,
+              mobile: ["web", "android", "ios"],
+              desktop: ["web", "linux", "macos", "windows"],
+            })[s.trim()] ?? [s.trim()],
+        ),
     ),
   ];
   if (
     !designStyleIds.includes(input.profile ?? "professional") ||
     !["clean", "example"].includes(mode) ||
-    !["en", "es"].includes(language) ||
+    !languages.includes(language) ||
     !/^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$/.test(version) ||
     platforms.some((p) => !targets.includes(p))
   )
@@ -85,7 +106,7 @@ export function settings(input) {
   });
 }
 
-export function configure(root, app) {
+export function configure(root, app, repository = source) {
   const file = (f) => path.join(root, f);
   const read = (f) => fs.readFileSync(file(f), "utf8");
   const json = (f) => JSON.parse(read(f));
@@ -128,11 +149,11 @@ export function configure(root, app) {
     write,
     available: (f) => fs.existsSync(file(f)),
   });
-  const commit = git("rev-parse", "HEAD");
-  const tag = git("tag", "--points-at", "HEAD")
+  const commit = git(repository, "rev-parse", "HEAD");
+  const tag = git(repository, "tag", "--points-at", "HEAD")
     .split("\n")
     .find((t) => /^v\d+\.\d+\.\d+-template$/.test(t));
-  const dirty = !!git("status", "--porcelain");
+  const dirty = !!git(repository, "status", "--porcelain");
   if (dirty)
     console.log(
       "Local changes detected. Verify the release baseline before the first sync.",
@@ -161,13 +182,15 @@ export function generate(input) {
     app.identifier,
     app.platforms.join(","),
   );
-  const dest = path.resolve(input.out ?? path.join("..", app.slug));
-  if (fs.existsSync(dest)) throw Error("Choose a new output directory");
+  const output = path.resolve(input.out ?? path.join("..", app.slug));
+  if (fs.existsSync(output)) throw Error("Choose a new output directory");
   if (fs.existsSync(path.join(source, ".template-sync.json")))
     throw Error("Run project:init from the original starter");
-  prerequisites(app);
   const files = selectFiles(distribution(), app);
-  fs.mkdirSync(dest);
+  if (input["dry-run"])
+    return console.log("Preview", files.length, "files for", output);
+  prerequisites(app);
+  const dest = fs.mkdtempSync(path.join(path.dirname(output), ".starter-"));
   try {
     for (const f of files) {
       const src = path.join(source, f);
@@ -221,9 +244,12 @@ export function generate(input) {
     }
     run("npm", ["run", "hooks:install"]);
     run("npm", ["run", "check:all"]);
-    console.log("Created", dest, "for", app.platforms.join(", "));
+    if (fs.existsSync(output))
+      throw Error("Output directory appeared during initialization");
+    fs.renameSync(dest, output);
+    console.log("Created", output, "for", app.platforms.join(", "));
   } catch (error) {
-    console.error("Incomplete output retained for inspection:", dest);
+    fs.rmSync(dest, { recursive: true, force: true });
     throw error;
   }
 }
@@ -237,14 +263,17 @@ export async function promptSettings(ask) {
   const yes = async (hint) =>
     /^(y(es)?|s[ií]?)$/i.test((await ask(hint)).trim());
   await field("name", "Product name");
-  await field(
-    "platforms",
-    "Validation profile (all builds included): web, desktop, mobile, universal or comma-separated targets [universal]",
-  );
-  await field("language", "Language en/es [en]");
+  await field("language", "Language " + languages.join("/") + " [en]");
   if (await yes("Advanced options? [y/N]")) {
+    await field(
+      "validation",
+      "Local checks quick/full [full] (all builds included)",
+    );
     await field("slug", "Package slug [from name]");
-    await field("identifier", "Reverse domain identifier [com.example + slug]");
+    await field(
+      "identifier",
+      "Reverse domain identifier [com.example + slug and hash]",
+    );
     await field("version", "Version [0.1.0]");
     await field("mode", "Mode clean/example [clean]");
     await field(
@@ -252,7 +281,7 @@ export async function promptSettings(ask) {
       "Visual profile [professional] " + designStyleIds.join(", "),
     );
     values.firebase = await yes("Include Firebase? [y/N]");
-    if (values.platforms !== "web")
+    if (values.validation !== "quick")
       values.sqlite = await yes("Enable SQLite? [y/N]");
     await field("out", "New folder [../slug]");
   }
@@ -273,11 +302,13 @@ if (
           "identifier",
           "version",
           "language",
+          "validation",
           "platforms",
           "mode",
           "profile",
         ].map((k) => [k, { type: "string" }]),
       ),
+      "dry-run": { type: "boolean" },
       firebase: { type: "boolean" },
       sqlite: { type: "boolean" },
     },

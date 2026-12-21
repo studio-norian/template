@@ -3,7 +3,13 @@ import path from "node:path";
 import { execFileSync } from "node:child_process";
 import { parseArgs } from "node:util";
 import { json, encode, read, apply } from "./files.mjs";
-import { setModule, included, sqlitePlan, syncModule } from "./modules.mjs";
+import {
+  moduleVersions,
+  setModule,
+  included,
+  sqlitePlan,
+  syncModule,
+} from "./modules.mjs";
 import { capabilities, prerequisites, native } from "./config.mjs";
 const { values: v } = parseArgs({
   args: process.argv.slice(3),
@@ -18,7 +24,9 @@ const plan = new Map(),
   f = "config/capabilities.json",
   caps = json(f),
   pkg = json("package.json");
-const versions = json("scripts/project/versions.json");
+const versions = fs.existsSync("starter/distribution.json")
+  ? moduleVersions(pkg)
+  : json("scripts/project/versions.json");
 if (process.argv[2] === "platform") {
   if (!v.target || caps.platforms.includes(v.target))
     throw Error("Choose a new --target");
@@ -111,15 +119,17 @@ capabilities.parse(caps);
 if (!v["dry-run"]) prerequisites(caps);
 plan.set(f, encode(caps));
 plan.set("package.json", encode(pkg));
-await apply(plan, !v["dry-run"]);
-if (!v["dry-run"]) {
-  const run = (tool, args) =>
-    execFileSync(tool, args, {
-      stdio: "inherit",
-      shell: process.platform === "win32",
-    });
-  run("npm", ["install", "--ignore-scripts", "--no-audit", "--no-fund"]);
-  if (native(caps))
-    run("cargo", ["check", "--manifest-path", "src-tauri/Cargo.toml"]);
-  run("npm", ["run", "check:all"]);
-}
+await apply(plan, !v["dry-run"], {
+  tracked: ["package-lock.json", "src-tauri/Cargo.lock"],
+  verify() {
+    const run = (tool, args) =>
+      execFileSync(tool, args, {
+        stdio: "inherit",
+        shell: process.platform === "win32",
+      });
+    run("npm", ["install", "--ignore-scripts", "--no-audit", "--no-fund"]);
+    if (native(caps))
+      run("cargo", ["check", "--manifest-path", "src-tauri/Cargo.toml"]);
+    run("npm", ["run", "check:all"]);
+  },
+});
