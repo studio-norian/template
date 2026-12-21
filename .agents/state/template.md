@@ -14,14 +14,11 @@ ownership.
 - Schema 2 supports product overrides, release pins per group, isolated Git candidates, structured merges, validation, tracked history and rollback. Keep existing schema 1 manifests during initial migration.
 - Explicit full commit targets require a reviewed plan ID at apply. Signed workflows and adoption use tags. Legacy planning infers the Items profile and literal en/es defaults. Candidate continuation supports reviewed per-file product adaptations and records them for rollback.
 - Local planning uses trusted generator code. Apply runs target checks with host access. Inspect code before accepting a release.
-- The `v0.2.0-template` release introduced the sync
-  tooling, UI/UX agent guidance, runtime audit/calibration tooling and shared UI
-  foundation (`docs/ui-patterns.md`, `docs/content-and-ux.md`,
-  `docs/design-style.md`, `styles/theme.ts`, `styles/style-profiles.ts`,
-  `app/global-error.tsx`, `app/global-error.style.ts`).
-- Projects upgrading from `v0.1.0-template` need the one-time external bootstrap
-  documented in [template updates](../../docs/template-updates.md#upgrading-from-v010-template).
-- The workflow is documented in [template updates](../../docs/template-updates.md).
+- Use the [migration guide](../../docs/template-updates.md#upgrade-to-v040-template) for older projects and the [release policy](../../docs/template-updates.md#release-a-template-version) for template tags.
+
+## Verification
+
+- On 2026-12-21, a customized v0.3.0 web-profile project migrated with its Spanish copy, Settings edits, Android identifier and Gradle customization intact. Chromium, offline notification tests and locked Cargo checks passed. The v0.2.0 upgrade fixture and the historical v0.1.0 to v0.2.0 test also passed.
 
 ## Limits
 

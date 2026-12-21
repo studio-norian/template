@@ -31,7 +31,11 @@ Verified 2026-11-24 on macOS ARM64:
 
 The 2026-12-21 [template release build](https://github.com/studio-norian/template/actions/runs/50854664643) produced web, Android, iOS simulator, macOS universal, Windows and Linux test artifacts for v0.3.0-template.
 
+On 2026-12-21, the optional notifications module built without provider credentials for web, Android, iOS Simulator and macOS universal. Chromium displayed a local notification. The [v0.4.0-template CI run](https://github.com/studio-norian/template/actions/runs/50901952970) validated and tagged the release without running the package matrix.
+
 ## Limits
+
+- Remote delivery with production credentials and Windows/Linux notification behavior remain unverified.
 
 - Windows/Linux runtimes, physical devices, Intel iOS simulator, signing,
   notarization and store distribution remain unverified.

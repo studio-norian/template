@@ -98,6 +98,8 @@ Do not begin another merge/rebase or remove lock files without diagnosing owners
 - Do not disable hooks or signing merely to bypass a failure. Diagnose the reported
   check, permissions, credentials, or environment instead.
 
+For the original template, review the [version policy](../../../docs/template-updates.md#release-a-template-version) before publishing to main. One push produces one tag after validation. Check all unreleased commit messages for the highest impact, including breaking trailers. Keep the product version independent.
+
 ### 4. Verify
 
 - Re-read status and the relevant staged/unstaged diff; compare with the baseline.
@@ -106,6 +108,7 @@ Do not begin another merge/rebase or remove lock files without diagnosing owners
   of textual conflict does not prove semantic correctness.
 - After a push, check the command result and, when needed, `git ls-remote` for
   the exact destination ref. Local remote-tracking refs can be stale.
+- For an original template push to main, check both CI jobs and compare the remote annotated tag's peeled commit with the pushed SHA. If publication fails, inspect the job and existing tags before retrying. Never move a published tag.
 - After recovery, verify the rescued tree before replacing any current work.
 - A clean working tree is not required if unrelated user changes existed before.
 

@@ -1,5 +1,7 @@
 # Optional push notifications
 
+For an older product, first [migrate the template](template-updates.md#upgrade-to-v040-template). The migration installs the integration points and preserves the product's module selection. Check `config/capabilities.json` before adding the module again.
+
 Create a project with `npm run project:init -- --name "My App" --notifications` or run
 `npm run module:add -- --name notifications --dry-run` and then repeat without
 `--dry-run` in an existing project. Use current stable Rust (at least 1.93 for the
@@ -10,7 +12,9 @@ keeps the plugin off. All targets build without provider credentials.
 
 ## Client setup
 
-Set these public build values in `.env.local` or the build environment and rebuild.
+For a local test, enable the module, set only `NEXT_PUBLIC_PUSH_ENABLED=true` and rebuild. Use **Settings → Notifications → Local test**. The remote setup warning is expected until the sender and identity are configured.
+
+For remote delivery, set these public build values in `.env.local` or the build environment and rebuild. This example uses anonymous Firebase Auth.
 
 ```dotenv
 NEXT_PUBLIC_PUSH_ENABLED=true
@@ -24,7 +28,7 @@ NEXT_PUBLIC_PUSH_VAPID_KEY=
 ```
 
 Use the Web app configuration from the same Firebase project as the sender.
-Existing NEXT_PUBLIC_FIREBASE_ equivalents also work. For anonymous installations
+The client also accepts matching `NEXT_PUBLIC_FIREBASE_*` values. The `NEXT_PUBLIC_PUSH_*` values take precedence when both are set. For anonymous installations
 enable anonymous authentication in Firebase. For user delivery add the Firebase
 module, enable NEXT_PUBLIC_FIREBASE_ENABLED, leave anonymous mode off and use your
 product's sign-in flow. The Firebase session supplies the identity automatically.

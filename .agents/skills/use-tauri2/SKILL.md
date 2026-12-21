@@ -20,6 +20,8 @@ Use the matching reference rather than loading the entire website or relying on 
 
 ## Inputs and Prerequisites
 
+For [device notifications](../../../docs/notifications.md), check the module flag, Cargo feature, plugin registration, permissions and `lib/platform/push.ts`. Verify Android FCM configuration, Apple APNs entitlements and Windows package identity on the applicable hosts. Linux and the Windows fallback poll only while running. Report compilation, local display and remote delivery separately.
+
 Use `config/capabilities.json` for validation preferences. All builds remain available independently of these preferences. Confirm SQLite support from Cargo features, plugin registration, JS dependency and capabilities together.
 
 - Inspect root project context, scripts, `src-tauri/Cargo.toml`, Cargo/npm lockfiles,

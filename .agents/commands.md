@@ -11,10 +11,10 @@ Maintain this inventory as required by the [core rules](rules/core.md).
 | `npm run check` | Alias of `check:all`. Full local gate with Chromium export and active Rust checks. |
 | `npm run test` | Alias of `test:unit`. Run Vitest with installed dependencies. |
 | `npm run doctor` | Same checks as `project:doctor`. Pass -- --target android or another native target for SDK checks. Read-only checks with installed dependencies. |
-| `npm run template:update` | Alias of `template:plan`. Preview only, requires a Git product and accessible release. Review and use template:apply separately. |
+| `npm run template:update` | Alias of `template:plan`. Preview only, requires a Git product and accessible release. For older updaters see the [first migration](../docs/template-updates.md#upgrade-to-v040-template). Review and use template:apply separately. |
 | `npm run skill:read` | Print one offline reference with Node using -- use-git/references/remotes.md. Works with source files and the compact archive. |
 | `npm run example:remove` | Generated Example only. Preview removal, pass -- --write to replace unmodified demo files with Clean. Requires installed dependencies and matching snapshot. --dry-run forces preview. |
-| `npm run project:doctor` | Inspect Git, npm, Node, selected Rust tools, installed Playwright Chromium, identity, modules, translation registry, design options, brand, dependency lock and optional --target SDK. Read-only. Requires installed dependencies. |
+| `npm run project:doctor` | Inspect Git, npm, Node, selected Rust tools, installed Playwright Chromium, identity, modules, enabled push configuration, translation registry, design options, brand, dependency lock and optional --target SDK. Read-only. Requires installed dependencies. |
 | `npm run project:info` | Show daily commands, local identity, validation, capabilities and origin. Read-only. Requires installed dependencies. |
 | `npm run project:rename` | Pass -- --name <name> and/or --identifier <id> to update app and native identity. Requires installed dependencies. Use --dry-run to preview writes. |
 | `npm run project:version` | Pass -- --set 1.2.3 to align application, Apple, npm and Cargo versions. Requires installed dependencies. Use --dry-run to preview writes. |
@@ -140,7 +140,7 @@ See [native state](state/native.md) for signing and host prerequisites.
 | `node scripts/native.mjs <action> [target] [args]` | Runner behind `native` and native aliases; same side effects and requirements. |
 | `npm run native:identity -- --name "My App" --identifier com.company.myapp [--write]` | Preview native identity synchronization; `--write` edits config/app.json and Tauri/Android/Apple files and moves MainActivity. No SDK required. |
 | `node scripts/native-identity.mjs --name "My App" --identifier com.company.myapp [--write]` | Direct identity CLI; same effects as the npm command. |
-| `npm run test:notifications` | Test registration, delivery policy, ownership and generators offline with Node and installed root dependencies. No cloud calls. |
+| `npm run test:notifications` | Test registration, delivery policy, ownership, the web worker and generator wiring offline with Node and installed root dependencies. Client lifecycle tests run in `test:unit`. No cloud calls. |
 | `npm --prefix push-server ci --ignore-scripts` | Install locked Firebase Admin dependencies separately for the optional sender. Requires npm. Replaces push-server/node_modules. |
 | `npm --prefix push-server start` | Run the optional sender with Firebase Admin credentials, Firestore and allowed origins. Registers devices and delivers authenticated test messages. |
 | `npm --prefix push-server test` | Exercise sender policy and provider payloads offline with Node. No credentials or external writes. |

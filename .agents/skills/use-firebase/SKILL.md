@@ -28,6 +28,8 @@ emulator configuration. Establish the requested behavior and actual target runti
 Ask for missing resource/ownership decisions when they affect implementation.
 Skill availability does not install Firebase or configure a cloud project.
 
+For [push notifications](../../../docs/notifications.md), check `notifications` and `firebase` independently. The messaging SDK can be installed without the full Firebase provider. Verify the selected anonymous or signed-in identity, Web and Android FCM configuration and the separate Admin sender in `push-server/`. Keep sender credentials outside public builds. Test the offline contracts before testing delivery with an authorized staging project. Apple delivery uses APNs directly.
+
 ## Reference Routing
 
 Start at [index](references/index.md), then load only the required topic guides.

@@ -5,8 +5,7 @@ Read when configuring Firebase, using its client/session or changing authorizati
 ## Current
 
 - The starter includes the integration. Generated projects include the SDK, provider, rules and scripts with `--firebase`. The optional notifications module can install just the SDK for messaging and authentication. The sender uses a separate Admin SDK installation. npm downloads the pinned CLI on first use.
-- Optional modular Web SDK; disabled unless `NEXT_PUBLIC_FIREBASE_ENABLED=true`
-  and valid public configuration are present.
+- The full client requires `NEXT_PUBLIC_FIREBASE_ENABLED=true` and valid public configuration. The [notifications module](../../docs/notifications.md) uses its own build flag, supports anonymous Auth and uses FCM on web and Android. Apple targets use APNs directly.
 - `lib/firebase/` owns initialization and auth helpers;
   `providers/firebase-provider.tsx` exposes `useFirebase()` and
   `getFirebaseClient()`.
@@ -26,8 +25,7 @@ Read when configuring Firebase, using its client/session or changing authorizati
 
 ## Limits
 
-- No App Check, Analytics, Messaging, Remote Config, AI, SQL Connect or Function
+- No App Check, Analytics, Remote Config, AI, SQL Connect or Function
   implementation.
-- No native permissions were added; OAuth popup/redirect on Tauri origins is not
-  assumed.
+- Native notification permissions are opt-in. Test OAuth popup and redirect support on each Tauri origin before relying on it.
 - Emulator evidence does not prove cloud or installed-device behavior.

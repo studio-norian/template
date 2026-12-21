@@ -34,12 +34,13 @@ npm run project:init -- --name "Blue Sky" --slug blue-sky --identifier io.blue.s
 ```
 
 Clean includes Home and Settings. Use `--mode example` to include Items, its
-translations and tests. Add `--firebase` for the client, provider and rules, or
+translations and tests. Add `--notifications` for optional device alerts,
+`--firebase` for the full client, provider and rules, or
 `--sqlite` for the native plugin. SQLite requires a native target. Choose `--validation full` (default) for Rust checks or `--validation quick` to skip them during web development. The initializer validates a temporary project before moving it into the new folder. Failed module activation restores source files and lockfiles. Run `npm ci` to reset installed dependencies if needed. Every profile includes the Tauri CLI and all native sources. Legacy `--platforms` presets include `web`, `desktop`, `mobile` and `universal` (default). Node, npm, Git and Playwright Chromium are required for all profiles.
 
 Choose a new directory. The generator copies only the reviewed files in `starter/distribution.json`, creates a Git
 repository, installs dependencies and hooks, and runs `npm run check:all`.
-It leaves failed output for inspection. A clean release checkout records its
+If validation fails, the generator removes its temporary folder. Check the console output before retrying. A clean release checkout records its
 tag in `.template-sync.json`. A modified source records the commit with a null
 version until you verify the baseline. Use a published tag for repeatable starts.
 
@@ -73,7 +74,15 @@ Products keep skill entry points and indexes locally. Read a detailed offline to
 
 ## Optional notifications
 
-Use `--notifications` during project creation or `npm run module:add -- --name notifications` later. Review [configuration, native prerequisites and sender deployment](docs/notifications.md). Credentials are optional for building.
+Use `--notifications` during project creation. In an existing project, first [upgrade the template](docs/template-updates.md#upgrade-to-v040-template) if necessary. Then preview and activate the module.
+
+```sh
+npm run module:add -- --name notifications --dry-run
+npm run module:add -- --name notifications
+npm run test:notifications
+```
+
+All targets can build without provider credentials. Set `NEXT_PUBLIC_PUSH_ENABLED=true` and rebuild to display the Settings controls. Try a local notification before configuring the [sender and platform credentials](docs/notifications.md). Remote delivery requires a deployed sender and a device opt-in.
 
 ## Daily commands
 
@@ -99,7 +108,7 @@ included; normal setup does not require running init again.
 
 ## Firebase (optional)
 
-This section applies when Firebase is included. The pinned CLI downloads on first use.
+This section applies when the full Firebase module is enabled in `config/capabilities.json`. Notifications alone can install the SDK without the session provider or rules. The pinned CLI downloads on first use.
 
 Firebase Auth, Firestore, Storage, callable Functions and optional Realtime Database
 clients are wired through `FirebaseProvider`. To activate, copy `.env.example` to
@@ -191,6 +200,7 @@ on identical content.
 
 - **PRs and pushes to `main`:** GitHub checks the mark against the resulting code.
   If it is missing or does not match, GitHub runs the non-E2E CI profile.
+- **Template pushes to main** also run the [versioning job](docs/template-updates.md#release-a-template-version) after validation. Generated apps keep their own release process.
 - **Manual CI run:** always runs that CI profile, including Linux Rust verification.
 - **Manual Browser E2E run:** runs the same four journeys on all three browser engines.
 - **Manual “Build testing packages” run:** builds the platforms you select and
@@ -269,13 +279,7 @@ verification limits.
 4. Add automated tests for your main user flows.
 5. Build, install and test on each target platform.
 
-**Verified locally (2026-11-24):** web export, macOS universal packaging/launch,
-Android all-ABI APK and emulator CRUD, iOS ARM64 simulator packaging/launch,
-four critical E2E journeys across three engines and Firebase emulator authorization
-(5 tests).
-**Pending:** Windows/Linux, physical devices, distribution signing and hosted workflows.
-See [verification limits](.agents/state/native.md#current-verification-status)
-for native coverage and build warnings.
+See [native verification](.agents/state/native.md#current-verification-status) for tested versions, platforms and device coverage. Test delivery with your own providers and signed apps before distribution.
 Firebase cloud resources and deployed rules still need project-specific setup.
 Run `npm run test:unit` once or `npm run test:unit:watch` while developing.
 Tests cover Items CRUD/recovery, preferences, keyboard/form accessibility, platform

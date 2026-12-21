@@ -100,7 +100,9 @@ The job publishes the validated SHA without another commit. Re-running a tagged 
 
 ## Upgrade to v0.4.0-template
 
-Older updaters reject unknown migrations. Use the trusted template checkout at v0.4.0-template with dependencies installed for this first full update. Run these commands from the clean **product** directory. Substitute the template path and the plan ID returned by the first command.
+Older updaters reject unknown migrations. Use a trusted template checkout at v0.4.0-template with dependencies installed for this first full update. Check `.template-sync.json` and `.template/overrides.json` in the product. Migration 006 requires all groups. If a group is disabled, review the product's configuration before proceeding.
+
+From the clean **product** directory, set the updater path, preview the changes and inspect the diff. Replace `HASH` with the plan ID only after review.
 
 ```sh
 updater=/absolute/path/to/template/scripts/template-sync.mjs
@@ -110,7 +112,7 @@ node "$updater" apply --to v0.4.0-template --plan-id HASH
 git diff --cached
 ```
 
-If the original release was never recorded, supply the verified `--from` tag and `--template` URL throughout. See the legacy procedure above. Review conflicts in the candidate with the same external updater. After a successful migration, use the product's own updater again.
+If the original release was never recorded, supply the verified `--from` tag and `--template` URL throughout. See the legacy procedure above. Review conflicts in the candidate with the same external updater. A successful apply stages the changes in the product. Review the staged files, including the updated baseline and lockfiles. After committing the upgrade, run `npm ci` in the product and use its own updater for future releases.
 
 Migration 006 adds optional notifications. It merges the Settings integration, English and Spanish translations, capabilities and Android Gradle and manifest changes. Push stays off by default. The updater retains the app identity, brand, custom routes and local edits. Protected paths stay local. Conflicting changes require review. If your product replaced Settings or added languages, review the integration and translate the new keys. Web-only validation keeps native sources and can refresh an unchanged template Cargo lock without Rust. Native profiles regenerate locks with Cargo. No data migration or credentials are required.
 

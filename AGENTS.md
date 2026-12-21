@@ -55,17 +55,17 @@ provider boundaries. Manifests/lockfiles own versions; consult
 ## Current State
 
 - Home, Items (Example only), Settings, localization, route fallbacks and transient toast feedback
-  are implemented; data remains local. UI/UX delivery uses the `design-ui-ux`
+  are implemented. Example data stays local. UI/UX delivery uses the `design-ui-ux`
   workflow and `how-design` criteria; Mantine owns tokens and components.
 - Optional Firebase client/session and private rules are implemented; emulator
-  authorization tests pass. Cloud setup is external.
+  authorization tests pass. Optional push uses a separate sender. Cloud setup is external.
 - All five Tauri platforms have build targets, native environment configuration and
   signing inputs; manual artifact CI is configured.
 - Local validation and receipt-based CI (ADR-0002, ADR-0003) cover project checks
   and unit tests. The local gate also runs critical Chromium journeys for each view.
-  Multi-browser runs are manual. Scoped template sync is configured.
+  Multi-browser runs are manual. The original template tags validated pushes to main.
 - Web, macOS universal, Android and iOS simulator builds have local evidence; native
-  flow coverage, other hosts, signing and hosted builds remain limited/unverified.
+  runtime coverage, signing and delivery on physical devices remain limited.
 
 Current state is split by system in the State Index below. Read only the system
 relevant to the task.
@@ -115,7 +115,7 @@ Specta guidance does not install or configure that integration.
 
 | Skill | Path | Load when |
 | --- | --- | --- |
-| `use-template` | [.agents/skills/use-template/SKILL.md](.agents/skills/use-template/SKILL.md) | Create a derived product, customize starter options or migrate a project between releases. |
+| `use-template` | [.agents/skills/use-template/SKILL.md](.agents/skills/use-template/SKILL.md) | Generate a product, activate optional modules, migrate a project or prepare a template release. |
 | `create-feature` | [.agents/skills/create-feature/SKILL.md](.agents/skills/create-feature/SKILL.md) | Build a vertical product feature spanning routes, data, UI and tests. |
 | `use-data-persistence` | [.agents/skills/use-data-persistence/SKILL.md](.agents/skills/use-data-persistence/SKILL.md) | Choose storage, design migrations and recover persisted state across browser and native targets. |
 | `use-app-security` | [.agents/skills/use-app-security/SKILL.md](.agents/skills/use-app-security/SKILL.md) | Review defensive controls for credentials, permissions, data boundaries and dependencies. |
@@ -131,9 +131,9 @@ Specta guidance does not install or configure that integration.
 | `use-quality-tools` | [.agents/skills/use-quality-tools/SKILL.md](.agents/skills/use-quality-tools/SKILL.md) | Lint, formatting, types, native checks or agent validators. |
 | `use-vitest` | [.agents/skills/use-vitest/SKILL.md](.agents/skills/use-vitest/SKILL.md) | Unit/component tests, React hooks/interactions, mocks, timers, isolation, test configuration or diagnostics. |
 | `use-playwright` | [.agents/skills/use-playwright/SKILL.md](.agents/skills/use-playwright/SKILL.md) | Browser E2E/automation, fixtures, locators, authentication, network, accessibility/visual checks, traces, CI or Android WebView tests. |
-| `use-git` | [.agents/skills/use-git/SKILL.md](.agents/skills/use-git/SKILL.md) | Git operations, history or troubleshooting. |
+| `use-git` | [.agents/skills/use-git/SKILL.md](.agents/skills/use-git/SKILL.md) | Git operations, history, template tag verification or troubleshooting. |
 | `use-nextjs` | [.agents/skills/use-nextjs/SKILL.md](.agents/skills/use-nextjs/SKILL.md) | Next.js routing, rendering, configuration or debugging. |
-| `use-tauri2` | [.agents/skills/use-tauri2/SKILL.md](.agents/skills/use-tauri2/SKILL.md) | Native APIs, IPC, permissions, plugins, mobile or packaging. |
+| `use-tauri2` | [.agents/skills/use-tauri2/SKILL.md](.agents/skills/use-tauri2/SKILL.md) | Native APIs, IPC, permissions, OS notifications, plugins, mobile or packaging. |
 | `use-mantine` | [.agents/skills/use-mantine/SKILL.md](.agents/skills/use-mantine/SKILL.md) | UI component structure/public APIs/colocated docs, themes, styling or Mantine UI patterns. |
 | `use-lucide-icons` | [.agents/skills/use-lucide-icons/SKILL.md](.agents/skills/use-lucide-icons/SKILL.md) | Icon selection, styling, accessibility or migration. |
 | `use-motion` | [.agents/skills/use-motion/SKILL.md](.agents/skills/use-motion/SKILL.md) | Animations, gestures, transitions or motion performance. |
@@ -143,7 +143,7 @@ Specta guidance does not install or configure that integration.
 | `use-zustand` | [.agents/skills/use-zustand/SKILL.md](.agents/skills/use-zustand/SKILL.md) | Client stores, selectors, persistence or hydration. |
 | `use-tanstack-query` | [.agents/skills/use-tanstack-query/SKILL.md](.agents/skills/use-tanstack-query/SKILL.md) | Async data, caching, mutations or invalidation. |
 | `use-specta` | [.agents/skills/use-specta/SKILL.md](.agents/skills/use-specta/SKILL.md) | Specta types, generated contracts or bindings. |
-| `use-firebase` | [.agents/skills/use-firebase/SKILL.md](.agents/skills/use-firebase/SKILL.md) | Firebase integrations, services, rules or emulators. |
+| `use-firebase` | [.agents/skills/use-firebase/SKILL.md](.agents/skills/use-firebase/SKILL.md) | Firebase services, push authentication, FCM, sender integration, rules or emulators. |
 
 ## Product Docs Index
 
