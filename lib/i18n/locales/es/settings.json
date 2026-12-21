@@ -24,6 +24,27 @@
       "title": "Restablecer preferencias",
       "description": "Restaura el idioma, el esquema de color y el diseño predeterminados.",
       "action": "Restablecer preferencias"
+    },
+    "push": {
+      "title": "Notificaciones",
+      "off": "Recibe avisos en este dispositivo.",
+      "enable": "Activar",
+      "disable": "Desactivar",
+      "local": "Prueba local",
+      "test": "Enviar prueba",
+      "busy": "Actualizando las notificaciones…",
+      "enabled": "Las notificaciones están activadas en este dispositivo.",
+      "denied": "Permite las notificaciones en los ajustes de tu dispositivo y vuelve a intentarlo.",
+      "unsupported": "Este dispositivo no admite notificaciones en este entorno.",
+      "configuration": "Falta configurar el servicio de notificaciones para esta aplicación.",
+      "signIn": "Inicia sesión para activar las notificaciones.",
+      "error": "No se pudo completar la operación. Revisa tu conexión y vuelve a intentarlo.",
+      "localSent": "Prueba local enviada. Las notificaciones remotas siguen desactivadas.",
+      "sent": "Prueba enviada. Comprueba las notificaciones del dispositivo.",
+      "pending": "Falta confirmar la baja. Volveremos a intentarlo cuando tengas conexión.",
+      "sample": "Notificación de prueba",
+      "body": "Tu dispositivo puede recibir notificaciones.",
+      "retry": "Reintentar"
     }
   }
 }

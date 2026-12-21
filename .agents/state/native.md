@@ -11,6 +11,7 @@ or signing.
   Android APK/AAB and iOS simulator/device.
 - Minimums: Windows 10 1809+ with WebView2 Edge 111+, macOS 13.3+, iOS 16.4+,
   Android 8/API 26 and Linux WebKitGTK 4.1/2.40+.
+- Push delivery and OS alerts are opt-in through the notifications Cargo feature. See [notification setup](../../docs/notifications.md) for host prerequisites and verification limits.
 - Log and Opener are enabled. Generating with `--sqlite` enables the optional Cargo feature, JavaScript plugin and load/select/execute permissions. Items remains localStorage-backed.
 - `config/app.json` identity is checked against npm, Cargo and the native projects. `native:identity` updates the name and identifier together.
 - Android builds target Java and Kotlin bytecode 17 with JDK 21. The Tauri libraries use the same target through the Android project configuration. Gradle uses a fresh process per build to avoid stale SDK paths and retains the configuration cache. If an old entry points to a removed SDK, regenerate the Android configuration cache.

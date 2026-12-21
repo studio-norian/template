@@ -622,10 +622,12 @@ test("quick start needs three answers and preserves advanced overrides", async (
     "example",
     "minimal",
     "yes",
+    "yes",
     "../blue",
   ];
   const input = await promptSettings(async () => advanced.shift());
   assert.equal(input.out, "../blue");
+  assert.equal(settings(input).notifications, true);
   assert.equal(settings(input).firebase, true);
   assert.equal(settings(input).profile, "minimal");
   assert.equal(settings(input).identifier, "org.blue.app");

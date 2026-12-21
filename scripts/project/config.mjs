@@ -43,6 +43,7 @@ export const capabilities = z
       .refine((v) => new Set(v).size === v.length),
     firebase: z.boolean(),
     sqlite: z.boolean(),
+    notifications: z.boolean().optional(),
   })
   .refine((c) => !c.sqlite || native(c), "SQLite requires a native platform");
 export function native(c) {

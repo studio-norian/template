@@ -58,6 +58,7 @@ export function settings(input) {
     language = "en",
     mode = "clean",
     firebase = false,
+    notifications = false,
     sqlite = false,
   } = input;
   if (!name || !identifier || !slug || !/^[a-z][a-z0-9-]*$/.test(slug))
@@ -90,7 +91,7 @@ export function settings(input) {
     platforms.some((p) => !targets.includes(p))
   )
     throw Error("Invalid mode, language, version or platforms");
-  capabilities.parse({ platforms, sqlite, firebase });
+  capabilities.parse({ platforms, sqlite, firebase, notifications });
   return identity.parse({
     name,
     slug,
@@ -101,6 +102,7 @@ export function settings(input) {
     profile: input.profile ?? "professional",
     platforms,
     mode,
+    notifications,
     firebase,
     sqlite,
   });
@@ -135,7 +137,7 @@ export function configure(root, app, repository = source) {
         ]),
     ),
   );
-  const { platforms, sqlite, firebase, ...product } = app;
+  const { platforms, sqlite, firebase, notifications, ...product } = app;
   delete product.mode;
   delete product.profile;
   write("config/design.json", {
@@ -143,7 +145,12 @@ export function configure(root, app, repository = source) {
     profile: app.profile,
   });
   write("config/app.json", product);
-  write("config/capabilities.json", { platforms, sqlite, firebase });
+  write("config/capabilities.json", {
+    platforms,
+    sqlite,
+    firebase,
+    notifications,
+  });
   const manifest = compose(app, {
     read,
     write,
@@ -228,6 +235,8 @@ export function generate(input) {
       ".template-sync.json",
       "src-tauri/tauri.conf.json",
       "src-tauri/capabilities/default.json",
+      "src-tauri/tauri.macos.conf.json",
+      "lib/push",
     ]);
     if (app.mode === "example") {
       const file = path.join(dest, ".template-sync.json");
@@ -283,6 +292,7 @@ export async function promptSettings(ask) {
     values.firebase = await yes("Include Firebase? [y/N]");
     if (values.validation !== "quick")
       values.sqlite = await yes("Enable SQLite? [y/N]");
+    values.notifications = await yes("Include push notifications? [y/N]");
     await field("out", "New folder [../slug]");
   }
   return values;
@@ -310,6 +320,7 @@ if (
       ),
       "dry-run": { type: "boolean" },
       firebase: { type: "boolean" },
+      notifications: { type: "boolean" },
       sqlite: { type: "boolean" },
     },
   });

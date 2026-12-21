@@ -121,6 +121,7 @@ export function inspect(root) {
         "ios",
       ],
       firebase: app?.firebase ?? Boolean(pkg.dependencies?.firebase),
+      notifications: app?.notifications ?? false,
       sqlite:
         app?.sqlite ??
         permissions.some((p) => String(p.identifier ?? p).startsWith("sql:")),

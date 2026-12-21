@@ -83,7 +83,10 @@ if (supplied) {
         "storagePrefix",
       ],
     ],
-    ["config/capabilities.json", ["platforms", "firebase", "sqlite"]],
+    [
+      "config/capabilities.json",
+      ["platforms", "firebase", "sqlite", "notifications"],
+    ],
   ]) {
     changes.set(
       file,

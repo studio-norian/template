@@ -17,4 +17,8 @@ src-tauri/gen/schemas/
 *.keystore
 *.p12
 *.p8
+google-services.json
+GoogleService-Info.plist
+*service-account*.json
+*firebase-adminsdk*.json
 *.mobileprovision

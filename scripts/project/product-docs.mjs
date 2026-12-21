@@ -6,7 +6,10 @@ export function productDocs(app, { write, edit }) {
   const features = [
     app.firebase
       ? "Firebase client and rules included. Configure a project before enabling the client."
-      : "Firebase omitted.",
+      : "Full Firebase integration omitted.",
+    app.notifications
+      ? "Push notifications included. Configure the sender and opt in per device."
+      : "Push notifications disabled.",
     app.sqlite
       ? "SQLite plugin enabled. No application schema is provisioned."
       : "SQLite disabled.",
@@ -24,6 +27,7 @@ For the active configuration run \`npm run project:info\`. Check prerequisites w
 Use \`npm run feature:add -- --name customers --title-es Clientes --navigation --form --persistence local --dry-run\` before creating your first feature. Remove the final flag to write it.
 Translate generated titles and labels, then run \`npm run i18n:generate\` and \`npm run check:all\`.
 Choose a profile in [design settings](config/design.json) and follow [Norian](docs/norian-design.md). Edit \`config/brand.json\` and \`public/brand/\` for branding. Add product providers and native handlers in \`providers/product-providers.tsx\` and \`src-tauri/src/product.rs\`.
+For optional alerts see [push configuration](docs/notifications.md).
 See the [command guide](.agents/commands.md) for platform and module activation, preview and migration options.
 
 ## Development
@@ -118,7 +122,7 @@ See [verification](.agents/rules/verification.md) and [template updates](docs/te
   if (!app.firebase)
     write(
       ".agents/state/firebase.md",
-      "# Firebase State\n\nFirebase was omitted during generation. No client, provider, rules or emulator commands are included. Use the [Firebase skill](../skills/use-firebase/SKILL.md) only for explicit adoption.\n",
+      "# Firebase State\n\nThe full Firebase integration was omitted during generation. Notifications can still use the SDK for messaging and authentication. No session provider, rules or emulator commands are included. Use the [Firebase skill](../skills/use-firebase/SKILL.md) only for explicit adoption.\n",
     );
   else
     replaceSection(

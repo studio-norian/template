@@ -6,6 +6,7 @@ ownership.
 ## Current
 
 - In the original starter only, `project:init` creates a separate Git checkout with Clean (default) or Example, optional modules and a source baseline. The initializer validates temporary output before publishing it. Quick skips local Rust checks and full includes them. Module versions come from the starter package manifest. Local edits leave the baseline version unset until verified.
+- Notifications are optional at generation and through module:add. All hosts and build scripts remain available without a sender.
 - Skill entry points and indexes remain on disk. Generated products bundle detailed references for offline lookup and validation. Every product retains all native sources and build commands regardless of its validation profile.
 - Product profiles use active capabilities and local composition tools to compare equivalent shared trees. Brand overrides including optional styles/brand.css, product providers and Rust handlers stay local.
 - `template-sync.json` owns the shared, regenerated and project-local path lists.

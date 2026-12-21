@@ -71,6 +71,10 @@ Review `npm run example:remove` before using its write flag. It requires the gen
 
 Products keep skill entry points and indexes locally. Read a detailed offline topic with `npm run --silent skill:read -- use-git/references/remotes.md`. Edit distributed references in the original starter.
 
+## Optional notifications
+
+Use `--notifications` during project creation or `npm run module:add -- --name notifications` later. Review [configuration, native prerequisites and sender deployment](docs/notifications.md). Credentials are optional for building.
+
 ## Daily commands
 
 | Task                        | Command                   |

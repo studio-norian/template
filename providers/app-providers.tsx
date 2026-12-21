@@ -6,6 +6,7 @@ import { useReducedMotion } from "@mantine/hooks";
 import { Notifications } from "@mantine/notifications";
 import { QueryClientProvider } from "@tanstack/react-query";
 import { I18nextProvider } from "react-i18next";
+import { enabled } from "@/lib/push/config";
 import { themeKey } from "@/config/storage";
 import { i18n } from "@/lib/i18n";
 import { createQueryClient } from "@/lib/query/client";
@@ -17,6 +18,18 @@ import { LanguageSync } from "./language-sync";
 import { FirebaseProvider } from "./firebase-provider";
 
 export function AppProviders({ children }: { children: ReactNode }) {
+  useEffect(() => {
+    if (!enabled) return;
+    let stopped = false;
+    let dispose: (() => void) | undefined;
+    void import("@/lib/push/client").then(({ startPush }) => {
+      if (!stopped) dispose = startPush((path) => window.location.assign(path));
+    });
+    return () => {
+      stopped = true;
+      dispose?.();
+    };
+  }, []);
   const [queryClient] = useState(createQueryClient);
   const reduceMotion = useReducedMotion();
   const [colorSchemeManager] = useState(() =>

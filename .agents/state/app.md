@@ -13,6 +13,7 @@ guidance or library ownership.
   light/dark themes and English/Spanish copy.
 - Example only. Items uses local CRUD/search with Zustand persisted to `localStorage`
   (`<storagePrefix>.items`); no SQL or database.
+- Optional push preferences are scoped to an installation and account. The sender is deployed separately.
 - Preferences: separate persisted Zustand store for language/sidebar; theme is
   managed by Mantine.
 - Forms: React Hook Form drafts plus Zod validation. UI: Mantine, Lucide, Motion
@@ -45,8 +46,7 @@ Keep validation and storage failures inline; see the
 ## Limits
 
 - Data is local-only and does not sync across devices.
-- Toasts are in-app feedback only; no OS-level notification integration is
-  configured.
+- Toasts are in-app feedback only. The separate opt-in notifications module handles OS alerts.
 - Design criteria are authoritative for intent, but do not replace browser
   verification or a real accessibility audit.
 - No SSR, runtime API routes, Server Actions or production backend.

@@ -1,0 +1,48 @@
+// Generated push adapter. Credentials remain on the sender.
+import { getApps, initializeApp } from "firebase/app";
+import { getAuth, signInAnonymously } from "firebase/auth";
+import {
+  deleteToken,
+  getMessaging,
+  getToken,
+  isSupported,
+} from "firebase/messaging";
+import { options, vapidKey } from "./config";
+import type { PushIdentity } from "./types";
+
+import { notificationWorker } from "./worker";
+let initialized = false;
+function app() {
+  return (
+    getApps().find((a) => a.name === "notifications") ??
+    initializeApp(options, "notifications")
+  );
+}
+export async function webToken(): Promise<string> {
+  if (!(await isSupported())) throw Error("unsupported");
+  const registration = await notificationWorker();
+  initialized = true;
+  return getToken(getMessaging(app()), {
+    vapidKey,
+    serviceWorkerRegistration: registration,
+  });
+}
+export async function removeWebToken(): Promise<void> {
+  if (!(await isSupported())) return;
+  const registration =
+    await navigator.serviceWorker.getRegistration("/push-messaging/");
+  if (
+    registration?.scope === new URL("/push-messaging/", location.origin).href
+  ) {
+    const subscription = await registration.pushManager.getSubscription();
+    if (subscription) await subscription.unsubscribe();
+    await registration.unregister();
+  }
+  // Firebase can only delete its token when this page initialized messaging.
+  if (initialized) await deleteToken(getMessaging(app())).catch(() => false);
+}
+export async function anonymousIdentity(): Promise<PushIdentity> {
+  const auth = getAuth(app());
+  await auth.authStateReady();
+  return auth.currentUser ?? (await signInAnonymously(auth)).user;
+}

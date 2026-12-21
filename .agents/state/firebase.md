@@ -4,7 +4,7 @@ Read when configuring Firebase, using its client/session or changing authorizati
 
 ## Current
 
-- The starter includes the integration. Generated projects include the SDK, provider, rules and scripts only with `--firebase`. npm downloads the pinned CLI on first use.
+- The starter includes the integration. Generated projects include the SDK, provider, rules and scripts with `--firebase`. The optional notifications module can install just the SDK for messaging and authentication. The sender uses a separate Admin SDK installation. npm downloads the pinned CLI on first use.
 - Optional modular Web SDK; disabled unless `NEXT_PUBLIC_FIREBASE_ENABLED=true`
   and valid public configuration are present.
 - `lib/firebase/` owns initialization and auth helpers;

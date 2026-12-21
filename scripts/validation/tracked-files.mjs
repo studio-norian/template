@@ -2,6 +2,7 @@ import { execFileSync } from "node:child_process";
 
 export function validatePaths(paths) {
   const forbidden = [
+    /(^|\/)(google-services\.json|GoogleService-Info\.plist|[^/]*firebase-adminsdk[^/]*\.json|[^/]*service-account[^/]*\.json|[^/]+\.p8)$/i,
     /(^|\/)(node_modules|\.next|coverage|\.vitest|playwright-report|test-results)\//,
     /^(out|build|src-tauri\/target|src-tauri\/gen\/schemas)\//,
     /(^|\/)(next-env\.d\.ts|\.DS_Store)$|\.tsbuildinfo$/,

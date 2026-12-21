@@ -24,6 +24,27 @@
       "title": "Reset preferences",
       "description": "Restore the default language, color scheme and layout.",
       "action": "Reset preferences"
+    },
+    "push": {
+      "title": "Notifications",
+      "off": "Get alerts on this device.",
+      "enable": "Enable",
+      "disable": "Disable",
+      "local": "Local test",
+      "test": "Send test",
+      "busy": "Updating notifications…",
+      "enabled": "Notifications are on for this device.",
+      "denied": "Allow notifications in your device settings and try again.",
+      "unsupported": "Notifications are unavailable in this environment.",
+      "configuration": "The notification service still needs to be configured for this app.",
+      "signIn": "Sign in to enable notifications.",
+      "error": "Could not complete the request. Check your connection and try again.",
+      "localSent": "Local test sent. Remote notifications are still off.",
+      "sent": "Test sent. Check your device notifications.",
+      "pending": "Waiting to confirm removal. We’ll retry when you’re online.",
+      "sample": "Test notification",
+      "body": "Your device can receive notifications.",
+      "retry": "Retry"
     }
   }
 }

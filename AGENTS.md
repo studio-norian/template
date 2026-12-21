@@ -39,7 +39,7 @@ documented claim is true.
 
 Next.js/React/TypeScript + Tauri 2/Rust; Mantine (including notifications), Lucide,
 Motion and i18next for UI; React Hook Form/Zod for forms; Zustand for client state
-and TanStack Query for async data. Log and Opener are installed native plugins. SQLite is opt-in.
+and TanStack Query for async data. Log and Opener are installed native plugins. SQLite and push notifications are opt-in.
 Every generated project supports web, desktop, Android and iOS. Platform preferences in `config/capabilities.json` must never restrict builds or remove host files or the Tauri CLI. Items belongs to Example.
 
 UI/UX work starts with the local `design-ui-ux` workflow, which applies
@@ -154,6 +154,7 @@ domain knowledge; implementation status and verification evidence stay in
 | Document | Read when |
 | --- | --- |
 | [Product documentation scope](docs/README.md) | Adding or locating product or domain knowledge, or deciding whether content belongs in `docs/`. |
+| [Push notifications](docs/notifications.md) | Enabling device registration, permissions, delivery and the standalone sender. |
 | [Template updates](docs/template-updates.md) | Releasing a template version or syncing a derived project. |
 | [UI patterns](docs/ui-patterns.md) | Designing, implementing or reviewing UI/UX: tokens, shared components, states, forms, feedback, accessibility, approved deviations and verification evidence. |
 | [Content and UX guide](docs/content-and-ux.md) | Designing flows, states or user-facing copy: actors, jobs, per-view state coverage, voice, message patterns and accessibility content rules. |

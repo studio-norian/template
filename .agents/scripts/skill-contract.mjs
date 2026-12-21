@@ -93,7 +93,7 @@ export function capabilities(app, pkg, exists, read) {
       errors.push(label + " differs from config/capabilities.json");
   };
   match("Firebase", app.firebase, [
-    pkg.dependencies.firebase,
+    app.notifications && !app.firebase ? false : pkg.dependencies.firebase,
     pkg.scripts["test:firebase:rules"],
     exists("lib/firebase"),
     exists("providers/firebase-provider.tsx"),
@@ -104,6 +104,14 @@ export function capabilities(app, pkg, exists, read) {
       read("src-tauri/capabilities/default.json"),
     ).permissions;
     const defaults = cargo.match(/^default\s*=\s*\[([^\]]*)\]/m)?.[1] ?? "";
+    if (app.notifications !== undefined)
+      match("Notifications", app.notifications, [
+        defaults.includes('"notifications"'),
+        permissions.includes("notifications:allow-notify"),
+        Boolean(app.notifications && pkg.dependencies.firebase),
+        exists("lib/push/firebase.ts") &&
+          !read("lib/push/firebase.ts").includes("// Push adapter disabled"),
+      ]);
     match("SQLite", app.sqlite, [
       defaults.includes('"sqlite"'),
       permissions.some((p) => String(p.identifier ?? p).startsWith("sql:")),

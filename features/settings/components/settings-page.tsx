@@ -1,5 +1,6 @@
 "use client";
 
+import { PushSettings } from "./push-settings";
 import { PageContainer } from "@/components/shared/patterns";
 import ui from "@/styles/layout.module.css";
 import {
@@ -129,6 +130,7 @@ export function SettingsPage() {
           </section>{" "}
         </Stack>
       </Card>
+      <PushSettings />
       <Card className={ui.card}>
         <Stack>
           <Group justify="space-between" align="center" wrap="wrap">

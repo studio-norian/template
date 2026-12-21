@@ -30,6 +30,10 @@ export const modules = {
     tests: ["test:firebase:rules"],
     env: "NEXT_PUBLIC_FIREBASE_",
   },
+  notifications: {
+    paths: ["lib/push", "push-server"],
+    tests: ["test:notifications"],
+  },
   sqlite: {
     paths: [],
     dependency: "@tauri-apps/plugin-sql",
@@ -51,6 +55,7 @@ export function moduleVersions(pkg) {
     cli: version(modules.native),
     sqlite: version(modules.sqlite),
     firebase: version(modules.firebase),
+    firestore: pkg.overrides?.["@firebase/firestore"],
   };
 }
 export function included(file, key) {
@@ -64,12 +69,25 @@ export function selectFiles(list, app) {
       (app.firebase || !included(f, "firebase")),
   );
 }
+export function enableFeature(cargo, feature) {
+  const updated = cargo.replace(
+    /^(default\s*=\s*)(\[[^\n]*\])/m,
+    (_, prefix, list) => {
+      const flags = JSON.parse(list);
+      if (flags.includes(feature))
+        throw Error("Review existing feature " + feature);
+      return prefix + JSON.stringify([...flags, feature]);
+    },
+  );
+  if (updated === cargo) throw Error("Missing Cargo defaults");
+  return updated;
+}
 export function sqlitePlan(read) {
   const cargo = "src-tauri/Cargo.toml",
     cap = "src-tauri/capabilities/default.json";
   const data = JSON.parse(read(cap)),
     before = read(cargo);
-  const after = before.replace(/^(default\s*=\s*)\[\s*\]/m, '$1["sqlite"]');
+  const after = enableFeature(before, "sqlite");
   if (
     before === after ||
     data.permissions.some((p) => String(p.identifier ?? p).startsWith("sql:"))

@@ -1,3 +1,4 @@
+import { notificationPlan } from "./notifications.mjs";
 import fs from "node:fs";
 import path from "node:path";
 import { execFileSync } from "node:child_process";
@@ -35,11 +36,15 @@ if (process.argv[2] === "platform") {
   if (native(caps) && !pkg.devDependencies["@tauri-apps/cli"])
     setModule(pkg, "native", versions.cli);
 } else {
-  if (!["sqlite", "firebase"].includes(v.name) || caps[v.name])
-    throw Error("Select a missing --name sqlite or firebase");
+  if (!["sqlite", "firebase", "notifications"].includes(v.name) || caps[v.name])
+    throw Error("Select a missing --name sqlite, firebase or notifications");
   caps[v.name] = true;
   capabilities.parse(caps);
-  if (v.name === "sqlite") {
+  if (v.name === "notifications") {
+    notificationPlan(pkg, versions, read, (file, content) =>
+      plan.set(file, content),
+    );
+  } else if (v.name === "sqlite") {
     for (const [file, data] of sqlitePlan(read)) plan.set(file, data);
     setModule(pkg, "sqlite", versions.sqlite);
   } else {
@@ -128,7 +133,7 @@ await apply(plan, !v["dry-run"], {
         shell: process.platform === "win32",
       });
     run("npm", ["install", "--ignore-scripts", "--no-audit", "--no-fund"]);
-    if (native(caps))
+    if (native(caps) || caps.notifications)
       run("cargo", ["check", "--manifest-path", "src-tauri/Cargo.toml"]);
     run("npm", ["run", "check:all"]);
   },

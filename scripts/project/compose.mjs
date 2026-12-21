@@ -1,3 +1,4 @@
+import { notificationPlan } from "./notifications.mjs";
 import { configuredLanguages } from "../validation/i18n.mjs";
 import {
   moduleVersions,
@@ -43,7 +44,8 @@ export function compose(app, { read, write, available }) {
     );
   }
   const pkg = json("package.json");
-  write("scripts/project/versions.json", moduleVersions(pkg));
+  const versions = moduleVersions(pkg);
+  write("scripts/project/versions.json", versions);
   pkg.name = app.slug;
   pkg.version = app.version;
   edit("src-tauri/Cargo.toml", (s) =>
@@ -73,6 +75,8 @@ export function compose(app, { read, write, available }) {
   if (app.sqlite) {
     for (const [f, data] of sqlitePlan(read)) write(f, data);
   } else setModule(pkg, "sqlite");
+  if (app.notifications && available("scripts/project/push-firebase.ts.txt"))
+    notificationPlan(pkg, versions, read, write);
   for (const [section, keys] of Object.entries(starterOnly))
     for (const key of keys) delete pkg[section][key];
   productDocs(app, { write, edit });
