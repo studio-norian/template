@@ -5,6 +5,7 @@ constraints.
 
 ## Current
 
+- Template pushes to main publish an annotated version tag after normal validation and inventory checks. Package builds remain manual. Generated products exclude the release job.
 - Manifests and lockfiles own versions; do not duplicate a live dependency table.
 - Baseline: Node.js 24.15+ (24.x; `engines` also allows 26+); Rust 1.90 minimum,
   local/CI baseline 1.100.0.

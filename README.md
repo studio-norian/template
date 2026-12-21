@@ -293,6 +293,8 @@ In the starter, `npm run catalog` opens Storybook on port 6006. Run `npm run cat
 
 ## Updating a derived project
 
+For projects created before v0.4.0-template, use the [external updater for the first migration](docs/template-updates.md#upgrade-to-v040-template). Each validated push to the original template's main branch publishes a version tag. Product versions stay independent.
+
 Start with `npm run template:status` on a clean branch. Preview the selected release with `npm run template:plan -- --to TAG` and `npm run template:diff -- --to TAG`. Review local protections in `.template/overrides.json` and trust the target before running `npm run template:apply -- --to TAG --plan-id HASH`. The updater verifies a separate candidate before staging any product changes.
 
 See [template updates](docs/template-updates.md) for release ownership, legacy bootstrap, group selection, conflict resolution and rollback.

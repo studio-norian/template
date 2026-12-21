@@ -86,7 +86,35 @@ When a patch changes the root .gitignore, review `newlyVisible` in the JSON prev
 
 Review ownership, the staged inventory with `npm run project:inventory -- --index`, compatibility metadata and migration IDs. Use a major change for breaking contracts, minor for additive features and patch for compatible fixes. Record required runtimes and generator, breaking changes and any data migration in `.template/compatibility.json`. Unsupported migrations stop planning. Publish migration guidance for new, removed and reclassified paths, dependency changes and permissions.
 
-Run `npm run check:all` and `npm run test:starter` with TEMPLATE_TEST_REPO pointing to a trusted local clone containing the historical tags. Review both generated profiles and the legacy upgrade. Run the manual Build testing packages workflow with platform all on main. Verify the checks and all web, Windows, Linux, macOS, Android and iOS artifacts at that same commit. Tag the exact validated commit once, preferably with a signed annotated tag. Never move a published release.
+Run `npm run check:all` and `npm run test:starter` with TEMPLATE_TEST_REPO pointing to a trusted local clone containing the historical tags. Review both generated profiles and the legacy upgrade. The six-target package workflow remains manual. A tag records normal validation. It does not certify signed builds or device delivery.
+
+The original repository publishes one immutable annotated tag for each successful push to main. The release job waits for validation and the previous push, checks the inventory and evaluates all commits since the latest template tag. The highest impact wins.
+
+| Change in the push                                                | Example from v0.4.0-template |
+| ----------------------------------------------------------------- | ---------------------------- |
+| Breaking subject such as `feat!:` or a `BREAKING CHANGE:` trailer | v1.0.0-template              |
+| `feat:` or `perf:`                                                | v0.5.0-template              |
+| Compatible fixes, maintenance, docs and other changes             | v0.4.1-template              |
+
+The job publishes the validated SHA without another commit. Re-running a tagged push keeps the existing tag. Failed validation publishes nothing. The next successful push includes any unreleased commits. Generated products omit the publishing job and retain their own app versions. Automatic tags are unsigned. Use separately verified signed tags where required.
+
+## Upgrade to v0.4.0-template
+
+Older updaters reject unknown migrations. Use the trusted template checkout at v0.4.0-template with dependencies installed for this first full update. Run these commands from the clean **product** directory. Substitute the template path and the plan ID returned by the first command.
+
+```sh
+updater=/absolute/path/to/template/scripts/template-sync.mjs
+node "$updater" plan --to v0.4.0-template
+node "$updater" diff --to v0.4.0-template
+node "$updater" apply --to v0.4.0-template --plan-id HASH
+git diff --cached
+```
+
+If the original release was never recorded, supply the verified `--from` tag and `--template` URL throughout. See the legacy procedure above. Review conflicts in the candidate with the same external updater. After a successful migration, use the product's own updater again.
+
+Migration 006 adds optional notifications. It merges the Settings integration, English and Spanish translations, capabilities and Android Gradle and manifest changes. Push stays off by default. The updater retains the app identity, brand, custom routes and local edits. Protected paths stay local. Conflicting changes require review. If your product replaced Settings or added languages, review the integration and translate the new keys. Web-only validation keeps native sources and can refresh an unchanged template Cargo lock without Rust. Native profiles regenerate locks with Cargo. No data migration or credentials are required.
+
+To opt in afterward, follow the [notifications guide](notifications.md).
 
 ## Release notes: v0.2.0-template
 

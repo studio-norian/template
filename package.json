@@ -34,7 +34,7 @@
     "check:tracked-files": "node scripts/check-project.mjs tracked-files",
     "check:commit-message": "node scripts/check-commit-message.mjs",
     "test:validation": "node --test scripts/tests/validation.test.mjs",
-    "test:starter": "node --test starter/tests/starter.test.mjs",
+    "test:starter": "node --test starter/tests/release.test.mjs starter/tests/starter.test.mjs",
     "test:template": "node --test scripts/tests/template-sync.test.mjs",
     "test:unit": "vitest run",
     "test:unit:watch": "vitest",
