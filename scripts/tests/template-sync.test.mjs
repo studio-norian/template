@@ -5,6 +5,8 @@ import fs from "node:fs";
 import path from "node:path";
 import { merge } from "../template/merge.mjs";
 import { select } from "../template/groups.mjs";
+import { planRange } from "../template/planner.mjs";
+import { simulate, workspace } from "../template/transaction.mjs";
 import { classify } from "../template/state.mjs";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
@@ -648,4 +650,105 @@ test("ignore drift lists local paths without reading their contents", (t) => {
   assert.deepEqual(newlyVisible(repository(root), repository(incoming)), [
     "private/",
   ]);
+});
+
+test("notifications migrate only their local paths and preserve product edits", (t) => {
+  const root = fixture(t);
+  init(root);
+  const page = "features/settings/components/settings-page.tsx";
+  const card = "features/settings/components/push-settings.tsx";
+  const copy = "lib/i18n/locales/es/settings.json";
+  const config = "config/capabilities.json";
+  const gradle = "src-tauri/gen/android/app/build.gradle.kts";
+  const protectedFile = "src-tauri/gen/android/gradle.properties";
+  const custom = "features/settings/custom.ts";
+  const lock = "src-tauri/Cargo.lock";
+  const policy = {
+    ...manifest,
+    local: ["features", "config", "lib/i18n", "src-tauri/gen", lock],
+    regenerate: [lock],
+  };
+  const layout = "header\none\ntwo\nthree\nfour\nfooter\n";
+  write(root, page, layout);
+  write(root, config, { platforms: ["web"], sqlite: false });
+  write(root, copy, { settings: { title: "Settings" } });
+  write(root, gradle, layout);
+  write(root, custom, "old");
+  write(root, protectedFile, "local");
+  write(root, lock, "old");
+  commit(root, "base");
+  const left = git(root, "rev-parse", "HEAD");
+  write(root, page, "push\n" + layout);
+  write(root, card, "new component");
+  write(root, config, {
+    platforms: ["web"],
+    sqlite: false,
+    notifications: false,
+  });
+  write(root, copy, {
+    settings: { title: "Settings", push: { enable: "Activar" } },
+  });
+  write(root, gradle, "plugin\n" + layout);
+  write(root, protectedFile, "new");
+  write(root, lock, "new");
+  write(root, custom, "new");
+  commit(root, "target");
+  const right = git(root, "rev-parse", "HEAD");
+  git(root, "checkout", "-q", "--detach", left);
+  write(root, page, layout + "custom view\n");
+  write(root, gradle, layout + "custom identifier\n");
+  write(root, copy, { settings: { title: "Mis preferencias" } });
+  write(root, config, { platforms: ["web"], sqlite: false, brand: "blue" });
+  commit(root, "product");
+  const range = { left, right, groups: select({}) };
+  const ctx = {
+    current: policy,
+    previous: policy,
+    policy,
+    override: { protect: [protectedFile] },
+    webOnly: true,
+  };
+  const repo = repository(root);
+  assert.deepEqual(planRange(repo, range, ctx), []);
+  const rows = planRange(repo, range, { ...ctx, migrateNotifications: true });
+  const tx = workspace(root);
+  tx.create();
+  try {
+    simulate(repo, tx, range, rows);
+    assert.deepEqual(JSON.parse(read(tx.sandbox, copy)), {
+      settings: { title: "Mis preferencias", push: { enable: "Activar" } },
+    });
+    assert.equal(read(tx.sandbox, page), "push\n" + layout + "custom view\n");
+    assert.equal(
+      read(tx.sandbox, gradle),
+      "plugin\n" + layout + "custom identifier\n",
+    );
+    assert.equal(read(tx.sandbox, custom), "old");
+    assert.equal(read(tx.sandbox, lock), "new");
+    assert.equal(read(tx.sandbox, protectedFile), "local");
+    assert.equal(read(tx.sandbox, card), "new component");
+    assert.deepEqual(JSON.parse(read(tx.sandbox, config)), {
+      platforms: ["web"],
+      sqlite: false,
+      brand: "blue",
+      notifications: false,
+    });
+    assert.equal(git(root, "status", "--porcelain"), "");
+  } finally {
+    tx.clear();
+  }
+  write(root, card, "existing custom component");
+  write(root, lock, "custom");
+  commit(root, "custom collision");
+  assert.ok(
+    !planRange(repo, range, { ...ctx, migrateNotifications: true }).some(
+      (r) => r.file === lock && r.action !== "preserve",
+    ),
+  );
+  assert.equal(
+    planRange(repo, range, { ...ctx, migrateNotifications: true }).find(
+      (r) => r.file === card,
+    ).action,
+    "review",
+  );
 });

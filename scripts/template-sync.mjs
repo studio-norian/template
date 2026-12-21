@@ -8,7 +8,11 @@ import { overrides, validatePolicies, safe } from "./template/ownership.mjs";
 import { releases } from "./template/releases.mjs";
 import { groups, select } from "./template/groups.mjs";
 import { compatibility, render } from "./template/profiles.mjs";
-import { inspect, legacyProfile } from "./template/migrations.mjs";
+import {
+  inspect,
+  legacyProfile,
+  notifications,
+} from "./template/migrations.mjs";
 import { planId, planRange } from "./template/planner.mjs";
 import { workspace, simulate, put } from "./template/transaction.mjs";
 import { blocked, finish, rollback } from "./template/history.mjs";
@@ -263,6 +267,11 @@ function execute(root, o, log, check) {
   const norian =
     target?.migrations.includes("005-norian") &&
     !sourceContract?.migrations.includes("005-norian");
+  const migrateNotifications =
+    target?.migrations.includes(notifications.id) &&
+    !sourceContract?.migrations.includes(notifications.id);
+  if (migrateNotifications && selected.length !== groups.length)
+    throw Error("Notifications migration requires all groups");
   if (norian && selected.length !== groups.length)
     throw Error("Design migration requires all groups");
   if ((bootstrap || !current) && selected.length !== groups.length)
@@ -348,6 +357,9 @@ function execute(root, o, log, check) {
         current: current ?? policy,
         override,
         norian,
+        migrateNotifications,
+        webOnly:
+          profile?.platforms.length === 1 && profile.platforms[0] === "web",
         bootstrap: bootstrap || (!previous && from === "v0.1.0-template"),
       });
       simulate(git, tx, range, entries);
@@ -368,9 +380,10 @@ function execute(root, o, log, check) {
     }
     const migrations = bootstrap
       ? target.migrations
-      : norian
-        ? ["005-norian"]
-        : [];
+      : [
+          ...(norian ? ["005-norian"] : []),
+          ...(migrateNotifications ? [notifications.id] : []),
+        ];
     const id = planId(
       head,
       rows,
@@ -406,7 +419,7 @@ function execute(root, o, log, check) {
       profile,
       selected,
       migrations,
-      breaking: target?.breaking ?? false,
+      breaking: Boolean(target?.breaking || norian),
       signed: !!o.signed,
       counts: Object.fromEntries(
         ["patch", "seed", "combine", "preserve", "review", "conflict"].map(

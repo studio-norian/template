@@ -165,6 +165,10 @@ for (const example of [false, true]) {
       const pkg = json(root, "package.json");
       assert.ok(!pkg.scripts["project:init"] && !pkg.scripts["test:starter"]);
       assert.ok(!exists(root, "starter"));
+      assert.doesNotMatch(
+        read(root, ".github/workflows/ci.yml"),
+        /starter\/release|contents: write/,
+      );
       assert.ok(!pkg.devDependencies.storybook && !pkg.scripts.catalog);
       assert.equal(json(root, "config/design.json").profile, "professional");
       assert.ok(!pkg.scripts["project:inventory"]);
@@ -600,7 +604,7 @@ test("migrate a v0.2 product to the current distribution", (t) => {
     },
   });
   assert.equal(status, 0);
-  assert.equal(json(repo, ".template-sync.json").migrations.length, 5);
+  assert.equal(json(repo, ".template-sync.json").migrations.length, 6);
 });
 
 test("quick start needs three answers and preserves advanced overrides", async () => {

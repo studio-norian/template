@@ -71,6 +71,16 @@ register(registration, undefined, []);
 for (const [file, data] of registration)
   if (file.endsWith(".ts")) changes.set(file, data);
 if (supplied) {
+  // Compare the generated lock with the product version, even on a host without Rust.
+  const lock = "src-tauri/Cargo.lock";
+  if (selected.has(lock))
+    changes.set(
+      lock,
+      read(lock).replace(
+        /(name = "app"\nversion = ")[^"]+/,
+        (_, prefix) => prefix + app.version,
+      ),
+    );
   for (const [file, keys] of [
     [
       "config/app.json",
@@ -88,13 +98,12 @@ if (supplied) {
       ["platforms", "firebase", "sqlite", "notifications"],
     ],
   ]) {
-    changes.set(
-      file,
-      encode({
-        ...JSON.parse(read(file)),
-        ...Object.fromEntries(keys.map((k) => [k, app[k]])),
-      }),
-    );
+    const defaults = JSON.parse(read(file));
+    for (const key of keys) {
+      if (key === "notifications" && !Object.hasOwn(defaults, key)) continue;
+      if (app[key] !== undefined) defaults[key] = app[key];
+    }
+    changes.set(file, encode(defaults));
   }
 }
 fs.mkdirSync("node_modules/.cache", { recursive: true });
@@ -113,6 +122,7 @@ try {
     if (
       !manifest.sync.some((p) => f === p || f.startsWith(p + "/")) &&
       f !== "README.md" &&
+      f !== "src-tauri/Cargo.lock" &&
       !f.startsWith(".agents/state/") &&
       !f.startsWith("config/") &&
       !f.startsWith("lib/i18n/locales/") &&

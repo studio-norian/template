@@ -3,13 +3,14 @@
   "minimumUpdaterVersion": 2,
   "generator": 1,
   "requiresNode": 24,
-  "breaking": true,
+  "breaking": false,
   "dataMigration": false,
   "migrations": [
     "001-identity",
     "002-extensions",
     "003-feature-contracts",
     "004-capabilities",
-    "005-norian"
+    "005-norian",
+    "006-notifications"
   ]
 }

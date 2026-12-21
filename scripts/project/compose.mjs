@@ -45,6 +45,9 @@ export function compose(app, { read, write, available }) {
   }
   const pkg = json("package.json");
   const versions = moduleVersions(pkg);
+  // Old generators did not record this override in the product.
+  if (!available("scripts/project/push-firebase.ts.txt"))
+    delete versions.firestore;
   write("scripts/project/versions.json", versions);
   pkg.name = app.slug;
   pkg.version = app.version;
@@ -79,6 +82,10 @@ export function compose(app, { read, write, available }) {
     notificationPlan(pkg, versions, read, write);
   for (const [section, keys] of Object.entries(starterOnly))
     for (const key of keys) delete pkg[section][key];
+  if (available(".github/workflows/ci.yml"))
+    edit(".github/workflows/ci.yml", (text) =>
+      text.replace(/\n  # Starter-only publication\n[\s\S]*$/, ""),
+    );
   productDocs(app, { write, edit });
   write("package.json", pkg);
   const manifest = json("template-sync.json");

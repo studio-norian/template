@@ -12,7 +12,11 @@ const patterns = {
   core: /.*/,
 };
 export const groups = Object.keys(patterns);
-export const groupFor = (file) => groups.find((g) => patterns[g].test(file));
+export const groupFor = (file) => {
+  if (file.startsWith("lib/push/")) return "core";
+  if (file === "scripts/project/push-firebase.ts.txt") return "tooling";
+  return groups.find((g) => patterns[g].test(file));
+};
 export function select(options, disabled = []) {
   const parse = (s) => (s ? s.split(",") : []);
   if (disabled.includes("native")) disabled = [...disabled, "sqlite"];

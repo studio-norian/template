@@ -1,7 +1,7 @@
 import { treeIndex, classify, digest } from "./state.mjs";
 import { strategy, matches } from "./ownership.mjs";
 import { groupFor } from "./groups.mjs";
-import { migratePath } from "./migrations.mjs";
+import { migratePath, notifications } from "./migrations.mjs";
 
 export function planRange(git, range, context) {
   const { left, right, groups } = range;
@@ -32,7 +32,15 @@ export function planRange(git, range, context) {
       c = next.get(file);
     const key = (x) => x && x.mode + ":" + x.oid;
     const kind = classify(key(a), key(b), key(c));
-    const bootstrap = migratePath(file, context);
+    const migrating =
+      context.migrateNotifications && notifications.paths.includes(file);
+    const refreshLock =
+      context.migrateNotifications &&
+      context.webOnly &&
+      file === "src-tauri/Cargo.lock" &&
+      kind === "update" &&
+      !matches(context.override.protect, "src-tauri/Cargo.toml");
+    const bootstrap = migrating || refreshLock || migratePath(file, context);
     const mode = strategy(file, { ...context, bootstrap });
     if (kind === "unchanged" || kind === "identical") continue;
     if (
@@ -55,13 +63,24 @@ export function planRange(git, range, context) {
     if (
       removedFeatures.has(feature(file)) ||
       matches(context.override.protect, file) ||
-      mode === "generated" ||
+      (mode === "generated" && !refreshLock) ||
       kind === "customized" ||
       kind === "deleted-locally"
     )
       action = "preserve";
     else if (mode === "seed") action = b || a ? "preserve" : "seed";
-    else if (bootstrap && (mode === "local" || mode === "retired"))
+    else if (migrating && mode === "local") {
+      // Limit the exception to this migration. Deleted product views stay deleted.
+      if (
+        file.endsWith("/push-settings.tsx") &&
+        !local.has("features/settings/components/settings-page.tsx")
+      )
+        action = "preserve";
+      else if (!c || kind === "collision") action = "review";
+      else if (kind === "diverged" && file.endsWith(".json"))
+        action = "combine";
+      // Other edits go through the isolated Git three-way merge.
+    } else if (bootstrap && (mode === "local" || mode === "retired"))
       action =
         b && kind !== "update" && kind !== "remove" ? "preserve" : "patch";
     else if (
