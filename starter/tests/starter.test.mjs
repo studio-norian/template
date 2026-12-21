@@ -82,6 +82,25 @@ for (const example of [false, true]) {
           stdio: "inherit",
         });
       if (!example) {
+        assert.ok(exists(root, "src-tauri/src/product.rs"));
+        assert.ok(exists(root, "node_modules/@tauri-apps/cli/tauri.js"));
+        for (const target of [
+          "desktop",
+          "android",
+          ...(process.platform === "darwin" ? ["ios:simulator"] : []),
+        ])
+          cli("scripts/native.mjs", "build", target, "--help");
+        assert.ok(exists(root, ".agents/skills/references.gz"));
+        const topic = "use-git/references/remotes.md";
+        assert.equal(
+          execFileSync(
+            process.execPath,
+            [".agents/scripts/references.mjs", topic],
+            { cwd: root, encoding: "utf8" },
+          ),
+          read(projectRoot, ".agents/skills/" + topic),
+        );
+        cli("scripts/project/manage.mjs", "doctor");
         cli("scripts/project/manage.mjs", "rename", "--name", "Clínica Ágil");
         cli("scripts/project/manage.mjs", "version", "--set", "2.1.0");
         cli("scripts/check-project.mjs", "tauri-config");
@@ -113,7 +132,22 @@ for (const example of [false, true]) {
           "android",
           "--dry-run",
         );
+        assert.deepEqual(json(root, "config/capabilities.json").platforms, [
+          "web",
+        ]);
         cli("scripts/check-all.mjs");
+        assert.equal(
+          json(root, "src-tauri/tauri.conf.json").productName,
+          "Clínica Ágil",
+        );
+        assert.equal(json(root, "src-tauri/tauri.conf.json").version, "1.2.3");
+        assert.ok(
+          exists(
+            root,
+            "src-tauri/gen/android/app/src/main/java/io/blue/sky/MainActivity.kt",
+          ),
+        );
+        cli("scripts/project/manage.mjs", "doctor");
       } else {
         const file = path.join(root, "features/items/public.ts"),
           original = fs.readFileSync(file);
@@ -217,7 +251,12 @@ test("historical migration reproduces the released tree without running old code
 });
 
 import { selectFiles } from "../../scripts/project/modules.mjs";
-import { settings, generate, configure } from "../project-init.mjs";
+import {
+  settings,
+  generate,
+  configure,
+  promptSettings,
+} from "../project-init.mjs";
 test("initialization defaults to a clean universal project and refuses destructive destinations", (t) => {
   const input = {
     name: "Example",
@@ -388,7 +427,7 @@ test("upgrade a customized generated web product without resurrecting optional m
   assert.equal(json(product, ".template-sync.json").profile.mode, "clean");
 });
 
-test("profiles select compatible module files and keep a native activation path", () => {
+test("all profiles preserve every desktop and mobile source", () => {
   const list = distribution();
   for (const platforms of ["web", "desktop", "mobile", "universal"]) {
     for (const mode of ["clean", "example"])
@@ -417,7 +456,10 @@ test("profiles select compatible module files and keep a native activation path"
             paths.includes("providers/firebase-provider.tsx"),
             firebase,
           );
-          assert.ok(paths.includes("src-tauri/src/product.rs"));
+          assert.deepEqual(
+            paths.filter((f) => f.startsWith("src-tauri/")),
+            list.filter((f) => f.startsWith("src-tauri/")),
+          );
           assert.equal(app.platforms.length > 1, platforms !== "web");
         }
   }
@@ -556,4 +598,49 @@ test("migrate a v0.2 product to the current distribution", (t) => {
   });
   assert.equal(status, 0);
   assert.equal(json(repo, ".template-sync.json").migrations.length, 5);
+});
+
+test("quick start needs four answers and preserves advanced overrides", async () => {
+  const answers = ["Clínica Ágil", "web", "es", ""];
+  const quick = settings(await promptSettings(async () => answers.shift()));
+  assert.equal(answers.length, 0);
+  assert.equal(quick.slug, "clinica-agil");
+  assert.equal(quick.identifier, "com.example.clinicaagil");
+  assert.deepEqual(quick.platforms, ["web"]);
+  assert.equal(quick.defaultLanguage, "es");
+  const advanced = [
+    "Blue Sky",
+    "web",
+    "",
+    "yes",
+    "blue",
+    "org.blue.app",
+    "2.3.4",
+    "example",
+    "minimal",
+    "yes",
+    "../blue",
+  ];
+  const input = await promptSettings(async () => advanced.shift());
+  assert.equal(input.out, "../blue");
+  assert.equal(settings(input).firebase, true);
+  assert.equal(settings(input).profile, "minimal");
+  assert.equal(settings(input).identifier, "org.blue.app");
+  assert.throws(() => settings({ ...input, profile: "unknown" }));
+});
+
+test("packed references retain their contents and reject traversal", () => {
+  const topic = "use-git/references/remotes.md";
+  const cli = ".agents/scripts/references.mjs";
+  assert.equal(
+    execFileSync(process.execPath, [cli, topic], { encoding: "utf8" }),
+    read(projectRoot, ".agents/skills/" + topic),
+  );
+  assert.throws(() =>
+    execFileSync(
+      process.execPath,
+      [cli, "use-git/references/../../../AGENTS.md"],
+      { stdio: "pipe" },
+    ),
+  );
 });

@@ -12,6 +12,11 @@
     "safari 16.4"
   ],
   "scripts": {
+    "check": "npm run check:all",
+    "test": "npm run test:unit --",
+    "doctor": "npm run project:doctor",
+    "template:update": "npm run template:plan --",
+    "skill:read": "node .agents/scripts/references.mjs",
     "hooks:install": "node scripts/install-hooks.mjs",
     "check:all": "node scripts/check-all.mjs",
     "check:ci": "node scripts/check-all.mjs --ci",

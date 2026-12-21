@@ -1,3 +1,4 @@
+import { detailed } from "../../.agents/scripts/references.mjs";
 export const modules = {
   example: {
     paths: [
@@ -9,6 +10,11 @@ export const modules = {
       "lib/i18n/locales/en/items.json",
       "lib/i18n/locales/es/items.json",
     ],
+    shared: [
+      "features/home/components/home-view.tsx",
+      "lib/i18n/locales/en/navigation.json",
+      "lib/i18n/locales/es/navigation.json",
+    ],
     tests: ["testing/e2e/items.spec.ts"],
   },
   firebase: {
@@ -19,6 +25,7 @@ export const modules = {
       "firebase",
       "firebase.json",
     ],
+    manifest: ["sync"],
     dependency: "firebase",
     tests: ["test:firebase:rules"],
     env: "NEXT_PUBLIC_FIREBASE_",
@@ -31,8 +38,9 @@ export const modules = {
     tests: ["check:tauri-config"],
   },
   native: {
-    paths: [],
+    paths: ["src-tauri"],
     dependency: "@tauri-apps/cli",
+    section: "devDependencies",
     tests: ["lint:rust", "format:rust:check"],
   },
 };
@@ -42,6 +50,7 @@ export function included(file, key) {
 export function selectFiles(list, app) {
   return list.filter(
     (f) =>
+      !detailed(f) &&
       (app.mode === "example" || !included(f, "example")) &&
       (app.firebase || !included(f, "firebase")),
   );
@@ -62,4 +71,31 @@ export function sqlitePlan(read) {
     [cargo, after],
     [cap, JSON.stringify(data, null, 2) + "\n"],
   ];
+}
+
+export const exampleFile = (f) =>
+  included(f, "example") || modules.example.shared.includes(f);
+export const starterOnly = {
+  scripts: [
+    "project:inventory",
+    "project:init",
+    "test:starter",
+    "catalog",
+    "catalog:build",
+  ],
+  devDependencies: ["@storybook/react-vite", "storybook", "vite"],
+};
+export function setModule(pkg, key, version) {
+  const section = pkg[modules[key].section ?? "dependencies"];
+  const { dependency } = modules[key];
+  if (version) section[dependency] = version;
+  else delete section[dependency];
+}
+
+export function syncModule(manifest, key, source) {
+  for (const section of modules[key].manifest) {
+    const entries = manifest[section].filter((f) => !included(f, key));
+    const restored = source?.[section].filter((f) => included(f, key)) ?? [];
+    manifest[section] = [...entries, ...restored];
+  }
 }

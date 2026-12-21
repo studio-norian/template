@@ -1,6 +1,10 @@
-import { selectFiles } from "../scripts/project/modules.mjs";
+import { designStyleIds } from "../styles/profile-ids.mjs";
+import { bundle, pack, detailed } from "../.agents/scripts/references.mjs";
+import { nativePlan } from "../scripts/project/native-plan.mjs";
+import { selectFiles, exampleFile } from "../scripts/project/modules.mjs";
 import {
   capabilities,
+  identity,
   prerequisites,
   targets,
 } from "../scripts/project/config.mjs";
@@ -15,7 +19,7 @@ import { execFileSync } from "node:child_process";
 import { createInterface } from "node:readline/promises";
 import { parseArgs } from "node:util";
 import { fileURLToPath } from "node:url";
-import { identityPlan } from "../scripts/native-identity.mjs";
+
 import { validate as validateNative } from "../scripts/validation/tauri-config.mjs";
 import { validate as validateLocales } from "../scripts/validation/i18n.mjs";
 
@@ -30,8 +34,13 @@ const git = (...args) =>
 export function settings(input) {
   const {
     name,
-    identifier,
-    slug,
+    slug = name
+      ?.normalize("NFKD")
+      .replace(/\p{M}/gu, "")
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, "-")
+      .replace(/^-|-$/g, ""),
+    identifier = "com.example." + slug?.replaceAll("-", ""),
     version = "0.1.0",
     language = "en",
     mode = "clean",
@@ -53,31 +62,15 @@ export function settings(input) {
     ),
   ];
   if (
-    ![
-      "professional",
-      "enterprise-dense",
-      "minimal",
-      "editorial",
-      "consumer",
-      "premium",
-      "mobile-first",
-      "dashboard",
-      "mantine-default",
-      "material-inspired",
-      "fluent-inspired",
-      "minimal-editorial",
-    ].includes(input.profile ?? "professional") ||
+    !designStyleIds.includes(input.profile ?? "professional") ||
     !["clean", "example"].includes(mode) ||
     !["en", "es"].includes(language) ||
     !/^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$/.test(version) ||
-    platforms.some(
-      (p) =>
-        !["web", "macos", "windows", "linux", "android", "ios"].includes(p),
-    )
+    platforms.some((p) => !targets.includes(p))
   )
     throw Error("Invalid mode, language, version or platforms");
   capabilities.parse({ platforms, sqlite, firebase });
-  return {
+  return identity.parse({
     name,
     slug,
     identifier,
@@ -89,7 +82,7 @@ export function settings(input) {
     mode,
     firebase,
     sqlite,
-  };
+  });
 }
 
 export function configure(root, app) {
@@ -103,21 +96,24 @@ export function configure(root, app) {
       typeof s === "string" ? s : JSON.stringify(s, null, 2) + "\n",
     );
   };
-  const remove = (f) => fs.rmSync(file(f), { recursive: true, force: true });
-  const edit = (f, fn) => {
-    const before = read(f);
-    const after = fn(before);
-    if (typeof after !== "string" || !after.trim())
-      throw Error("Empty transform for " + f);
-    write(f, after);
-  };
-  const plan = identityPlan(root, app.name, app.identifier);
-  for (const [f, contents] of plan.changes)
-    write(f === plan.from ? plan.to : f, contents);
-  if (plan.from !== plan.to) remove(plan.from);
-  const pkg = json("package.json");
-  const old = pkg.version;
-
+  for (const [f, contents] of nativePlan(root, app)) {
+    if (contents === null) fs.rmSync(file(f));
+    else if (Buffer.isBuffer(contents)) fs.writeFileSync(file(f), contents);
+    else write(f, contents);
+  }
+  fs.writeFileSync(
+    file(bundle),
+    pack(
+      distribution()
+        .filter(detailed)
+        .map((f) => [
+          f,
+          fs
+            .readFileSync(path.join(source, f), "utf8")
+            .replaceAll("\r\n", "\n"),
+        ]),
+    ),
+  );
   const { platforms, sqlite, firebase, ...product } = app;
   delete product.mode;
   delete product.profile;
@@ -127,25 +123,6 @@ export function configure(root, app) {
   });
   write("config/app.json", product);
   write("config/capabilities.json", { platforms, sqlite, firebase });
-  const config = json("src-tauri/tauri.conf.json");
-  config.version = app.version;
-  write("src-tauri/tauri.conf.json", config);
-  edit("src-tauri/Cargo.lock", (s) =>
-    s.replace(
-      `name = "app"\nversion = "${old}"`,
-      `name = "app"\nversion = "${app.version}"`,
-    ),
-  );
-  for (const f of [
-    "src-tauri/gen/apple/project.yml",
-    "src-tauri/gen/apple/app_iOS/Info.plist",
-  ])
-    edit(f, (s) =>
-      s.replace(
-        /(CFBundle(?:ShortVersionString|Version)(?:<\/key>\s*<string>|:\s*"?))[0-9.]+/g,
-        (_, prefix) => prefix + app.version,
-      ),
-    );
   const manifest = compose(app, {
     read,
     write,
@@ -176,7 +153,14 @@ export function configure(root, app) {
 
 export function generate(input) {
   const app = settings(input);
-  identityPlan(source, app.name, app.identifier);
+  nativePlan(source, app);
+  console.log(
+    "Product",
+    app.name,
+    app.slug,
+    app.identifier,
+    app.platforms.join(","),
+  );
   const dest = path.resolve(input.out ?? path.join("..", app.slug));
   if (fs.existsSync(dest)) throw Error("Choose a new output directory");
   if (fs.existsSync(path.join(source, ".template-sync.json")))
@@ -226,13 +210,7 @@ export function generate(input) {
       const file = path.join(dest, ".template-sync.json");
       const state = JSON.parse(fs.readFileSync(file));
       state.exampleFiles = Object.fromEntries(
-        files
-          .filter((f) =>
-            /^(features\/items\/|app\/\(workspace\)\/items\/|testing\/example-audit|testing\/e2e\/items\.|features\/home\/components\/home-view.tsx|lib\/i18n\/locales\/[^/]+\/(items|navigation)\.json|lib\/query\/keys.ts)/.test(
-              f,
-            ),
-          )
-          .map((f) => [f, hash(path.join(dest, f))]),
+        files.filter(exampleFile).map((f) => [f, hash(path.join(dest, f))]),
       );
       fs.writeFileSync(file, JSON.stringify(state, null, 2) + "\n");
       run(process.execPath, [
@@ -248,6 +226,37 @@ export function generate(input) {
     console.error("Incomplete output retained for inspection:", dest);
     throw error;
   }
+}
+
+export async function promptSettings(ask) {
+  const values = {};
+  const field = async (key, hint) => {
+    const answer = (await ask(hint)).trim();
+    if (answer) values[key] = answer;
+  };
+  const yes = async (hint) =>
+    /^(y(es)?|s[ií]?)$/i.test((await ask(hint)).trim());
+  await field("name", "Product name");
+  await field(
+    "platforms",
+    "Validation profile (all builds included): web, desktop, mobile, universal or comma-separated targets [universal]",
+  );
+  await field("language", "Language en/es [en]");
+  if (await yes("Advanced options? [y/N]")) {
+    await field("slug", "Package slug [from name]");
+    await field("identifier", "Reverse domain identifier [com.example + slug]");
+    await field("version", "Version [0.1.0]");
+    await field("mode", "Mode clean/example [clean]");
+    await field(
+      "profile",
+      "Visual profile [professional] " + designStyleIds.join(", "),
+    );
+    values.firebase = await yes("Include Firebase? [y/N]");
+    if (values.platforms !== "web")
+      values.sqlite = await yes("Enable SQLite? [y/N]");
+    await field("out", "New folder [../slug]");
+  }
+  return values;
 }
 
 if (
@@ -279,26 +288,16 @@ if (
       output: process.stdout,
     });
     try {
-      for (const [key, hint] of Object.entries({
-        name: "Product name",
-        slug: "Package slug",
-        identifier: "Reverse domain identifier",
-        version: "Version [0.1.0]",
-        language: "Language en/es [en]",
-        platforms:
-          "Targets web,macos,linux,windows,android,ios or desktop/mobile/universal [universal]",
-        mode: "Mode clean/example [clean]",
-        profile: "Visual profile [professional]",
-        firebase: "Include Firebase? [y/N]",
-        sqlite: "Enable SQLite? [y/N]",
-        out: "New folder [../slug]",
-      })) {
-        const answer = (await term.question(hint + " > ")).trim();
-        if (answer)
-          values[key] = ["firebase", "sqlite"].includes(key)
-            ? /^y(es)?$/i.test(answer)
-            : answer;
-      }
+      const lines = term[Symbol.asyncIterator]();
+      Object.assign(
+        values,
+        await promptSettings(async (hint) => {
+          process.stdout.write(hint + " > ");
+          const line = await lines.next();
+          if (line.done) throw Error("Incomplete answers");
+          return line.value;
+        }),
+      );
     } finally {
       term.close();
     }

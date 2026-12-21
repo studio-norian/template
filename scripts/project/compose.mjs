@@ -1,5 +1,4 @@
-import { native } from "./config.mjs";
-import { sqlitePlan } from "./modules.mjs";
+import { sqlitePlan, starterOnly, setModule } from "./modules.mjs";
 import { productDocs } from "./product-docs.mjs";
 import { withoutFirebase, withoutFirebaseEnv } from "./transform.mjs";
 export function compose(app, { read, write, available }) {
@@ -51,7 +50,7 @@ export function compose(app, { read, write, available }) {
       ),
     );
     edit(".github/workflows/builds.yml", withoutFirebaseEnv);
-    delete pkg.dependencies.firebase;
+    setModule(pkg, "firebase");
     delete pkg.overrides["@firebase/firestore"];
     if (!Object.keys(pkg.overrides).length) delete pkg.overrides;
     edit("providers/app-providers.tsx", withoutFirebase);
@@ -66,14 +65,9 @@ export function compose(app, { read, write, available }) {
   }
   if (app.sqlite) {
     for (const [f, data] of sqlitePlan(read)) write(f, data);
-  } else delete pkg.dependencies["@tauri-apps/plugin-sql"];
-  if (!native(app)) delete pkg.devDependencies["@tauri-apps/cli"];
-  delete pkg.scripts["project:inventory"];
-  delete pkg.scripts["project:init"];
-  delete pkg.scripts["test:starter"];
-  for (const key of ["catalog", "catalog:build"]) delete pkg.scripts[key];
-  for (const key of ["@storybook/react-vite", "storybook", "vite"])
-    delete pkg.devDependencies[key];
+  } else setModule(pkg, "sqlite");
+  for (const [section, keys] of Object.entries(starterOnly))
+    for (const key of keys) delete pkg[section][key];
   productDocs(app, { write, edit });
   write("package.json", pkg);
   const manifest = json("template-sync.json");

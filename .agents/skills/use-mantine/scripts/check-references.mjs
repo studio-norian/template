@@ -1,4 +1,5 @@
 // Read-only integrity/coverage audit. Node.js 24+, no network/dependencies.
+import { loadReferences } from '../../../scripts/references.mjs';
 import { readFile, readdir } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -32,7 +33,9 @@ export function extractUIPattern(page, entry) {
 }
 
 export async function auditReferences(root = new URL('../references/', import.meta.url)) {
-  const read = (relative) => readFile(new URL(relative, root), 'utf8');
+  const prefix = '.agents/skills/use-mantine/references/';
+  const packed = root.href === new URL('../references/', import.meta.url).href ? loadReferences() : new Map();
+  const read = async (relative) => packed.get(prefix + relative) ?? readFile(new URL(relative, root), 'utf8');
   const [library, ui, catalog, uiCatalog, guideIndex] = await Promise.all([
     read('upstream/manifest.json').then(JSON.parse), read('ui/manifest.json').then(JSON.parse),
     read('catalog.md'), read('ui-catalog.md'), read('index.md'),
@@ -46,6 +49,7 @@ export async function auditReferences(root = new URL('../references/', import.me
   check(new Set(ui.categories.map((c) => c.slug)).size === ui.categories.length, 'duplicate UI category');
   for (const [directory, ids] of [['upstream/', libraryIds], ['ui/', uiSlugs]]) {
     const actual = (await readdir(new URL(directory, root))).filter((f) => f.endsWith('.md')).map((f) => f.slice(0, -3));
+    for (const file of packed.keys()) if (file.startsWith(prefix + directory)) actual.push(file.slice((prefix + directory).length, -3));
     for (const id of ids) check(actual.includes(id), `missing snapshot: ${directory}${id}`);
     for (const id of actual) check(ids.includes(id), `unmapped snapshot: ${directory}${id}`);
   }
@@ -83,6 +87,7 @@ export async function auditReferences(root = new URL('../references/', import.me
   }
   for (const license of ['upstream/LICENSE.txt', 'ui/LICENSE.txt']) check((await read(license)).includes('MIT'), `missing MIT notice: ${license}`);
   const guides = (await readdir(root)).filter((f) => f.endsWith('.md'));
+  for (const file of packed.keys()) if (file.startsWith(prefix) && !file.slice(prefix.length).includes('/')) guides.push(file.slice(prefix.length));
   for (const guide of guides.filter((f) => f !== 'index.md')) check(guideIndex.includes(`(${guide})`), `unindexed guide: ${guide}`);
   const taskGuides = guides.length - 4;
   const totalMarkdownReferences = guides.length + library.entries.length + ui.entries.length;

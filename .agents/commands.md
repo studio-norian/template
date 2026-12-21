@@ -8,8 +8,13 @@ Maintain this inventory as required by the [core rules](rules/core.md).
 
 | Command | Purpose / requirements |
 | --- | --- |
+| `npm run check` | Alias of `check:all`. Full local gate with Chromium export and active Rust checks. |
+| `npm run test` | Alias of `test:unit`. Run Vitest with installed dependencies. |
+| `npm run doctor` | Alias of `project:doctor`. Read-only checks with installed dependencies. |
+| `npm run template:update` | Alias of `template:plan`. Preview only, requires a Git product and accessible release. Review and use template:apply separately. |
+| `npm run skill:read` | Print one offline reference with Node using -- use-git/references/remotes.md. Works with source files and the compact archive. |
 | `npm run example:remove` | Generated Example only. Preview removal, pass -- --write to replace unmodified demo files with Clean. Requires installed dependencies and matching snapshot. --dry-run forces preview. |
-| `npm run project:doctor` | Inspect Git, npm, Node, selected Rust tools, installed Playwright Chromium and identity. Read-only. Requires installed dependencies. |
+| `npm run project:doctor` | Inspect Git, npm, Node, selected Rust tools, installed Playwright Chromium, identity, modules, translation registry, profile and dependency lock. Read-only. Requires installed dependencies. |
 | `npm run project:info` | Show local identity, capabilities and origin. Read-only. Requires installed dependencies. |
 | `npm run project:rename` | Pass -- --name <name> and/or --identifier <id> to update app and native identity. Requires installed dependencies. Use --dry-run to preview writes. |
 | `npm run project:version` | Pass -- --set 1.2.3 to align application, Apple, npm and Cargo versions. Requires installed dependencies. Use --dry-run to preview writes. |
@@ -18,10 +23,10 @@ Maintain this inventory as required by the [core rules](rules/core.md).
 | `npm run i18n:check` | Validate translations, generated indexes, routes and journey coverage with installed dependencies. Read-only. |
 | `npm run feature:add` | Scaffold a static view, locales, public entry, tests and optional form. Requires installed dependencies. Pass -- --name customers [--route clients] [--title-es Clientes] [--title-en Customers] [--navigation] [--form] [--persistence local] [--dry-run]. |
 | `npm run module:add` | Enable -- --name sqlite (native) or --name firebase --source <trusted matching starter>. Use --dry-run for preview. Updates files, installs npm dependencies, validates with applicable toolchains and Chromium. Review changes on failure. |
-| `npm run platform:add` | Activate -- --target android, ios, linux, windows, macos or web. Use --dry-run for preview. Installs CLI, refreshes locks and validates with Rust and Chromium for native projects. |
+| `npm run platform:add` | Add a validation target with -- --target android, ios, linux, windows, macos or web. Use --dry-run for preview. Refreshes locks and validates with Chromium and applicable Rust tools. All build targets are available before this command. |
 | `npm run brand:check` | Check local brand settings, logo markup and PNG dimensions with installed dependencies. Read-only. |
 | `npm run brand:icons` | Replace web icon from public/brand/icon.png and generate Tauri icons when the native CLI is installed. Inspect generated assets before packaging. |
-| `npm run project:init [-- --name <name> --slug <slug> --identifier <id> --out <new-folder> --profile professional]` | Generate and validate a fresh Git project with hooks. Requires installed dependencies, Git, Chromium and Rust for native targets. Universal is the default. Web, mobile, desktop and individual targets are supported. With no arguments prompts for all options. Optional flags include `--mode clean\|example`, `--language en\|es`, `--platforms web,android`, `--version`, `--firebase` and `--sqlite`. No commits or pushes. |
+| `npm run project:init [-- --name <name> --slug <slug> --identifier <id> --out <new-folder> --profile professional]` | Generate and validate a fresh Git project with hooks. Requires installed dependencies, Git, Chromium and Rust for native targets. Universal validation is the default. Web, mobile, desktop and individual profiles all keep the complete toolchain entry points. Without arguments asks for name, targets, language and advanced mode. Slug and identifier default from name. Optional flags include `--mode clean\|example`, `--language en\|es`, `--platforms web,android`, `--version`, `--firebase` and `--sqlite`. No commits or pushes. |
 | `npm ci` | Install locked dependencies; requires Node.js/npm and replaces `node_modules/`. |
 | `npm run hooks:install` | Enable versioned Git hooks for this checkout; changes local Git configuration. |
 | `npm run dev` | Start Next.js development at `127.0.0.1:3000`. |
@@ -97,7 +102,7 @@ conflict procedures.
 | `npm run template:abort` | Discard the pending candidate and its resolutions. |
 | `npm run template:rollback` | Verify and stage the inverse of the latest committed update if its files are unchanged. |
 | `npm run template:adopt` | Use --to TAG to verify and record an initial known baseline without applying changes. |
-| `npm run test:starter` | From the starter, generate Clean and Example fixtures under ignored src-tauri/target, install dependencies and run both gates with Chromium, Rust and Git. Test feature generation, identity, example removal and a customized profile upgrade using temporary Git histories. Test the historical migration using local tags when available (set TEMPLATE_TEST_REPO to a local clone). Keeps the Clean browser audit under .ui-audit/clean and removes fixtures after testing. |
+| `npm run test:starter` | From the starter, generate Clean and Example fixtures under ignored src-tauri/target, install dependencies and run both gates with Chromium, Rust and Git. Test feature generation, identity, all build entry points from the web profile, packed references, example removal and a customized profile upgrade using temporary Git histories. Test the historical migration using local tags when available (set TEMPLATE_TEST_REPO to a local clone). Keeps the Clean browser audit under .ui-audit/clean and removes fixtures after testing. |
 | `npm run project:inventory` | Starter only. Validate the source inventory on disk. Append `-- --index` to also compare it with the Git index. After reviewing and staging the release files, use `-- --write` to replace starter/distribution.json from the index. Requires Git and Node. Never scans untracked files. |
 | `npm run test:template` | Run offline Node regressions for manifest validation, tag and full commit selection, scoped patch application, local-path preservation and conflict recovery. Creates and removes fixtures under ignored `node_modules/.cache/template-sync-fixtures/`; no network or application build. Included in `check:all`. |
 

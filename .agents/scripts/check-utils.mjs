@@ -1,20 +1,24 @@
+import { loadReferences } from "./references.mjs";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { anchors, withoutFences } from "./markdown-anchors.mjs";
 
 export const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
-export const read = (file) => fs.readFileSync(path.join(root, file), "utf8");
-export const exists = (file) => fs.existsSync(path.resolve(root, file));
+const relative = (file) => path.relative(root, path.resolve(root, file)).replaceAll("\\","/");
+export const read = (file) => loadReferences().get(relative(file)) ?? fs.readFileSync(path.resolve(root,file), "utf8");
+export const exists = (file) => loadReferences().has(relative(file)) || fs.existsSync(path.resolve(root, file));
 const ignored = new Set([".git", "node_modules", ".next", "out", "target", "gen", "playwright-report", "test-results"]);
 export function files(directory = ".") {
   if (!exists(directory)) return [];
-  return fs.readdirSync(path.join(root, directory), { withFileTypes: true }).flatMap((entry) => {
+  const disk = fs.readdirSync(path.join(root, directory), { withFileTypes: true }).flatMap((entry) => {
     // Keep logical resource paths portable for Markdown links and index matching.
     const file = path.posix.join(directory, entry.name);
     if (entry.isSymbolicLink() || ignored.has(entry.name)) return [];
     return entry.isDirectory() ? files(file) : [file];
   });
+  if (directory === ".agents/skills") disk.push(...loadReferences().keys());
+  return disk;
 }
 
 export function check(name, action) {
@@ -44,9 +48,9 @@ export function checkLinks(file, text, fail) {
     }
     catch { fail(file, `invalid URL encoding: ${target}`); continue; }
     const resolved = local ? path.resolve(root, path.dirname(file), local) : path.resolve(root, file);
-    if (!fs.existsSync(resolved)) { fail(file, `missing link target: ${target}`); continue; }
+    if (!exists(resolved)) { fail(file, `missing link target: ${target}`); continue; }
     if (fragment && resolved.endsWith(".md") && !upstreamSnapshot(file) && !upstreamSnapshot(resolved)) {
-      if (!anchorCache.has(resolved)) anchorCache.set(resolved, anchors(fs.readFileSync(resolved, "utf8")));
+      if (!anchorCache.has(resolved)) anchorCache.set(resolved, anchors(read(resolved)));
       if (!anchorCache.get(resolved).has(fragment)) fail(file, `missing heading/anchor: ${target}; update the link or target heading`);
     }
   }

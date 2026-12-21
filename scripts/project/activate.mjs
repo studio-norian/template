@@ -3,7 +3,7 @@ import path from "node:path";
 import { execFileSync } from "node:child_process";
 import { parseArgs } from "node:util";
 import { json, encode, read, apply } from "./files.mjs";
-import { modules, included, sqlitePlan } from "./modules.mjs";
+import { setModule, included, sqlitePlan, syncModule } from "./modules.mjs";
 import { capabilities, prerequisites, native } from "./config.mjs";
 const { values: v } = parseArgs({
   args: process.argv.slice(3),
@@ -23,14 +23,17 @@ if (process.argv[2] === "platform") {
   if (!v.target || caps.platforms.includes(v.target))
     throw Error("Choose a new --target");
   caps.platforms.push(v.target);
-  pkg.devDependencies["@tauri-apps/cli"] ??= versions.cli;
+  capabilities.parse(caps);
+  if (native(caps) && !pkg.devDependencies["@tauri-apps/cli"])
+    setModule(pkg, "native", versions.cli);
 } else {
   if (!["sqlite", "firebase"].includes(v.name) || caps[v.name])
     throw Error("Select a missing --name sqlite or firebase");
   caps[v.name] = true;
+  capabilities.parse(caps);
   if (v.name === "sqlite") {
     for (const [file, data] of sqlitePlan(read)) plan.set(file, data);
-    pkg.dependencies[modules.sqlite.dependency] = versions.sqlite;
+    setModule(pkg, "sqlite", versions.sqlite);
   } else {
     if (!v.source)
       throw Error("Pass --source <trusted matching starter checkout>");
@@ -44,7 +47,7 @@ if (process.argv[2] === "platform") {
       if (fs.existsSync(file)) throw Error("Existing file " + file);
       plan.set(file, fs.readFileSync(src(file)));
     }
-    pkg.dependencies.firebase = versions.firebase;
+    setModule(pkg, "firebase", versions.firebase);
     pkg.overrides = {
       ...pkg.overrides,
       "@firebase/firestore": source.overrides["@firebase/firestore"],
@@ -96,9 +99,7 @@ if (process.argv[2] === "platform") {
         ),
     );
     const manifest = json("template-sync.json");
-    for (const entry of json(src("template-sync.json")).sync)
-      if (included(entry, "firebase") && !manifest.sync.includes(entry))
-        manifest.sync.push(entry);
+    syncModule(manifest, "firebase", json(src("template-sync.json")));
     plan.set("template-sync.json", encode(manifest));
     plan.set(
       ".agents/state/firebase.md",

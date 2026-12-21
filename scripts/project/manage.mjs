@@ -1,7 +1,10 @@
 import { parseArgs } from "node:util";
-import { identityPlan } from "../native-identity.mjs";
+import { nativePlan } from "./native-plan.mjs";
 import { identity, capabilities, prerequisites } from "./config.mjs";
-import { json, read, encode, apply } from "./files.mjs";
+import { json, encode, apply, read } from "./files.mjs";
+import { capabilities as checkModules } from "../../.agents/scripts/skill-contract.mjs";
+import { validate as locales } from "../validation/i18n.mjs";
+import { designStyleIds } from "../../styles/profile-ids.mjs";
 import { validate } from "../validation/tauri-config.mjs";
 import { existsSync, readdirSync } from "node:fs";
 const [action, ...args] = process.argv.slice(2);
@@ -26,9 +29,44 @@ if (action === "info")
       : "starter",
   });
 else if (action === "doctor") {
-  identity.parse(app);
-  prerequisites(caps);
-  const errors = validate(process.cwd());
+  const errors = [];
+  const check = (label, run) => {
+    try {
+      const issues = run() ?? [];
+      if (issues.length) throw Error(issues.join("\n"));
+      console.log("OK", label);
+    } catch (error) {
+      errors.push(label + " — " + error.message);
+    }
+  };
+  check("Prerequisites", () => prerequisites(caps));
+  check("Identity and targets", () => validate(process.cwd()));
+  check("Modules", () =>
+    checkModules(caps, json("package.json"), existsSync, read),
+  );
+  check("Views and translations", () => locales(process.cwd()));
+  check("Design profile", () =>
+    designStyleIds.includes(json("config/design.json").profile)
+      ? []
+      : ["Unknown profile"],
+  );
+  check("Dependency lock", () => {
+    const pkg = json("package.json"),
+      lock = json("package-lock.json").packages[""];
+    for (const section of ["dependencies", "devDependencies"]) {
+      const keys = new Set([
+        ...Object.keys(pkg[section]),
+        ...Object.keys(lock[section] ?? {}),
+      ]);
+      for (const key of keys)
+        if (pkg[section][key] !== lock[section]?.[key])
+          return ["Refresh package-lock.json for " + key];
+    }
+  });
+  if (app.identifier.startsWith("com.example."))
+    console.log(
+      "Before release replace the example identifier with project:rename.",
+    );
   if (errors.length) throw Error(errors.join("\n"));
   console.log(
     "Toolchain, capabilities and identity OK. Host SDKs and signing require separate verification.",
@@ -41,11 +79,7 @@ else if (action === "doctor") {
   } else if (action === "version") app.version = v.set;
   else if (action !== "sync-config") throw Error("Unknown action");
   identity.parse(app);
-  const { changes, from, to } = identityPlan(".", app.name, app.identifier);
-  if (from !== to) {
-    changes.set(to, changes.get(from));
-    changes.set(from, null);
-  }
+  const changes = nativePlan(".", app);
   changes.set("config/app.json", encode(app));
   const pkg = json("package.json"),
     lock = json("package-lock.json");
@@ -53,26 +87,6 @@ else if (action === "doctor") {
     Object.assign(data, { version: app.version, name: app.slug });
   changes.set("package.json", encode(pkg));
   changes.set("package-lock.json", Buffer.from(encode(lock)));
-  const conf = "src-tauri/tauri.conf.json";
-  changes.set(
-    conf,
-    encode({ ...JSON.parse(changes.get(conf)), version: app.version }),
-  );
-  for (const [f, re] of [
-    ["src-tauri/Cargo.toml", /^(version = ")[^"]+/m],
-    ["src-tauri/Cargo.lock", /(name = "app"\nversion = ")[^"]+/],
-    ...["project.yml", "app_iOS/Info.plist"].map((p) => [
-      "src-tauri/gen/apple/" + p,
-      /(CFBundle(?:ShortVersionString|Version)(?:<\/key>\s*<string>|:\s*"?))[0-9.]+/g,
-    ]),
-  ]) {
-    const old = changes.get(f) ?? read(f);
-    if (!old.match(re)) throw Error("Missing version in " + f);
-    changes.set(
-      f,
-      Buffer.from(old.replace(re, (_, prefix) => prefix + app.version)),
-    );
-  }
   for (const lang of readdirSync("lib/i18n/locales")) {
     if (!existsSync("lib/i18n/locales/" + lang + "/common.json")) continue;
     const f = "lib/i18n/locales/" + lang + "/common.json",

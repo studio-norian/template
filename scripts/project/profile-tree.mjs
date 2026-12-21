@@ -6,6 +6,8 @@ import path from "node:path";
 import { format } from "prettier";
 import { register } from "./registry.mjs";
 import { compose } from "./compose.mjs";
+import { bundle, detailed, pack } from "../../.agents/scripts/references.mjs";
+import { safe } from "../template/ownership.mjs";
 import { selectFiles } from "./modules.mjs";
 import { json, encode } from "./files.mjs";
 import { identity, capabilities } from "./config.mjs";
@@ -28,6 +30,29 @@ const changes = new Map();
 const read = (f) => changes.get(f) ?? git(["show", ref + ":" + f]);
 const all = JSON.parse(read("starter/distribution.json"));
 const selected = new Set(selectFiles(all, app));
+// Rebuild the compact catalog from blobs without executing release scripts.
+if (all.includes(".agents/scripts/references.mjs")) {
+  const names = all.filter(detailed);
+  const blobs = execFileSync("git", ["cat-file", "--batch"], {
+    input: names.map((f) => ref + ":" + f + "\n").join(""),
+    maxBuffer: 32 * 1024 * 1024,
+  });
+  let cursor = 0;
+  const entries = names.map((file) => {
+    const end = blobs.indexOf(10, cursor);
+    const match = blobs.toString("ascii", cursor, end).match(/ blob (\d+)$/);
+    if (!match) throw Error("Missing reference " + file);
+    cursor = end + 1 + Number(match[1]);
+    const body = blobs
+      .toString("utf8", end + 1, cursor)
+      .replaceAll("\r\n", "\n");
+    cursor++;
+    return [file, body];
+  });
+  changes.set(bundle, pack(entries));
+} else {
+  for (const f of all) if (detailed(f)) selected.add(f);
+}
 const manifest = compose(app, {
   read,
   write: (f, data) =>
@@ -74,12 +99,13 @@ const temp = fs.mkdtempSync(path.resolve("node_modules/.cache/profile-"));
 try {
   process.env.GIT_INDEX_FILE = path.join(temp, "index");
   git(["read-tree", ref]);
-  for (const f of all)
-    if (!selected.has(f)) {
-      if (f.includes("..") || f.startsWith("/") || f.includes("\\"))
-        throw Error("Invalid module path");
-      git(["update-index", "--force-remove", "--", f]);
-    }
+  const removed = all.filter((file) => !selected.has(file));
+  if (!removed.every(safe)) throw Error("Invalid module path");
+  if (removed.length)
+    git(
+      ["update-index", "--force-remove", "-z", "--stdin"],
+      removed.join("\0") + "\0",
+    );
   for (const [f, data] of changes) {
     if (
       !manifest.sync.some((p) => f === p || f.startsWith(p + "/")) &&
