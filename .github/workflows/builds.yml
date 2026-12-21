@@ -42,9 +42,9 @@ jobs:
     runs-on: ${{ matrix.platform == 'linux' && (matrix.arch == 'arm64' && 'ubuntu-24.04-arm' || 'ubuntu-24.04') || matrix.platform == 'windows' && 'windows-latest' || 'macos-15' }}
     timeout-minutes: 60
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
         if: inputs.platform == matrix.platform || inputs.platform == 'all'
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v6
         if: inputs.platform == matrix.platform || inputs.platform == 'all'
         with:
           node-version: "24"
@@ -75,7 +75,7 @@ jobs:
           $installer = "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\setup.exe"
           $process = Start-Process -FilePath $installer -ArgumentList @('modify', '--installPath', "`"$installation`"", '--add', 'Microsoft.VisualStudio.Component.VC.Tools.ARM64', '--quiet', '--norestart') -Wait -PassThru
           if ($process.ExitCode -notin @(0, 3010)) { throw "MSVC installation failed: $($process.ExitCode)" }
-      - uses: actions/cache@v4
+      - uses: actions/cache@v5
         if: inputs.platform == matrix.platform || inputs.platform == 'all'
         with:
           path: |
@@ -89,7 +89,7 @@ jobs:
         if: inputs.platform == matrix.platform || inputs.platform == 'all'
         env:
           APPIMAGE_EXTRACT_AND_RUN: "1"
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v6
         if: inputs.platform == matrix.platform || inputs.platform == 'all'
         with:
           name: ${{ matrix.platform }}-${{ matrix.arch }}-packages
@@ -108,14 +108,14 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
         with:
           node-version: "24"
           cache: npm
       - run: npm ci
       - run: npm run build:web
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v6
         with:
           name: web-static
           path: out/
@@ -127,20 +127,22 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 60
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
         with:
           node-version: "24"
           cache: npm
-      - uses: actions/setup-java@v4
+      - uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: "21"
           cache: gradle
-      - uses: android-actions/setup-android@v3
+      - uses: android-actions/setup-android@v4
+        with:
+          packages: platform-tools
       - name: Set up Android and Rust
         run: |
-          sdkmanager "platforms;android-37.0" "build-tools;37.0.0" "ndk;27.1.12297006" "platform-tools"
+          sdkmanager "platforms;android-37.0" "build-tools;37.0.0" "ndk;27.1.12297006"
           echo "NDK_HOME=$ANDROID_HOME/ndk/27.1.12297006" >> "$GITHUB_ENV"
           rustup toolchain install 1.100.0 --profile minimal
           rustup override set 1.100.0
@@ -148,7 +150,7 @@ jobs:
       - run: npm ci
       - name: Build installable debug APKs
         run: npm run build:android:debug -- --ci
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v6
         with:
           name: android-packages
           path: |
@@ -161,8 +163,8 @@ jobs:
     runs-on: macos-15
     timeout-minutes: 60
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
         with:
           node-version: "24"
           cache: npm
@@ -180,7 +182,7 @@ jobs:
             npm run build:ios:simulator:intel -- --ci
           fi
           tar -czf ios-simulator.tar.gz -C src-tauri/gen/apple build
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v6
         with:
           name: ios-archives
           path: ios-*.tar.gz
@@ -192,11 +194,11 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 60
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
         with:
           fetch-depth: 0
           persist-credentials: false
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v6
         with:
           node-version: "24"
           cache: npm

@@ -23,13 +23,13 @@ jobs:
       NEXT_TELEMETRY_DISABLED: "1"
       CARGO_INCREMENTAL: "0"
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
         with:
           fetch-depth: 2
       - name: Check local validation receipt
         id: local
         run: node scripts/ci-validation.mjs
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v6
         if: steps.local.outputs.required == 'true'
         with:
           node-version: "24"
@@ -47,7 +47,7 @@ jobs:
         run: |
           rustup toolchain install 1.100.0 --profile minimal --component clippy --component rustfmt
           rustup override set 1.100.0
-      - uses: actions/cache@v4
+      - uses: actions/cache@v5
         if: steps.local.outputs.required == 'true' && steps.profile.outputs.native == 'true'
         with:
           path: |
