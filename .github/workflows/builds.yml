@@ -149,6 +149,10 @@ jobs:
           rustup target add aarch64-linux-android armv7-linux-androideabi i686-linux-android x86_64-linux-android
       - run: npm ci
       - name: Build installable debug APKs
+        # Keep debug behavior for all four ABIs without duplicating Rust symbols and caches.
+        env:
+          CARGO_PROFILE_DEV_DEBUG: "0"
+          CARGO_INCREMENTAL: "0"
         run: npm run build:android:debug -- --ci
       - uses: actions/upload-artifact@v6
         with:
@@ -190,6 +194,9 @@ jobs:
           retention-days: 7
 
   validation:
+    env:
+      CARGO_PROFILE_DEV_DEBUG: "0"
+      CARGO_INCREMENTAL: "0"
     if: inputs.platform == 'all'
     runs-on: ubuntu-24.04
     timeout-minutes: 60
