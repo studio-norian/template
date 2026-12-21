@@ -36,11 +36,15 @@ const root = fileURLToPath(new URL("../", import.meta.url));
 async function runCheck(name) {
   console.log(`\nChecking ${name}...`);
   const npm = process.env.npm_execpath;
+  const env = { ...process.env };
+  // Playwright enables FORCE_COLOR for its children. Node warns if both are set.
+  if (name === "test:e2e:critical") delete env.NO_COLOR;
   const child = spawn(
     npm ? process.execPath : "npm",
     [...(npm ? [npm] : []), "run", name],
     {
       cwd: root,
+      env,
       shell: !npm && process.platform === "win32",
       stdio: ["inherit", "pipe", "pipe"],
     },

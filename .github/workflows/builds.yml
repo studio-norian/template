@@ -186,3 +186,33 @@ jobs:
           path: ios-*.tar.gz
           if-no-files-found: error
           retention-days: 7
+
+  validation:
+    if: inputs.platform == 'all'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+          cache: npm
+      - name: Install native checks
+        run: |
+          sudo apt-get update
+          sudo apt-get install --no-install-recommends -y libwebkit2gtk-4.1-dev build-essential curl wget file libxdo-dev libssl-dev librsvg2-dev libayatana-appindicator3-dev patchelf
+          rustup toolchain install 1.100.0 --profile minimal --component clippy --component rustfmt
+          rustup override set 1.100.0
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: npm run check
+      - run: npm run test:native
+      - name: Validate starter distribution, products and upgrades
+        if: hashFiles('starter/distribution.json') != ''
+        run: |
+          git rev-parse --verify refs/tags/v0.2.0-template
+          npm run project:inventory -- --index
+          npm run test:starter

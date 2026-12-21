@@ -230,6 +230,34 @@ function execute(root, o, log, check) {
     prior.commit ??
       (!prior.modified && prior.version ? prior.sourceCommit : undefined),
   );
+  if (
+    !o.to &&
+    !o.setBaseline &&
+    !o.apply &&
+    !o.signed &&
+    !o.planId &&
+    !o.only &&
+    !o.exclude &&
+    !prior.groups &&
+    initial.commit !== to.commit &&
+    git.invoke(
+      ["merge-base", "--is-ancestor", to.commit, initial.commit],
+      undefined,
+      true,
+    ).status === 0
+  )
+    return o.json
+      ? show({
+          status: "up-to-date",
+          latest: to,
+          baseline: initial,
+          changes: [],
+        })
+      : log(
+          "No newer template release. Latest tag " +
+            to.version +
+            " predates your baseline.",
+        );
   const sourceContract = compatibility(git, initial.commit);
   const bootstrap = !!target && !sourceContract;
   const norian =

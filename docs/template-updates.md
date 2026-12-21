@@ -15,7 +15,7 @@ npm run template:apply -- --to TAG --plan-id HASH
 git diff --cached
 ```
 
-Use `npm run --silent template:plan -- --to TAG --json` for automation. A review or error exits with status 1. The plan records paths, Git blob IDs, groups and decisions. The identifier binds the release commits, product HEAD, ownership overrides and plan. Use `--signed` on every invocation to require verified signed tags. Set up Git's trust configuration first. The updater rejects changed cached tags, changed baseline pins and non-descendant upgrades. Fetches use source-specific Git refs. Use `--no-fetch` with local tags. Keep credentials in Git's credential manager.
+Use `npm run --silent template:plan -- --to TAG --json` for automation. A review or error exits with status 1. The plan records paths, Git blob IDs, groups and decisions. The identifier binds the release commits, product HEAD, ownership overrides and plan. Use `--signed` on every invocation to require verified signed tags. Set up Git's trust configuration first. An unpinned preview reports when the latest published release predates the initial baseline. Explicit downgrades remain invalid. The updater rejects changed cached tags, changed baseline pins and non-descendant upgrades. Fetches use source-specific Git refs. Use `--no-fetch` with local tags. Keep credentials in Git's credential manager.
 
 Inspect code, scripts, workflows, hooks, dependencies, permissions and release notes before applying. Preview computes Git trees with the local generator and creates a disposable clone. Applying runs trusted release code with your account's permissions. The clone isolates Git changes only. It shares access to the host and environment. Ignored product files such as .env and local dependencies are absent. Installation skips npm lifecycle scripts. Native targets also run cargo check. The full check:all gate includes Chromium. Validation failures keep the original worktree, index and baseline intact.
 
@@ -86,7 +86,7 @@ When a patch changes the root .gitignore, review `newlyVisible` in the JSON prev
 
 Review ownership, the staged inventory with `npm run project:inventory -- --index`, compatibility metadata and migration IDs. Use a major change for breaking contracts, minor for additive features and patch for compatible fixes. Record required runtimes and generator, breaking changes and any data migration in `.template/compatibility.json`. Unsupported migrations stop planning. Publish migration guidance for new, removed and reclassified paths, dependency changes and permissions.
 
-Run `npm run check:all` and `npm run test:starter` with TEMPLATE_TEST_REPO pointing to a trusted local clone containing the historical tags. Review both generated profiles and the legacy upgrade. Tag the exact validated commit once, preferably with a signed annotated tag. Never move a published release.
+Run `npm run check:all` and `npm run test:starter` with TEMPLATE_TEST_REPO pointing to a trusted local clone containing the historical tags. Review both generated profiles and the legacy upgrade. Run the manual Build testing packages workflow with platform all on main. Verify the checks and all web, Windows, Linux, macOS, Android and iOS artifacts at that same commit. Tag the exact validated commit once, preferably with a signed annotated tag. Never move a published release.
 
 ## Release notes: v0.2.0-template
 
