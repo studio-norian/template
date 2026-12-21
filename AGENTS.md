@@ -40,7 +40,7 @@ documented claim is true.
 Next.js/React/TypeScript + Tauri 2/Rust; Mantine (including notifications), Lucide,
 Motion and i18next for UI; React Hook Form/Zod for forms; Zustand for client state
 and TanStack Query for async data. Log and Opener are installed native plugins. SQLite is opt-in.
-Check `config/capabilities.json` for generated project options. Items belongs to Example.
+Every generated project supports web, desktop, Android and iOS. Platform preferences in `config/capabilities.json` must never restrict builds or remove host files or the Tauri CLI. Items belongs to Example.
 
 UI/UX work starts with the local `design-ui-ux` workflow, which applies
 `how-design` criteria, project patterns in `docs/ui-patterns.md`, content rules
@@ -101,6 +101,11 @@ relevant to the task.
 | `.next/`, `out/`, `src-tauri/target/`, `src-tauri/gen/schemas/` | Generated artifacts; not application source. |
 
 ## Skills Index
+
+In generated projects detailed skill references are stored offline in
+`.agents/skills/references.gz`. For a linked topic absent on disk, run
+`npm run --silent skill:read -- use-git/references/remotes.md` with the matching
+skill and relative topic path. Keep reference indexes and skill definitions on disk.
 
 Start with one owner from the table. Follow its Responsibility and Acceptance sections. Load a companion only when its contract changes.
 Check `config/capabilities.json`, installed scripts and actual source files before following examples for optional modules.

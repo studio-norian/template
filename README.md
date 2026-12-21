@@ -27,7 +27,7 @@ Enable hooks once per clone. After dependency changes, run `npm ci` again.
 
 For the default universal profile, install Rust, Clippy, rustfmt, the host prerequisites
 and Playwright Chromium (`npx playwright install chromium`). Run
-`npm run project:init` for prompts or supply the options directly.
+`npm run project:init` for four prompts covering name, platforms, language and advanced options. The default Clean project derives its slug and a provisional identifier from the name. Replace `com.example.*` before publication. For example, start a web app with `npm run project:init -- --name "Blue Sky" --platforms web`. Override any defaults directly.
 
 ```sh
 npm run project:init -- --name "Blue Sky" --slug blue-sky --identifier io.blue.sky --language es --version 1.2.3 --platforms web,android --out ../blue-sky
@@ -35,7 +35,7 @@ npm run project:init -- --name "Blue Sky" --slug blue-sky --identifier io.blue.s
 
 Clean includes Home and Settings. Use `--mode example` to include Items, its
 translations and tests. Add `--firebase` for the client, provider and rules, or
-`--sqlite` for the native plugin. SQLite requires a native target. Use `--platforms web` to omit the Tauri CLI and Rust checks while retaining dormant host sources. Other presets include `desktop`, `mobile` and `universal` (default). Node, npm, Git and Playwright Chromium are required for all profiles.
+`--sqlite` for the native plugin. SQLite requires a native target. Use `--platforms web` to skip Rust checks during web development. Every profile includes the Tauri CLI and all native sources. Other presets include `desktop`, `mobile` and `universal` (default). Node, npm, Git and Playwright Chromium are required for all profiles.
 
 Choose a new directory. The generator copies only the reviewed files in `starter/distribution.json`, creates a Git
 repository, installs dependencies and hooks, and runs `npm run check:all`.
@@ -67,19 +67,23 @@ Configure `config/brand.json` with the short name, description, scheme, logo vis
 
 Review `npm run example:remove` before using its write flag. It requires the generated snapshot and stops on changed example files. Preserve any local records separately. For later changes use `project:rename`, `project:version`, `platform:add` or `module:add` with the options in the [command guide](.agents/commands.md). Firebase adoption needs a trusted matching source checkout. Activation changes dependencies and runs validation. Start from a clean branch and inspect remaining changes if installation or verification fails.
 
+**Every product builds for web, desktop, Android and iOS.** Run `npm run web:build`, `npm run desktop:build`, `npm run android:build` or `npm run ios:build` on a supported host with the required SDKs and signing setup. No profile change or starter checkout is required. Use `npm run platform:add -- --target android` to include native checks in a web validation profile.
+
+Products keep skill entry points and indexes locally. Read a detailed offline topic with `npm run --silent skill:read -- use-git/references/remotes.md`. Edit distributed references in the original starter.
+
 ## Daily commands
 
-| Task                                                  | Command               |
-| ----------------------------------------------------- | --------------------- |
-| Develop in the browser                                | `npm run web:dev`     |
-| Develop the desktop app                               | `npm run desktop:dev` |
-| Develop on Android                                    | `npm run android:dev` |
-| Develop on iOS                                        | `npm run ios:dev`     |
-| Build the static web files                            | `npm run web:build`   |
-| Preview the web build                                 | `npm run web:preview` |
-| Run all local checks, including Rust and critical E2E | `npm run check:all`   |
-| Format frontend files                                 | `npm run format`      |
-| Format Rust files                                     | `npm run format:rust` |
+| Task                        | Command                   |
+| --------------------------- | ------------------------- |
+| Check local setup           | `npm run doctor`          |
+| Develop in the browser      | `npm run dev`             |
+| Run unit tests              | `npm test`                |
+| Run the complete local gate | `npm run check`           |
+| Export the app              | `npm run build`           |
+| Preview the export          | `npm run web:preview`     |
+| Preview a product update    | `npm run template:update` |
+
+Use `feature:add`, `module:add` and `platform:add` to extend a product. See the [command guide](.agents/commands.md) for options, native development and maintenance. Review the update plan before using `template:apply`.
 
 Web preview serves the existing `out/` folder at **http://127.0.0.1:4173**.
 Build first and rebuild after changes. To use another port:

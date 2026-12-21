@@ -20,7 +20,7 @@ Use the matching reference rather than loading the entire website or relying on 
 
 ## Inputs and Prerequisites
 
-Check selected targets in `config/capabilities.json`. Confirm SQLite support from Cargo features, plugin registration, JS dependency and capabilities together.
+Use `config/capabilities.json` for validation preferences. All builds remain available independently of these preferences. Confirm SQLite support from Cargo features, plugin registration, JS dependency and capabilities together.
 
 - Inspect root project context, scripts, `src-tauri/Cargo.toml`, Cargo/npm lockfiles,
   `tauri.conf.*`, capabilities/permissions, Rust entry points, and affected frontend.
