@@ -44,6 +44,7 @@
     "src-tauri/tauri.macos.conf.json",
     "src-tauri/tauri.windows.conf.json",
     "styles/style-profiles.ts",
+    "styles/profile-ids.mjs",
     "styles/theme.ts",
     "template-sync.json",
     "testing/i18n.ts",

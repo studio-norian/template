@@ -1,19 +1,7 @@
 import design from "@/config/design.json";
 import { z } from "zod";
-export const designStyleIds = [
-  "mantine-default",
-  "professional",
-  "enterprise-dense",
-  "minimal",
-  "editorial",
-  "consumer",
-  "premium",
-  "mobile-first",
-  "dashboard",
-  "material-inspired",
-  "fluent-inspired",
-  "minimal-editorial",
-] as const;
+import { designStyleIds, products } from "./profile-ids.mjs";
+export { designStyleIds };
 
 export type DesignStyleId = (typeof designStyleIds)[number];
 
@@ -123,82 +111,11 @@ const legacy = {
     ],
   },
 } as const satisfies Record<string, DesignStyleProfile>;
-const products = [
-  [
-    "professional",
-    "mantine-default",
-    "teal",
-    "comfortable",
-    "sidebar",
-    "Manage daily tasks with a restrained accent and clear section rhythm.",
-  ],
-  [
-    "enterprise-dense",
-    "fluent-inspired",
-    "blue",
-    "compact",
-    "sidebar",
-    "Keep filters near results and numbers aligned.",
-  ],
-  [
-    "minimal",
-    "minimal-editorial",
-    "gray",
-    "comfortable",
-    "compact",
-    "Give one task the full reading column.",
-  ],
-  [
-    "editorial",
-    "minimal-editorial",
-    "indigo",
-    "relaxed",
-    "compact",
-    "Lead with a short headline and readable long-form text.",
-  ],
-  [
-    "consumer",
-    "material-inspired",
-    "violet",
-    "comfortable",
-    "compact",
-    "Use a clear first action and progressive disclosure.",
-  ],
-  [
-    "premium",
-    "minimal-editorial",
-    "dark",
-    "relaxed",
-    "sidebar",
-    "Pair restrained type with a single purposeful image.",
-  ],
-  [
-    "mobile-first",
-    "material-inspired",
-    "teal",
-    "comfortable",
-    "compact",
-    "Keep touch controls reachable and open detail separately.",
-  ],
-  [
-    "dashboard",
-    "fluent-inspired",
-    "indigo",
-    "compact",
-    "sidebar",
-    "Place filters above linked comparisons with tabular figures.",
-  ],
-] as const;
 export const designStyleProfiles: Record<DesignStyleId, DesignStyleProfile> = {
   ...legacy,
-  professional: fromProduct(products[0]),
-  "enterprise-dense": fromProduct(products[1]),
-  minimal: fromProduct(products[2]),
-  editorial: fromProduct(products[3]),
-  consumer: fromProduct(products[4]),
-  premium: fromProduct(products[5]),
-  "mobile-first": fromProduct(products[6]),
-  dashboard: fromProduct(products[7]),
+  ...(Object.fromEntries(
+    products.map((row) => [row[0], fromProduct(row)]),
+  ) as Record<(typeof products)[number][0], DesignStyleProfile>),
 };
 function fromProduct([
   id,
