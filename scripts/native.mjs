@@ -107,7 +107,14 @@ try {
     process.exitCode = missing ? 1 : 0;
   } else if (action === "build" || action === "dev") {
     let args;
-    if (action === "dev") {
+    if (rest.includes("--help") || rest.includes("-h")) {
+      const platform = name.split(":")[0];
+      args = [
+        ...(["ios", "android"].includes(platform) ? [platform] : []),
+        action,
+        "--help",
+      ];
+    } else if (action === "dev") {
       if (!["desktop", "android", "ios"].includes(name))
         throw new Error("Dev target must be desktop, android or ios.");
       if (name === "ios" && process.platform !== "darwin")

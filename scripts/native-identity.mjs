@@ -1,24 +1,15 @@
-import {
-  readFileSync,
-  writeFileSync,
-  existsSync,
-  mkdirSync,
-  renameSync,
-} from "node:fs";
+import { productName, packageIdentifier } from "./project/config.mjs";
+import { apply } from "./project/files.mjs";
+import { readFileSync, existsSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";
 
 export function identityPlan(root, name, identifier) {
-  if (!/^\p{L}[\p{L}\p{M}0-9 -]{0,59}$/u.test(name))
-    throw new Error(
-      "Name must be 1-60 Unicode letters, numbers, spaces or hyphens, starting with a letter.",
-    );
-  if (!/^[a-z][a-z0-9]*(\.[a-z][a-z0-9]*){2,}$/.test(identifier))
-    throw new Error(
-      "Use a lowercase reverse-domain identifier with at least three segments.",
-    );
-  const read = (file) => readFileSync(path.join(root, file), "utf8");
+  productName.parse(name);
+  packageIdentifier.parse(identifier);
+  const read = (file) =>
+    readFileSync(path.join(root, file), "utf8").replaceAll("\r\n", "\n");
   const config = JSON.parse(read("src-tauri/tauri.conf.json"));
   const oldIdentifier = config.identifier;
   const oldName = config.productName;
@@ -104,17 +95,12 @@ if (
     });
     const root = fileURLToPath(new URL("../", import.meta.url));
     const plan = identityPlan(root, values.name ?? "", values.identifier ?? "");
-    for (const [file, content] of plan.changes) {
-      console.log(`${values.write ? "Update" : "Preview"}: ${file}`);
-      if (values.write) writeFileSync(path.join(root, file), content);
-    }
     if (plan.from !== plan.to) {
-      console.log(`Move: ${plan.from} -> ${plan.to}`);
-      if (values.write) {
-        mkdirSync(path.dirname(path.join(root, plan.to)), { recursive: true });
-        renameSync(path.join(root, plan.from), path.join(root, plan.to));
-      }
+      plan.changes.set(plan.to, plan.changes.get(plan.from));
+      plan.changes.set(plan.from, null);
     }
+    process.chdir(root);
+    await apply(plan.changes, values.write);
     console.log(
       "Identity updated in the plan. Update icons and store metadata separately; run check:tauri-config.",
     );

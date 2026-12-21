@@ -1,6 +1,5 @@
 import design from "@/config/design.json";
-import { z } from "zod";
-import { designStyleIds, products } from "./profile-ids.mjs";
+import { designSchema, designStyleIds, products } from "./profile-ids.mjs";
 export { designStyleIds };
 
 export type DesignStyleId = (typeof designStyleIds)[number];
@@ -24,18 +23,7 @@ export type DesignStyleProfile = {
   guidance: readonly string[];
 };
 
-const options = z
-  .object({
-    profile: z.enum(designStyleIds),
-    density: z.enum(["profile", "compact", "comfortable", "relaxed"]),
-    navigation: z.enum(["profile", "compact", "sidebar"]),
-    typography: z.enum(["profile", "system", "serif"]),
-    radius: z.enum(["profile", "xs", "sm", "md", "lg", "xl"]),
-    motion: z.enum(["subtle", "none"]),
-    appearance: z.enum(["auto", "light", "dark"]),
-  })
-  .strict()
-  .parse(design);
+const options = designSchema.parse(design);
 export const activeDesignStyle = options.profile;
 const legacy = {
   "mantine-default": {

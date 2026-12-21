@@ -1,7 +1,14 @@
-import { readFileSync, existsSync } from "node:fs";
+import {
+  readFileSync,
+  mkdirSync,
+  mkdtempSync,
+  rmSync,
+  readdirSync,
+} from "node:fs";
 import { execFileSync } from "node:child_process";
 import { z } from "zod";
-import { json, read } from "./files.mjs";
+import path from "node:path";
+import { apply, json, read } from "./files.mjs";
 const brand = json("config/brand.json");
 z.object({
   shortName: z.string(),
@@ -27,17 +34,39 @@ if (
 )
   throw Error("Provide a square PNG");
 if (process.argv[2] === "icons") {
-  if (existsSync("node_modules/@tauri-apps/cli/tauri.js"))
+  const plan = new Map();
+  mkdirSync("node_modules/.cache", { recursive: true });
+  const tmp = mkdtempSync(path.resolve("node_modules/.cache/icons-"));
+  try {
     execFileSync(
       process.execPath,
-      ["node_modules/@tauri-apps/cli/tauri.js", "icon", icon],
+      ["node_modules/@tauri-apps/cli/tauri.js", "icon", icon, "--output", tmp],
       { stdio: "inherit" },
     );
+    const destinations = {
+      android: "src-tauri/gen/android/app/src/main/res",
+      ios: "src-tauri/gen/apple/Assets.xcassets/AppIcon.appiconset",
+    };
+    for (const entry of readdirSync(tmp, {
+      recursive: true,
+      withFileTypes: true,
+    })) {
+      if (!entry.isFile()) continue;
+      const source = path.join(entry.parentPath, entry.name);
+      const [platform, ...rest] = path.relative(tmp, source).split(path.sep);
+      const target = Object.hasOwn(destinations, platform)
+        ? path.posix.join(destinations[platform], ...rest)
+        : path.posix.join("src-tauri/icons", platform, ...rest);
+      plan.set(target, readFileSync(source));
+    }
+  } finally {
+    rmSync(tmp, { recursive: true, force: true });
+  }
   const svg =
     '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><image width="64" height="64" href="data:image/png;base64,' +
     data.toString("base64") +
     '"/></svg>\n';
-  const { apply } = await import("./files.mjs");
-  await apply(new Map([["app/icon.svg", svg]]), true);
+  plan.set("app/icon.svg", svg);
+  await apply(plan, !process.argv.includes("--dry-run"));
 }
 console.log("Brand assets OK");

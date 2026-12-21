@@ -143,4 +143,4 @@ await expectNoSeriousA11yViolations(page)
 })`,
 );
 register(plan);
-await apply(plan, !v["dry-run"]);
+await apply(plan, !v["dry-run"], { verify: validate });

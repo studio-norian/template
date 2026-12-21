@@ -1,16 +1,18 @@
+import { execFileSync } from "node:child_process";
 import { parseArgs } from "node:util";
 import { nativePlan } from "./native-plan.mjs";
 import { identity, capabilities, prerequisites } from "./config.mjs";
 import { json, encode, apply, read } from "./files.mjs";
 import { capabilities as checkModules } from "../../.agents/scripts/skill-contract.mjs";
 import { validate as locales } from "../validation/i18n.mjs";
-import { designStyleIds } from "../../styles/profile-ids.mjs";
+import { designSchema } from "../../styles/profile-ids.mjs";
 import { validate } from "../validation/tauri-config.mjs";
 import { existsSync, readdirSync } from "node:fs";
 const [action, ...args] = process.argv.slice(2);
 const { values: v } = parseArgs({
   args,
   options: {
+    target: { type: "string" },
     name: { type: "string" },
     identifier: { type: "string" },
     set: { type: "string" },
@@ -23,6 +25,20 @@ if (action === "info")
   console.log({
     app,
     caps,
+    validation:
+      caps.platforms.length === 1 && caps.platforms[0] === "web"
+        ? "quick"
+        : "full",
+    commands: [
+      "npm run dev",
+      "npm run build",
+      "npm run check",
+      "npm test",
+      "npm run doctor",
+      "npm run feature:add",
+      "npm run module:add",
+      "npm run template:update",
+    ],
     design: json("config/design.json"),
     origin: existsSync(".template-sync.json")
       ? json(".template-sync.json").version
@@ -45,11 +61,17 @@ else if (action === "doctor") {
     checkModules(caps, json("package.json"), existsSync, read),
   );
   check("Views and translations", () => locales(process.cwd()));
-  check("Design profile", () =>
-    designStyleIds.includes(json("config/design.json").profile)
-      ? []
-      : ["Unknown profile"],
-  );
+  check("Design", () => {
+    designSchema.parse(json("config/design.json"));
+  });
+  const execute = (...args) => {
+    execFileSync(process.execPath, args, { stdio: "inherit" });
+  };
+  check("Brand", () => execute("scripts/project/brand.mjs", "check"));
+  if (v.target)
+    check("Native SDK", () =>
+      execute("scripts/native.mjs", "doctor", v.target),
+    );
   check("Dependency lock", () => {
     const pkg = json("package.json"),
       lock = json("package-lock.json").packages[""];
@@ -99,5 +121,5 @@ else if (action === "doctor") {
     });
     changes.set(f, encode(data));
   }
-  await apply(changes, !v["dry-run"]);
+  await apply(changes, !v["dry-run"], { verify: validate });
 }

@@ -14,7 +14,7 @@
   "scripts": {
     "check": "npm run check:all",
     "test": "npm run test:unit --",
-    "doctor": "npm run project:doctor",
+    "doctor": "node scripts/project/manage.mjs doctor",
     "template:update": "npm run template:plan --",
     "skill:read": "node .agents/scripts/references.mjs",
     "hooks:install": "node scripts/install-hooks.mjs",

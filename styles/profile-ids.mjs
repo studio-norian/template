@@ -1,3 +1,4 @@
+import { z } from "zod";
 // Shared by the Node initializer and the app. Keep this catalog independent of user configuration.
 export const products = /** @type {const} */ ([
   [
@@ -73,3 +74,15 @@ export const designStyleIds = /** @type {const} */ ([
   "fluent-inspired",
   "minimal-editorial",
 ]);
+
+export const designSchema = z
+  .object({
+    profile: z.enum(designStyleIds),
+    density: z.enum(["profile", "compact", "comfortable", "relaxed"]),
+    navigation: z.enum(["profile", "compact", "sidebar"]),
+    typography: z.enum(["profile", "system", "serif"]),
+    radius: z.enum(["profile", "xs", "sm", "md", "lg", "xl"]),
+    motion: z.enum(["subtle", "none"]),
+    appearance: z.enum(["auto", "light", "dark"]),
+  })
+  .strict();
