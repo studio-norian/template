@@ -8,6 +8,7 @@ const manifest = path.join(root, "starter/distribution.json");
 export function distributable(file) {
   return (
     typeof file === "string" &&
+    file !== ".github/renovate.json" &&
     file.length > 0 &&
     !file.includes("\\") &&
     !file.includes(":") &&

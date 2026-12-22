@@ -31,3 +31,37 @@ test("publication is idempotent and refuses unrelated history", () => {
     plan("new", (cmd) => (cmd === "merge-base" ? "different" : run(cmd))),
   );
 });
+import { fullValidation, needsProducts } from "../release-scope.mjs";
+test("only documentation pushes take the short publication path", () => {
+  assert.equal(fullValidation(["README.md", "docs/a.md"]), false);
+  for (const path of [
+    "starter/project-init.mjs",
+    "package-lock.json",
+    ".agents/skills/a/SKILL.md",
+    "src-tauri/Cargo.lock",
+  ])
+    assert.ok(fullValidation(["docs/a.md", path]));
+  assert.ok(fullValidation([]));
+});
+
+test("a docs follow-up cannot skip an unpublished product change", () => {
+  const base = "a".repeat(40);
+  const git = (command, ...args) => {
+    if (command === "tag") return "v1.2.3-template";
+    if (command === "rev-parse" || command === "merge-base") return base;
+    assert.equal(command, "diff");
+    assert.deepEqual(args.slice(-2), [base, "HEAD"]);
+    return "README.md\0scripts/project/modules.mjs\0";
+  };
+  assert.equal(needsProducts(git), true);
+  assert.equal(
+    needsProducts((...args) =>
+      args[0] === "diff" ? "docs/notes.md\0" : git(...args),
+    ),
+    false,
+  );
+  assert.equal(
+    needsProducts(() => ""),
+    true,
+  );
+});

@@ -68,3 +68,15 @@ export function prerequisites(c) {
     errors.push("Playwright Chromium (npx playwright install chromium)");
   if (errors.length) throw Error("Missing prerequisites: " + errors.join(", "));
 }
+
+export function validateFeatureName(id, route = id) {
+  if (
+    ![id, route].every((x) => x && /^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$/.test(x)) ||
+    ["constructor", "prototype", "app", "api", "preferences", "theme"].includes(
+      id,
+    )
+  )
+    throw Error(
+      "Use a non-reserved lowercase kebab-case feature name and route",
+    );
+}

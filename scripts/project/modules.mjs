@@ -104,13 +104,33 @@ export const exampleFile = (f) =>
   included(f, "example") || modules.example.shared.includes(f);
 export const starterOnly = {
   scripts: [
+    "check:unused",
+    "agent:eval",
+    "catalog:mcp",
+    "test:visual",
+    "test:api",
+    "test:coverage",
+    "test:device",
+    "test:performance",
+    "template:pack",
     "project:inventory",
     "project:init",
     "test:starter",
     "catalog",
     "catalog:build",
   ],
-  devDependencies: ["@storybook/react-vite", "storybook", "vite"],
+  devDependencies: [
+    "knip",
+    "@storybook/addon-mcp",
+    "@storybook/addon-vitest",
+    "@vitest/browser",
+    "@vitest/browser-playwright",
+    "msw",
+    "@vitest/coverage-v8",
+    "@storybook/react-vite",
+    "storybook",
+    "vite",
+  ],
 };
 export function setModule(pkg, key, version) {
   const section = pkg[modules[key].section ?? "dependencies"];

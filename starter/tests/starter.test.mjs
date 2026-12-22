@@ -1,3 +1,4 @@
+import { primaryShadeSchema } from "../../styles/profile-ids.mjs";
 import { distributable, distribution } from "../inventory.mjs";
 import { withoutFirebase } from "../../scripts/project/transform.mjs";
 import { test } from "node:test";
@@ -260,6 +261,7 @@ import {
   generate,
   configure,
   promptSettings,
+  firstFeature,
 } from "../project-init.mjs";
 test("initialization defaults to a clean universal project and refuses destructive destinations", (t) => {
   const input = {
@@ -682,6 +684,49 @@ test("portable identities and validation presets keep builds available", (t) => 
   assert.equal(fs.existsSync(out), false);
 });
 
+test("first feature is opt-in, product-owned and safe to preview", () => {
+  const input = {
+    name: "Agenda",
+    validation: "quick",
+    feature: "contacts",
+    "title-es": "Contactos",
+  };
+  const app = settings(input);
+  assert.ok(!("feature" in app));
+  assert.deepEqual(firstFeature({}, app), []);
+  assert.throws(
+    () => firstFeature({ "title-es": "Nombre" }, app),
+    /require --feature/,
+  );
+  for (const feature of [
+    "home",
+    "settings",
+    "../app",
+    "constructor",
+    "--dry-run",
+    "bad name",
+    "not-found",
+  ]) {
+    assert.throws(
+      () => firstFeature({ feature }, app),
+      /already exists|kebab-case/,
+    );
+  }
+  assert.throws(
+    () => firstFeature({ feature: "items" }, { ...app, mode: "example" }),
+    /already exists/,
+  );
+  assert.deepEqual(firstFeature(input, app), [
+    "scripts/project/feature.mjs",
+    "--name",
+    "contacts",
+    "--navigation",
+    "--persistence",
+    "local",
+    "--title-es=Contactos",
+  ]);
+});
+
 test("CRLF input supports Clean and Example composition", (t) => {
   for (const mode of ["clean", "example"]) {
     const root = fixture(t);
@@ -694,6 +739,61 @@ test("CRLF input supports Clean and Example composition", (t) => {
       else fs.copyFileSync(path.join(projectRoot, f), dest);
     }
     configure(root, app);
+    const pkg = json(root, "package.json");
+    assert.doesNotMatch(
+      read(root, ".agents/state/quality.md"),
+      /Starter-only checks|Template pushes to main/,
+    );
+    assert.match(read(root, "README.md"), /Just generated/);
+    assert.doesNotMatch(
+      read(root, ".agents/skills/use-template/SKILL.md"),
+      /npm run project:init/,
+    );
+    for (const name of [
+      "agent:eval",
+      "test:visual",
+      "catalog:mcp",
+      "test:coverage",
+      "template:pack",
+      "test:device",
+      "test:performance",
+      "test:api",
+      "check:unused",
+    ]) {
+      assert.ok(!Object.hasOwn(pkg.scripts, name), name);
+      assert.ok(
+        !read(root, ".agents/commands.md").includes("npm run " + name + "`"),
+        name,
+      );
+    }
+    for (const dep of [
+      "msw",
+      "@vitest/coverage-v8",
+      "@storybook/addon-mcp",
+      "knip",
+      "@vitest/browser",
+    ])
+      assert.ok(!pkg.devDependencies[dep], dep);
+    assert.ok(!exists(root, ".github/renovate.json"));
+    assert.ok(
+      !read(root, ".github/workflows/ci.yml").includes("needs: products"),
+    );
+    const report = JSON.parse(
+      execFileSync(
+        process.execPath,
+        [
+          "scripts/project/context.mjs",
+          "--task",
+          "Crear un módulo de clientes",
+        ],
+        { cwd: root, encoding: "utf8" },
+      ),
+    );
+    assert.equal(report.recommendedSkills[0], "create-feature");
+    assert.equal(report.features.includes("items"), mode === "example");
+    assert.equal(report.project.firebase, app.firebase);
+    assert.ok(report.requiredChecks.every((name) => pkg.scripts[name]));
+
     assert.equal(
       read(root, ".github/workflows/builds.yml").includes(
         "NEXT_PUBLIC_FIREBASE_",
@@ -746,4 +846,11 @@ test("failed module installation restores a retryable project", (t) => {
   for (const file of files)
     assert.equal(read(root, file), read(projectRoot, file), file);
   activate("--dry-run");
+});
+
+test("brand shades accept Mantine indices or a complete light/dark pair", () => {
+  for (const value of [0, 9, { light: 7, dark: 8 }])
+    assert.deepEqual(primaryShadeSchema.parse(value), value);
+  for (const value of [-1, 10, 2.5, "8", { light: 7 }, { light: 2, dark: 10 }])
+    assert.equal(primaryShadeSchema.safeParse(value).success, false);
 });

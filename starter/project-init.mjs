@@ -7,6 +7,7 @@ import {
   capabilities,
   identity,
   prerequisites,
+  validateFeatureName,
   targets,
 } from "../scripts/project/config.mjs";
 import { register } from "../scripts/project/registry.mjs";
@@ -179,8 +180,41 @@ export function configure(root, app, repository = source) {
   if (errors.length) throw Error(errors.join("\n"));
 }
 
+// Keep the first product route out of the template profile. Future releases
+// regenerate only the starter, leaving this feature under product ownership.
+export function firstFeature(input, app) {
+  const id = input.feature;
+  const titles = ["title-en", "title-es"].filter((k) => input[k] !== undefined);
+  if (id === undefined) {
+    if (titles.length) throw Error("Feature titles require --feature");
+    return [];
+  }
+  validateFeatureName(id);
+  const views = JSON.parse(
+    fs.readFileSync(path.join(source, "config/views.json"), "utf8"),
+  );
+  if (
+    views.some(
+      (view) =>
+        (view.id !== "items" || app.mode === "example") &&
+        (view.id === id || view.path === "/" + id),
+    )
+  )
+    throw Error("Feature or route already exists: " + id);
+  return [
+    "scripts/project/feature.mjs",
+    "--name",
+    id,
+    "--navigation",
+    "--persistence",
+    "local",
+    ...titles.map((k) => "--" + k + "=" + input[k]),
+  ];
+}
+
 export function generate(input) {
   const app = settings(input);
+  const feature = firstFeature(input, app);
   nativePlan(source, app);
   console.log(
     "Product",
@@ -194,6 +228,10 @@ export function generate(input) {
   if (fs.existsSync(path.join(source, ".template-sync.json")))
     throw Error("Run project:init from the original starter");
   const files = selectFiles(distribution(), app);
+  if (feature.length)
+    console.log(
+      "First view /" + input.feature + " with navigation and local records",
+    );
   if (input["dry-run"])
     return console.log("Preview", files.length, "files for", output);
   prerequisites(app);
@@ -209,7 +247,7 @@ export function generate(input) {
       execFileSync(cmd, args, {
         cwd: dest,
         stdio: "inherit",
-        shell: process.platform === "win32",
+        shell: process.platform === "win32" && cmd === "npm",
       });
     run("git", ["init", "-q", "--template=", "-b", "main"]);
     run("npm", [
@@ -251,12 +289,17 @@ export function generate(input) {
         ".template-sync.json",
       ]);
     }
+    if (feature.length) run(process.execPath, feature);
     run("npm", ["run", "hooks:install"]);
     run("npm", ["run", "check:all"]);
     if (fs.existsSync(output))
       throw Error("Output directory appeared during initialization");
     fs.renameSync(dest, output);
     console.log("Created", output, "for", app.platforms.join(", "));
+    console.log(
+      "Run npm run web:dev in that directory and open http://127.0.0.1:3000/" +
+        (input.feature ?? ""),
+    );
   } catch (error) {
     fs.rmSync(dest, { recursive: true, force: true });
     throw error;
@@ -307,6 +350,9 @@ if (
       ...Object.fromEntries(
         [
           "out",
+          "feature",
+          "title-en",
+          "title-es",
           "name",
           "slug",
           "identifier",

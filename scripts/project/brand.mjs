@@ -8,6 +8,7 @@ import {
 } from "node:fs";
 import { execFileSync } from "node:child_process";
 import { z } from "zod";
+import { primaryShadeSchema } from "../../styles/profile-ids.mjs";
 import path from "node:path";
 import { apply, json, read } from "./files.mjs";
 const { values } = parseArgs({
@@ -24,6 +25,7 @@ z.object({
   scheme: z.enum(["light", "dark", "auto"]),
   theme: z
     .object({
+      primaryShade: primaryShadeSchema.optional(),
       primaryColor: z.string().min(1).optional(),
       fontFamily: z.string().min(1).optional(),
       colors: z.record(z.string(), z.array(z.string()).length(10)).optional(),

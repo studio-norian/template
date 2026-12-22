@@ -1,3 +1,4 @@
+import { validateFeatureName } from "./config.mjs";
 import { parseArgs } from "node:util";
 import { existsSync, readdirSync } from "node:fs";
 import { apply, json, encode, read } from "./files.mjs";
@@ -17,13 +18,7 @@ const { values: v } = parseArgs({
 });
 const id = v.name,
   route = v.route ?? id;
-if (
-  ![id, route].every((x) => x && /^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$/.test(x)) ||
-  ["constructor", "prototype", "app", "api", "preferences", "theme"].includes(
-    id,
-  )
-)
-  throw Error("Supply --name and optional --route in lowercase kebab-case");
+validateFeatureName(id, route);
 if (v.persistence && v.persistence !== "local")
   throw Error("Supported persistence: local");
 const errors = validate(".");
@@ -130,6 +125,7 @@ await expect(page.getByRole("button",{name:resources.en.common.common.save,exact
 await field.fill("   ")
 await field.press("Enter")
 await expect(page.getByText(copy.invalid,{exact:true})).toBeVisible()
+await expectNoSeriousA11yViolations(page)
 const sample="Ñ".repeat(115)
 await page.setViewportSize({width:390,height:844})
 await field.fill(sample)
