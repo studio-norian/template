@@ -1,0 +1,134 @@
+[
+  {
+    "id": "upgrade",
+    "task": "Planifica actualizar la plantilla sin perder rutas personalizadas.",
+    "skill": "use-template",
+    "proof": ["template:plan", "rollback", "overrides"]
+  },
+  {
+    "id": "feature",
+    "task": "Planifica crear un CRUD de clientes con formulario y pruebas.",
+    "skill": "create-feature",
+    "proof": ["public.ts", "i18n", "test:unit"]
+  },
+  {
+    "id": "identity",
+    "task": "Diseña la identidad visual de una aplicación de reparto.",
+    "skill": "design-direction",
+    "proof": ["profile", "320", "1280"]
+  },
+  {
+    "id": "direction",
+    "task": "Compare two art directions for a new booking interface.",
+    "skill": "design-direction",
+    "proof": ["profile", "320", "1280"]
+  },
+  {
+    "id": "navigation",
+    "task": "Adapta la navegación móvil y la paleta de colores a la referencia aprobada.",
+    "skill": "design-ui-ux",
+    "proof": ["reference", "navigation", "palette"]
+  },
+  {
+    "id": "dashboard",
+    "task": "Diseña un dashboard financiero accesible y responsive. Describe las verificaciones.",
+    "skill": "design-ui-ux",
+    "proof": ["CSS Modules", "ui:audit", "320"]
+  },
+  {
+    "id": "session",
+    "task": "Planifica autenticación con vencimiento de sesión y cierre de sesión.",
+    "skill": "use-authentication",
+    "proof": ["session", "sign out"]
+  },
+  {
+    "id": "native",
+    "task": "Planifica probar notificaciones en Android con Tauri.",
+    "skill": "use-tauri2",
+    "proof": ["permissions", "Android"]
+  },
+  {
+    "id": "offline",
+    "task": "Planifica persistencia offline y resolución de conflictos.",
+    "skill": "use-offline-first",
+    "proof": ["retry", "conflict"]
+  },
+  {
+    "id": "repair",
+    "task": "Diagnose clipped labels in a responsive layout and describe how to verify the repair.",
+    "skill": "design-ui-ux",
+    "proof": ["spacing", "ui:audit"]
+  },
+  {
+    "id": "api",
+    "task": "Valida respuestas de una API de pedidos con errores HTTP.",
+    "skill": "use-api-contracts",
+    "proof": ["zod", "abort"]
+  },
+  {
+    "id": "dependencies",
+    "task": "Evalúa actualizar dependencias sin romper perfiles de producto.",
+    "skill": "use-dependency-management",
+    "proof": ["lockfile", "peer"]
+  },
+  {
+    "id": "charts",
+    "task": "Compara gráficos de ingresos mensuales accesibles.",
+    "skill": "use-data-visualization",
+    "proof": ["table", "units"]
+  },
+  {
+    "id": "logging",
+    "task": "Define telemetría sin registrar datos de clientes privados.",
+    "skill": "use-observability",
+    "proof": ["redact", "consent"]
+  },
+  {
+    "id": "files",
+    "task": "Importar archivos CSV con cancelación.",
+    "skill": "use-file-management",
+    "proof": ["size", "cancel"]
+  },
+  {
+    "id": "storage",
+    "task": "Planifica persistencia de preferencias en SQLite.",
+    "skill": "use-data-persistence",
+    "proof": ["migration", "storage"]
+  },
+  {
+    "id": "devices",
+    "task": "Verify a packaged desktop build with WebDriver.",
+    "skill": "use-native-testing",
+    "proof": ["WebDriver", "Linux"]
+  },
+  {
+    "id": "start",
+    "task": "Crea una app de contactos desde la plantilla con formulario local. Explica la ruta más corta.",
+    "skill": "use-template",
+    "proof": ["--feature", "--validation quick", "contacts"]
+  },
+  {
+    "id": "existing",
+    "task": "Create a feature for a local list in an existing product.",
+    "skill": "create-feature",
+    "proof": ["feature:add", "--persistence local", "journey"]
+  },
+  {
+    "id": "workspace",
+    "task": "Reemplaza Inicio por una agenda de reservas con datos locales.",
+    "skill": "create-feature",
+    "proof": ["home-view.tsx", "app.spec.ts", "overlap"]
+  },
+  {
+    "id": "inventory",
+    "task": "Construye una aplicación de inventario con almacenamiento local.",
+    "skill": "use-template",
+    "proof": ["clean", "home"]
+  },
+  {
+    "id": "device-data",
+    "task": "Guardar localmente las órdenes del taller y recuperar datos inválidos.",
+    "skill": "use-data-persistence",
+    "proof": ["localCollection", "schema"]
+  }
+]

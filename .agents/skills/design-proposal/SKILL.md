@@ -27,6 +27,8 @@ Use [Norian](../../../docs/norian-design.md) for acceptance and [UI patterns](..
 
 Sketch three distinct information structures in grayscale. Give each a hypothesis and an observable reason to reject it. Keep the task, content and brand constant. For example, prioritize chronology, exception handling or a state board. A palette swap does not qualify.
 
+Carry the selected identity into the final full-color handoff. Show navigation and the route back in every sketch. When the shell is undecided, vary the actual path between destinations in at least two sketches. Preserve an approved shell. Compare the available work area and reach at both widths. Use the [navigation guide](../../../docs/design-style.md#navigation-and-visual-consistency) if destinations change. If keeping the shared shell, differentiate the working area through grouping, reading order and action placement. At 320px preserve the important comparison instead of mechanically stacking every panel.
+
 ### Before drawing each variant
 
 Specify the [spacing roles](../../../docs/ui-patterns.md#spacing-contract) for

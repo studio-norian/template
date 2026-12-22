@@ -8,6 +8,7 @@ guidance or library ownership.
 - Next.js App Router static export; Tauri embeds `out/`. No backend, runtime API
   route or Server Actions.
 - `config/app.json` owns product identity, storage prefix, initial language and version. Active targets and integrations live in `config/capabilities.json`. View metadata in `config/views.json` drives navigation, critical journey validation and audits. Navigation, languages and keys live under `config/`. Locale resources are grouped by feature.
+- The starter shell uses desktop navigation and a labeled mobile drawer. Product layouts own their navigation. Overlay headings remain inside the dialog without adding page banners.
 - Static pages include content before hydration. Preferences restore on mount and theme controls initially match the exported markup.
 - Routes: Home, Items (Example only), Settings and not-found, with loading/error boundaries,
   light/dark themes and English/Spanish copy.
@@ -16,6 +17,7 @@ guidance or library ownership.
 - Optional push preferences are scoped to an installation and account. The sender is deployed separately.
 - Preferences: separate persisted Zustand store for language/sidebar; theme is
   managed by Mantine.
+- Small device-local lists can use `localCollection` in lib/platform/local-collection.ts. The owning feature defines the schema and update rules.
 - Forms: React Hook Form drafts plus Zod validation. UI: Mantine, Lucide, Motion
   and i18next.
 - Feedback: one `@mantine/notifications` root is mounted in `AppProviders`.

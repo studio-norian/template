@@ -5,7 +5,8 @@ constraints.
 
 ## Current
 
-- Template pushes to main publish an annotated version tag after normal validation and inventory checks. Package builds remain manual. Generated products exclude the release job.
+- Template pushes to main require receipts and distribution checks before publication. Only README and docs Markdown changes can skip product tests. Other pushes exercise generated profiles, agent routing, API fixtures, native configuration, notifications and CLI packaging. Generated products exclude both starter jobs. Hosted execution remains unverified.
+- Starter-only checks include advisory Knip reports, scheduled Renovate configuration, V8 unit coverage, Storybook visual references for macOS Chromium and per-route startup budgets. See the command inventory. Native simulator OCR assumes the English starter, while desktop WebDriver requires Linux or Windows.
 - Manifests and lockfiles own versions; do not duplicate a live dependency table.
 - Baseline: Node.js 24.15+ (24.x; `engines` also allows 26+); Rust 1.90 minimum,
   local/CI baseline 1.100.0.
@@ -31,12 +32,11 @@ constraints.
   types, Rust for active native targets and critical E2E. CI `check:ci` omits E2E.
 - `npm run test:starter` exercises generated Clean and Example projects and compares the historical migration with the published Git tree when both tags are available. It runs outside the local gate to avoid recursive generation.
 - Skill validation checks YAML, local links, topic reachability, responsibility coverage, known conflicting guidance and module presence. Offline scenarios check routes and prerequisites. Host selection and output quality require separate observation.
-- Validation suites include `check:agents`, `test:validation` and `test:template`.
+- The gate runs test:validation and test:template concurrently in separate fixture directories. Both must finish successfully before delivery. The gate reports elapsed seconds and checks both output streams for warnings.
   Hooks generate receipts for the final tree. Multi-commit
   change sets use one `validate:batch` gate under ADR-0003; intermediate commits reuse
   the batch receipt and the final commit receives the trailer.
-- Known audit limits: the full npm audit is not clean; development
-  dependency-chain findings remain.
+- Dependency audit results change over time. Check the current lockfile when evaluating upgrades.
 
 ## Browser E2E
 

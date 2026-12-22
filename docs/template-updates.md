@@ -147,3 +147,13 @@ To opt in afterward, follow the [notifications guide](notifications.md).
   `app/global-error.tsx`, `package.json`, `AGENTS.md` or `README.md` should
   review the 3-way merge; style profiles can be selected with
   `activeDesignStyle` in `styles/style-profiles.ts`.
+
+## Diagnose a candidate
+
+Run `npm run template:doctor -- --to TAG` on a clean product checkout. It uses the same planner and may fetch Git objects. It stops for pending work or local edits. High risk covers breaking releases, review decisions, conflicts and newly visible files. Medium risk includes migrations and changes to selected tooling, dependencies and permission paths. Always review the complete diff. Risk labels do not authorize an apply.
+
+Use `npm run template:imports -- --file 'app/(workspace)/page.tsx'` to preview replacement of a private feature import. Only named imports with matching direct re-exports in the target feature's public.ts qualify. Default imports, ambiguous exports and same-feature references are skipped. Review runtime effects of barrel imports. With a pending candidate, add `--write` to modify that candidate alone. Check the diff and stage the exact file there. Use the existing continuation procedure with `--accept-reviewed --adapt PATH` for extra product adaptations. Abort the candidate to discard the edits.
+
+## Run a trusted external updater
+
+From a trusted starter revision, run `npm run template:pack`. Record the revision and checksum of the private tarball under `.ui-audit/cli`. Install that exact artifact into a separate tools directory with `npm install --ignore-scripts --prefix TOOLS /absolute/path/to/package.tgz`. From the product root, invoke `TOOLS/node_modules/.bin/norian-template status` with an absolute tools path. The same executable accepts `doctor`, `imports` and the regular sync subcommands. Use the same artifact throughout one update. The command does not publish to a registry or replace the product's own scripts merely by being installed.

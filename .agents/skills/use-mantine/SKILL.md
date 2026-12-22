@@ -74,6 +74,8 @@ public exports, documentation, hooks, helpers, stories or tests.
 
 ## Workflow
 
+For a product accent set theme.primaryColor in config/brand.json. Optional theme.primaryShade accepts an integer from 0 to 9 or a complete light/dark pair. Check the local styles/brand.ts adapter in older projects. Run `npm run brand:check` and `npm run typecheck` before checking rendered contrast.
+
 Prefer an existing pattern, then theme variant, then a Mantine primitive with imported CSS Modules. Adapt examples to [Norian](../../../docs/norian-design.md). Never copy presentation props.
 
 1. **Inspect and define.** Trace the existing UI, dependencies and data owner. Define
@@ -95,7 +97,9 @@ Prefer an existing pattern, then theme variant, then a Mantine primitive with im
    use-zod; use-mantine owns presentation and component adapters.
 6. **Refine.** Verify focus entry/return, keyboard navigation, overlay stacking,
    scroll ownership, small windows, light/dark themes and long/localized content.
-   Use Styles API selectors/CSS variables rather than fragile DOM targeting.
+   For Modal with a built-in close control, pass a translated aria-label via
+   `closeButtonProps`. Verify its accessible name independently of the title. Keep the theme’s ModalHeader and DrawerHeader presentation roles so overlay headers do not become page banners. Preserve the dialog title and heading semantics.
+   Use Styles API selectors and CSS variables for presentation.
 7. **Verify and deliver.** Follow project checks and [verification](references/verification.md).
    Report files, behavior, dependency/version decisions, checks actually run and any
    remaining native/browser limitations. A screenshot alone does not verify behavior.

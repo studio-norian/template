@@ -10,7 +10,7 @@ That inventory owns command descriptions; this file owns when checks are require
 
 ## Required Checks
 - Web-only profiles omit rustfmt and Clippy while preserving the Chromium gate and configuration checks. Native activation restores both Rust checks.
-- For frontend changes, run type-check; its script generates Next.js declarations
+- For frontend changes, run `npm run typecheck`. It generates Next.js declarations
   without building the app, including on a fresh checkout.
 - Local `check:all` and commit hooks include `test:e2e:critical`: a fresh static export
   and the small Chromium suite. This is the sole build exception in the gate; other

@@ -25,13 +25,19 @@ Use [design](../design-ui-ux/SKILL.md) for views, [persistence](../use-data-pers
 
 ## Workflow
 
-Name a page pattern, primary task, recovery and mobile alternative before scaffolding. Review the generated structure with [design-ui-ux](../design-ui-ux/SKILL.md).
+1. For a new product, start with [use-template](../use-template/SKILL.md) and carry its chosen [visual direction](../design-direction/SKILL.md) into the first view. Preserve established identities. Check config/views.json. For one primary task replace features/home/components/home-view.tsx, update home and nav labels in both navigation.json locales and extend the Home journey in testing/e2e/app.spec.ts. Keep the Settings path and mobile navigation check. Replace the sample burger interaction with the chosen navigation, including the return path.
+2. For a new view, preview `npm run feature:add -- --name customers --title-es Clientes --navigation --persistence local --dry-run`. Remove --dry-run to write. Choose one variant below.
+3. The generator registers the route, navigation, locales and tests. Run i18n:generate only after manual registry or message group changes. Expose stable symbols through public.ts.
+4. Adapt the sample to the actual task. Define the data owner, validate external input and keep drafts separate from saved records. Review layout, keyboard access, feedback and recovery on mobile and desktop.
+5. Test a domain invariant at its boundary. Try adjacent bookings, a withdrawal down to zero or a repeated final transition. In the critical journey reject an invalid action, correct it without losing input, reload and verify the saved result.
 
-1. Trace an existing adjacent route. Define the smallest complete user action. Use a domain name and keep private components, contracts and tests in features/<domain>/.
-2. Add only needed layers. Model stable IDs, validation and ownership. Keep form drafts, preferences and async records separate. Validate external data at the boundary.
-3. Preview `npm run feature:add -- --name customers --dry-run` with the requested route, navigation, form and persistence options. Inspect collisions before writing. Publish only stable symbols from public.ts. Register each route and journey in config/views.json and run `npm run i18n:generate` after changing message groups. Replace generated sample labels and tests with product behavior.
-4. Reuse shared UI and theme roles. Cover pending, empty, denied, invalid, failed and completed states as applicable. Retain input on recoverable failure.
-5. Add local testing/ cases for the domain invariant and one critical browser journey per new view. Extend existing journeys for changes to existing views. Verify reload and direct access.
+| Need | Flags |
+| --- | --- |
+| Read-only page | Omit --form and --persistence |
+| In-memory form, cleared on reload | --form |
+| Local list of non-sensitive names | --persistence local (includes the form) |
+
+Omit --navigation for an internal view. A generated name field is only a starting point for richer data.
 
 ## Expected Output
 

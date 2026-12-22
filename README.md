@@ -1,66 +1,52 @@
 # Next.js + Tauri Template
 
-A frontend starter for web, desktop and mobile apps. Built with Next.js, React,
-TypeScript and Tauri 2. No backend server is required.
-
-The starter checkout shows Example with Home, Items and Settings pages, light/dark themes, English/Spanish,
-validated forms, local persistence, and loading/error/404 screens.
+Create an independent web, desktop or mobile product. Next.js exports static files for browsers and Tauri 2. There is no bundled backend.
 
 ## Get started
 
-Install **Node.js 24.15+** (24.x baseline; `package.json` also allows 26+) and npm.
-For native apps and commit checks, also install Rust, Clippy, rustfmt and the
-[Tauri prerequisites for your OS](https://v2.tauri.app/start/prerequisites/).
+Install Git, Node.js 24.15+ (24.x or 26+) and npm. From the starter checkout run once:
 
 ```sh
 npm ci
-npm run hooks:install
-npm run web:dev
+npx playwright install chromium
 ```
-
-Open **http://127.0.0.1:3000**. Start with `app/(workspace)/page.tsx` or the example
-feature in `features/items/`.
-
-Enable hooks once per clone. After dependency changes, run `npm ci` again.
 
 ## Create a product
 
-For the default universal profile, install Rust, Clippy, rustfmt, the host prerequisites
-and Playwright Chromium (`npx playwright install chromium`). Run
-`npm run project:init` for three prompts covering name, language and advanced options. The default Clean project derives its slug and a provisional identifier from the name. Replace `com.example.*` before publication. For example, preview a new project with `npm run project:init -- --name "Blue Sky" --validation quick --dry-run`. Override any defaults directly.
+**Start with a working page.** This example creates a Spanish agenda in a new sibling directory. It includes navigation, input validation, local records, translations and tests.
 
 ```sh
-npm run project:init -- --name "Blue Sky" --slug blue-sky --identifier io.blue.sky --language es --version 1.2.3 --platforms web,android --out ../blue-sky
+npm run project:init -- --name Agenda --language es --validation quick --feature contacts --title-es Contactos
+cd ../agenda
+npm run web:dev
 ```
 
-Clean includes Home and Settings. Use `--mode example` to include Items, its
-translations and tests. Add `--notifications` for optional device alerts,
-`--firebase` for the full client, provider and rules, or
-`--sqlite` for the native plugin. SQLite requires a native target. Choose `--validation full` (default) for Rust checks or `--validation quick` to skip them during web development. The initializer validates a temporary project before moving it into the new folder. Failed module activation restores source files and lockfiles. Run `npm ci` to reset installed dependencies if needed. Every profile includes the Tauri CLI and all native sources. Legacy `--platforms` presets include `web`, `desktop`, `mobile` and `universal` (default). Node, npm, Git and Playwright Chromium are required for all profiles.
+Open [Contacts](http://127.0.0.1:3000/contacts). Try a blank name, save a fictional name and reload. The sample stores names locally. Keep sensitive data out of it.
 
-Choose a new directory. The generator copies only the reviewed files in `starter/distribution.json`, creates a Git
-repository, installs dependencies and hooks, and runs `npm run check:all`.
-If validation fails, the generator removes its temporary folder. Check the console output before retrying. A clean release checkout records its
-tag in `.template-sync.json`. A modified source records the commit with a null
-version until you verify the baseline. Use a published tag for repeatable starts.
+| Starting point               | What to change                                                                                                                    |
+| ---------------------------- | --------------------------------------------------------------------------------------------------------------------------------- |
+| Clean with Home and Settings | Omit --feature and its title flags                                                                                                |
+| Guided setup                 | Run `npm run project:init` without arguments                                                                                      |
+| Full native checks           | Omit --validation quick and install Rust, Clippy, rustfmt and the [host prerequisites](https://v2.tauri.app/start/prerequisites/) |
+| Items demo                   | Add --mode example, or run `npm run web:dev` in the starter to explore it                                                         |
 
-Product settings live in `config/app.json`. See `config/views.json`,
-`config/storage.ts` and `config/languages.ts` for routes, storage keys and
-supported languages. Locale files live under `lib/i18n/locales/<language>/`.
-Review staged paths and run `npm run project:inventory -- --write` after adding or retiring distributable files. Check the inventory diff before release.
-Use `npm run test:starter` from the source checkout to exercise both modes.
+Quick checks web only. All native sources remain available. Add optional modules only when needed. See the [command guide](.agents/commands.md) for profiles, Firebase, notifications and SQLite.
+
+Use --dry-run to preview the destination. Choose a new folder with --out. The generator installs dependencies and hooks, validates the complete product once, then moves it into place. Failed runs discard the temporary project. Use a clean release tag for a reproducible baseline. Local edits leave the version unset in `.template-sync.json` until verified. Replace provisional identifiers before publication.
+
+To contribute to this starter, install hooks with `npm run hooks:install` and run `npm run test:starter` for the generated projects.
 
 ## Grow a product
 
-Inspect the installed capabilities with `npm run project:info`. Check setup with `npm run doctor` or include SDK checks with `npm run doctor -- --target android`. Preview the first feature before writing it.
+For a single workspace, replace [Home](features/home/components/home-view.tsx) in the generated product. Update navigation.json in each locale and extend the existing [Home journey](testing/e2e/app.spec.ts). For small local collections, [the storage adapter](lib/platform/local-collection.ts) validates reads and writes against your Zod array schema. It has no cross-device synchronization or cross-tab locking.
+
+In an existing product, run `npm run project:info` and check [registered views](config/views.json). Preview a new one with the following command, then remove --dry-run to write.
 
 ```sh
-npm run feature:add -- --name customers --title-es Clientes --navigation --form --persistence local --dry-run
-npm run feature:add -- --name customers --title-es Clientes --navigation --form --persistence local
-npm run check:all
+npm run feature:add -- --name customers --title-es Clientes --navigation --persistence local --dry-run
 ```
 
-The generated form submits a name and retains records locally. Omit persistence for an in-memory form, or omit both options for a minimal view. Replace sample copy in every locale. Generated features publish through `public.ts`. Keep data contracts and query keys inside their feature. Never store secrets or sensitive records in this sample storage.
+Local persistence includes the form. For temporary records use --form alone. For a plain page omit both options. Adapt the generated copy and tests, publish stable symbols through `public.ts` and run `npm run check:all`.
 
 Edit `config/views.json` for route metadata and journey ownership. Use `route` for a dynamic page pattern and `path` for a concrete audit URL. Omit the icon for internal pages. Each journey title starts with the registered test prefix and a colon. Run `npm run i18n:generate` after adding message groups or changing views. It owns the locale indexes and navigation.
 
@@ -164,59 +150,13 @@ Compilation and runtime on other hosts still require their SDKs and verification
 
 ## Local commits and continuous integration
 
-The local gate runs project/documentation validators, tooling and unit/component tests,
-formatting, lint, TypeScript, Rust and four critical Chromium E2E journeys (one per view)
-once per single commit or once per validated batch.
-Install Chromium once with `npx playwright install chromium`.
-**Any failed check or warning blocks the commit.**
-The shared validation runner reports every check and rejects warning diagnostics
-even when the tool exits successfully. ESLint also rejects unused disable comments.
+Install hooks once per clone. The gate checks the project, tests, formatting, types, active Rust targets and one Chromium journey per view against a fresh export. Failures and warnings block commits. Stop the local dev server first. Set a distinct E2E_PORT for concurrent checkouts (default 4183).
 
-The local E2E step builds a fresh static export and uses port 4183 by default. Set
-`E2E_PORT` to an available port for concurrent runs or worktrees; each run must use a
-distinct port and must not share another checkout's export/preview. Stop this checkout's
-dev server before the gate. Native packaging and unrelated builds remain explicit tasks.
-CI uses `npm run check:ci`, which excludes E2E/export; the full browser matrix stays in
-the manual Browser E2E workflow. Type-checking generates Next.js
-declarations; Clippy may write compilation caches. CI matches the receipt against the
-final commit/PR merge tree; intermediate commits do not need their own trailers.
+- **Single commit** — Stage all intended files. Keep unrelated work separate. The hook runs the gate and records `Local-Validation`. Use a message such as `feat: add search`.
+- **Multiple commits** — Stage the complete change set, run `npm run validate:batch`, then unstage and commit the subsets. Only the final tree receives the receipt. Revalidate after edits or cancel with `npm run validate:batch -- --cancel`.
+- **CI** — GitHub verifies the receipt against the resulting tree. Missing or mismatched receipts trigger `check:ci` without browser tests. The starter also [validates products before publication](docs/template-updates.md#release-a-template-version). Full browser and package builds remain manual.
 
-For a single commit, stage all intended changes; the hook runs the gate and attaches
-`Local-Validation`. For multiple cohesive commits, stage the complete change set and run
-`npm run validate:batch` once. It runs the gate on the final tree; then unstage, commit
-the subsets, and the final commit receives `Local-Validation`. Intermediate commits reuse
-the batch receipt and must contain only content that survives unchanged into the final
-tree. Rerun `npm run validate:batch` after any file change or cancel with
-`npm run validate:batch -- --cancel`.
-
-The hook rejects unrelated unstaged and non-ignored untracked files so it checks exactly
-what will be committed; in a batch, the remaining staged and unstaged changes must
-reconstruct the validated final tree. It never stages or stashes files for you. Keep
-unrelated work aside and fix failures before retrying.
-
-When checks pass, the final commit receives a `Local-Validation` mark; intermediate
-batch commits do not. Keep that mark: GitHub uses it to avoid repeating expensive checks
-on identical content.
-
-- **PRs and pushes to `main`:** GitHub checks the mark against the resulting code.
-  If it is missing or does not match, GitHub runs the non-E2E CI profile.
-- **Template pushes to main** also run the [versioning job](docs/template-updates.md#release-a-template-version) after validation. Generated apps keep their own release process.
-- **Manual CI run:** always runs that CI profile, including Linux Rust verification.
-- **Manual Browser E2E run:** runs the same four journeys on all three browser engines.
-- **Manual “Build testing packages” run:** builds the platforms you select and
-  saves downloadable artifacts for seven days. It never runs automatically on commits.
-
-This saves GitHub minutes by trusting local checks for a solo-developer workflow.
-The lightweight mark check still uses some runner time. See
-[ADR-0002](.agents/adr/0002-critical-e2e-local-gate.md) and
-[ADR-0003](.agents/adr/0003-batch-local-validation.md) for the local-first and batch
-reasoning. Agents must not bypass hooks or fabricate marks.
-
-Use commit messages such as `feat: add search` or `fix: restore settings` (no scope).
-The `commit-msg` hook enforces this format. See [validator coverage](.agents/state/quality.md)
-for individual checks and their limits.
-To enforce checks before merging, require PRs and the `Validate` check in GitHub
-branch rules, where your plan supports them.
+See [quality checks](.agents/state/quality.md), [receipt policy](.agents/adr/0002-critical-e2e-local-gate.md) and [batch rules](.agents/adr/0003-batch-local-validation.md). Require the Validate check in branch rules to enforce it before merging.
 
 ## Where things live
 
@@ -254,42 +194,13 @@ Next.js exports static files; Tauri embeds them. There is no bundled Next.js ser
 runtime API route or Server Action. Keep interactive code in client components and
 use the platform adapters when accessing native features.
 
-## Design guidance skill
-
-The template includes the local `how-design` skill in `.agents/skills/how-design/`.
-It is the authoritative source for design intent and review criteria: hierarchy,
-spacing logic, typography roles, color roles, depth, imagery, states and finishing
-decisions, with an audit playbook and component recipes.
-
-Mantine remains the implementation source of truth for tokens, components and
-runtime behavior. Use the project's Mantine theme and CSS variables; do not add a
-parallel design system or external component packages. The ownership matrix and
-change process are in the
-[design system contract](.agents/skills/how-design/references/design-system-contract.md).
-No external MCP or network connection is required for design guidance. For
-UI changes, apply the skill's audit playbook and record the evidence and any
-verification limits.
-
 ## Before starting a product
 
-1. Replace any Example pages with your product features.
-2. Update icons and store metadata. To rename the app, use
-   `npm run native:identity -- --name "My App" --identifier com.company.myapp --write`.
-3. Verify your source baseline before syncing changes.
-4. Add automated tests for your main user flows.
-5. Build, install and test on each target platform.
-
-See [native verification](.agents/state/native.md#current-verification-status) for tested versions, platforms and device coverage. Test delivery with your own providers and signed apps before distribution.
-Firebase cloud resources and deployed rules still need project-specific setup.
-Run `npm run test:unit` once or `npm run test:unit:watch` while developing.
-Tests cover Items CRUD/recovery, preferences, keyboard/form accessibility, platform
-adapter contracts and Firebase. Native bridges are mocked.
-Run `npm run test:e2e:install` once, then `npm run test:e2e` for Playwright browser
-tests against a fresh static export (Chromium, Firefox and WebKit). The manual
-**Browser E2E** workflow runs the same suite; use `npm run test:e2e:report` for results.
-See [quality state](.agents/state/quality.md) for test placement and helpers.
+Confirm the release baseline and product identity. Use `npm run project:rename` for a coordinated rename. Before distribution, replace demo assets, check service configuration and test signed builds on [target devices](.agents/state/native.md#current-verification-status).
 
 ## Product design
+
+Use [design-ui-ux](.agents/skills/design-ui-ux/SKILL.md) for the workflow and [how-design](.agents/skills/how-design/SKILL.md) for review criteria. Mantine owns components and theme tokens.
 
 Choose one of the [visual profiles](docs/design-style.md) with `--profile professional` during generation. Edit config/design.json in the product. See [Norian](docs/norian-design.md) for the visual and accessibility contract. Use CSS Modules and semantic variables. Run `npm run lint:css` and `npm run ui:audit`. Compare reviewed captures with `npm run ui:compare -- BASELINE CURRENT`. Use `npm run design:score` to print the evidence rubric template.
 
@@ -315,3 +226,16 @@ See [template updates](docs/template-updates.md) for release ownership, legacy b
 
 Project documentation is kept in English. This README is the quick human guide;
 `AGENTS.md` routes agents to the current state and product knowledge they need.
+
+## Agent and product checks
+
+Run `npm run agent:context -- --task "Crear un módulo de pedidos"` to see the configured platforms, visible features, shared patterns, recommended skills, acceptance criteria and available checks. Use `agent:verify` with the same arguments to run those checks. Inspect the suggested commands first because UI audits build a static export. Context selection uses Spanish and English keywords. Confirm the task owner in AGENTS.md and review the manual evidence separately.
+
+The following tools are specific to a starter checkout.
+
+- `npm run agent:eval` tests skill routing locally. The optional `-- --live --case dashboard` sends selected source and guidance to a configured Codex session for a billed, read-only planning exercise. Inspect the inputs for confidential information first. The report under `.ui-audit` records elapsed time, token usage when available, command failures, observed skill reads and missing terms. Review real responses separately before changing instructions.
+- `npm run catalog:mcp` exposes Storybook tools at `http://127.0.0.1:6006/mcp` during development. Connect only trusted local clients. The ordinary catalog keeps MCP disabled.
+- `npm run test:visual` compares light and dark Chromium captures on the same OS. Review changes before accepting new references with `-- --update-snapshots`. macOS references are included. Each additional OS needs its own reviewed set. Keep the same fonts and Playwright version.
+- `npm run test:api` exercises a sample Zod repository against MSW. `npm run test:coverage` measures the unit suite. `npm run test:performance` limits initial script tags to 500 KiB gzip per route and median time to a visible heading to two seconds over five fresh contexts. These local thresholds exclude deferred chunks and device startup.
+- `npm run test:device -- ios` checks an already installed English starter on a booted simulator with Xcode Vision OCR. Use `-- mobile DEVICE` with Maestro for navigation or `-- desktop BINARY` with a running tauri-driver on Windows or Linux. Use dedicated test devices.
+- `npm run check:unused` is advisory. Review conditional plugins, generator inputs and public exports before removing anything. Renovate requires repository installation and dashboard approval for major updates. Automatic merging is disabled.

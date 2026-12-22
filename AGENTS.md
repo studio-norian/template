@@ -115,6 +115,14 @@ Specta guidance does not install or configure that integration.
 
 | Skill | Path | Load when |
 | --- | --- | --- |
+| `use-api-contracts` | [.agents/skills/use-api-contracts/SKILL.md](.agents/skills/use-api-contracts/SKILL.md) | Validate remote API contracts and map transport failures. |
+| `use-offline-first` | [.agents/skills/use-offline-first/SKILL.md](.agents/skills/use-offline-first/SKILL.md) | Queue offline writes and reconcile conflicts after reconnect. |
+| `use-observability` | [.agents/skills/use-observability/SKILL.md](.agents/skills/use-observability/SKILL.md) | Instrument errors and performance with privacy controls. |
+| `use-native-testing` | [.agents/skills/use-native-testing/SKILL.md](.agents/skills/use-native-testing/SKILL.md) | Verify installed Tauri flows on devices and desktop WebViews. |
+| `use-dependency-management` | [.agents/skills/use-dependency-management/SKILL.md](.agents/skills/use-dependency-management/SKILL.md) | Evaluate upgrades and remove unused dependencies safely. |
+| `use-data-visualization` | [.agents/skills/use-data-visualization/SKILL.md](.agents/skills/use-data-visualization/SKILL.md) | Design accessible charts and comparable metrics. |
+| `use-file-management` | [.agents/skills/use-file-management/SKILL.md](.agents/skills/use-file-management/SKILL.md) | Handle imports, exports and file picker permissions. |
+| `use-authentication` | [.agents/skills/use-authentication/SKILL.md](.agents/skills/use-authentication/SKILL.md) | Manage login, session expiry and sign out. |
 | `use-template` | [.agents/skills/use-template/SKILL.md](.agents/skills/use-template/SKILL.md) | Generate a product, activate optional modules, migrate a project or prepare a template release. |
 | `create-feature` | [.agents/skills/create-feature/SKILL.md](.agents/skills/create-feature/SKILL.md) | Build a vertical product feature spanning routes, data, UI and tests. |
 | `use-data-persistence` | [.agents/skills/use-data-persistence/SKILL.md](.agents/skills/use-data-persistence/SKILL.md) | Choose storage, design migrations and recover persisted state across browser and native targets. |

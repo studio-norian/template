@@ -77,6 +77,14 @@ test("all advertised definitions have distinct descriptions and a complete proce
   }
 });
 const scenarios = [
+  ["Manage login, session expiry and sign out.", "use-authentication", "config/capabilities.json", /account switching exposes no previous user data/],
+  ["Handle imports, exports and file picker permissions.", "use-file-management", "config/capabilities.json", /invalid input leaves existing files intact/],
+  ["Design accessible charts and comparable metrics.", "use-data-visualization", "config/capabilities.json", /the same comparison is possible without color or a pointer/],
+  ["Evaluate upgrades and remove unused dependencies safely.", "use-dependency-management", "config/capabilities.json", /each affected profile builds with a consistent lockfile/],
+  ["Verify installed Tauri flows on devices and desktop WebViews.", "use-native-testing", "config/capabilities.json", /device evidence distinguishes installed builds from browser emulation/],
+  ["Instrument errors and performance with privacy controls.", "use-observability", "config/capabilities.json", /a secret marker in a nested error never reaches the sink/],
+  ["Queue offline writes and reconcile conflicts after reconnect.", "use-offline-first", "config/capabilities.json", /replaying an acknowledged operation cannot duplicate it/],
+  ["Validate remote API contracts and map transport failures.", "use-api-contracts", "config/capabilities.json", /malformed payloads never enter the cache/],
 ["Apply Norian tokens, component variants and CSS Modules across products.", "use-design-system", "docs/norian-design.md", /Norian/],
 ["Critique rendered UI independently and verify fixes after implementation.", "design-review", "docs/norian-design.md", /Norian/],
 ["Compare alternative layouts before implementing a new product or major redesign.", "design-proposal", "docs/norian-design.md", /Norian/],

@@ -26,7 +26,7 @@ Maintain this inventory as required by the [core rules](rules/core.md).
 | `npm run platform:add` | Add a validation target with -- --target android, ios, linux, windows, macos or web. Use --dry-run for preview. Refreshes locks and validates with Chromium and applicable Rust tools. All build targets are available before this command. |
 | `npm run brand:check` | Check local brand settings, logo markup and PNG dimensions with installed dependencies. Read-only. |
 | `npm run brand:icons` | Replace web icon from public/brand/icon.png and generate Tauri icons with the installed native CLI. Pass -- --dry-run to preview. Inspect generated assets before packaging. |
-| `npm run project:init [-- --name <name> --slug <slug> --identifier <id> --out <new-folder> --profile professional]` | Generate and validate a fresh Git project with hooks. Requires installed dependencies, Git, Chromium and Rust for native targets. Use --dry-run to preview. Choose --validation full (default) or quick (skip Rust) instead of a legacy --platforms list. Web, mobile, desktop and individual profiles all keep the complete toolchain entry points. Without arguments asks for name, language and advanced mode. Slug and identifier default from name. Optional flags include `--notifications`, `--mode clean\|example`, `--language en\|es`, `--platforms web,android`, `--version`, `--firebase` and `--sqlite`. No commits or pushes. |
+| `npm run project:init [-- --name <name> --slug <slug> --identifier <id> --out <new-folder> --profile professional]` | Generate a new Git project with hooks and one full check. Requires Git, installed dependencies and Chromium. Use --validation quick for web or full (default) with Rust. Without arguments, answer three prompts. --name derives a slug and provisional ID. Add --feature contacts [--title-es Contactos] [--title-en Contacts] for a navigable form with local storage. --dry-run previews without writing. Optional --language en\|es, --mode clean\|example, --version, --firebase, --notifications and --sqlite (native). Use legacy --platforms web,android instead of --validation for specific targets. |
 | `npm ci` | Install locked dependencies; requires Node.js/npm and replaces `node_modules/`. |
 | `npm run hooks:install` | Enable versioned Git hooks for this checkout; changes local Git configuration. |
 | `npm run dev` | Start Next.js development at `127.0.0.1:3000`. |
@@ -71,7 +71,7 @@ Fix/format commands below modify source files.
 | `npm run test:unit` | Run Vitest unit/component tests once using jsdom, React Testing Library and user-event; discovers `testing/*.{test,spec}.{ts,tsx}` recursively under application source roots. May write ignored dependency caches; no app build or native runtime. Included in `check:all`. |
 | `npm run test:unit:watch` | Watch the same Vitest suite and rerun affected tests during development; stop with Ctrl+C. Same prerequisites and cache effects as `test:unit`. |
 | `node scripts/check-project.mjs <validator>` | Shared CLI for `commands`, `i18n`, `architecture`, `tauri-config`, `validation-policy` and `tracked-files`; same prerequisites as their npm commands. |
-| `npm run typecheck` | Generate Next.js declarations (`next typegen`), then run TypeScript 7 without emitting JS. Writes `.next/types/`, `next-env.d.ts` and type-check caches; no prior build required. |
+| `npm run typecheck` | Generate Next.js declarations (`next typegen`), then run TypeScript 7 without emitting JS or reusing incremental diagnostics. Writes `.next/types/` and `next-env.d.ts`. No prior build required. |
 | `npm run lint:css` | Run Stylelint and the Norian token, module and breakpoint checks on application CSS. Read-only. |
 | `npm run catalog` | Starter only. Start the local Norian Storybook on port 6006. |
 | `npm run catalog:build` | Starter only. Build the isolated visual reference into ignored .ui-audit/catalog. Requires installed dev dependencies. |
@@ -102,6 +102,19 @@ conflict procedures.
 | `npm run template:abort` | Discard the pending candidate and its resolutions. |
 | `npm run template:rollback` | Verify and stage the inverse of the latest committed update if its files are unchanged. |
 | `npm run template:adopt` | Use --to TAG to verify and record an initial known baseline without applying changes. |
+| `npm run check:unused` | Starter only. Report unused code and dependencies. Review optional integrations before deleting anything. |
+| `npm run agent:context` | Use -- --task TEXT for local skill suggestions, product facts, acceptance evidence and checks. Reads configuration only. |
+| `npm run agent:eval` | Starter only. Local routing smoke tests. --live runs billed read-only Codex evaluations with project excerpts and writes metrics under .ui-audit. Select --case ID. |
+| `npm run agent:verify` | Pass -- --task TEXT to run recommended checks in order. Review manual acceptance separately. |
+| `npm run catalog:mcp` | Starter only. Serve the catalog with opt-in MCP on loopback port 6006 at /mcp. |
+| `npm run test:visual` | Starter only. Compare Chromium references by OS, scheme and viewport. Pass -- --update-snapshots only for intentional reviewed changes. |
+| `npm run test:api` | Starter only. Exercise an HTTP repository against local MSW fixtures with no remote API. |
+| `npm run test:coverage` | Starter only. Report unit coverage under .ui-audit without changing the critical gate. |
+| `npm run test:device` | Starter only. Use -- ios [UDID] for an installed simulator launch and English Home OCR check, -- mobile [DEVICE] for Maestro navigation in English or -- desktop BINARY with tauri-driver on Linux/Windows. |
+| `npm run test:performance` | Starter only. Budget initial gzip JavaScript and median navigation to first visible heading across five fresh Chromium contexts per route. |
+| `npm run template:doctor` | Read-only risk summary of template changes. Accepts plan selectors including --to and --no-fetch. Dirty, pending or review-required plans exit nonzero. |
+| `npm run template:imports` | Preview a public import migration with -- --file PATH. --write only changes an owned pending candidate. Review and stage separately. |
+| `npm run template:pack` | Starter only. Package a private, versioned standalone updater under .ui-audit/cli without publishing. |
 | `npm run test:starter` | From the starter, test release version selection and generate Clean and Example fixtures under ignored src-tauri/target, install dependencies and run both gates with Chromium, Rust and Git. Test feature generation, identity, all build entry points from the web profile, packed references, example removal and a customized profile upgrade using temporary Git histories. Test the historical migration using local tags when available (set TEMPLATE_TEST_REPO to a local clone). Keeps the Clean browser audit under .ui-audit/clean and removes fixtures after testing. |
 | `npm run project:inventory` | Starter only. Validate the source inventory on disk. Append `-- --index` to also compare it with the Git index. After reviewing and staging the release files, use `-- --write` to replace starter/distribution.json from the index. Requires Git and Node. Never scans untracked files. |
 | `npm run test:template` | Run offline Node regressions for manifest validation, tag and full commit selection, scoped patch application, local-path preservation and conflict recovery. Creates and removes fixtures under ignored `node_modules/.cache/template-sync-fixtures/`; no network or application build. Included in `check:all`. |

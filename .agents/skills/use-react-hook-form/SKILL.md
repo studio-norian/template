@@ -49,7 +49,7 @@ Preserve drafts after failure, announce the error and focus the first invalid co
 2. **Model.** Separate raw input values from parsed submission data. Choose defaults
    for every field, one validation owner, hidden-field retention, and saved baseline.
    Decide whether each input needs register or a controlled adapter.
-3. **Implement.** Connect name/ref/change/blur correctly. Add accessible labels and
+3. **Implement.** Destructure name, ref, onChange and onBlur from each register call and pass them explicitly. Alias each ref for multiple fields. Accessing field.ref on the registration object during render can trigger react-hooks/refs. Add accessible labels and
    errors. Choose narrow subscriptions, explicit reset semantics, and one request
    owner. Await submission, handle failures, and preserve edits during async work.
 4. **Integrate.** Validate again at the actual backend/native boundary. Follow the

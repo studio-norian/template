@@ -5,53 +5,55 @@ description: "Generate a product, activate optional modules, migrate an existing
 
 # Use the Template
 
-## Purpose and Scope
-
-Generate a product, activate optional modules, migrate an existing app or prepare a template release.
-
 ## Responsibility
 
-Own generation, product identity, module selection, migrations and release preparation. Delegate routine feature work to create-feature.
+Own product creation, identity, optional modules and updates. Hand off application behavior to [create-feature](../create-feature/SKILL.md).
 
-**Acceptance.** Verify the selected modules, identity, local changes and recorded baseline against the intended source.
+**Acceptance.** Verify the requested capabilities, working entry route and recorded baseline. Preserve product changes during upgrades.
+
+## Purpose and Scope
+
+Choose one workflow below. Keep the starter free of product-specific code.
 
 ## Inputs and Prerequisites
 
-Inspect config/app.json, config/capabilities.json, package.json, template-sync.json, Git status and any .template-sync.json. Check the [command inventory](../../commands.md) for installed scripts and prerequisites.
+Check the [command inventory](../../commands.md). Only a source checkout with starter/project-init.mjs generates projects. In an existing product inspect config/app.json and config/capabilities.json.
 
 ## Reference Routing
 
-Use [template updates](../../../docs/template-updates.md) for ownership, bootstrap or conflicts, [native](../../state/native.md) for identity and [Git](../use-git/SKILL.md) for branch operations.
-
-For notification activation, read the [setup guide](../../../docs/notifications.md). Route sender and auth work to [use-firebase](../use-firebase/SKILL.md) and host permissions to [use-tauri2](../use-tauri2/SKILL.md).
+- [Update guide](../../../docs/template-updates.md) for upgrades, conflicts and releases.
+- [Native state](../../state/native.md) for identity or platform changes.
+- [Notification setup](../../../docs/notifications.md) for delivery and permissions.
 
 ## Workflow
 
-Check identity in config/app.json and visual choices in config/design.json and config/brand.json. Preserve those files and optional styles/brand.css on upgrades. Validate both schemes after applying updates.
+### New product
 
-1. Identify the original starter by its starter directory and initialization script. In a derivative, locate the requested baseline before any update.
-2. For creation select Clean for an empty domain or Example for Items. Set name, slug, reverse-domain identifier, language, version and local validation. Use --validation full by default or quick to skip Rust. Legacy --platforms values remain available. Preview with --dry-run. All profiles retain every build target, native source and the Tauri CLI. Web limits local checks to web tooling. SQLite needs a native target. Preview module:add, platform:add or example:remove before changing a derivative. Check the active profile with project:info and prerequisites with project:doctor.
-3. Use the original checkout's interactive initializer in a new folder. Prefer a clean release tag. Verify the distribution inventory before generation. Review new files before refreshing it from the index. Inspect the result for missing or unexpected modules and check the generated README.
-4. For a rename, preview the native identity plan, then apply the requested change and verify Android, Apple, Tauri and npm identity together.
-5. For upgrades check the recorded baseline, status and local overrides. When crossing into v0.4.0-template from an earlier release, use the [trusted external updater](../../../docs/template-updates.md#upgrade-to-v040-template) from the product root for the entire operation. Migration 006 requires every group. Preview the plan and diff, then bind apply to the same source, target and reviewed plan ID. Inspect new and retired paths, local ownership and trusted executable changes. Apply on a clean checkout only when requested. Check the staged diff and regenerated locks. Preserve customized files and verify the new baseline.
-6. If the release tag predates the requested revision, use an explicitly verified full commit with --to and the reviewed plan ID. Signed flows require tags. Use a trusted external updater for older products. Confirm the inferred language, profile, storage keys and route inventory. Inspect newlyVisible before staging.
-7. Check the candidate location with template:status. Reconcile custom routes with critical journeys, regenerate locale and navigation imports, and check deployment settings. Verify any protected flows with local test data. Document what signed-out tests actually cover.
-8. After migration, verify identity, brand, customized Settings, translations, Android configuration and native build entry points. Keep notification activation separate. Use `--notifications` at generation or preview `npm run module:add -- --name notifications --dry-run` before activation. Check the installed capabilities and run the offline notification tests.
-9. For a source release, follow the [release procedure](../../../docs/template-updates.md#release-a-template-version). Check the staged distribution and migration fixtures. Only the original template publishes tags automatically. Verify the release job and tag after an authorized push.
+1. Choose a new folder, name and language. Prefer a clean release tag. Use Clean by default, Example only for the Items demo and optional services on request. For a new UI, choose a [visual direction](../design-direction/SKILL.md) and pass `--profile ID` or set `config/design.json` after generation.
+2. For a web start use the example below. Omit --validation quick for full native checks. Include --feature only for a navigable list of names with local storage. For a single workspace such as a booking agenda, use Clean and replace Home via [create-feature](../create-feature/SKILL.md). Add another route only if users need a separate destination.
+3. Inspect the generated README and config/views.json. The initializer already installed dependencies, hooks and ran check:all. Recheck after edits. Replace provisional identifiers before publishing.
+
+### Existing product
+
+1. Inspect project:info. Preview project:rename or module:add with the documented options. Verify identity and enabled modules after applying.
+2. For upgrades, check Git status, .template-sync.json and overrides. Follow the update guide for a trusted updater, reviewed plan, candidate and rollback. Review routes, brands, translations and native settings. Keep custom features product-owned.
+
+### Source release
+
+Follow the release procedure in the update guide. Check the distribution against the reviewed index and run profile and historical migration tests before publication.
 
 ## Expected Output
 
-Give the product path, selected mode and modules, source revision, check results and conflicts. Distinguish declared targets from built packages.
+Report the product path, startup command, first route, enabled options and verification gaps.
 
 ## Verification and Completion
 
-Select applicable checks from [verification rules](../../rules/verification.md).
-Report actual results and any untested hosts or states.
+Apply [verification rules](../../rules/verification.md). Confirm successful submission, invalid input and reload when using local records. Distinguish configured targets from verified builds.
 
 ## Failure and Recovery
 
-Do not overwrite an existing destination. Generation removes its temporary directory on failure. Use the command output to diagnose the failed stage. If migration conflicts or validation fails, keep the previous baseline. Stage reviewed resolutions inside the isolated candidate. For required product adaptations inspect the staged diff and repeat --adapt PATH for each exact local file with --accept-reviewed. Never copy secrets, replace the baseline by hand or bypass validation. Use template:continue after review or template:abort to discard the candidate. Use template:rollback only for a committed update with unchanged affected files. Never reset an existing baseline through adoption.
+Never overwrite a destination or reset a baseline. Inspect the first failing check. Resolve a pending update in its candidate or abort it before retrying.
 
 ## Example
 
-For a Spanish web starter without cloud services, select Clean and es. Confirm Home and Settings, no Items route and no Firebase dependency.
+In the starter checkout, pass `--name Agenda --language es --validation quick --feature contacts --title-es Contactos` to the initializer to create ../agenda with /contacts. Use fictional data.

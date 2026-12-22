@@ -30,6 +30,8 @@ Apply the [AA matrix](../../../docs/norian-design.md#acceptance). Record observe
 1. Walk the task with Tab, Shift+Tab, Enter, Space and widget-specific keys. Confirm visible focus, logical order, no trap and focus return after closing dialogs.
 2. Inspect the accessibility tree for role, name, state and description. Check heading order, labels, error association and announced changes. Verify actual speech and navigation with a screen reader when available.
 3. Test narrow widths, zoom, long translations, light and dark contrast, non-color cues, touch targets and reduced motion. On devices check swipe order, orientation and the virtual keyboard.
+   - With the overlay open, trigger an invalid submission. Run axe on the whole page including portals with landmark rules enabled. Confirm the overlay adds no banner. Check the close control by name, correct the input and verify focus return. Let entrance transitions settle before measuring contrast. Check transient notifications while they are still visible. An entry scan misses these states.
+   - For graphical states, render adjacent values such as free and occupied intervals. Measure their actual contrast in each scheme against the [AA matrix](../../../docs/norian-design.md#acceptance) and check that a label or shape carries the same information without color.
 4. Reproduce each barrier in a named state. Prefer native semantics and Mantine controls. Fix the cause without hiding meaningful content.
 5. Repeat the manual path and run the UI audit. Add a regression to the existing journey or component test for the blocked action.
 

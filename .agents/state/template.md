@@ -5,7 +5,10 @@ ownership.
 
 ## Current
 
-- In the original starter only, `project:init` creates a separate Git checkout with Clean (default) or Example, optional modules and a source baseline. The initializer validates temporary output before publishing it. Quick skips local Rust checks and full includes them. Module versions come from the starter package manifest. Local edits leave the baseline version unset until verified.
+- The updater can run from a private npm tarball built in a trusted source checkout. The doctor reports review and sensitive paths. Import migration writes are restricted to an owned pending candidate and require explicit review before continuation.
+- Task context and task-specific verification ship with products. The evaluation harness and its fixtures stay in the source checkout.
+
+- In the original starter only, `project:init` creates a separate Git checkout with Clean (default) or Example, optional modules and a source baseline. The initializer validates temporary output before publishing it. An optional first feature runs through the product generator before validation and stays outside the release profile. Quick skips local Rust checks and full includes them. Module versions come from the starter package manifest. Local edits leave the baseline version unset until verified.
 - Migration 006 merges the notification controls, locales and Android support into earlier products. Older updaters need the trusted external CLI for this migration. The source repository tags validated pushes to main by highest commit impact. Products omit that job.
 - Notifications are optional at generation and through module:add. All hosts and build scripts remain available without a sender.
 - Skill entry points and indexes remain on disk. Generated products bundle detailed references for offline lookup and validation. Every product retains all native sources and build commands regardless of its validation profile.

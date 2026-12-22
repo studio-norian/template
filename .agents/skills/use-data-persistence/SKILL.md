@@ -26,6 +26,7 @@ Use [Zustand](../use-zustand/SKILL.md) for client preferences, [Query](../use-ta
 ## Workflow
 
 1. Keep temporary state in memory. Use scoped keys for small non-sensitive preferences. Use native SQLite for relational offline records only when the feature, plugin and permissions are active. Define browser behavior separately.
+   For a small non-sensitive list, import `localCollection` from `@/lib/platform/local-collection`. Pass a product key suffix and a Zod array schema for JSON-safe records. Call list() after hydration. Call update(current => next) with a synchronous operation that checks the latest data. Publish the returned rows only after success. The adapter scopes the key, validates version 1 and reads older bare arrays. A failed read or write must keep the draft visible. Concurrent tabs need separate coordination.
 2. For shared records identify the authoritative service, access rules, offline conflict policy and retry semantics. Include account and resource identity in cache keys. Keep credentials out of localStorage and regular persisted stores.
 3. Parse reads, distinguish missing, corrupted and newer formats, and migrate known versions in order. Preserve the old value until validation and a successful write. Use transactions for related database changes.
 4. Keep initial HTML deterministic. Restore after mount, avoid overwriting pending reads, and clear identity-bound caches on sign-out.
