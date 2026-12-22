@@ -111,7 +111,7 @@ export function validate(root) {
       "lint:rust must use --locked --all-targets -- -D warnings",
     );
   const allowed =
-    /^(?:eslint \. --max-warnings 0|prettier \. --check|next typegen|node node_modules\/@typescript\/native\/bin\/tsc --noEmit|cargo fmt --manifest-path src-tauri\/Cargo.toml --all -- --check|cargo clippy --manifest-path src-tauri\/Cargo.toml --locked --all-targets -- -D warnings|node --test scripts\/tests\/validation\.test\.mjs|node (?:\.agents\/scripts\/check-[\w-]+\.mjs|\.agents\/skills\/use-mantine\/scripts\/check-references\.mjs|scripts\/check-project\.mjs [\w-]+))$/;
+    /^(?:eslint \. --max-warnings 0|prettier \. --check|next typegen|node node_modules\/@typescript\/native\/bin\/tsc --noEmit(?: --incremental false)?|cargo fmt --manifest-path src-tauri\/Cargo.toml --all -- --check|cargo clippy --manifest-path src-tauri\/Cargo.toml --locked --all-targets -- -D warnings|node --test scripts\/tests\/validation\.test\.mjs|node (?:\.agents\/scripts\/check-[\w-]+\.mjs|\.agents\/skills\/use-mantine\/scripts\/check-references\.mjs|scripts\/check-project\.mjs [\w-]+))$/;
   const visiting = new Set();
   const visited = new Set();
   function visit(name) {

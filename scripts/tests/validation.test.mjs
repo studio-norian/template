@@ -252,6 +252,18 @@ test("ESLint keeps UI source on design-system tokens and off inline styles", asy
       "styleOutsideModule",
     ],
     [
+      'import css from "./example.module.css"; export function Example(){return <Button classNames={{title:css.title,root:"raw"}}/>}',
+      "inlineStyle",
+    ],
+    [
+      'import css from "./example.module.css"; export function Example(){return <Button classNames={{...css}}/>}',
+      "inlineStyle",
+    ],
+    [
+      'const css={title:"bad"}; export function Example(){return <Button classNames={{title:css.title}}/>}',
+      "inlineStyle",
+    ],
+    [
       "const classes = {};\nexport function Example() { return <div classNames={classes} />; }",
       "styleOutsideModule",
     ],
@@ -263,6 +275,7 @@ test("ESLint keeps UI source on design-system tokens and off inline styles", asy
   for (const code of [
     'import classes from "./example.module.css"; export function Example(){return <div className={classes.root}/>}',
     'import classes from "./example.module.css"; export function Example(){return <div className={[classes.root,classes.active].join(" ")}/>}',
+    'import css from "./example.module.css"; export function Example(){return <Alert classNames={{title:css.title}}/>}',
     'import classes from "./example.style.module.css"; export function Example(){return <Button classNames={classes}/>}',
   ]) {
     assert.equal((await messages(code, uiFile)).length, 0, code);
@@ -769,6 +782,41 @@ test("validation policy rejects omissions, builds through aliases/lifecycle, rel
   rejects(policy(root), /workflow_dispatch-only/);
   write(root, ".githooks/commit-msg", "#!/bin/sh\nexit 0\n");
   rejects(policy(root), /propagate failures/);
+});
+
+test("parallel fixture suites preserve warning and exit failures, then continue", (t) => {
+  const root = fixture(t);
+  copy(root, "scripts/check-all.mjs");
+  copy(root, "scripts/validation/warnings.mjs");
+  write(root, "scripts/validation/checks.json", {
+    all: ["test:validation", "test:template", "after"],
+    quality: [],
+  });
+  write(
+    root,
+    "mock-npm.mjs",
+    `
+    import fs from "node:fs";
+    const name=process.argv[3];
+    if(name==="after"){
+      if(!fs.existsSync("validation-done")||!fs.existsSync("template-done"))process.exitCode=1;
+    }else if(name==="test:validation"){
+      console.error("warning: fixture");
+      fs.writeFileSync("validation-done","");
+    }else if(name==="test:template"){
+      fs.writeFileSync("template-done","");
+      process.exitCode=3;
+    }
+  `,
+  );
+  const result = node(root, "scripts/check-all.mjs", [], {
+    npm_execpath: path.join(root, "mock-npm.mjs"),
+  });
+  assert.equal(result.status, 1);
+  assert.match(result.stdout, /FAIL: test:validation .*1 warning/);
+  assert.match(result.stdout, /FAIL: test:template .*exit 3/);
+  assert.match(result.stdout, /PASS: after/);
+  assert.match(result.stderr, /\[test:validation\] warning: fixture/);
 });
 
 test("local aggregate requires E2E even with CI env and only explicit CI profile omits it", (t) => {

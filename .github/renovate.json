@@ -1,0 +1,57 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "extends": ["config:recommended"],
+  "timezone": "America/Bogota",
+  "schedule": ["before 6am on monday"],
+  "prConcurrentLimit": 3,
+  "automerge": false,
+  "rangeStrategy": "pin",
+  "dependencyDashboard": true,
+  "packageRules": [
+    {
+      "matchPackageNames": [
+        "react",
+        "react-dom",
+        "@types/react",
+        "@types/react-dom"
+      ],
+      "groupName": "React"
+    },
+    {
+      "matchPackageNames": ["next", "eslint-config-next"],
+      "groupName": "Next.js"
+    },
+    { "matchPackageNames": ["@mantine/**"], "groupName": "Mantine" },
+    {
+      "matchPackageNames": ["@tauri-apps/**", "tauri", "tauri-*"],
+      "groupName": "Tauri"
+    },
+    {
+      "matchPackageNames": [
+        "vitest",
+        "@vitest/**",
+        "jsdom",
+        "@testing-library/**"
+      ],
+      "groupName": "Vitest and DOM"
+    },
+    {
+      "matchPackageNames": ["eslint", "eslint-*", "prettier", "stylelint"],
+      "groupName": "Quality"
+    },
+    {
+      "matchPackageNames": ["storybook", "@storybook/**"],
+      "groupName": "Storybook"
+    },
+    { "matchManagers": ["github-actions"], "groupName": "GitHub Actions" },
+    {
+      "matchManagers": ["gradle", "gradle-wrapper"],
+      "groupName": "Android tooling"
+    },
+    {
+      "matchUpdateTypes": ["major"],
+      "dependencyDashboardApproval": true,
+      "groupName": null
+    }
+  ]
+}

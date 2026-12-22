@@ -166,6 +166,24 @@ export const designSystemRule = {
         node.arguments.length === 1
       );
     }
+    // Mantine slot names map to CSS Module classes. No values, spreads or JS styles.
+    function moduleSlots(node) {
+      return (
+        node?.type === "ObjectExpression" &&
+        node.properties.length > 0 &&
+        node.properties.every(
+          (p) =>
+            p.type === "Property" &&
+            p.kind === "init" &&
+            !p.computed &&
+            p.key.type === "Identifier" &&
+            p.value.type === "MemberExpression" &&
+            !p.value.computed &&
+            p.value.object.type === "Identifier" &&
+            imported(p.value.object),
+        )
+      );
+    }
     function composedClasses(node) {
       if (!methodCall(node, "join") || node.arguments[0].value !== " ")
         return false;
@@ -335,6 +353,7 @@ export const designSystemRule = {
               ? node.value.expression
               : node.value;
           if (expression?.type === "JSXEmptyExpression") return;
+          if (name === "classNames" && moduleSlots(expression)) return;
           if (inlineStyleNodes.has(expression?.type)) {
             context.report({ node, messageId: "inlineStyle" });
           } else if (

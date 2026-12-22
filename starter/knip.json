@@ -1,0 +1,20 @@
+{
+  "entry": [
+    "app/**/{page,layout,loading,error,global-error,not-found}.tsx",
+    "features/*/public*.ts",
+    "starter/catalog/*.stories.tsx",
+    "testing/e2e/*.ts",
+    "scripts/**/*.mjs",
+    "starter/tests/*.mjs",
+    ".agents/scripts/*.mjs",
+    "starter/cli/bin.mjs",
+    "starter/integration/*.test.ts",
+    "starter/{visual,performance}/*.spec.ts"
+  ],
+  "project": [
+    "{app,features,lib,components,config,providers,stores,styles,testing}/**/*.{ts,tsx}",
+    "{starter,scripts}/**/*.{mjs,ts,tsx,mts}"
+  ],
+  "ignoreBinaries": ["codex"],
+  "ignoreDependencies": ["@storybook/addon-mcp", "@storybook/addon-vitest"]
+}

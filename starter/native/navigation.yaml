@@ -1,0 +1,8 @@
+appId: ${APP_ID}
+---
+- launchApp
+- assertVisible: "Welcome to your desktop template"
+- tapOn: "Open navigation"
+- tapOn: "Settings"
+- assertVisible: "Appearance"
+- assertVisible: "Language"

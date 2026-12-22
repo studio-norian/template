@@ -33,7 +33,8 @@ const checks = selected.filter(
 // Count warning diagnostics on both streams, even when the command exits zero.
 const root = fileURLToPath(new URL("../", import.meta.url));
 
-async function runCheck(name) {
+async function runCheck(name, concurrent = false) {
+  const started = performance.now();
   console.log(`\nChecking ${name}...`);
   const npm = process.env.npm_execpath;
   const env = { ...process.env };
@@ -58,14 +59,17 @@ async function runCheck(name) {
     let pending = "";
     source.setEncoding("utf8");
     source.on("data", (chunk) => {
-      destination.write(chunk);
+      if (!concurrent) destination.write(chunk);
       const lines = (pending + chunk).split(/\r?\n|\r/);
       pending = lines.pop();
       for (const line of lines) {
+        if (concurrent) destination.write("[" + name + "] " + line + "\n");
         if (isWarningLine(line)) warnings += 1;
       }
     });
     source.on("end", () => {
+      if (concurrent && pending)
+        destination.write("[" + name + "] " + pending + "\n");
       if (isWarningLine(pending)) warnings += 1;
     });
   }
@@ -79,14 +83,22 @@ async function runCheck(name) {
   });
   const passed = code === 0 && warnings === 0;
   console.log(
-    `${passed ? "PASS" : "FAIL"}: ${name} (exit ${code}, ${warnings} warning diagnostics)`,
+    `${passed ? "PASS" : "FAIL"}: ${name} (exit ${code}, ${warnings} warning diagnostics) ${((performance.now() - started) / 1000).toFixed(1)}s`,
   );
   return passed;
 }
 
 let failed = false;
-for (const check of checks) {
-  if (!(await runCheck(check))) failed = true;
+for (let i = 0; i < checks.length; i++) {
+  // Separate fixture roots. Join before unit tests or any build starts.
+  if (checks[i] === "test:validation" && checks[i + 1] === "test:template") {
+    const results = await Promise.all([
+      runCheck(checks[i], true),
+      runCheck(checks[i + 1], true),
+    ]);
+    if (!results.every(Boolean)) failed = true;
+    i++;
+  } else if (!(await runCheck(checks[i]))) failed = true;
 }
 console.log(
   failed

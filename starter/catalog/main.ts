@@ -3,7 +3,9 @@ import type { StorybookConfig } from "@storybook/react-vite";
 const config: StorybookConfig = {
   framework: "@storybook/react-vite",
   stories: ["./*.stories.tsx"],
-  typescript: { reactDocgen: false },
+  addons:
+    process.env.NORIAN_STORYBOOK_MCP === "1" ? ["@storybook/addon-mcp"] : [],
+  typescript: { reactDocgen: "react-docgen" },
   viteFinal: async (config) => ({
     ...config,
     // The preview is exclusively client-rendered. RSC boundaries only apply in Next.
