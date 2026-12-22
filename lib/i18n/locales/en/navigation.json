@@ -3,6 +3,7 @@
     "home": "Home",
     "items": "Items",
     "settings": "Settings",
+    "primary": "Main navigation",
     "openNavigation": "Open navigation",
     "closeNavigation": "Close navigation",
     "toggleNavigation": "Toggle navigation"

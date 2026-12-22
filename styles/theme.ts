@@ -89,6 +89,9 @@ export function createAppTheme(styleId: DesignStyleId = activeDesignStyle) {
           verticalSpacing: productDesign.density === "compact" ? "xs" : "md",
         },
       },
+      // Mantine renders a native header inside each portal. Only the page owns a banner.
+      ModalHeader: { defaultProps: { role: "presentation" } },
+      DrawerHeader: { defaultProps: { role: "presentation" } },
       Modal: {
         defaultProps: {
           transitionProps: {

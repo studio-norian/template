@@ -9,6 +9,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
   AppShell,
+  useMantineTheme,
   Burger,
   Group,
   NavLink,
@@ -16,7 +17,8 @@ import {
   Stack,
   Text,
 } from "@mantine/core";
-import { useDisclosure } from "@mantine/hooks";
+import { MobileNavigation } from "@/components/shared/patterns";
+import { useDisclosure, useMediaQuery } from "@mantine/hooks";
 import { navigation } from "@/config/navigation";
 import { useTranslation } from "react-i18next";
 import { usePreferencesStore } from "@/stores/preferences";
@@ -33,6 +35,12 @@ export function WorkspaceShell({ children }: { children: ReactNode }) {
   const collapsed = usePreferencesStore((state) => state.sidebarCollapsed);
   const toggleSidebar = usePreferencesStore((state) => state.toggleSidebar);
 
+  const theme = useMantineTheme();
+  const desktop = useMediaQuery(`(min-width: ${theme.breakpoints.sm})`);
+  useEffect(() => {
+    if (desktop) closeMobile();
+  }, [desktop, closeMobile]);
+
   useEffect(() => {
     closeMobile();
   }, [pathname, closeMobile]);
@@ -41,6 +49,28 @@ export function WorkspaceShell({ children }: { children: ReactNode }) {
     href === "/"
       ? pathname === "/"
       : pathname === href || pathname.startsWith(`${href}/`);
+
+  const links = (
+    <Stack className={ui.gapXXS}>
+      {navigation.map((item) => {
+        const Icon = item.icon;
+
+        return (
+          <NavLink
+            key={item.href}
+            component={Link}
+            href={item.href}
+            label={t(item.labelKey)}
+            leftSection={<Icon size={uiTokens.icons.action} />}
+            active={isActive(item.href)}
+            aria-current={isActive(item.href) ? "page" : undefined}
+            onClick={closeMobile}
+            variant="light"
+          />
+        );
+      })}
+    </Stack>
+  );
 
   return (
     <AppShell
@@ -52,7 +82,7 @@ export function WorkspaceShell({ children }: { children: ReactNode }) {
             : uiTokens.layout.navbarWidth,
         breakpoint: "sm",
         collapsed: {
-          mobile: !mobileOpened,
+          mobile: true,
           desktop: collapsed,
         },
       }}
@@ -68,7 +98,7 @@ export function WorkspaceShell({ children }: { children: ReactNode }) {
                 mobileOpened ? "nav.closeNavigation" : "nav.openNavigation",
               )}
               aria-expanded={mobileOpened}
-              aria-controls="workspace-navigation"
+              aria-haspopup="dialog"
               size="sm"
             />
             <Burger
@@ -115,34 +145,25 @@ export function WorkspaceShell({ children }: { children: ReactNode }) {
       <AppShell.Navbar
         className={ui.panel}
         id="workspace-navigation"
-
-        aria-label={t("nav.toggleNavigation")}
+        visibleFrom="sm"
+        inert={collapsed}
+        aria-label={t("nav.primary")}
       >
         <AppShell.Section grow>
           <ScrollArea className={ui.fill} type="auto">
-            <Stack className={ui.gapXXS}>
-              {navigation.map((item) => {
-                const Icon = item.icon;
-
-                return (
-                  <NavLink
-                    key={item.href}
-                    component={Link}
-                    href={item.href}
-                    label={t(item.labelKey)}
-                    leftSection={<Icon size={uiTokens.icons.action} />}
-                    active={isActive(item.href)}
-                    aria-current={isActive(item.href) ? "page" : undefined}
-                    onClick={closeMobile}
-                    variant="light"
-                  />
-                );
-              })}
-            </Stack>
+            {links}
           </ScrollArea>
         </AppShell.Section>
       </AppShell.Navbar>
 
+      <MobileNavigation
+        opened={mobileOpened}
+        onClose={closeMobile}
+        title={t("nav.primary")}
+        closeLabel={t("nav.closeNavigation")}
+      >
+        {links}
+      </MobileNavigation>
       <AppShell.Main>
         <div className={ui.workspace}>{children}</div>
       </AppShell.Main>

@@ -33,6 +33,7 @@ test("Items: recovers storage and persists create, edit and delete", async ({
   await expect(
     page.getByRole("textbox", { name: "Title", exact: true }),
   ).toHaveAttribute("aria-invalid", "true");
+  await expectNoSeriousA11yViolations(page);
   await page
     .getByRole("textbox", { name: "Title", exact: true })
     .fill("Shopping");
@@ -45,6 +46,8 @@ test("Items: recovers storage and persists create, edit and delete", async ({
   await expect(
     page.getByRole("button", { name: /Shopping.*Milk/ }),
   ).toBeVisible();
+  await expect(page.getByText("Shopping was saved locally.")).toBeVisible();
+  await expectNoSeriousA11yViolations(page);
   await page.reload();
   await page.getByRole("button", { name: /Shopping.*Milk/ }).click();
   await page
@@ -90,7 +93,11 @@ test("Items: recovers storage and persists create, edit and delete", async ({
   const remove = page.getByRole("button", { name: "Delete", exact: true });
   await remove.focus();
   await remove.press("Enter");
-  await expect(page.getByRole("dialog")).toBeVisible();
+  const dialog = page.getByRole("dialog");
+  await expect(dialog).toBeVisible();
+  await expect(dialog).toHaveCSS("opacity", "1");
+  await expect(dialog.getByRole("banner")).toHaveCount(0);
+  await expectNoSeriousA11yViolations(page);
   await page.keyboard.press("Escape");
   await expect(page.getByRole("dialog")).not.toBeVisible();
   await expect(remove).toBeFocused();

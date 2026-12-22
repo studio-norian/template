@@ -220,7 +220,7 @@ export function ItemsPage() {
             <Alert color="red">{t("items.storageError")}</Alert>
           ) : null}
           <Button
-            color="red"
+            color="red.9"
             onClick={() => {
               void handleDelete();
             }}

@@ -1,4 +1,4 @@
-import { messages } from "@/config/languages";
+import { messages, resources } from "@/config/languages";
 import { storageKey } from "@/config/storage";
 import { afterEach, beforeEach, expect, it } from "vitest";
 import { render, screen, waitFor } from "@testing-library/react";
@@ -57,7 +57,9 @@ it("persists theme across remount and resets theme and layout", async () => {
   view.unmount();
   setup();
   expect(screen.getByLabelText("Dark", { exact: true })).toBeChecked();
-  const sidebar = screen.getByRole("switch", { name: "Collapse sidebar" });
+  const sidebar = screen.getByRole("switch", {
+    name: resources.en.common.settings.layout.collapseSidebar,
+  });
   sidebar.focus();
   await user.keyboard(" ");
   expect(sidebar).toBeChecked();

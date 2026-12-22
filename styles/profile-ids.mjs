@@ -86,3 +86,10 @@ export const designSchema = z
     appearance: z.enum(["auto", "light", "dark"]),
   })
   .strict();
+
+// JSON imports widen shade literals to number. Parse at both entry points.
+const shade = z.literal(/** @type {const} */ ([0, 1, 2, 3, 4, 5, 6, 7, 8, 9]));
+export const primaryShadeSchema = z.union([
+  shade,
+  z.strictObject({ light: shade, dark: shade }),
+]);

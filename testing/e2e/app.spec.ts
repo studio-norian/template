@@ -20,9 +20,34 @@ test("Home: boots and reaches the app through mobile navigation", async ({
     page.getByRole("heading", { name: resources.en.common.home.title }),
   ).toBeVisible();
   await expectNoHorizontalOverflow(page);
-  await page
-    .getByRole("button", { name: "Open navigation", exact: true })
-    .click();
+  const trigger = page.getByRole("button", {
+    name: resources.en.common.nav.openNavigation,
+    exact: true,
+  });
+  await trigger.press("Enter");
+  const drawer = page.getByRole("dialog", {
+    name: resources.en.common.nav.primary,
+  });
+  await expect(drawer).toBeVisible();
+  await expect(drawer.getByRole("banner")).toHaveCount(0);
+  await expect(
+    drawer.getByRole("button", {
+      name: resources.en.common.nav.closeNavigation,
+    }),
+  ).toBeVisible();
+  await expect(
+    drawer.getByRole("link", { name: resources.en.common.nav.home }),
+  ).toBeInViewport({ ratio: 1 });
+  await drawer.evaluate(async (element) => {
+    await Promise.all(
+      element.getAnimations().map((animation) => animation.finished),
+    );
+  });
+  await expectNoSeriousA11yViolations(page);
+  await page.keyboard.press("Escape");
+  await expect(drawer).not.toBeVisible();
+  await expect(trigger).toBeFocused();
+  await trigger.click();
   const settings = page
     .getByRole("navigation")
     .getByRole("link", { name: "Settings", exact: true });
@@ -33,7 +58,7 @@ test("Home: boots and reaches the app through mobile navigation", async ({
   ).toBeVisible();
   await expectNoHorizontalOverflow(page);
   await expectNoSeriousA11yViolations(page);
-  await expect(settings).not.toBeInViewport();
+  await expect(drawer).not.toBeVisible();
   expect(errors).toEqual([]);
 });
 

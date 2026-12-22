@@ -3,6 +3,7 @@
     "home": "Inicio",
     "items": "Elementos",
     "settings": "Configuración",
+    "primary": "Navegación principal",
     "openNavigation": "Abrir navegación",
     "closeNavigation": "Cerrar navegación",
     "toggleNavigation": "Alternar navegación"

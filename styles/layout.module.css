@@ -104,3 +104,6 @@
     padding-block: var(--space-4);
   }
 }
+.toastDescription.toastDescription {
+  color: var(--text-primary);
+}

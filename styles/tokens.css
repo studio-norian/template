@@ -44,7 +44,7 @@
   --action-primary: var(--mantine-primary-color-filled);
   --action-hover: var(--mantine-primary-color-filled-hover);
   --action-secondary: var(--mantine-primary-color-light);
-  --status-error: var(--mantine-color-red-text);
+  --status-error: var(--mantine-color-error);
   --status-success: var(--mantine-color-teal-text);
   --status-warning: var(--mantine-color-orange-text);
   --status-info: var(--mantine-color-blue-text);
@@ -107,4 +107,13 @@
     --motion-normal: 0ms;
     --motion-slow: 0ms;
   }
+}
+
+/* The default error red falls below AA for input values and small help text. */
+:root[data-mantine-color-scheme="light"] {
+  --mantine-color-error: var(--mantine-color-red-9);
+}
+
+:root[data-mantine-color-scheme="dark"] {
+  --mantine-color-error: var(--mantine-color-red-3);
 }

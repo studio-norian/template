@@ -284,7 +284,7 @@ export function ConfirmAction({
         <Button variant="default" onClick={onClose}>
           {cancelLabel}
         </Button>
-        <Button color="red" onClick={confirm}>
+        <Button color="red.9" onClick={confirm}>
           {confirmLabel}
         </Button>
       </FormActions>

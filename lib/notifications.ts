@@ -4,6 +4,7 @@ import { notifications } from "@mantine/notifications";
 import { CircleCheck, CircleX, Info } from "lucide-react";
 import { createElement } from "react";
 import { i18n } from "@/lib/i18n";
+import ui from "@/styles/layout.module.css";
 import { uiTokens } from "@/styles/theme";
 
 export type ToastTone = "success" | "info" | "error";
@@ -38,6 +39,7 @@ export function showToast({
 
   return notifications.show({
     id,
+    classNames: { description: ui.toastDescription },
     title: titleKey ? i18n.t(titleKey, translationValues) : undefined,
     message: i18n.t(messageKey, translationValues),
     color,
