@@ -4,7 +4,7 @@ Run commands from the repository root. Start with the [quick start](../README.md
 
 ## Grow a product
 
-For a single workspace, replace [Home](../features/home/components/home-view.tsx) in the generated product. Update navigation.json in each locale and extend the existing [Home journey](../testing/e2e/app.spec.ts). For small local collections, [the storage adapter](../lib/platform/local-collection.ts) validates reads and writes against your Zod array schema. It has no cross-device synchronization or cross-tab locking.
+For a single workspace, replace [Home](../features/home/components/home-view.tsx) in the generated product. Update navigation.json in each locale and test the product behavior with Vitest. For small local collections, [the storage adapter](../lib/platform/local-collection.ts) validates reads and writes against your Zod array schema. It has no cross-device synchronization or cross-tab locking.
 
 In an existing product, run `npm run project:info` and check [registered views](../config/views.json). Preview a new one with the following command, then remove --dry-run to write.
 
@@ -14,7 +14,7 @@ npm run feature:add -- --name customers --title-en Customers --title-es Clientes
 
 Local persistence includes the form. For temporary records use --form alone. For a plain page omit both options. Adapt the generated copy and tests, publish stable symbols through `public.ts` and run `npm run check:all`.
 
-Edit `config/views.json` for route metadata and journey ownership. Use `route` for a dynamic page pattern and `path` for a concrete audit URL. Omit the icon for internal pages. Each journey title starts with the registered test prefix and a colon. Run `npm run i18n:generate` after adding message groups or changing views. It owns the locale indexes and navigation.
+Edit `config/views.json` for route metadata and optional journey ownership. Use `route` for a dynamic page pattern and `path` for a concrete audit URL. Omit the icon for internal pages. Each journey title starts with the registered test prefix and a colon. Run `npm run i18n:generate` after adding message groups or changing views. It owns the locale indexes and navigation.
 
 Configure `config/brand.json` with the short name, description, scheme, logo visibility and Mantine theme overrides such as primaryColor, colors, defaultRadius and fontFamily. Inject typed palettes in `styles/brand.ts` and [product tokens](../docs/design-style.md#product-theme) in `styles/brand.css`. Replace the square icon and both logos in `public/brand/`. Use `npm run brand:check` before regenerating icons. Keep product providers and native commands in the local extensions described in [template updates](../docs/template-updates.md#profile-aware-updates).
 
@@ -94,7 +94,7 @@ Compilation and runtime on other hosts still require their SDKs and verification
 
 ## Local commits and continuous integration
 
-Install hooks once per clone. The gate checks the project, tests, formatting, types, active Rust targets and one Chromium journey per view against a fresh export. Failures and warnings block commits. Stop the local dev server first. Set a distinct E2E_PORT for concurrent checkouts (default 4183).
+Install hooks once per clone. The gate checks the project, tests, formatting, types, active Rust targets and any product E2E tests against a fresh export. Failures and warnings block commits. E2E_PORT sets the preferred preview port (default 4183). Occupied ports are skipped automatically. Use separate checkouts and preferred ports for simultaneous builds.
 
 - **Single commit** — Stage all intended files. Keep unrelated work separate. The hook runs the gate and records `Local-Validation`. Use a message such as `feat: add search`.
 - **Multiple commits** — Stage the complete change set, run `npm run validate:batch`, then unstage and commit the subsets. Only the final tree receives the receipt. Revalidate after edits or cancel with `npm run validate:batch -- --cancel`.
@@ -148,7 +148,7 @@ Use [design-ui-ux](../.agents/skills/design-ui-ux/SKILL.md) for the workflow and
 
 Choose one of the [visual profiles](../docs/design-style.md) with `--profile professional` during generation. Edit config/design.json in the product. See [Norian](../docs/norian-design.md) for the visual and accessibility contract. Use CSS Modules and semantic variables. Run `npm run lint:css` and `npm run ui:audit`. Compare reviewed captures with `npm run ui:compare -- BASELINE CURRENT`. Use `npm run design:score` to print the evidence rubric template.
 
-In the starter, `npm run catalog` opens Storybook on port 6006. Run `npm run catalog:build` to create an independent static reference in .ui-audit/catalog. The catalog and its direct Storybook dependencies are excluded from generated products.
+In the starter, `npm run catalog` opens Storybook on loopback, starting at port 6006. Follow the URL printed by the server. Run `npm run catalog:build` to create an independent static reference in .ui-audit/catalog. The catalog and its direct Storybook dependencies are excluded from generated products.
 
 ## Updating a derived project
 
@@ -165,22 +165,18 @@ Run `npm run agent:context -- --task "Crear un módulo de pedidos"` to see the c
 The following tools are specific to a starter checkout.
 
 - `npm run agent:eval` tests skill routing locally. The optional `-- --live --case dashboard` sends selected source and guidance to a configured Codex session for a billed, read-only planning exercise. Inspect the inputs for confidential information first. The report under `.ui-audit` records elapsed time, token usage when available, command failures, observed skill reads and missing terms. Review real responses separately before changing instructions.
-- `npm run catalog:mcp` exposes Storybook tools at `http://127.0.0.1:6006/mcp` during development. Connect only trusted local clients. The ordinary catalog keeps MCP disabled.
+- `npm run catalog:mcp` exposes Storybook tools at `/mcp` on the selected local port during development. Connect only trusted local clients. The ordinary catalog keeps MCP disabled.
 - `npm run test:visual` compares light and dark Chromium captures on the same OS. Review changes before accepting new references with `-- --update-snapshots`. macOS references are included. Each additional OS needs its own reviewed set. Keep the same fonts and Playwright version.
 - `npm run test:api` exercises a sample Zod repository against MSW. `npm run test:coverage` measures the unit suite. `npm run test:performance` limits initial script tags to 500 KiB gzip per route and median time to a visible heading to two seconds over five fresh contexts. These local thresholds exclude deferred chunks and device startup.
 - `npm run test:device -- ios` checks an already installed English starter on a booted simulator with Xcode Vision OCR. Use `-- mobile DEVICE` with Maestro for navigation or `-- desktop BINARY` with a running tauri-driver on Windows or Linux. Use dedicated test devices.
 - `npm run check:unused` is advisory. Review conditional plugins, generator inputs and public exports before removing anything. Renovate requires repository installation and dashboard approval for major updates. Automatic merging is disabled.
 
-## Browser coverage
+## Optional product E2E
 
-Use the same four Chromium journeys as the critical gate. Install the optional
-reporter outside the application dependency graph once with
-`npm install --prefix .ui-audit/tools --ignore-scripts --no-audit --no-fund monocart-coverage-reports@3.3.2`.
-Then run `npm run test:coverage:e2e`. COVERAGE_TOOLS can point to an existing
-reporter installation root. Read .ui-audit/e2e-coverage/index.html locally.
-
-The temporary build generates browser source maps and records V8 ranges before
-reloads. It measures application code mapped from downloaded client chunks.
-Server-only files, dependencies and optional chunks never loaded by the browser
-are outside that scope. Unit coverage includes unexecuted application sources.
-Compare line percentages within each suite, never add them together.
+The starter, Clean and Example ship without E2E specs. Install Chromium with
+`npx playwright install chromium` for UI audits or before adding a product journey.
+Use `npm run feature:add -- --name customers --form --e2e` to generate one.
+For an existing view, use the shared [fixture](../testing/e2e/fixtures.ts)
+and register both journey (spec basename) and test (title prefix) in config/views.json.
+The local gate runs Chromium when product specs exist. A missing registered test
+fails validation. Existing product specs remain product-owned.

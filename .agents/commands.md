@@ -8,13 +8,13 @@ Maintain this inventory as required by the [core rules](rules/core.md).
 
 | Command | Purpose / requirements |
 | --- | --- |
-| `npm run check` | Alias of `check:all`. Full local gate with Chromium export and active Rust checks. |
+| `npm run check` | Alias of `check:all`. Full local gate with optional product E2E and active Rust checks. |
 | `npm run test` | Alias of `test:unit`. Run Vitest with installed dependencies. |
 | `npm run doctor` | Alias of `project:doctor`. Pass -- --target android or another native target for SDK checks. Read-only checks with installed dependencies. |
 | `npm run template:update` | Alias of `template:plan`. Preview only, requires a Git product and accessible release. For older updaters see the [first migration](../docs/template-updates.md#upgrade-to-v040-template). Review and use template:apply separately. |
 | `npm run skill:read` | Print one offline reference with Node using -- use-git/references/remotes.md. Works with source files and the compact archive. |
 | `npm run example:remove` | Generated Example only. Preview removal, pass -- --write to replace unmodified demo files with Clean. Requires installed dependencies and matching snapshot. --dry-run forces preview. |
-| `npm run project:doctor` | Inspect Git, npm, Node, selected Rust tools, installed Playwright Chromium, identity, modules, enabled push configuration, translation registry, design options, brand, dependency lock and optional --target SDK. Read-only. Requires installed dependencies. |
+| `npm run project:doctor` | Inspect Git, npm, Node, selected Rust tools, identity, modules, enabled push configuration, translation registry, design options, brand, dependency lock and optional --target SDK. Read-only. Requires installed dependencies. |
 | `npm run project:info` | Show daily commands, local identity, validation, capabilities and separate product and read-only template versions. Read-only. Requires installed dependencies. |
 | `npm run project:configure` | List built-in themes with --list-palettes. Set --name, --identifier, --profile, --palette (default restores the profile), --accent or --scheme (auto, light, dark) together. Requires dependencies. Preview with --dry-run. Writes only selected settings and synchronized identity files. |
 | `npm run project:rename` | Pass -- --name <name> and/or --identifier <id> to update app and native identity. Requires installed dependencies. Use --dry-run to preview writes. |
@@ -22,31 +22,30 @@ Maintain this inventory as required by the [core rules](rules/core.md).
 | `npm run project:sync-config` | Synchronize identity from config/app.json across manifests and native files. Requires installed dependencies. Use --dry-run to preview writes. |
 | `npm run i18n:generate` | Regenerate navigation and locale indexes from views and messages. Requires installed dependencies. Overwrites generated files. Pass -- --dry-run to preview. |
 | `npm run i18n:check` | Validate translations, generated indexes, routes and journey coverage with installed dependencies. Read-only. |
-| `npm run feature:add` | Scaffold a static view, locales, public entry, tests and optional form. Requires installed dependencies. Pass -- --name customers [--route clients] [--title-es Clientes] [--title-en Customers] [--navigation] [--form] [--persistence local] [--dry-run]. |
-| `npm run module:add` | Enable -- --name motion (optional animations), --name notifications (requires Rust and npm, includes Firebase messaging and auth SDK), --name sqlite (native) or --name firebase --source <trusted matching starter>. Use --dry-run for preview. Updates files, installs npm dependencies, validates with applicable toolchains and Chromium. A failed check restores sources and locks. Use npm ci to refresh installed dependencies if needed. |
-| `npm run platform:add` | Add a validation target with -- --target android, ios, linux, windows, macos or web. Use --dry-run for preview. Refreshes locks and validates with Chromium and applicable Rust tools. All build targets are available before this command. |
+| `npm run feature:add` | Scaffold a static view, locales, public entry and optional form. Add --e2e for a product journey. Requires installed dependencies. Pass -- --name customers [--route clients] [--title-es Clientes] [--title-en Customers] [--navigation] [--form] [--persistence local] [--dry-run]. |
+| `npm run module:add` | Enable -- --name motion (optional animations), --name notifications (requires Rust and npm, includes Firebase messaging and auth SDK), --name sqlite (native) or --name firebase --source <trusted matching starter>. Use --dry-run for preview. Updates files, installs npm dependencies, validates with applicable toolchains. A failed check restores sources and locks. Use npm ci to refresh installed dependencies if needed. |
+| `npm run platform:add` | Add a validation target with -- --target android, ios, linux, windows, macos or web. Use --dry-run for preview. Refreshes locks and validates with applicable Rust tools. All build targets are available before this command. |
 | `npm run brand:check` | Check local brand settings, logo markup and PNG dimensions with installed dependencies. Read-only. |
 | `npm run brand:icons` | Replace web icon from public/brand/icon.png and generate Tauri icons with the installed native CLI. Pass -- --dry-run to preview. Inspect generated assets before packaging. |
-| `npm run project:init [-- --name <name> --slug <slug> --identifier <id> --out <new-folder> --profile professional --palette nord]` | Generate a new Git project with hooks and one full check. Requires Git, installed dependencies and Chromium. Use --validation quick for web or full (default) with Rust. Without arguments choose a name, language and quick (default), full or advanced setup. --name derives a slug and provisional ID. Add --feature contacts [--title-es Contactos] [--title-en Contacts] for a navigable form with local storage. --dry-run previews without writing. Optional --language en\|es, --mode clean\|example, --version, --firebase, --notifications and --sqlite (native). Use legacy --platforms web,android instead of --validation for specific targets. |
+| `npm run project:init [-- --name <name> --slug <slug> --identifier <id> --out <new-folder> --profile professional --palette nord]` | Generate a new Git project with hooks and one full check. Requires Git and installed dependencies. Use --validation quick for web or full (default) with Rust. Without arguments choose a name, language and quick (default), full or advanced setup. --name derives a slug and provisional ID. Add --feature contacts [--title-es Contactos] [--title-en Contacts] for a navigable form with local storage. --dry-run previews without writing. Optional --language en\|es, --mode clean\|example, --version, --firebase, --notifications and --sqlite (native). Use legacy --platforms web,android instead of --validation for specific targets. |
 | `npm ci` | Install locked dependencies; requires Node.js/npm and replaces `node_modules/`. |
 | `npm run hooks:install` | Enable versioned Git hooks for this checkout; changes local Git configuration. |
-| `npm run dev` | Start Next.js development at `127.0.0.1:3000`. |
-| `npm run web:dev` | Alias of `dev`, with argument forwarding. |
+| `npm run dev` | Start Next.js on loopback. Prefer --port, PORT or 3000 in that order. Print the selected URL and fall back when busy. Pass -- --strict to require the preferred port. |
+| `npm run web:dev` | Alias of `dev`, with argument forwarding and automatic port selection. |
 | `npm run build` | Compile and export the web app to `.next/` and `out/`. |
 | `npm run web:build` | Alias of `build`, with argument forwarding. |
 | `npm run build:web` | Equivalent to `build`; retained for build workflows. |
-| `npm run web:preview` | Serve existing `out/` at `127.0.0.1:4173`; build first. Accepts `-- --port <port>`. |
+| `npm run web:preview` | Serve existing `out/` on loopback. Build first. Prefer 4173 or `-- --port <port>` and retry occupied ports unless --strict is passed. |
 
 ## Validation and formatting
 
 Checks do not intentionally rewrite source files. Type-checking generates Next.js
-declarations; checkers may write caches. The local gate's critical E2E step also
-exports the web app; CI/quality profiles do not. No check packages native apps.
+declarations; checkers may write caches. Product E2E specs trigger a local web export; CI/quality profiles do not. No check packages native apps.
 Fix/format commands below modify source files.
 
 | Command | Purpose / requirements |
 | --- | --- |
-| `npm run check:all` | Complete local gate: agent/project validators, validation and template sync regressions, unit/component tests, formatting, lint, types, applicable Rust checks and critical Chromium E2E. Requires Node/npm, Git, applicable native toolchains, installed Chromium and a free E2E port (default 4183; set `E2E_PORT` to isolate concurrent runs). E2E builds a fresh static export and writes browser reports. Any failed check or warning blocks success; no native packaging. |
+| `npm run check:all` | Complete local gate: agent/project validators, validation and template sync regressions, unit/component tests, formatting, lint, types, applicable Rust checks and any product E2E. Requires Node/npm, Git and applicable native toolchains. Only product suites need Chromium and a free E2E port (prefer 4183 with automatic fallback; set `E2E_PORT` to isolate concurrent runs). E2E builds a fresh static export and writes browser reports. Any failed check or warning blocks success; no native packaging. |
 | `npm run check:ci` | Receipt-aware hosted profile: same checks as `check:all` except critical E2E. Requires Node/npm, Git and native toolchains; writes check caches/declarations but no static export or browser reports. Does not prove E2E passed and never replaces the local hook. |
 | `npm run check:quick` | During development check locales, architecture, ESLint, CSS, types and units. Requires dependencies. Generates Next types. Does not build or replace the full gate. |
 | `npm run check:quality` | ESLint, Prettier, rustfmt and Clippy only, with the same zero-warning policy; excludes build, types and agent checks. |
@@ -75,7 +74,7 @@ Fix/format commands below modify source files.
 | `node scripts/check-project.mjs <validator>` | Shared CLI for `commands`, `i18n`, `architecture`, `tauri-config`, `validation-policy` and `tracked-files`; same prerequisites as their npm commands. |
 | `npm run typecheck` | Generate Next.js declarations (`next typegen`), then run TypeScript 7 without emitting JS or reusing incremental diagnostics. Writes `.next/types/` and `next-env.d.ts`. No prior build required. |
 | `npm run lint:css` | Run Stylelint and the Norian token, module and breakpoint checks on application CSS. Read-only. |
-| `npm run catalog` | Starter only. Start the local Norian Storybook on port 6006. |
+| `npm run catalog` | Starter only. Start local Norian Storybook on loopback, preferring port 6006 and retrying occupied ports. |
 | `npm run catalog:build` | Starter only. Build the isolated visual reference into ignored .ui-audit/catalog. Requires installed dev dependencies. |
 | `npm run design:score` | Pass -- FILE.json to score an evidence-backed design review. Without input prints the submission shape. Exits nonzero for invalid input, declared blockers or usability, accessibility or responsive ratings below 3/5. Other verdicts are advisory. |
 | `npm run ui:compare` | Pass -- BASELINE CURRENT audit directories to compare matched PNGs in Chromium. Reports changed pixels and missing states. Append `--pair es-CO:B es:home` to match one language and state from each audit by theme and viewport. Includes unchanged pairs, full-page dimensions and total pixels. Read-only. Differences exit 1, including unmatched states. |
@@ -94,7 +93,7 @@ conflict procedures.
 
 | Command | Purpose / requirements |
 | --- | --- |
-| `npm run template:sync -- --from <tag> [--to <tag-or-full-commit>] [--apply]` | Preview or apply from a clean Git checkout. Use --template URL or TEMPLATE_REPO_URL, --list, --no-fetch for local tags, --state FILE or --set-baseline TAG for initial adoption. Applying trusted releases requires npm, Chromium and Rust for native products. |
+| `npm run template:sync -- --from <tag> [--to <tag-or-full-commit>] [--apply]` | Preview or apply from a clean Git checkout. Use --template URL or TEMPLATE_REPO_URL, --list, --no-fetch for local tags, --state FILE or --set-baseline TAG for initial adoption. Applying trusted releases requires npm, Rust for native products and Chromium for existing E2E suites. |
 | `npm run template:plan` | Inspect a release without modifying the product. Review the inferred profile and local ignore changes. Accepts --json, --only, --exclude and --signed (tags only). |
 | `npm run template:diff` | Show the candidate patch and review decisions. |
 | `npm run template:apply` | Rebuild a trusted plan with --to and --plan-id, install, verify and stage it. Full commit targets require the plan ID. |
@@ -108,27 +107,28 @@ conflict procedures.
 | `npm run agent:context` | Use -- --task TEXT for local skill suggestions, product facts, acceptance evidence and checks. Reads configuration only. |
 | `npm run agent:eval` | Starter only. Local routing smoke tests. --live runs billed read-only Codex evaluations with project excerpts and writes metrics under .ui-audit. Select --case ID. |
 | `npm run agent:verify` | Pass -- --task TEXT to run recommended checks in order. Review manual acceptance separately. |
-| `npm run catalog:mcp` | Starter only. Serve the catalog with opt-in MCP on loopback port 6006 at /mcp. |
+| `npm run catalog:mcp` | Starter only. Serve the catalog with opt-in MCP at /mcp on the printed loopback URL, preferring port 6006. |
 | `npm run test:visual` | Starter only. Compare Chromium references by OS, scheme and viewport. Pass -- --update-snapshots only for intentional reviewed changes. |
 | `npm run test:api` | Starter only. Exercise an HTTP repository against local MSW fixtures with no remote API. |
-| `npm run test:coverage:e2e` | Starter only. Requires Chromium and the [optional V8 reporter](../starter/guide.md#browser-coverage). Build a disposable export with source maps. Report loaded browser lines under .ui-audit/e2e-coverage and require more than 90%. |
-| `npm run test:coverage` | Starter only. Report unit coverage under .ui-audit and require more than 90% line coverage without changing the critical gate. |
+| `npm run test:coverage` | Starter only. Report unit coverage under .ui-audit and require 100% statements, branches, functions and lines for application sources. |
 | `npm run test:device` | Starter only. Use -- ios [UDID] for an installed simulator launch and English Home OCR check, -- mobile [DEVICE] for Maestro navigation in English or -- desktop BINARY with tauri-driver on Linux/Windows. |
 | `npm run test:performance` | Starter only. Budget initial gzip JavaScript and median navigation to first visible heading across five fresh Chromium contexts per route. |
 | `npm run template:doctor` | Read-only risk summary of template changes. Accepts plan selectors including --to and --no-fetch. Dirty, pending or review-required plans exit nonzero. |
 | `npm run template:imports` | Preview a public import migration with -- --file PATH. --write only changes an owned pending candidate. Review and stage separately. |
 | `npm run template:pack` | Starter only. Package a private, versioned standalone updater under .ui-audit/cli without publishing. |
-| `npm run test:starter` | From the starter, test release version selection and generate Clean and Example fixtures under ignored src-tauri/target, install dependencies and run both gates with Chromium, Rust and Git. Test feature generation, identity, all build entry points from the web profile, packed references, example removal and a customized profile upgrade using temporary Git histories. Test the historical migration using local tags when available (set TEMPLATE_TEST_REPO to a local clone). Keeps the Clean browser audit under .ui-audit/clean and removes fixtures after testing. |
+| `npm run test:starter` | From the starter, test release version selection and generate Clean and Example fixtures under ignored src-tauri/target, install dependencies and run both gates. Requires Git, Rust and Chromium for the separate Clean UI audit. Test feature generation, identity, all build entry points from the web profile, packed references, example removal and a customized profile upgrade using temporary Git histories. Test the historical migration using local tags when available (set TEMPLATE_TEST_REPO to a local clone). Keeps the Clean browser audit under .ui-audit/clean and removes fixtures after testing. |
 | `npm run project:inventory` | Starter only. Validate the source inventory on disk. Append `-- --index` to also compare it with the Git index. After reviewing and staging the release files, use `-- --write` to replace starter/distribution.json from the index. Requires Git and Node. Never scans untracked files. |
 | `npm run test:template` | Run offline Node regressions for manifest validation, tag and full commit selection, scoped patch application, local-path preservation and conflict recovery. Creates and removes fixtures under ignored `node_modules/.cache/template-sync-fixtures/`; no network or application build. Included in `check:all`. |
 
 ## Browser E2E
 
+The template contains no E2E tests. Run browser test commands after adding product specs under `testing/e2e/`. Chromium remains available for independent UI audits.
+
 | Command | Purpose / requirements |
 | --- | --- |
 | `npm run test:e2e:install` | Download Playwright Chromium, Firefox and WebKit to the user cache. On Linux append `-- --with-deps` to install OS libraries (requires system permissions). |
-| `npm run test:e2e` | Run the active critical per-view journeys across Chromium, Firefox and WebKit against a fresh Firebase-disabled static export on a free E2E port (default 4183; override with `E2E_PORT`). Requires installed browsers/free port; writes `.next/`, `out/`, `test-results/` and `playwright-report/`. Full matrix is explicit/manual, not the local default. |
-| `npm run test:e2e:critical` | Run the same active journeys with Chromium and one worker; included in local `check:all` and hooks. Builds fresh static output with Firebase disabled, serves a free E2E port (default 4183; override with `E2E_PORT`) and writes Playwright reports/traces. Requires installed Chromium (`npx playwright install chromium`) and a free port; no automatic browser download or native packaging. |
+| `npm run test:e2e` | Run the active critical per-view journeys across Chromium, Firefox and WebKit against a fresh Firebase-disabled static export on a free E2E port (prefer `E2E_PORT` or 4183, then retry busy ports). Requires installed browsers/free port; writes `.next/`, `out/`, `test-results/` and `playwright-report/`. Full matrix is explicit/manual, not the local default. |
+| `npm run test:e2e:critical` | Run the same active journeys with Chromium and one worker; included in local `check:all` and hooks when product specs exist. Builds fresh static output with Firebase disabled, serves a free E2E port (prefer `E2E_PORT` or 4183, then retry busy ports) and writes Playwright reports/traces. Requires installed Chromium (`npx playwright install chromium`) and a free port; no automatic browser download or native packaging. |
 | `npm run test:e2e:report` | Serve the latest local HTML report; requires a previous E2E run and opens a browser. Stop with Ctrl+C. |
 | `npm run ui:audit` | For a trusted static prototype use `npm run ui:audit -- --prototype DIR --out EMPTY_DIR` with installed Chromium. DIR must be a child of .ui-audit. Capture index.html?variant=A/B/C in both themes, reject inline styles and index captures without an app build or language override. For the app, audit all locale folders by default or select `-- --languages es,en`. Build a fresh Firebase-disabled static export (unless `-- --no-build`), serve it on a free ephemeral port, and run axe WCAG/best-practice checks, horizontal-overflow checks, console/page-error checks and full-page screenshots across the registered views in config/views.json (including the optional example states) at 320/390/768/1280/1440px in light and dark themes. Writes ignored `.ui-audit/report.{json,md}` and `screenshots/`; accept `-- --out <dir>` to select an empty custom directory. Requires Playwright Chromium; reports spacing at rest and on sampled hover and keyboard focus. Exits nonzero on spacing blockers, serious/critical violations, overflow, console errors or missing captures. Not part of `check:all`. |
 | `npm run score:design-review -- <cases.json> <submissions.json> [--json]` | Score review-calibration submissions against the benchmark cases: per-case/total recall, precision, severity accuracy, false positives, false blockers and incomplete findings; manual design cases are listed for rubric scoring. Read-only; accepts JSON and prints Markdown (or JSON with `--json`). See the `design-ui-ux` calibration reference. |

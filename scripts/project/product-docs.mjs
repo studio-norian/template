@@ -19,16 +19,16 @@ export function productDocs(app, { write, edit }) {
 
 ## Development
 
-**Just generated?** Run \`npm run dev\` and open http://127.0.0.1:3000. Dependencies, hooks and initial checks are complete. Open the route printed by the generator to try your first feature.
+**Just generated?** Run \`npm run dev\` and open the printed local URL. Development tries port 3000 and automatically selects another port if busy. Dependencies, hooks and initial checks are complete. Open the route printed by the generator to try your first feature.
 
-**Fresh clone?** Install Node.js 24.15+ (24.x or 26+) and npm.${app.platforms.some((p) => p !== "web") ? " Install Rust, Clippy and rustfmt for native checks." : ""} Run \`npm ci\`, \`npm run hooks:install\` and \`npx playwright install chromium\` once. Use \`npm run doctor\` for setup issues.
+**Fresh clone?** Install Node.js 24.15+ (24.x or 26+) and npm.${app.platforms.some((p) => p !== "web") ? " Install Rust, Clippy and rustfmt for native checks." : ""} Run \`npm ci\` and \`npm run hooks:install\` once. Install Chromium with \`npx playwright install chromium\` for UI audits or optional product E2E tests. Use \`npm run doctor\` for setup issues.
 
 ${summary}
 ${features}
 
 ## Build the next feature
 
-For a single workspace, replace [Home](features/home/components/home-view.tsx), update the labels in each locale’s navigation.json and extend the [Home test](testing/e2e/app.spec.ts). Check [views](config/views.json) before adding routes.
+For a single workspace, replace [Home](features/home/components/home-view.tsx), update the labels in each locale’s navigation.json and test the product behavior with Vitest. Check [views](config/views.json) before adding routes.
 
 For a new local list, preview \`npm run feature:add -- --name customers --title-en Customers --title-es Clientes --navigation --persistence local --dry-run\`. Remove \`--dry-run\` to write. The generator registers navigation, translations and tests. Adapt the fields and labels to the product. The Playwright fixture starts in English. Use a fresh page via \`context.newPage()\` to test the configured initial language. Use only non-sensitive sample data in browser storage.
 
@@ -66,7 +66,7 @@ See [verification](.agents/rules/verification.md) and [template updates](docs/te
     "Navigation Map",
     `- ${summary} See config/views.json for enabled routes.
 - ${features}
-- Chromium runs locally before delivery. Verify native packages on each selected host.`,
+- Chromium runs locally for product E2E specs or a requested UI audit. Verify native packages on each selected host.`,
   );
   edit(".agents/commands.md", (s) =>
     s

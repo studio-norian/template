@@ -29,7 +29,7 @@ constraints.
   ignored `.ui-audit/` (not in `check:all`). Design-review calibration uses
   seeded fixtures and `npm run score:design-review`.
 - Local gate: `check:all` runs validators/regressions, unit tests, formatting, lint,
-  types, Rust for active native targets and critical E2E. CI `check:ci` omits E2E.
+  types, Rust for active native targets and any product E2E specs. CI `check:ci` omits E2E.
 - `npm run test:starter` exercises generated Clean and Example projects and compares the historical migration with the published Git tree when both tags are available. It runs outside the local gate to avoid recursive generation.
 - Skill validation checks YAML, local links, topic reachability, responsibility coverage, known conflicting guidance and module presence. Offline scenarios check routes and prerequisites. Host selection and output quality require separate observation.
 - The gate runs test:validation and test:template concurrently in separate fixture directories. Both must finish successfully before delivery. The gate reports elapsed seconds and checks both output streams for warnings.
@@ -40,17 +40,16 @@ constraints.
 
 ## Browser E2E
 
-Playwright covers Home, Items (Example only), Settings and not-found. Chromium runs in the local
-gate; the full Chromium/Firefox/WebKit matrix is manual. `E2E_PORT` overrides the
-default 4183 so concurrent worktrees can serve distinct previews. `@axe-core/playwright`
+No demo journeys ship with the starter, Clean or Example. Product specs under
+`testing/e2e/` activate Chromium in the local gate. The full Chromium/Firefox/WebKit matrix is manual. `E2E_PORT` sets the preferred
+port (default 4183). The runner selects a free loopback port and passes it to the preview and workers. `@axe-core/playwright`
 supplies the accessibility checks; `npm run ui:audit` provides the broader runtime
 and screenshot matrix across installed locales outside the gate.
 
 ## Limits
 
-- Starter-only unit and Chromium coverage commands require over 90% line coverage.
-  Vitest includes application sources. Chromium measures loaded client sources in
-  an isolated export. Neither measures native code. No native test runner.
+- Starter-only Vitest coverage requires 100% of application statements, branches, functions and lines.
+  This measures application code only. Native code requires separate verification.
 - No committed pixel-baseline visual-regression snapshots exist; `ui:audit`
   captures screenshots for human or agent inspection and report comparison.
 - jsdom does not prove layout, WebView, native plugins or platform storage.

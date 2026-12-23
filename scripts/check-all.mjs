@@ -1,6 +1,6 @@
 import { spawn } from "node:child_process";
 import { fileURLToPath } from "node:url";
-import { readFileSync, existsSync } from "node:fs";
+import { readFileSync, existsSync, globSync } from "node:fs";
 import { isWarningLine } from "./validation/warnings.mjs";
 
 const args = process.argv.slice(2);
@@ -18,14 +18,22 @@ if (
 const profiles = JSON.parse(
   readFileSync(new URL("./validation/checks.json", import.meta.url), "utf8"),
 );
-// CI's budget-saving exception is explicit; CI=true must never weaken local hooks.
+const root = fileURLToPath(new URL("../", import.meta.url));
+// Only real product suites need a browser and a fresh export. The shared
+// fixtures alone do not constitute a suite. Never ignore a failing spec.
+const hasBrowserTests = () =>
+  globSync("testing/e2e/**/*.{spec,test}.{js,ts,mjs,mts,cjs,cts,jsx,tsx}", {
+    cwd: root,
+  }).length > 0;
 const selected =
   args[0] === "--quick"
     ? profiles.quick
     : args[0] === "--quality-only"
       ? profiles.quality
       : profiles.all.filter(
-          (name) => args[0] !== "--ci" || name !== "test:e2e:critical",
+          (name) =>
+            name !== "test:e2e:critical" ||
+            (args[0] !== "--ci" && hasBrowserTests()),
         );
 
 const config = new URL("../config/capabilities.json", import.meta.url);
@@ -36,8 +44,6 @@ const checks = selected.filter(
   (name) => !web || !["lint:rust", "format:rust:check"].includes(name),
 );
 // Count warning diagnostics on both streams, even when the command exits zero.
-const root = fileURLToPath(new URL("../", import.meta.url));
-
 async function runCheck(name, concurrent = false) {
   const started = performance.now();
   console.log(`\nChecking ${name}...`);

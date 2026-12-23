@@ -6,8 +6,7 @@ import {
   type Locator,
   type Page,
 } from "@playwright/test";
-import { randomUUID } from "node:crypto";
-import { mkdir, writeFile } from "node:fs/promises";
+import { mkdir } from "node:fs/promises";
 import { homedir } from "node:os";
 import path from "node:path";
 
@@ -58,23 +57,6 @@ export async function expectNoSeriousA11yViolations(page: Page) {
   expect(serious, JSON.stringify(serious, null, 2)).toEqual([]);
 }
 
-// Playwright discards the previous document's precise ranges on some reloads.
-// Snapshot before leaving each document in the optional Chromium report.
-const coverageDir = process.env.TEMPLATE_COVERAGE_DIR;
-const begin = (page: Page) =>
-  page.coverage.startJSCoverage({ resetOnNavigation: false });
-export async function coverageCheckpoint(page: Page, resume = true) {
-  if (!coverageDir) return;
-  const chunks = (await page.coverage.stopJSCoverage()).filter(({ url }) =>
-    url.includes("/_next/static/"),
-  );
-  await writeFile(
-    path.join(coverageDir, randomUUID() + ".json"),
-    JSON.stringify(chunks),
-  );
-  if (resume) await begin(page);
-}
-
 // macOS may protect the user's real Firefox application-data directory even when
 // Playwright supplies a fresh profile. Keep CoreFoundation's home isolated too.
 // https://github.com/microsoft/playwright/issues/42768
@@ -111,9 +93,7 @@ export const test = base.extend({
         );
       }
     }, storageKey("preferences"));
-    if (coverageDir) await begin(page);
     await provide(page);
-    await coverageCheckpoint(page, false);
   },
 });
 export { expect };

@@ -1,6 +1,9 @@
 import { brandThemeSchema } from "../../styles/profile-ids.mjs";
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import { createServer } from "node:net";
+import { once } from "node:events";
+import { listenLocal, availablePort, portNumber } from "../local-port.mjs";
 import fs from "node:fs";
 import path from "node:path";
 import { createHash } from "node:crypto";
@@ -715,7 +718,8 @@ test("validation policy rejects omissions, builds through aliases/lifecycle, rel
     ["retries: 0", "retries: 2"],
     ["reuseExistingServer: false", "reuseExistingServer: true"],
     ["npm run web:build && npm run web:preview", "npm run web:preview"],
-    ["process.env.E2E_PORT", "process.env.PORT"],
+    ['testPort("E2E_PORT", 4183)', 'testPort("PORT", 4183)'],
+    [" --strict", ""],
     ['testDir: "./testing/e2e"', 'testDir: "./testing/empty"'],
     ['name: "chromium"', 'name: "chromium", grep: /Home/'],
     ["fullyParallel: true", "fullyParallel: true, grepInvert: /Items/"],
@@ -826,7 +830,7 @@ test("parallel fixture suites preserve warning and exit failures, then continue"
   assert.match(result.stderr, /\[test:validation\] warning: fixture/);
 });
 
-test("local aggregate requires E2E even with CI env and only explicit CI profile omits it", (t) => {
+test("local gate runs E2E only for product specs and propagates their failures even with CI env", (t) => {
   const root = fixture(t);
   copy(root, "scripts/check-all.mjs");
   copy(root, "scripts/validation/warnings.mjs");
@@ -843,6 +847,12 @@ test("local aggregate requires E2E even with CI env and only explicit CI profile
     npm_execpath: path.join(root, "mock-npm.mjs"),
     CI: "true",
   };
+  write(root, "calls", "");
+  write(root, "testing/e2e/fixtures.ts", "export {}");
+  const starter = node(root, "scripts/check-all.mjs", [], runEnv);
+  assert.equal(starter.status, 0, starter.stderr);
+  assert.equal(read(root, "calls"), "fast\n");
+  write(root, "testing/e2e/product/orders.spec.ts", "export {}");
   write(root, "calls", "");
   const local = node(root, "scripts/check-all.mjs", [], runEnv);
   assert.equal(local.status, 1, local.stdout + local.stderr);
@@ -1255,7 +1265,9 @@ test("generated views catch missing resources, collisions and uncovered journeys
     },
   ]);
   write(root, "app/page.tsx", "export default function Page(){return null}");
-  write(root, "testing/e2e/app.spec.ts", 'test("Home: opens",()=>{})');
+  const [view] = json(root, "config/views.json");
+  const { journey, test: prefix, ...plain } = view;
+  write(root, "config/views.json", [plain]);
   for (const lang of ["en", "es"])
     write(root, "lib/i18n/locales/" + lang + "/navigation.json", {
       nav: { home: "Home" },
@@ -1263,6 +1275,14 @@ test("generated views catch missing resources, collisions and uncovered journeys
   const plan = new Map();
   register(plan, root);
   for (const [file, content] of plan) write(root, file, content);
+  assert.deepEqual(i18n(root), []);
+  write(root, "config/views.json", [{ ...plain, journey }]);
+  rejects(i18n(root), /provide both journey and test/);
+  write(root, "config/views.json", [{ ...plain, test: prefix }]);
+  rejects(i18n(root), /provide both journey and test/);
+  write(root, "config/views.json", [view]);
+  rejects(i18n(root), /missing critical journey/);
+  write(root, "testing/e2e/app.spec.ts", 'test("Home: opens",()=>{})');
   assert.deepEqual(i18n(root), []);
   for (const language of ["en", "es"])
     write(root, "lib/i18n/locales/" + language + "/extra.json", {
@@ -1647,4 +1667,76 @@ test("palette pairs cover readable text, focus and action colors in both schemes
       for (const role of ["action", "pressed"])
         assert.ok(contrast(1, colors[role]) >= 4.5, key + " " + role);
     }
+});
+
+test("local servers keep free ports, retry conflicts and respect strict callers", async (t) => {
+  for (const invalid of ["", 0, 65536, "abc", "1.5", "3000;exit"])
+    assert.throws(() => portNumber(invalid), /integer/);
+  const socket = () => {
+    const server = createServer();
+    t.after(() => server.close());
+    return server;
+  };
+  const original = socket();
+  original.listen(0, "127.0.0.1");
+  await once(original, "listening");
+  const first = original.address().port;
+  await assert.rejects(listenLocal(socket(), first, true), {
+    code: "EADDRINUSE",
+  });
+  const preview = socket();
+  const second = await listenLocal(preview, first);
+  assert.notEqual(second, first);
+  assert.equal(preview.address().address, "127.0.0.1");
+  const third = await availablePort(first);
+  assert.ok(![first, second].includes(third));
+  assert.equal(original.listening, true);
+  await new Promise((resolve) => preview.close(resolve));
+  assert.equal(await listenLocal(preview, second), second);
+});
+
+test("Tauri and Next share the selected development port without editing the manifest", async (t) => {
+  const root = fixture(t);
+  for (const file of [
+    "scripts/native.mjs",
+    "scripts/native-targets.mjs",
+    "scripts/local-port.mjs",
+  ])
+    copy(root, file);
+  const original = createServer();
+  original.listen(0, "127.0.0.1");
+  await once(original, "listening");
+  t.after(() => original.close());
+  const first = original.address().port;
+  const config = {
+    build: {
+      devUrl: `http://127.0.0.1:${first}`,
+      beforeDevCommand: "npm run dev",
+    },
+  };
+  write(root, "src-tauri/tauri.conf.json", config);
+  write(
+    root,
+    "node_modules/@tauri-apps/cli/tauri.js",
+    'console.log(process.argv[process.argv.indexOf("--config")+1]);',
+  );
+  for (const platform of [
+    "desktop",
+    "android",
+    ...(process.platform === "darwin" ? ["ios"] : []),
+  ]) {
+    const log = execFileSync(
+      process.execPath,
+      ["scripts/native.mjs", "dev", platform],
+      { cwd: root, encoding: "utf8" },
+    );
+    const { build } = JSON.parse(log.trim().split("\n").at(-1));
+    const selected = Number(new URL(build.devUrl).port);
+    assert.notEqual(selected, first);
+    assert.equal(
+      build.beforeDevCommand,
+      `npm run dev -- --port ${selected} --strict`,
+    );
+    assert.deepEqual(json(root, "src-tauri/tauri.conf.json"), config);
+  }
 });

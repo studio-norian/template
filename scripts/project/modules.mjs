@@ -7,6 +7,7 @@ export const modules = {
       "app/(workspace)/items",
       // Older Example snapshots still include this file during example:remove.
       "lib/query/keys.ts",
+      // Legacy Example snapshots can still own this file during example:remove.
       "testing/e2e/items.spec.ts",
       "testing/example-audit.mjs",
       "lib/i18n/locales/en/items.json",
@@ -17,7 +18,7 @@ export const modules = {
       "lib/i18n/locales/en/navigation.json",
       "lib/i18n/locales/es/navigation.json",
     ],
-    tests: ["testing/e2e/items.spec.ts"],
+    tests: ["test:unit"],
   },
   firebase: {
     paths: [
@@ -116,7 +117,6 @@ export const starterOnly = {
     "catalog:mcp",
     "test:visual",
     "test:api",
-    "test:coverage:e2e",
     "test:coverage",
     "test:device",
     "test:performance",

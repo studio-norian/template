@@ -68,7 +68,7 @@ try {
 const before = git(["write-tree"]);
 if (before.status !== 0) process.exit(1);
 console.log(
-  "Running project validators, tooling tests, formatting, lint, TypeScript, Rust and critical browser E2E checks...",
+  "Running project validators, tooling tests, formatting, lint, TypeScript, Rust and any product browser tests...",
 );
 const result = spawnSync("npm run check:all", {
   stdio: "inherit",

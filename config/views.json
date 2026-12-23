@@ -4,9 +4,7 @@
     "path": "/",
     "titleKey": "home.title",
     "labelKey": "nav.home",
-    "icon": "House",
-    "journey": "app",
-    "test": "Home"
+    "icon": "House"
   },
   {
     "id": "items",
@@ -14,8 +12,6 @@
     "titleKey": "items.title",
     "labelKey": "nav.items",
     "icon": "List",
-    "journey": "items",
-    "test": "Items",
     "audit": "example"
   },
   {
@@ -23,15 +19,11 @@
     "path": "/settings",
     "titleKey": "settings.title",
     "labelKey": "nav.settings",
-    "icon": "Settings",
-    "journey": "app",
-    "test": "Settings"
+    "icon": "Settings"
   },
   {
     "id": "not-found",
     "path": "/missing-ui-audit-route",
-    "titleKey": "notFound.title",
-    "journey": "app",
-    "test": "Not found"
+    "titleKey": "notFound.title"
   }
 ]

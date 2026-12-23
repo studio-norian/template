@@ -13,8 +13,8 @@ const schema = z
         .string()
         .regex(/^[A-Z]\w*$/)
         .optional(),
-      journey: id,
-      test: z.string().min(1),
+      journey: id.optional(),
+      test: z.string().min(1).optional(),
       audit: z.union([z.literal(false), z.literal("example")]).optional(),
       route: z.string().optional(),
     }),
@@ -33,9 +33,13 @@ export function register(
     throw Error("Navigation needs both icon and labelKey");
   if (!nav.length)
     throw Error("Register at least one navigable view for the workspace shell");
-  for (const key of ["id", "path", "test"])
-    if (new Set(views.map((v) => v[key])).size !== views.length)
+  for (const key of ["id", "path", "test"]) {
+    const values = views
+      .map((v) => v[key])
+      .filter((value) => value !== undefined);
+    if (new Set(values).size !== values.length)
       throw Error("Duplicate view " + key);
+  }
   const icons = [...new Set(nav.map((v) => v.icon))];
   const q = JSON.stringify;
   plan.set(
@@ -126,18 +130,22 @@ export function checkRegistry(root, keys) {
     for (const v of views) {
       for (const key of [v.titleKey, ...(v.icon ? [v.labelKey] : [])])
         if (!keys.has(key)) errors.push(v.id + ": missing translation " + key);
-      const file = "testing/e2e/" + v.journey + ".spec.ts";
-      const journeys = exists(root, file)
-        ? parse(root, file).statements.filter(
-            (s) =>
-              ts.isExpressionStatement(s) &&
-              ts.isCallExpression(s.expression) &&
-              s.expression.expression.getText() === "test" &&
-              s.expression.arguments[0]?.text?.startsWith(v.test + ":"),
-          )
-        : [];
-      if (journeys.length !== 1)
-        errors.push(v.id + ": missing critical journey in " + file);
+      if (Boolean(v.journey) !== Boolean(v.test)) {
+        errors.push(v.id + ": provide both journey and test or neither");
+      } else if (v.journey) {
+        const file = "testing/e2e/" + v.journey + ".spec.ts";
+        const journeys = exists(root, file)
+          ? parse(root, file).statements.filter(
+              (s) =>
+                ts.isExpressionStatement(s) &&
+                ts.isCallExpression(s.expression) &&
+                s.expression.expression.getText() === "test" &&
+                s.expression.arguments[0]?.text?.startsWith(v.test + ":"),
+            )
+          : [];
+        if (journeys.length !== 1)
+          errors.push(v.id + ": missing critical journey in " + file);
+      }
       if (v.id !== "not-found") routes.add(v.route ?? v.path);
     }
     for (const f of files(root, "app").filter((f) => /\/page\.tsx?$/.test(f))) {

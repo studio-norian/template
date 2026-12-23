@@ -1,7 +1,6 @@
 import { z } from "zod";
-import { existsSync, readFileSync } from "node:fs";
+import { readFileSync } from "node:fs";
 import { spawnSync } from "node:child_process";
-import { chromium } from "@playwright/test";
 // The CSS catalog owns the IDs. Keep configuration independent of React.
 export function paletteNames() {
   const css = readFileSync(
@@ -85,8 +84,6 @@ export function prerequisites(c) {
         .status !== 0
     )
       errors.push(tool);
-  if (!existsSync(chromium.executablePath()))
-    errors.push("Playwright Chromium (npx playwright install chromium)");
   if (errors.length) throw Error("Missing prerequisites: " + errors.join(", "));
 }
 

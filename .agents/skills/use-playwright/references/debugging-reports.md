@@ -20,7 +20,7 @@ Sources: [debugging](https://playwright.dev/docs/debug),
 Commands from the project root (installed CLI required):
 
 ```sh
-npm run test:e2e -- testing/e2e/app.spec.ts --project=firefox --trace=on
+npm run test:e2e -- testing/e2e/customers.spec.ts --project=firefox --trace=on
 npm run test:e2e -- --project=chromium --debug
 npm run test:e2e -- --ui
 npm run test:e2e:report

@@ -10,9 +10,9 @@ current project behavior; this reference explains how to work with it.
 - `playwright.config.ts` owns the three projects, server, artifacts and run policy.
 - `testing/e2e/fixtures.ts` exports `test`/`expect`; import from it in E2E tests,
   rather than bypassing its browser launch configuration.
-- `testing/e2e/app.spec.ts` covers Home, Settings and Not found. Example adds
-  `testing/e2e/items.spec.ts` for Items. Related keyboard/modal and storage recovery steps belong
-  to those journeys; there are no separate cosmetic contrast/reflow cases.
+- The template and its demos have no E2E specs. Generate an optional product
+  journey with `npm run feature:add -- --name customers --e2e`. Existing
+  product specs under `testing/e2e/` activate the local Chromium check.
 - `.github/workflows/e2e.yml` is the manual hosted workflow; generated reports in
   `test-results/` and `playwright-report/` are ignored.
 
@@ -35,7 +35,7 @@ Run from the project root with locked dependencies installed:
 | `npm run test:e2e:install`                | Downloads the matching Chromium, Firefox and WebKit binaries.                    |
 | `npm run test:e2e:install -- --with-deps` | Also installs required OS packages on supported Linux hosts.                     |
 | `npm run test:e2e`                        | Builds static files, serves them, runs the configured matrix and writes reports. |
-| `npm run test:e2e:critical`               | Same fresh-export lifecycle, active journeys in Chromium with one worker; local gate default. |
+| `npm run test:e2e:critical`               | Same fresh-export lifecycle, active journeys in Chromium with one worker; when specs exist. |
 | `npm run test:e2e -- --project=firefox`   | Same lifecycle, limited to the named project.                                    |
 | `npm run test:e2e:report`                 | Opens/serves the latest local report; stop when finished.                        |
 
@@ -46,7 +46,7 @@ distinct `E2E_PORT` per concurrent run (including commit hooks) rather than kill
 another run's server. Concurrent gates still compete for CPU and build caches.
 Test selection does not remove the configured build/server prerequisite. Run
 typecheck, lint and formatting for changed tests; use the command inventory for
-the exact commands. Local `check:all` executes critical E2E; `check:ci` and
+the exact commands. Local `check:all` executes active product E2E; `check:ci` and
 `check:quality` do not. See the owning verification rule for the one-journey-per-view budget.
 Adding a reusable project command also requires updating that inventory.
 

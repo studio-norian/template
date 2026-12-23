@@ -107,7 +107,7 @@ be assessed.
 
 - For application changes run `npm run typecheck`, `npm run lint`, `npm run lint:css`, `npm run format:check`,
   `npm run check:i18n`, relevant `npm run test:unit` tests and
-  `npm run test:e2e:critical` when behavior or the critical journey changes.
+  `npm run test:e2e:critical` when a product journey or its behavior changes.
 - For UI-visible changes, run `npm run ui:audit` when Playwright Chromium is
   available and fix serious/critical axe violations, overflow, console errors or
   missing captures. Inspect generated screenshots under `.ui-audit/screenshots/`

@@ -10,10 +10,11 @@ That inventory owns command descriptions; this file owns when checks are require
 
 ## Required Checks
 - Use `npm run check:quick` for iteration. It does not replace check:all, hooks or release checks.
-- Web-only profiles omit rustfmt and Clippy while preserving the Chromium gate and configuration checks. Native activation restores both Rust checks.
+- Web-only profiles omit rustfmt and Clippy while preserving configuration checks. Native activation restores both Rust checks.
 - For frontend changes, run `npm run typecheck`. It generates Next.js declarations
   without building the app, including on a fresh checkout.
-- Local `check:all` and commit hooks include `test:e2e:critical`: a fresh static export
+- The starter has no E2E specs. When product specs exist under `testing/e2e/`,
+  local `check:all` and commit hooks include `test:e2e:critical`: a fresh static export
   and the small Chromium suite. This is the sole build exception in the gate; other
   web builds and native packaging require an explicit task. Receipt-aware CI uses
   `check:ci` without E2E/export; the multi-browser E2E workflow remains manual.
@@ -26,7 +27,7 @@ That inventory owns command descriptions; this file owns when checks are require
   `validate:batch` after any change or cancel it with `--cancel`.
 - For frontend/tooling changes, run lint and formatting checks; for Rust changes,
   also run rustfmt and Clippy. Run `npm run test:unit` for application logic/component
-   or test-configuration changes. For E2E changes, run `test:e2e:critical`; run the
+   or test-configuration changes. For changes to active product E2E specs, run `test:e2e:critical`; run the
    full `test:e2e` browser matrix only for explicitly requested cross-browser work. Report
   blockers and unverified checks explicitly.
 - For validator changes, run `npm run check:agents` and `npm run test:validation`,
@@ -43,7 +44,7 @@ That inventory owns command descriptions; this file owns when checks are require
   unverified limitation; static review or one screenshot is not visual or
   accessibility proof.
 - Run `npm run check:i18n` when user-facing copy or locales change; run
-  `npm run test:e2e:critical` when behavior or a critical journey changes. The
+  `npm run test:e2e:critical` when an existing product journey or its behavior changes. The
   critical Chromium gate includes axe serious/critical checks per view.
 - For UI-visible changes, run `npm run ui:audit` when Playwright Chromium is
   available; review spacing warnings and fix spacing blockers, serious/critical axe violations, horizontal overflow, console or
@@ -57,7 +58,7 @@ That inventory owns command descriptions; this file owns when checks are require
 
 ## Critical E2E budget
 
-- Keep exactly one critical E2E journey per user-facing page, screen or view. Related
+- E2E is optional for products. Keep one critical journey per covered view. Related
   modal, error and recovery states are steps of that journey, not separate cases.
   A browser matrix repeats the same journeys; it does not justify new scenarios.
 - Each journey must detect a concrete high-impact failure: app boot/navigation
@@ -65,7 +66,7 @@ That inventory owns command descriptions; this file owns when checks are require
   broken, or accessibility preventing completion. Explain the risk in the test/guide.
 - Do not add E2E for cosmetic layout, copy, every field/button, or logic already covered
   adequately by unit/component tests. Prefer the smallest sufficient test boundary.
-- For a new view, add its one essential journey. For changes to an existing view,
+- For a new view, use `feature:add --e2e` only for a requested product journey. For changes to an existing view,
   update that journey rather than adding duplicate cases or accumulating unrelated
   steps. Extra independent E2E cases require explicit user approval.
 - Do not skip the local E2E gate through `CI` environment flags, stale build reuse,

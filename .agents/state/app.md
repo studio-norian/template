@@ -7,7 +7,7 @@ guidance or library ownership.
 
 - Next.js App Router static export; Tauri embeds `out/`. No backend, runtime API
   route or Server Actions.
-- `config/app.json` owns product identity, storage prefix, initial language and version. Active targets and integrations live in `config/capabilities.json`. View metadata in `config/views.json` drives navigation, critical journey validation and audits. Navigation, languages and keys live under `config/`. Locale resources are grouped by feature.
+- `config/app.json` owns product identity, storage prefix, initial language and version. Active targets and integrations live in `config/capabilities.json`. View metadata in `config/views.json` drives navigation, optional product journey validation and audits. Navigation, languages and keys live under `config/`. Locale resources are grouped by feature.
 - The starter shell uses desktop navigation and a labeled mobile drawer. Product layouts own their navigation. Overlay headings remain inside the dialog without adding page banners.
 - Static pages include content before hydration. Preferences restore on mount. If storage is unavailable, language and sidebar changes stay in memory and the next change retries persistence. Theme controls initially match the exported markup.
 - Routes: Home, Items (Example only), Settings and not-found, with loading/error boundaries,
@@ -56,7 +56,7 @@ Keep validation and storage failures inline; see the
 
 ## Verify
 
-- Unit/component tests and mode-specific critical E2E journeys cover the current routes.
+- The starter uses unit and component tests. Product E2E journeys are optional.
   See [quality state](quality.md).
 - `npm run check:agents` validates the local design skills' structure and links.
 - `styles/brand.ts` injects the local theme after profile and design settings.

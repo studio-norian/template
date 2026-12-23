@@ -12,6 +12,7 @@ const { values: v } = parseArgs({
     "title-en": { type: "string" },
     navigation: { type: "boolean" },
     form: { type: "boolean" },
+    e2e: { type: "boolean" },
     persistence: { type: "string" },
     "dry-run": { type: "boolean" },
   },
@@ -74,8 +75,7 @@ views.push({
   id,
   path: "/" + route,
   titleKey: id + ".title",
-  journey: id,
-  test: title,
+  ...(v.e2e ? { journey: id, test: title } : {}),
   ...(v.navigation ? { icon: "List", labelKey: id + ".title" } : {}),
 });
 plan.set("config/views.json", encode(views));
@@ -109,9 +109,10 @@ if (form) {
   );
   add(base + "testing/records.test.ts", render("records-test"));
 }
-add(
-  "testing/e2e/" + id + ".spec.ts",
-  `import {resources} from "../../config/languages"
+if (v.e2e)
+  add(
+    "testing/e2e/" + id + ".spec.ts",
+    `import {resources} from "../../config/languages"
 import {test,expect,expectNoSeriousA11yViolations,expectNoHorizontalOverflow} from "./fixtures"
 test("${title}: ${form ? "saves a record" : "opens by direct link"}",async({page})=>{
 const copy=resources.en.common["${id}"]
@@ -136,6 +137,6 @@ ${v.persistence ? "await page.reload();await expect(page.getByText(sample,{exact
 await expectNoHorizontalOverflow(page)
 await expectNoSeriousA11yViolations(page)
 })`,
-);
+  );
 register(plan);
 await apply(plan, !v["dry-run"], { verify: validate });

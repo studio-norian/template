@@ -61,8 +61,28 @@ for (const example of [false, true]) {
           env,
         },
       );
-      if (!example) {
-        execFileSync(process.execPath, ["scripts/ui-audit.mjs", "--no-build"], {
+      assert.match(
+        read(root, "app/(workspace)/page.tsx"),
+        /@\/features\/home\/public/,
+      );
+      assert.match(
+        read(root, "app/(workspace)/layout.tsx"),
+        /@\/components\/layout\/workspace-shell/,
+      );
+      assert.equal(fs.existsSync(path.join(root, "starter/tour")), false);
+      assert.deepEqual(fs.readdirSync(path.join(root, "testing/e2e")), [
+        "fixtures.ts",
+      ]);
+      assert.equal(exists(root, "out/index.html"), false);
+      if (example) {
+        execFileSync("npm", ["run", "web:build"], {
+          cwd: root,
+          env,
+          stdio: "inherit",
+          shell: process.platform === "win32",
+        });
+      } else {
+        execFileSync(process.execPath, ["scripts/ui-audit.mjs"], {
           cwd: root,
           stdio: "inherit",
           env,
@@ -148,6 +168,14 @@ for (const example of [false, true]) {
           "--form",
           "--persistence",
           "local",
+        );
+        assert.equal(exists(root, "testing/e2e/customers.spec.ts"), false);
+        cli(
+          "scripts/project/feature.mjs",
+          "--name",
+          "orders",
+          "--e2e",
+          "--dry-run",
         );
         cli(
           "scripts/project/activate.mjs",
