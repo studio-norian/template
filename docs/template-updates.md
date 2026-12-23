@@ -159,3 +159,19 @@ Use `npm run template:imports -- --file 'app/(workspace)/page.tsx'` to preview r
 ## Run a trusted external updater
 
 From a trusted starter revision, run `npm run template:pack`. Record the revision and checksum of the private tarball under `.ui-audit/cli`. Install that exact artifact into a separate tools directory with `npm install --ignore-scripts --prefix TOOLS /absolute/path/to/package.tgz`. From the product root, invoke `TOOLS/node_modules/.bin/norian-template status` with an absolute tools path. The same executable accepts `doctor`, `imports` and the regular sync subcommands. Use the same artifact throughout one update. The command does not publish to a registry or replace the product's own scripts merely by being installed.
+
+## Independent versions
+
+The product's stable SemVer triple lives in config/app.json. Use
+`npm run project:version -- --bump patch --dry-run` or an exact --set value and
+review the synchronized native and package manifests. See the [SemVer workflow](../.agents/skills/use-semver/SKILL.md).
+`npm run project:info` shows productVersion and templateVersion separately.
+A checkout from an untagged revision may record a commit. An unverified baseline is null.
+Fetch the exact published tag before generating from a source checkout.
+
+The upstream repository alone publishes vX.Y.Z-template. A derived repository
+records the imported reference in .template-sync.json. Keep this file and the
+matching .template/history record in the same update or rollback commit. The
+tracked-file check rejects direct replacements. Git hooks guard against mistakes,
+not an owner rewriting their own repository. Only upstream tags establish releases.
+Partial updates retain their per-group pins until all groups agree.

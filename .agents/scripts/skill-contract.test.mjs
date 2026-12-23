@@ -137,6 +137,7 @@ const scenarios = [
   ],
   ["Reject malformed input", "use-zod", "package.json", /invalid/],
   ["Test an isolated control", "use-vitest", "testing/render.tsx", /isolation/],
+  ["Version a product", "use-semver", "config/app.json", /project:version/],
   ["Generate a product", "use-template", "template-sync.json", /baseline/],
   ["Create customers", "create-feature", "config/navigation.ts", /journey/],
   [

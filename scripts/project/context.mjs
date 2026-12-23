@@ -11,6 +11,13 @@ const comparison =
     .source;
 export const contracts = [
   [
+    "version",
+    "semver|versionar|versi[oó]n (?:de|del|propia)|product version|version bump|bump (?:the )?version",
+    ["use-semver"],
+    ["check:tauri-config", "check:tracked-files"],
+    ["project:version", "template baseline"],
+  ],
+  [
     "upgrade",
     "actualiz.*plantilla|migr.*plantilla|template upgrade|upgrade.*template|template sync",
     ["use-template", "use-git"],

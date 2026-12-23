@@ -32,6 +32,7 @@ For missing offline topics run `npm run --silent skill:read -- use-git/reference
 | `use-data-visualization` | [.agents/skills/use-data-visualization/SKILL.md](.agents/skills/use-data-visualization/SKILL.md) | Design accessible charts and comparable metrics |
 | `use-file-management` | [.agents/skills/use-file-management/SKILL.md](.agents/skills/use-file-management/SKILL.md) | Handle imports, exports and file picker permissions |
 | `use-authentication` | [.agents/skills/use-authentication/SKILL.md](.agents/skills/use-authentication/SKILL.md) | Manage login, session expiry and sign out |
+| `use-semver` | [.agents/skills/use-semver/SKILL.md](.agents/skills/use-semver/SKILL.md) | Version a product separately from its template |
 | `use-template` | [.agents/skills/use-template/SKILL.md](.agents/skills/use-template/SKILL.md) | Generate a product |
 | `create-feature` | [.agents/skills/create-feature/SKILL.md](.agents/skills/create-feature/SKILL.md) | Build a vertical product feature spanning routes, data, UI and tests |
 | `use-data-persistence` | [.agents/skills/use-data-persistence/SKILL.md](.agents/skills/use-data-persistence/SKILL.md) | Choose storage, design migrations and recover persisted state across browser and native targets |
