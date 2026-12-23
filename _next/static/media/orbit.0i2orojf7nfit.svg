@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 500 300">
+  <defs>
+    <pattern id="dots" width="16" height="16" patternUnits="userSpaceOnUse">
+      <circle cx="8" cy="8" r="1" opacity=".4"/>
+    </pattern>
+    <path id="star" d="M0 -16 Q2 -2 14 0 Q2 2 0 16 Q-2 2 -14 0 Q-2 -2 0 -16"/>
+  </defs>
+  <ellipse cx="250" cy="150" rx="238" ry="136" fill="url(#dots)"/>
+  <path d="M16 188L338 18M139 282L483 100M38 99L373 276M202 22L470 164" fill="none" stroke="currentColor" stroke-dasharray="5 6" opacity=".6"/>
+  <use href="#star" x="80" y="119"/>
+  <use href="#star" x="411" y="73"/>
+  <use href="#star" transform="translate(437 92) scale(.45)"/>
+  <use href="#star" transform="translate(112 233) scale(.55)"/>
+</svg>
