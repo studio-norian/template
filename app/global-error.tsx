@@ -2,6 +2,7 @@
 
 import { useEffect } from "react";
 import { messages, defaultLanguage } from "@/config/languages";
+import "@/styles/tokens.css";
 import globalErrorStyles from "./global-error.module.css";
 
 /** Root recovery must work even when the theme/i18n providers fail. */

@@ -1,4 +1,5 @@
 "use client";
+import { uiTokens } from "@/styles/theme";
 import type { ReactNode } from "react";
 import { useEffect, useRef } from "react";
 import {
@@ -56,9 +57,6 @@ export function FormSection({ legend, children }: Body & { legend: string }) {
 export function FormActions({ children }: Body) {
   return <div className={css.actions}>{children}</div>;
 }
-export function ButtonGroup({ label, children }: Body & { label: string }) {
-  return <Toolbar label={label}>{children}</Toolbar>;
-}
 export function InlineFeedback({
   error = false,
   children,
@@ -90,7 +88,7 @@ export function StatusBadge({
     <Badge
       variant="light"
       color={
-        tone === "positive" ? "teal" : tone === "negative" ? "red" : "orange"
+        tone === "negative" ? uiTokens.colors.danger : uiTokens.colors[tone]
       }
     >
       {children}
@@ -284,7 +282,7 @@ export function ConfirmAction({
         <Button variant="default" onClick={onClose}>
           {cancelLabel}
         </Button>
-        <Button color="red.9" onClick={confirm}>
+        <Button color={uiTokens.colors.destructive} onClick={confirm}>
           {confirmLabel}
         </Button>
       </FormActions>
@@ -321,20 +319,20 @@ export function AdaptiveSplitView({
   back: string;
   onBack: () => void;
 }) {
-  const detail = useRef<HTMLDivElement>(null);
-  const previous = useRef<HTMLElement | null>(null);
+  const detailRef = useRef<HTMLDivElement>(null);
+  const previousRef = useRef<HTMLElement | null>(null);
   useEffect(() => {
     if (active) {
-      const target = detail.current;
+      const target = detailRef.current;
       const first = target?.querySelector("input");
       if (first && first.getClientRects().length) first.focus();
-    } else if (previous.current) {
-      const trigger = previous.current;
-      previous.current = null;
+    } else if (previousRef.current) {
+      const trigger = previousRef.current;
+      previousRef.current = null;
       if (trigger.isConnected && trigger.getClientRects().length)
         trigger.focus();
       else
-        detail.current?.parentElement
+        detailRef.current?.parentElement
           ?.querySelector<HTMLElement>("input,button")
           ?.focus();
     }
@@ -345,11 +343,11 @@ export function AdaptiveSplitView({
       data-active={active}
       onClickCapture={(e) => {
         if (!active && e.target instanceof Element)
-          previous.current = e.target.closest("button");
+          previousRef.current = e.target.closest("button");
       }}
     >
       <div className={css.list}>{list}</div>
-      <div className={css.detail} ref={detail}>
+      <div className={css.detail} ref={detailRef}>
         {active && (
           <Button className={css.back} variant="subtle" onClick={onBack}>
             {back}

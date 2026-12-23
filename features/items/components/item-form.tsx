@@ -60,7 +60,7 @@ export function ItemForm({
     <form onSubmit={submit} noValidate>
       <Stack className={ui.gapMD}>
         {errorMessage || form.formState.errors.root?.storage ? (
-          <Alert color="red" variant="light">
+          <Alert color={uiTokens.colors.danger} variant="light">
             {errorMessage ?? t("items.storageError")}
           </Alert>
         ) : null}
@@ -125,7 +125,7 @@ export function ItemForm({
             <Button
               ref={deleteButtonRef}
               variant="subtle"
-              color="red"
+              color={uiTokens.colors.danger}
               leftSection={<TrashIcon size={uiTokens.icons.control} />}
               onClick={onDelete}
               disabled={pending}

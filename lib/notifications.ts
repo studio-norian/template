@@ -10,9 +10,9 @@ import { uiTokens } from "@/styles/theme";
 export type ToastTone = "success" | "info" | "error";
 
 const tones = {
-  success: { color: "green", icon: CircleCheck },
-  info: { color: "blue", icon: Info },
-  error: { color: "red", icon: CircleX },
+  success: { color: uiTokens.colors.success, icon: CircleCheck },
+  info: { color: uiTokens.colors.info, icon: Info },
+  error: { color: uiTokens.colors.danger, icon: CircleX },
 } as const;
 
 type ShowToastOptions = {

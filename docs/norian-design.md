@@ -4,7 +4,7 @@
 
 Start with a task, content and constraints. Use the least complex navigation that keeps frequent tasks discoverable. Choose one primary action per decision context. Rank headings by document structure, provide visible labels, preserve context on return and expose failures beside their recovery action. Use domain language and real or clearly identified sample content.
 
-A product owns config/design.json, config/brand.json, optional styles/brand.css for product-specific custom properties, its imagery, routes, local components and design decisions. Shared tokens, theme and pattern guidance evolve through template updates. Implementations in components/shared belong to the product after generation or migration. Mantine provides widgets and runtime semantics. CSS Modules own presentation. Lucide provides icons. Motion communicates a change in state or spatial relationship and respects reduced motion.
+A product owns config/design.json, config/brand.json, styles/brand.ts for Mantine overrides, styles/brand.css for product-specific custom properties, its imagery, routes, local components and design decisions. Shared tokens, theme and pattern guidance evolve through template updates. Implementations in components/shared belong to the product after generation or migration. Mantine provides widgets and runtime semantics. CSS Modules own presentation. Lucide provides icons. Motion communicates a change in state or spatial relationship and respects reduced motion.
 
 ## Composition
 

@@ -1,6 +1,6 @@
 import { defaultLanguage } from "@/config/languages";
 import { storageKey } from "@/config/storage";
-import { beforeEach, expect, it } from "vitest";
+import { beforeEach, expect, it, vi } from "vitest";
 import { usePreferencesStore as store } from "../preferences";
 
 beforeEach(() => {
@@ -58,4 +58,42 @@ it("keeps defaults after malformed JSON and overwrites it on the next change", a
     JSON.parse(localStorage.getItem(storageKey("preferences"))!).state
       .sidebarCollapsed,
   ).toBe(true);
+});
+
+it("keeps preferences usable after storage denies writes and retries on the next change", () => {
+  const write = vi
+    .spyOn(Storage.prototype, "setItem")
+    .mockImplementationOnce(() => {
+      throw new DOMException("Full", "QuotaExceededError");
+    });
+  try {
+    store.getState().toggleSidebar();
+    expect(store.getState().sidebarCollapsed).toBe(true);
+    expect(localStorage.getItem(storageKey("preferences"))).toBeNull();
+    store.getState().setLanguage("es");
+    expect(
+      JSON.parse(localStorage.getItem(storageKey("preferences"))!).state,
+    ).toEqual({ sidebarCollapsed: true, language: "es" });
+  } finally {
+    write.mockRestore();
+  }
+});
+
+it("handles blocked storage access during hydration and reset", async () => {
+  const blocked = vi
+    .spyOn(window, "localStorage", "get")
+    .mockImplementation(() => {
+      throw new DOMException("Blocked", "SecurityError");
+    });
+  try {
+    await store.persist.rehydrate();
+    expect(store.persist.hasHydrated()).toBe(true);
+    store.getState().toggleSidebar();
+    store.getState().resetPreferences();
+    expect(store.getState().sidebarCollapsed).toBe(false);
+    await store.persist.clearStorage();
+    expect(blocked).toHaveBeenCalled();
+  } finally {
+    blocked.mockRestore();
+  }
 });

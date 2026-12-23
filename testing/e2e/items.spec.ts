@@ -4,6 +4,7 @@ import {
   expectNoHorizontalOverflow,
   expectNoSeriousA11yViolations,
   test,
+  waitForDialogTransition,
 } from "./fixtures";
 
 test("Items: recovers storage and persists create, edit and delete", async ({
@@ -95,11 +96,12 @@ test("Items: recovers storage and persists create, edit and delete", async ({
   await remove.press("Enter");
   const dialog = page.getByRole("dialog");
   await expect(dialog).toBeVisible();
-  await expect(dialog).toHaveCSS("opacity", "1");
+  await waitForDialogTransition(dialog);
   await expect(dialog.getByRole("banner")).toHaveCount(0);
   await expectNoSeriousA11yViolations(page);
+  await expect(dialog).toHaveCSS("opacity", "1");
   await page.keyboard.press("Escape");
-  await expect(page.getByRole("dialog")).not.toBeVisible();
+  await dialog.waitFor({ state: "hidden" });
   await expect(remove).toBeFocused();
   await expect(
     page.getByRole("button", { name: /Groceries.*Milk/ }),

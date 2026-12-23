@@ -19,9 +19,9 @@ afterEach(() => {
   document.documentElement.lang = "en";
   document.documentElement.removeAttribute("data-mantine-color-scheme");
 });
-function setup() {
+function setup(scheme: "auto" | "light" | "dark" = "auto") {
   return render(
-    <MantineProvider env="test" defaultColorScheme="auto">
+    <MantineProvider env="test" defaultColorScheme={scheme}>
       <I18nextProvider i18n={createTestI18n()}>
         <LanguageSync />
         <SettingsPage />
@@ -69,11 +69,22 @@ it("persists theme across remount and resets theme and layout", async () => {
   expect(
     screen.getByLabelText(messages.settings.appearance.auto, { exact: true }),
   ).toBeChecked();
-  expect(localStorage.getItem("mantine-color-scheme-value")).toBe("auto");
+  expect(localStorage.getItem("mantine-color-scheme-value")).toBeNull();
 });
 
 it("falls back to the default theme when the saved value is invalid", () => {
   localStorage.setItem("mantine-color-scheme-value", "broken");
   setup();
   expect(screen.getByLabelText("System", { exact: true })).toBeChecked();
+});
+
+it("restores the product scheme and removes the previous user override", async () => {
+  const user = userEvent.setup();
+  localStorage.setItem("mantine-color-scheme-value", "light");
+  setup("dark");
+  await user.click(screen.getByRole("button", { name: "Reset preferences" }));
+  expect(
+    screen.getByLabelText(messages.settings.appearance.dark, { exact: true }),
+  ).toBeChecked();
+  expect(localStorage.getItem("mantine-color-scheme-value")).toBeNull();
 });

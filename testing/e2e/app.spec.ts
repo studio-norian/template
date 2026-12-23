@@ -1,10 +1,12 @@
 import { resources, defaultLanguage, messages } from "../../config/languages";
+import { initialScheme } from "../../styles/brand";
 import { storageKey, themeKey } from "../../config/storage";
 import {
   expect,
   expectNoHorizontalOverflow,
   expectNoSeriousA11yViolations,
   test,
+  waitForDialogTransition,
 } from "./fixtures";
 
 // One critical journey per view. Extend its steps for related critical regressions;
@@ -25,9 +27,7 @@ test("Home: boots and reaches the app through mobile navigation", async ({
     exact: true,
   });
   await trigger.press("Enter");
-  const drawer = page.getByRole("dialog", {
-    name: resources.en.common.nav.primary,
-  });
+  const drawer = page.getByRole("dialog");
   await expect(drawer).toBeVisible();
   await expect(drawer.getByRole("banner")).toHaveCount(0);
   await expect(
@@ -38,16 +38,15 @@ test("Home: boots and reaches the app through mobile navigation", async ({
   await expect(
     drawer.getByRole("link", { name: resources.en.common.nav.home }),
   ).toBeInViewport({ ratio: 1 });
-  await drawer.evaluate(async (element) => {
-    await Promise.all(
-      element.getAnimations().map((animation) => animation.finished),
-    );
-  });
+  await waitForDialogTransition(drawer);
   await expectNoSeriousA11yViolations(page);
   await page.keyboard.press("Escape");
-  await expect(drawer).not.toBeVisible();
+  await drawer.waitFor({ state: "hidden" });
   await expect(trigger).toBeFocused();
   await trigger.click();
+  // Firefox can crash when Playwright and axe both resolve the same live
+  // dialog's name. Check the name on this second opening before navigating.
+  await expect(drawer).toHaveAccessibleName(resources.en.common.nav.primary);
   const settings = page
     .getByRole("navigation")
     .getByRole("link", { name: "Settings", exact: true });
@@ -57,8 +56,8 @@ test("Home: boots and reaches the app through mobile navigation", async ({
     page.getByRole("heading", { name: "Settings", exact: true }),
   ).toBeVisible();
   await expectNoHorizontalOverflow(page);
+  await drawer.waitFor({ state: "detached" });
   await expectNoSeriousA11yViolations(page);
-  await expect(drawer).not.toBeVisible();
   expect(errors).toEqual([]);
 });
 
@@ -138,10 +137,13 @@ test("Settings: persists preferences and can reset them after reload", async ({
   await expect(page.getByRole("switch")).not.toBeChecked();
   await expect(
     page.getByRole("radio", {
-      name: messages.settings.appearance.auto,
+      name: messages.settings.appearance[initialScheme],
       exact: true,
     }),
   ).toBeChecked();
+  await expect
+    .poll(() => page.evaluate((key) => localStorage.getItem(key), themeKey))
+    .toBeNull();
   await page.reload();
   await expect(page.locator("html")).toHaveAttribute("lang", defaultLanguage);
   await page.setViewportSize({ width: 390, height: 844 });

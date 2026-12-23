@@ -30,6 +30,10 @@
   --border-width: 1px;
   --focus-width: 2px;
   --target-touch: 2.75rem;
+  /* Root recovery must also work without Mantine variables. */
+  --recovery-surface: Canvas;
+  --recovery-text: CanvasText;
+  --recovery-font: system-ui, sans-serif;
   --surface-canvas: var(--mantine-color-body);
   --surface-default: var(--mantine-color-default);
   --surface-elevated: var(--mantine-color-default);

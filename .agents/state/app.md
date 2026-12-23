@@ -9,14 +9,14 @@ guidance or library ownership.
   route or Server Actions.
 - `config/app.json` owns product identity, storage prefix, initial language and version. Active targets and integrations live in `config/capabilities.json`. View metadata in `config/views.json` drives navigation, critical journey validation and audits. Navigation, languages and keys live under `config/`. Locale resources are grouped by feature.
 - The starter shell uses desktop navigation and a labeled mobile drawer. Product layouts own their navigation. Overlay headings remain inside the dialog without adding page banners.
-- Static pages include content before hydration. Preferences restore on mount and theme controls initially match the exported markup.
+- Static pages include content before hydration. Preferences restore on mount. If storage is unavailable, language and sidebar changes stay in memory and the next change retries persistence. Theme controls initially match the exported markup.
 - Routes: Home, Items (Example only), Settings and not-found, with loading/error boundaries,
   light/dark themes and English/Spanish copy.
 - Example only. Items uses local CRUD/search with Zustand persisted to `localStorage`
   (`<storagePrefix>.items`); no SQL or database.
 - Optional push preferences are scoped to an installation and account. The sender is deployed separately.
 - Preferences: separate persisted Zustand store for language/sidebar; theme is
-  managed by Mantine.
+  managed by Mantine. Reset removes the saved scheme and restores the product default.
 - Small device-local lists can use `localCollection` in lib/platform/local-collection.ts. The owning feature defines the schema and update rules.
 - Forms: React Hook Form drafts plus Zod validation. UI: Mantine, Lucide, Motion
   and i18next.
@@ -59,9 +59,10 @@ Keep validation and storage failures inline; see the
 - Unit/component tests and mode-specific critical E2E journeys cover the current routes.
   See [quality state](quality.md).
 - `npm run check:agents` validates the local design skills' structure and links.
-  The `project/design-system` ESLint rule enforces the design-system rule:
-  component styles live in imported `*.module.css` modules (no inline styles),
-  plus token, copy, icon and motion guards in UI source. Critical E2E journeys
+- `styles/brand.ts` injects the local theme after profile and design settings.
+  The layout loads `styles/brand.css` last for product tokens.
+  Component styles live in imported `*.module.css` modules.
+  ESLint checks inline styles, tokens, copy, icons and motion in UI source. Critical E2E journeys
   assert no horizontal overflow and run axe WCAG/best-practice checks;
   `npm run ui:audit` captures mode-specific state/viewport/theme spacing, axe and screenshot results
   under ignored `.ui-audit/`. Style profiles are covered by theme/profile unit

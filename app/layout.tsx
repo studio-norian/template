@@ -9,6 +9,7 @@ import "@mantine/core/styles.css";
 import "@mantine/notifications/styles.css";
 import "@/styles/tokens.css";
 import "./globals.css";
+import "@/styles/brand.css";
 import { AppProviders } from "@/providers/app-providers";
 import { messages, defaultLanguage } from "@/config/languages";
 

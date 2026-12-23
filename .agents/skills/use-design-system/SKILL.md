@@ -17,13 +17,15 @@ Map a selected proposal to the application or change a shared component. For sta
 
 ## Inputs and Prerequisites
 
-Read config/design.json, config/brand.json and styles/tokens.css. Find the nearest pattern and its documented states.
+Read config/design.json, config/brand.json, styles/brand.ts, styles/tokens.css and styles/brand.css when present. Find the nearest pattern and its documented states.
 
 ## Reference Routing
 
 Use [Norian](../../../docs/norian-design.md) for acceptance and [UI patterns](../../../docs/ui-patterns.md) for layouts.
 
 ## Workflow
+
+Preserve the [product theme](../../../docs/design-style.md#product-theme). Map existing palette families to roles before adding tokens. Use uiTokens.colors for Mantine color props and CSS variables in CSS Modules. Avoid literal colors, inline overrides and hardcoded var() fallbacks.
 
 Reuse a shared pattern or Mantine variant. Map visual decisions to semantic roles. Use imported module classes and state attributes. Add missing tokens only at their owner. Check both themes, keyboard, translations and narrow screens. Run npm run lint and npm run lint:css.
 

@@ -171,7 +171,7 @@ Design every relevant state before styling:
 
 ## Token catalog
 
-Tokens live in `styles/theme.ts` and `styles/tokens.css`; the tables below
+Shared tokens live in `styles/theme.ts` and `styles/tokens.css`. Apply [product overrides](design-style.md#product-theme) in `styles/brand.ts` and `styles/brand.css`. The tables below
 describe their semantic roles. Custom component styles live in imported
 `*.module.css` modules; lint enforces the constraints in
 [the design-system rule](../.agents/rules/design-system.md).

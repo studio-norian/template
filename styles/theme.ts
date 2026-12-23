@@ -20,6 +20,15 @@ declare module "@mantine/core" {
 }
 
 export const uiTokens = {
+  colors: {
+    positive: "teal",
+    danger: "red",
+    destructive: "red.9",
+    pending: "orange",
+    neutral: "gray",
+    success: "green",
+    info: "blue",
+  },
   icons: {
     detail: 14,
     control: 16,

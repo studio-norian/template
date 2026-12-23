@@ -74,7 +74,7 @@ public exports, documentation, hooks, helpers, stories or tests.
 
 ## Workflow
 
-For a product accent set theme.primaryColor in config/brand.json. Optional theme.primaryShade accepts an integer from 0 to 9 or a complete light/dark pair. Check the local styles/brand.ts adapter in older projects. Run `npm run brand:check` and `npm run typecheck` before checking rendered contrast.
+For a product accent set theme.primaryColor in config/brand.json. Supply ten shades per custom family. Inject typed palettes and component classNames in styles/brand.ts following the [product theme contract](../../../docs/design-style.md#product-theme). Optional theme.primaryShade accepts an integer from 0 to 9 or a complete light/dark pair. Check the local styles/brand.ts adapter in older projects. Run `npm run brand:check` and `npm run typecheck` before checking rendered contrast.
 
 Prefer an existing pattern, then theme variant, then a Mantine primitive with imported CSS Modules. Adapt examples to [Norian](../../../docs/norian-design.md). Never copy presentation props.
 

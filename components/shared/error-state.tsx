@@ -20,7 +20,7 @@ export function ErrorState({
 }: ErrorStateProps) {
   return (
     <Alert
-      color="red"
+      color={uiTokens.colors.danger}
       variant="light"
       title={title}
       icon={<TriangleAlertIcon size={uiTokens.icons.action} />}
@@ -33,7 +33,12 @@ export function ErrorState({
       >
         {description ? <span>{description}</span> : null}
         {retryLabel && onRetry ? (
-          <Button size="xs" variant="light" color="red" onClick={onRetry}>
+          <Button
+            size="xs"
+            variant="light"
+            color={uiTokens.colors.danger}
+            onClick={onRetry}
+          >
             {retryLabel}
           </Button>
         ) : null}

@@ -34,10 +34,10 @@ export function ItemsPage() {
   const [deleteOpened, setDeleteOpened] = useState(false);
   const [deleteFailed, setDeleteFailed] = useState(false);
   const createButtonRef = useRef<HTMLButtonElement>(null);
-  const returnToHeader = useRef(false);
+  const returnToHeaderRef = useRef(false);
   useEffect(() => {
-    if (!isCreating && !selectedItemId && returnToHeader.current) {
-      returnToHeader.current = false;
+    if (!isCreating && !selectedItemId && returnToHeaderRef.current) {
+      returnToHeaderRef.current = false;
       createButtonRef.current?.focus();
     }
   }, [isCreating, selectedItemId]);
@@ -69,13 +69,14 @@ export function ItemsPage() {
   }, [clearSelection, items, selectedItemId]);
 
   const startCreate = () => {
-    returnToHeader.current = document.activeElement === createButtonRef.current;
+    returnToHeaderRef.current =
+      document.activeElement === createButtonRef.current;
     setIsCreating(true);
     clearSelection();
   };
 
   const handleSelect = (id: string) => {
-    returnToHeader.current = false;
+    returnToHeaderRef.current = false;
     setIsCreating(false);
     selectItem(id);
   };
@@ -217,10 +218,12 @@ export function ItemsPage() {
         <Stack className={ui.gapMD}>
           <Text>{t("items.delete.description")}</Text>
           {deleteFailed ? (
-            <Alert color="red">{t("items.storageError")}</Alert>
+            <Alert color={uiTokens.colors.danger}>
+              {t("items.storageError")}
+            </Alert>
           ) : null}
           <Button
-            color="red.9"
+            color={uiTokens.colors.destructive}
             onClick={() => {
               void handleDelete();
             }}

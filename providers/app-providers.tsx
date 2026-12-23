@@ -32,9 +32,20 @@ export function AppProviders({ children }: { children: ReactNode }) {
   }, []);
   const [queryClient] = useState(createQueryClient);
   const reduceMotion = useReducedMotion();
-  const [colorSchemeManager] = useState(() =>
-    localStorageColorSchemeManager({ key: themeKey }),
-  );
+  const [colorSchemeManager] = useState(() => {
+    const manager = localStorageColorSchemeManager({ key: themeKey });
+    return {
+      ...manager,
+      clear() {
+        // Mantine handles blocked storage on get/set but not on clear.
+        try {
+          manager.clear();
+        } catch {
+          // The provider has already restored the product scheme in memory.
+        }
+      },
+    };
+  });
   useEffect(() => {
     void usePreferencesStore.persist?.rehydrate();
   }, []);

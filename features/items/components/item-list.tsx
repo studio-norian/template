@@ -6,7 +6,7 @@ import { FileText as FileTextIcon, Search as SearchIcon } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { EmptyState } from "@/components/shared/empty-state";
 import { uiTokens } from "@/styles/theme";
-import type { Item } from "../types";
+import type { Item } from "../schemas/item";
 
 type ItemListProps = {
   items: Item[];
@@ -33,7 +33,7 @@ export function ItemList({
     <Stack className={ui.gapMD}>
       <Group className={ui.gapSM} justify="space-between">
         <Text className={ui.strong}>{t("items.title")}</Text>
-        <Badge variant="light" color="gray">
+        <Badge variant="light" color={uiTokens.colors.neutral}>
           {totalCount}
         </Badge>
       </Group>

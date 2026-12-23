@@ -1,3 +1,4 @@
+import { uiTokens } from "@/styles/theme";
 import { useState } from "react";
 import {
   Button,
@@ -54,7 +55,7 @@ export function SignIn() {
             label={words.password}
             autoComplete="current-password"
           />
-          <Alert color="red" title={words.error}>
+          <Alert color={uiTokens.colors.danger} title={words.error}>
             {words.help}
           </Alert>
           <Button>{words.signIn}</Button>

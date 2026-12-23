@@ -1,0 +1,3 @@
+/* Product tokens only. Override shared roles here, after the base styles.
+   Scope scheme-specific values to :root[data-mantine-color-scheme="light"]
+   and :root[data-mantine-color-scheme="dark"]. */

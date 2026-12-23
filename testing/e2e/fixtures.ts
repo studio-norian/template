@@ -1,7 +1,13 @@
 import { storageKey } from "../../config/storage";
 import AxeBuilder from "@axe-core/playwright";
-import { expect, test as base, type Page } from "@playwright/test";
+import {
+  expect,
+  test as base,
+  type Locator,
+  type Page,
+} from "@playwright/test";
 import { mkdir } from "node:fs/promises";
+import { homedir } from "node:os";
 import path from "node:path";
 
 // A supported narrow layout must not create horizontal page scrolling. This is a
@@ -15,6 +21,15 @@ export async function expectNoHorizontalOverflow(page: Page) {
       }),
     )
     .toBeLessThanOrEqual(1);
+}
+
+// Wait for the actual portal transition before reading its styles or running axe.
+export async function waitForDialogTransition(dialog: Locator) {
+  await dialog.evaluate(async (element) => {
+    await Promise.all(
+      element.getAnimations().map((animation) => animation.finished),
+    );
+  });
 }
 
 // Gate axe findings that block users or fail a hard accessibility requirement.
@@ -54,7 +69,11 @@ export const test = base.extend({
     // Retain OS-created home metadata in the ignored cache: macOS adds protected
     // standard folders. Playwright still owns a fresh, disposable browser profile.
     const home = path.resolve(
-      "node_modules/.cache/playwright",
+      homedir(),
+      "Library",
+      "Caches",
+      "norian-playwright",
+      path.basename(process.cwd()),
       `firefox-home-${workerInfo.parallelIndex}`,
     );
     await mkdir(home, { recursive: true });

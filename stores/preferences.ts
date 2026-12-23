@@ -11,10 +11,23 @@ import {
   type SupportedLanguage,
 } from "@/lib/i18n";
 
-const noopStorage: StateStorage = {
-  getItem: () => null,
-  setItem: () => undefined,
-  removeItem: () => undefined,
+// Preferences remain usable in memory if a WebView blocks storage or runs
+// out of space. Resolve localStorage on each operation so the next change retries.
+function withStorage<T>(operation: (storage: Storage) => T, fallback: T): T {
+  if (typeof window === "undefined") return fallback;
+  try {
+    return operation(window.localStorage);
+  } catch {
+    return fallback;
+  }
+}
+
+const preferenceStorage: StateStorage = {
+  getItem: (name) => withStorage((storage) => storage.getItem(name), null),
+  setItem: (name, value) =>
+    withStorage((storage) => storage.setItem(name, value), undefined),
+  removeItem: (name) =>
+    withStorage((storage) => storage.removeItem(name), undefined),
 };
 
 export type PreferencesState = {
@@ -46,9 +59,7 @@ export const usePreferencesStore = create<PreferencesState>()(
     {
       name: storageKey("preferences"),
       version: 1,
-      storage: createJSONStorage<PersistedPreferences>(() =>
-        typeof window === "undefined" ? noopStorage : window.localStorage,
-      ),
+      storage: createJSONStorage<PersistedPreferences>(() => preferenceStorage),
       partialize: (state) => ({
         language: state.language,
         sidebarCollapsed: state.sidebarCollapsed,

@@ -17,7 +17,60 @@ Start with the decision users need to make. Compare two plausible profiles befor
 
 Pick one structural distinction and two supporting visual distinctions. For example, compare a spacious reading column with quiet outlines to a compact workspace using aligned values and stronger section contrast. A screen should remain identifiable with the name hidden and color removed.
 
-The starter accepts `--profile ID`. After generation inspect `config/design.json` and `config/brand.json`. The profile supplies a base theme. Explicit design options override individual defaults and brand.theme is merged last. Check the rendered primary action and background, heading font, card inset and navigation width. Keep product-specific CSS roles in styles/brand.css and import them from the product layout as described in the [design rules](../.agents/rules/design-system.md). Verify contrast in both schemes including invalid input and disabled or selected controls.
+The starter accepts `--profile ID`. After generation inspect `config/design.json` and `config/brand.json`. The profile supplies a base theme. Explicit design options override individual defaults and brand.theme is merged last. Check the rendered primary action and background, heading font, card inset and navigation width. The layout loads styles/brand.css last. Verify contrast in both schemes including invalid input and disabled or selected controls.
+
+### Product theme
+
+Choose one source for each palette. For a static theme, set the following keys inside `config/brand.json` → `theme`. This example uses a Nord-inspired Frost scale.
+
+```json
+{
+  "primaryColor": "nord",
+  "primaryShade": { "light": 8, "dark": 9 },
+  "colors": {
+    "nord": [
+      "#F7FAFC",
+      "#E8F0F4",
+      "#D5E3EA",
+      "#BFD5E0",
+      "#A2C7D6",
+      "#88C0D0",
+      "#6F9EB3",
+      "#5F89A0",
+      "#4C6E99",
+      "#3B5A7F"
+    ]
+  }
+}
+```
+
+For an existing typed palette, import it in `styles/brand.ts`. Merge it into the exported override to preserve unrelated JSON settings. Keep component defaults here and reference imported CSS Modules through `classNames`.
+
+```ts
+const base = brandThemeSchema.parse(settings.theme);
+export const brandTheme: MantineThemeOverride = {
+  ...base,
+  colors: { ...base.colors, ...nordColors },
+  primaryColor: "nord",
+  primaryShade: { light: 8, dark: 9 },
+};
+```
+
+Use `uiTokens.colors` for Mantine props. Overriding a family such as red updates its consumers, including destructive actions. In `styles/brand.css` define only custom properties. Bind surfaces and text to the injected families, for example with Nord gray and dark scales.
+
+```css
+:root[data-mantine-color-scheme="light"] {
+  --mantine-color-body: var(--mantine-color-gray-1);
+  --mantine-color-text: var(--mantine-color-dark-9);
+}
+
+:root[data-mantine-color-scheme="dark"] {
+  --mantine-color-body: var(--mantine-color-dark-8);
+  --mantine-color-text: var(--mantine-color-gray-1);
+}
+```
+
+Use semantic roles such as `var(--surface-canvas)` in CSS Modules. Keep all presentation out of JSX. Older projects should check the local adapter and import `@/styles/brand.css` after globals in their layout. Template sync preserves these local files. Run `npm run brand:check`, typecheck and both lints. Inspect computed colors and contrast on real controls in both schemes.
 
 ### Navigation and visual consistency
 

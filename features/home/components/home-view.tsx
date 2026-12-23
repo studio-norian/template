@@ -129,7 +129,7 @@ export function HomeView() {
                   size={uiTokens.iconTiles.compact}
                   radius="md"
                   variant="light"
-                  color="gray"
+                  color={uiTokens.colors.neutral}
                 >
                   <Icon size={uiTokens.icons.control} />
                 </ThemeIcon>

@@ -16,6 +16,7 @@ import {
   Title,
   useMantineColorScheme,
 } from "@mantine/core";
+import { initialScheme } from "@/styles/brand";
 import { useHydrated } from "@/lib/use-hydrated";
 import { useTranslation } from "react-i18next";
 import {
@@ -29,7 +30,8 @@ import { PageHeader } from "@/components/shared/page-header";
 export function SettingsPage() {
   const hydrated = useHydrated();
   const { t } = useTranslation();
-  const { colorScheme, setColorScheme } = useMantineColorScheme();
+  const { colorScheme, setColorScheme, clearColorScheme } =
+    useMantineColorScheme();
   const language = usePreferencesStore((state) => state.language);
   const setLanguage = usePreferencesStore((state) => state.setLanguage);
   const sidebarCollapsed = usePreferencesStore(
@@ -66,7 +68,7 @@ export function SettingsPage() {
           </Stack>
           <SegmentedControl
             aria-label={t("settings.appearance.title")}
-            value={hydrated ? colorScheme : "auto"}
+            value={hydrated ? colorScheme : initialScheme}
             onChange={(value) => {
               if (value === "auto" || value === "light" || value === "dark") {
                 setColorScheme(value);
@@ -144,7 +146,7 @@ export function SettingsPage() {
               variant="default"
               onClick={() => {
                 resetPreferences();
-                setColorScheme("auto");
+                clearColorScheme();
               }}
             >
               {t("settings.reset.action")}

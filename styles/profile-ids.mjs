@@ -93,3 +93,33 @@ export const primaryShadeSchema = z.union([
   shade,
   z.strictObject({ light: shade, dark: shade }),
 ]);
+
+// A JSON array widens to string[]. Parse the ten shades into a Mantine tuple.
+const tone = z.string().trim().min(1);
+const noInline = {
+  style: z.never().optional(),
+  styles: z.never().optional(),
+  sx: z.never().optional(),
+  css: z.never().optional(),
+  vars: z.never().optional(),
+};
+export const brandThemeSchema = z.looseObject({
+  primaryShade: primaryShadeSchema.optional(),
+  primaryColor: tone.optional(),
+  fontFamily: tone.optional(),
+  colors: z
+    .record(
+      z.string().regex(/^[a-zA-Z][a-zA-Z0-9_-]*$/),
+      z.tuple([tone, tone, tone, tone, tone, tone, tone, tone, tone, tone]),
+    )
+    .optional(),
+  components: z
+    .record(
+      z.string(),
+      z.looseObject({
+        ...noInline,
+        defaultProps: z.looseObject(noInline).optional(),
+      }),
+    )
+    .optional(),
+});

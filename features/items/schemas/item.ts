@@ -12,7 +12,7 @@ export const itemFormSchema = z.object({
     .max(2000, "items.validation.descriptionTooLong"),
 });
 
-export const itemSchema = itemFormSchema.extend({
+const itemSchema = itemFormSchema.extend({
   id: z.string().min(1),
 });
 
