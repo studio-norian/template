@@ -1,3 +1,4 @@
+import layout from "./layout.module.css";
 import { brandTheme } from "./brand";
 import {
   mergeThemeOverrides,
@@ -88,6 +89,10 @@ export function createAppTheme(styleId: DesignStyleId = activeDesignStyle) {
     },
     respectReducedMotion: true,
     components: {
+      NavLink: { classNames: { root: layout.paletteNav } },
+      ThemeIcon: { classNames: { root: layout.paletteIcon } },
+      Input: { classNames: { input: layout.paletteInput } },
+      Paper: { classNames: { root: layout.palettePanel } },
       Button: {
         defaultProps: {
           size: productDesign.density === "compact" ? "xs" : "sm",
@@ -110,6 +115,7 @@ export function createAppTheme(styleId: DesignStyleId = activeDesignStyle) {
         },
       },
       Card: {
+        classNames: { root: layout.palettePanel },
         defaultProps: {
           withBorder: profile.card.withBorder,
           ...(profile.card.shadow ? { shadow: profile.card.shadow } : {}),

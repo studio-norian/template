@@ -1,3 +1,5 @@
+@import "./palettes.css";
+
 :root {
   --space-1: 0.25rem;
   --space-2: 0.5rem;
@@ -120,4 +122,29 @@
 
 :root[data-mantine-color-scheme="dark"] {
   --mantine-color-error: var(--mantine-color-red-3);
+}
+
+/* The catalog supplies primitives. Applications consume semantic roles. */
+:root[data-palette][data-mantine-color-scheme] {
+  --mantine-color-body: var(--palette-canvas);
+  --mantine-color-default: var(--palette-surface);
+  --mantine-color-default-hover: var(--palette-hover);
+  --mantine-color-default-border: var(--palette-border);
+  --mantine-color-default-color: var(--palette-text);
+  --mantine-color-text: var(--palette-text);
+  --mantine-color-dimmed: var(--palette-muted);
+  --mantine-color-placeholder: var(--palette-muted);
+  --mantine-color-anchor: var(--palette-link);
+  --mantine-color-error: var(--palette-error);
+  --mantine-primary-color-filled: var(--palette-action);
+  --mantine-primary-color-filled-hover: var(--palette-pressed);
+  --mantine-primary-color-contrast: var(--mantine-color-white);
+  --mantine-primary-color-light: var(--palette-hover);
+  --mantine-primary-color-light-hover: var(--palette-surface);
+  --mantine-primary-color-light-color: var(--palette-link);
+  --mantine-primary-color-outline: var(--palette-link);
+  --mantine-primary-color-outline-hover: var(--palette-hover);
+  --status-success: var(--palette-success);
+  --status-warning: var(--palette-warning);
+  --status-info: var(--palette-link);
 }

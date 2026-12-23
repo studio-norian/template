@@ -35,7 +35,7 @@ for (const example of [false, true]) {
       const root = fixture(t);
       const options = example
         ? ["--mode", "example", "--sqlite", "--firebase"]
-        : ["--language", "es", "--platforms", "web"];
+        : ["--language", "es", "--platforms", "web", "--palette", "nord"];
       const env = { ...process.env, CARGO_TARGET_DIR: cache };
       // The generated project runs its own node:test processes.
       delete env.NODE_TEST_CONTEXT;
@@ -103,6 +103,38 @@ for (const example of [false, true]) {
         );
         cli("scripts/project/manage.mjs", "doctor");
         cli("scripts/project/manage.mjs", "rename", "--name", "Clínica Ágil");
+        const baseline = read(root, ".template-sync.json");
+        assert.equal(json(root, "config/brand.json").palette, "nord");
+        const manage = "scripts/project/manage.mjs";
+        for (const [part, version] of [
+          ["patch", "1.2.4"],
+          ["minor", "1.3.0"],
+          ["major", "2.0.0"],
+        ]) {
+          cli(manage, "version", "--bump", part);
+          assert.equal(json(root, "config/app.json").version, version);
+          assert.equal(
+            json(root, "package-lock.json").packages[""].version,
+            version,
+          );
+        }
+        cli(manage, "configure", "--palette", "dracula", "--scheme", "auto");
+        assert.equal(json(root, "config/brand.json").palette, "dracula");
+        for (const args of [
+          ["configure", "--palette", "invalid"],
+          ["version", "--set", "01.0.0"],
+          ["version", "--template", "1.0.0"],
+        ]) {
+          assert.throws(() =>
+            execFileSync(process.execPath, [manage, ...args], {
+              cwd: root,
+              env,
+              stdio: "pipe",
+            }),
+          );
+        }
+        assert.equal(read(root, ".template-sync.json"), baseline);
+        assert.equal(json(root, "config/brand.json").palette, "dracula");
         cli("scripts/project/manage.mjs", "version", "--set", "2.1.0");
         cli("scripts/check-project.mjs", "tauri-config");
         cli("scripts/project/manage.mjs", "version", "--set", "1.2.3");

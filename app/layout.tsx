@@ -22,6 +22,13 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html
+      data-palette={
+        "palette" in brand &&
+        typeof brand.palette === "string" &&
+        brand.palette !== "default"
+          ? brand.palette
+          : undefined
+      }
       data-profile={productDesign.profile}
       data-density={productDesign.density}
       data-motion={productDesign.motion}

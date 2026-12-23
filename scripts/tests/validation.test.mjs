@@ -1329,6 +1329,7 @@ test("Norian rejects unsafe CSS and permits semantic structural styles", (t) => 
   const root = fixture(t);
   copy(root, "scripts/lint-css.mjs");
   copy(root, "styles/tokens.css");
+  copy(root, "styles/palettes.css");
   const file = "components/widget.module.css";
   write(root, file, ".root { padding: var(--space-card); width: 100%; }");
   const check = () => node(root, "scripts/lint-css.mjs");
@@ -1562,4 +1563,88 @@ test("plural detection checks option properties instead of matching count in tex
   assert.deepEqual(i18n(root), []);
   write(root, "app/page.tsx", 't("rows",{hint:"count"})');
   rejects(i18n(root), /missing translation rows/);
+});
+
+test("only a matching validated update may replace an existing product baseline", async () => {
+  const { baselineChange } = await import("../validation/tracked-files.mjs");
+  const before = '{"version":"v1.0.0-template"}',
+    id = "a".repeat(64);
+  const state = { version: "v1.1.0-template" };
+  const next = JSON.stringify({ ...state, lastUpdate: id });
+  const record = { id, file: ".template-sync.json", validated: true, state };
+  assert.equal(
+    baselineChange(before, next, () => null),
+    false,
+  );
+  assert.equal(
+    baselineChange(before, null, () => null),
+    false,
+  );
+  assert.equal(
+    baselineChange(before, next, () => record),
+    true,
+  );
+  assert.equal(
+    baselineChange(before, next, () => ({ ...record, validated: false })),
+    false,
+  );
+  assert.equal(
+    baselineChange(before, next.replace("1.1", "9.9"), () => record),
+    false,
+  );
+  assert.equal(
+    baselineChange(next, before, (_, undo) => (undo ? record : null)),
+    true,
+  );
+});
+
+test("palette pairs cover readable text, focus and action colors in both schemes", async () => {
+  const { paletteNames, validatePalette } =
+    await import("../project/config.mjs");
+  const css = read(projectRoot, "styles/palettes.css");
+  const names = paletteNames().filter((name) => name !== "default");
+  assert.ok(names.length >= 51);
+  assert.throws(() => validatePalette("unknown"), /Unknown palette/);
+  const luminance = (hex) =>
+    hex
+      .match(/../g)
+      .map((c) => parseInt(c, 16) / 255)
+      .reduce(
+        (total, v, i) =>
+          total +
+          [0.2126, 0.7152, 0.0722][i] *
+            (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4),
+        0,
+      );
+  const contrast = (a, b) => (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
+  for (const name of names)
+    for (const scheme of ["light", "dark"]) {
+      const key = `[data-palette="${name}"][data-mantine-color-scheme="${scheme}"]`;
+      const blocks = css.split(key);
+      assert.equal(blocks.length, 2, key);
+      const colors = Object.fromEntries(
+        [
+          ...blocks[1]
+            .split("}")[0]
+            .matchAll(/--palette-([a-z]+):\s*#([a-f0-9]{6});/g),
+        ].map(([, role, value]) => [role, luminance(value)]),
+      );
+      for (const bg of ["canvas", "surface", "hover"])
+        for (const role of [
+          "text",
+          "muted",
+          "link",
+          "error",
+          "success",
+          "warning",
+          "border",
+        ]) {
+          assert.ok(
+            contrast(colors[role], colors[bg]) >= (role === "border" ? 3 : 4.5),
+            key + " " + role + " on " + bg,
+          );
+        }
+      for (const role of ["action", "pressed"])
+        assert.ok(contrast(1, colors[role]) >= 4.5, key + " " + role);
+    }
 });

@@ -8,6 +8,7 @@ import {
   identity,
   prerequisites,
   validateFeatureName,
+  validatePalette,
   targets,
 } from "../scripts/project/config.mjs";
 import { register } from "../scripts/project/registry.mjs";
@@ -101,6 +102,9 @@ export function settings(input) {
     defaultLanguage: language,
     storagePrefix: slug,
     profile: input.profile ?? "professional",
+    ...(input.palette !== undefined
+      ? { palette: validatePalette(input.palette) }
+      : {}),
     platforms,
     mode,
     notifications,
@@ -143,6 +147,12 @@ export function configure(root, app, repository = source) {
   const { platforms, sqlite, firebase, notifications, ...product } = app;
   delete product.mode;
   delete product.profile;
+  delete product.palette;
+  if (app.palette)
+    write("config/brand.json", {
+      ...json("config/brand.json"),
+      palette: app.palette,
+    });
   write("config/design.json", {
     ...json("config/design.json"),
     profile: app.profile,
@@ -376,6 +386,7 @@ if (
           "platforms",
           "mode",
           "profile",
+          "palette",
         ].map((k) => [k, { type: "string" }]),
       ),
       "dry-run": { type: "boolean" },

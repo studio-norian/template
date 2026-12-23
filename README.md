@@ -28,6 +28,8 @@ Open [Contacts](http://127.0.0.1:3000/contacts), save a fictional name and reloa
 
 The generator installs dependencies and hooks and validates the product before moving it into place. Use a clean release tag for a reproducible baseline. Replace provisional identifiers before publishing.
 
+Use `npm run project:configure -- --list-palettes` to browse [theme pairs](docs/design-style.md#built-in-palettes). Apply one with `npm run project:configure -- --palette nord --scheme auto`. Check both versions with `npm run project:info`. Only the product version changes with `npm run project:version -- --bump patch`.
+
 ## Daily commands
 
 | Task                             | Command                                                                                                   |

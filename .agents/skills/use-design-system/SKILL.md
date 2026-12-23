@@ -25,7 +25,7 @@ Use [Norian](../../../docs/norian-design.md) for acceptance and [UI patterns](..
 
 ## Workflow
 
-Preserve the [product theme](../../../docs/design-style.md#product-theme). Map existing palette families to roles before adding tokens. Use uiTokens.colors for Mantine color props and CSS variables in CSS Modules. Avoid literal colors, inline overrides and hardcoded var() fallbacks.
+Preserve the [product theme](../../../docs/design-style.md#product-theme). Choose a built-in family with project:configure -- --palette nord, or keep default. Use the semantic roles in styles/tokens.css. Check light and dark in the browser. Map existing palette families to roles before adding tokens. Use uiTokens.colors for Mantine color props and CSS variables in CSS Modules. Avoid literal colors, inline overrides and hardcoded var() fallbacks.
 
 Reuse a shared pattern or Mantine variant. Map visual decisions to semantic roles. Use imported module classes and state attributes. Add missing tokens only at their owner. Check both themes, keyboard, translations and narrow screens. Run npm run lint and npm run lint:css.
 

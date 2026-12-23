@@ -107,3 +107,30 @@
 .toastDescription.toastDescription {
   color: var(--text-primary);
 }
+
+/* Mantine components with fixed neutral surfaces or explicit variant colors. */
+[data-palette] .palettePanel {
+  background-color: var(--surface-default);
+  border-color: var(--border-subtle);
+}
+
+[data-palette] .paletteInput:not([data-variant="unstyled"], [data-error]) {
+  background-color: var(--surface-default);
+  color: var(--text-primary);
+  border-color: var(--input-border);
+}
+
+[data-palette] .paletteInput:focus-within:not([data-error]) {
+  border-color: var(--input-focus);
+}
+
+[data-palette] .paletteNav[data-active],
+[data-palette] .paletteIcon[data-variant="light"] {
+  background-color: var(--nav-selected);
+  color: var(--focus-ring);
+}
+
+[data-palette] .paletteNav:hover {
+  background-color: var(--surface-hover);
+  color: var(--text-primary);
+}

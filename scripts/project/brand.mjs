@@ -1,3 +1,4 @@
+import { validatePalette } from "./config.mjs";
 import { parseArgs } from "node:util";
 import {
   readFileSync,
@@ -18,6 +19,7 @@ const { values } = parseArgs({
 if (!["icons", "check"].includes(process.argv[2]))
   throw Error("Choose icons or check");
 const brand = json("config/brand.json");
+if (brand.palette !== undefined) validatePalette(brand.palette);
 z.object({
   shortName: z.string(),
   description: z.string(),

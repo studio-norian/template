@@ -63,6 +63,7 @@
     "app/global-error.module.css",
     "styles/layout.module.css",
     "styles/tokens.css",
+    "styles/palettes.css",
     "docs/norian-design.md"
   ],
   "regenerate": ["package-lock.json", "src-tauri/Cargo.lock"],

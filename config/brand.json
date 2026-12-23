@@ -3,5 +3,6 @@
   "description": "",
   "showLogo": false,
   "scheme": "auto",
+  "palette": "default",
   "theme": {}
 }

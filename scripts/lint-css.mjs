@@ -7,7 +7,11 @@ function declaredTokens(file) {
   const css = readFileSync(file, "utf8").replace(/\/\*[\s\S]*?\*\//g, "");
   return Array.from(css.matchAll(/(--[\w-]+)\s*:/g), (match) => match[1]);
 }
-const sharedTokens = new Set(declaredTokens("styles/tokens.css"));
+const paletteFile = "styles/palettes.css";
+const sharedTokens = new Set([
+  ...declaredTokens("styles/tokens.css"),
+  ...(existsSync(paletteFile) ? declaredTokens(paletteFile) : []),
+]);
 const tokens = new Set([
   ...sharedTokens,
   ...(existsSync(brandFile) ? declaredTokens(brandFile) : []),
@@ -16,7 +20,8 @@ const plugin = stylelint.createPlugin(name, () => (root, result) => {
   const file = path
     .relative(process.cwd(), root.source.input.file)
     .replaceAll("\\", "/");
-  const foundation = file === "styles/tokens.css";
+  const palette = file === paletteFile;
+  const foundation = file === "styles/tokens.css" || palette;
   const brand = file === brandFile;
   const global = foundation || brand || file === "app/globals.css";
   const fail = (node, message) =>
@@ -37,6 +42,11 @@ const plugin = stylelint.createPlugin(name, () => (root, result) => {
   });
   root.walkDecls((node) => {
     const { prop, value } = node;
+    if (
+      palette &&
+      (!prop.startsWith("--palette-") || !/^#[0-9a-f]{6}$/i.test(value))
+    )
+      fail(node, "Palette files accept hex color tokens only");
     if (brand && !prop.startsWith("--"))
       fail(node, "Brand CSS accepts only custom properties");
     const available = foundation ? sharedTokens : tokens;

@@ -122,3 +122,36 @@ Existing mantine-default, material-inspired, fluent-inspired and minimal-editori
 ## Guidance per profile
 
 Read the guidance array in styles/style-profiles.ts, compare the same task in both themes, verify long copy and validate contrast with the final brand. Keep shared defaults compatible with prior identifiers.
+
+## Built-in palettes
+
+A palette changes colors independently of density, navigation and typography. Run
+`npm run project:configure -- --list-palettes` to see the IDs. Preview
+`npm run project:configure -- --palette nord --scheme auto --dry-run`, then remove
+`--dry-run`. The product owns `palette` in config/brand.json. Select `default` to
+restore its existing profile and accent. A saved user preference takes priority
+over the initial light, dark or auto scheme.
+
+Use the semantic surface, text, border, focus, action and status variables in
+[shared tokens](../styles/tokens.css). The [palette catalog](../styles/palettes.css)
+defines the primitives used by those roles. Reserve --palette-accent for decoration.
+Use --action-primary on filled controls and --focus-ring for focus. Keep project
+overrides in styles/brand.css. Existing projects with a customized layout should
+carry over the optional data-palette attribute from app/layout.tsx during sync.
+
+All pairs are UI adaptations. Raw canvas and accent colors are combined with
+contrast-adjusted foregrounds, surfaces and controls. Counterparts for families
+published primarily for one scheme are local interpretations. For example the
+light Oscura, Everblush, Vague, Oceanic Next and Solarized Osaka variants are
+adaptations. Do not treat them as official releases.
+
+- Catppuccin uses Latte and Mocha. Rosé Pine uses Dawn and the base dark palette.
+- One uses One Light and One Dark. Modus uses Operandi and Vivendi.
+- Night Owl pairs Light Owl and Night Owl. Nightfox uses Dayfox by default. Pick
+  `nightfox-dawn` for Dawnfox with the same dark Nightfox.
+- `dracula` pairs [Alucard and Dracula](https://draculatheme.com/spec).
+  `vscode-modern` and `quiet` provide paired light and dark UI colors.
+
+Palette references include [Tinted Theming Base16](https://github.com/tinted-theming/schemes/tree/6f92e2d42f1ecff784a7a7b2e1dc9da00a97b8b6/base16)
+and the [iTerm2 color collection](https://github.com/mbadolato/iTerm2-Color-Schemes/tree/cc19557c0e595df97717e9ef11f18dd45855183c/alacritty).
+The names identify color inspirations. No external theme runtime is required.

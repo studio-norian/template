@@ -60,6 +60,8 @@ Keep validation and storage failures inline; see the
   See [quality state](quality.md).
 - `npm run check:agents` validates the local design skills' structure and links.
 - `styles/brand.ts` injects the local theme after profile and design settings.
+  Optional config/brand.json palette IDs select light and dark primitives from
+  styles/palettes.css through semantic tokens in styles/tokens.css.
   The layout loads `styles/brand.css` last for product tokens.
   Component styles live in imported `*.module.css` modules.
   ESLint checks inline styles, tokens, copy, icons and motion in UI source. Critical E2E journeys
