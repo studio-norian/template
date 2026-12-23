@@ -1,3 +1,4 @@
+import { deferPush } from "./optional.mjs";
 import { notificationPlan } from "./notifications.mjs";
 import { configuredLanguages } from "../validation/i18n.mjs";
 import {
@@ -8,7 +9,7 @@ import {
 } from "./modules.mjs";
 import { productDocs } from "./product-docs.mjs";
 import { withoutFirebase, withoutFirebaseEnv } from "./transform.mjs";
-export function compose(app, { read, write, available }) {
+export function compose(app, { read, write, available, readSource = read }) {
   const json = (f) => JSON.parse(read(f));
   const edit = (f, fn) => {
     const result = fn(read(f).replaceAll("\r\n", "\n"));
@@ -48,6 +49,8 @@ export function compose(app, { read, write, available }) {
   // Old generators did not record this override in the product.
   if (!available("scripts/project/push-firebase.ts.txt"))
     delete versions.firestore;
+  if (!available("scripts/project/optional.mjs")) delete versions.motion;
+  if (versions.motion && !app.motion) setModule(pkg, "motion");
   write("scripts/project/versions.json", versions);
   pkg.name = app.slug;
   pkg.version = app.version;
@@ -80,6 +83,11 @@ export function compose(app, { read, write, available }) {
   } else setModule(pkg, "sqlite");
   if (app.notifications && available("scripts/project/push-firebase.ts.txt"))
     notificationPlan(pkg, versions, read, write);
+  if (!app.notifications && available("scripts/project/optional.mjs")) {
+    deferPush(readSource, write);
+    pkg.scripts["test:notifications"] =
+      "node --test scripts/tests/notifications.test.mjs";
+  }
   for (const [section, keys] of Object.entries(starterOnly))
     for (const key of keys) delete pkg[section][key];
   if (available(".github/workflows/ci.yml"))

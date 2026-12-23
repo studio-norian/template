@@ -6,7 +6,7 @@ import { identity, capabilities, prerequisites } from "./config.mjs";
 import { json, encode, apply, read } from "./files.mjs";
 import { capabilities as checkModules } from "../../.agents/scripts/skill-contract.mjs";
 import { validate as locales } from "../validation/i18n.mjs";
-import { designSchema } from "../../styles/profile-ids.mjs";
+import { brandThemeSchema, designSchema } from "../../styles/profile-ids.mjs";
 import { validate } from "../validation/tauri-config.mjs";
 import { existsSync, readdirSync } from "node:fs";
 const [action, ...args] = process.argv.slice(2);
@@ -14,6 +14,13 @@ const { values: v } = parseArgs({
   args,
   options: {
     target: { type: "string" },
+    ...(action === "configure"
+      ? {
+          profile: { type: "string" },
+          accent: { type: "string" },
+          scheme: { type: "string" },
+        }
+      : {}),
     name: { type: "string" },
     identifier: { type: "string" },
     set: { type: "string" },
@@ -32,9 +39,9 @@ if (action === "info")
         : "full",
     commands: [
       "npm run dev",
-      "npm run build",
+      "npm run check:quick",
       "npm run check",
-      "npm test",
+      "npm run project:configure",
       "npm run doctor",
       "npm run feature:add",
       "npm run module:add",
@@ -107,32 +114,73 @@ else if (action === "doctor") {
         : "Toolchain, capabilities and identity OK. Host SDKs and signing require separate verification.",
     );
 } else {
-  if (action === "rename") {
-    if (!v.name && !v.identifier) throw Error("Supply --name or --identifier");
-    app.name = v.name ?? app.name;
-    app.identifier = v.identifier ?? app.identifier;
-  } else if (action === "version") app.version = v.set;
-  else if (action !== "sync-config") throw Error("Unknown action");
-  identity.parse(app);
-  const changes = nativePlan(".", app);
-  changes.set("config/app.json", encode(app));
-  const pkg = json("package.json"),
-    lock = json("package-lock.json");
-  for (const data of [pkg, lock, lock.packages[""]])
-    Object.assign(data, { version: app.version, name: app.slug });
-  changes.set("package.json", encode(pkg));
-  changes.set("package-lock.json", Buffer.from(encode(lock)));
-  for (const lang of readdirSync("lib/i18n/locales")) {
-    if (!existsSync("lib/i18n/locales/" + lang + "/common.json")) continue;
-    const f = "lib/i18n/locales/" + lang + "/common.json",
-      data = json(f);
-    if (!data.app) continue;
-    Object.assign(data.app, {
-      name: app.name,
-      shortName: app.name,
-      stackLabel: app.slug,
-    });
-    changes.set(f, encode(data));
+  const changes = new Map();
+  if (action === "configure") {
+    if (
+      ![v.name, v.identifier, v.profile, v.accent, v.scheme].some(
+        (x) => x !== undefined,
+      )
+    )
+      throw Error(
+        "Choose --name, --identifier, --profile, --accent or --scheme",
+      );
+    if (v.profile !== undefined || v.scheme !== undefined) {
+      const design = json("config/design.json");
+      if (v.profile !== undefined) design.profile = v.profile;
+      if (v.scheme !== undefined) design.appearance = v.scheme;
+      changes.set("config/design.json", encode(designSchema.parse(design)));
+    }
+    if (v.accent !== undefined || v.scheme !== undefined) {
+      const brand = json("config/brand.json");
+      if (v.scheme !== undefined) brand.scheme = v.scheme;
+      if (v.accent !== undefined) {
+        const { DEFAULT_THEME } = await import("@mantine/core");
+        if (
+          !Object.hasOwn(DEFAULT_THEME.colors, v.accent) &&
+          !Object.hasOwn(brand.theme.colors ?? {}, v.accent)
+        )
+          throw Error(
+            "Choose a Mantine family or define ten shades in config/brand.json first",
+          );
+        brand.theme.primaryColor = v.accent;
+      }
+      brandThemeSchema.parse(brand.theme);
+      changes.set("config/brand.json", encode(brand));
+    }
+  }
+  if (
+    action !== "configure" ||
+    v.name !== undefined ||
+    v.identifier !== undefined
+  ) {
+    if (action === "rename" || action === "configure") {
+      if (!v.name && !v.identifier)
+        throw Error("Supply --name or --identifier");
+      app.name = v.name ?? app.name;
+      app.identifier = v.identifier ?? app.identifier;
+    } else if (action === "version") app.version = v.set;
+    else if (action !== "sync-config") throw Error("Unknown action");
+    identity.parse(app);
+    for (const [file, data] of nativePlan(".", app)) changes.set(file, data);
+    changes.set("config/app.json", encode(app));
+    const pkg = json("package.json"),
+      lock = json("package-lock.json");
+    for (const data of [pkg, lock, lock.packages[""]])
+      Object.assign(data, { version: app.version, name: app.slug });
+    changes.set("package.json", encode(pkg));
+    changes.set("package-lock.json", Buffer.from(encode(lock)));
+    for (const lang of readdirSync("lib/i18n/locales")) {
+      if (!existsSync("lib/i18n/locales/" + lang + "/common.json")) continue;
+      const f = "lib/i18n/locales/" + lang + "/common.json",
+        data = json(f);
+      if (!data.app) continue;
+      Object.assign(data.app, {
+        name: app.name,
+        shortName: app.name,
+        stackLabel: app.slug,
+      });
+      changes.set(f, encode(data));
+    }
   }
   await apply(changes, !v["dry-run"], { verify: validate });
 }

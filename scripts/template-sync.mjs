@@ -452,7 +452,7 @@ function execute(root, o, log, check) {
       if (report.breaking)
         log("Breaking release. Review migration notes before applying.");
       if (migrations.length) log("Migrations: " + migrations.join(", "));
-      for (const r of rows)
+      for (const r of rows.filter((r) => o.diff || o.apply || !blocked(r)))
         log(
           [r.group, r.kind, r.action, r.file, r.reason]
             .filter(Boolean)
@@ -462,7 +462,37 @@ function execute(root, o, log, check) {
     }
     if (o.planId && o.planId !== id) throw Error("Stale plan");
     if (!o.apply && !o.setBaseline) {
-      if (!o.json) log("Preview only");
+      if (!o.json) {
+        log("Preview only");
+        const pending = rows.filter(blocked);
+        if (pending.length || exposed.length || report.breaking) {
+          log(
+            "Review before applying. Inspect template:diff with the same selectors and check docs/template-updates.md.",
+          );
+          for (const row of pending)
+            log("Review " + row.file + (row.reason ? " — " + row.reason : ""));
+        } else if (
+          !o.from &&
+          !o.only &&
+          !o.exclude &&
+          !o.template &&
+          !o.state &&
+          !o.noFetch &&
+          !o.signed
+        ) {
+          log(
+            "After reviewing the diff, apply this exact plan with npm run template:apply -- --to " +
+              to.version +
+              " --plan-id " +
+              id,
+          );
+        } else {
+          log(
+            "After review use template:apply with the same selectors and --plan-id " +
+              id,
+          );
+        }
+      }
       if (rows.some(blocked)) throw Error("Review required");
       return;
     }

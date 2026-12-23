@@ -1,9 +1,11 @@
+import { deferredPush } from "./optional.mjs";
 import { detailed } from "../../.agents/scripts/references.mjs";
 export const modules = {
   example: {
     paths: [
       "features/items",
       "app/(workspace)/items",
+      // Older Example snapshots still include this file during example:remove.
       "lib/query/keys.ts",
       "testing/e2e/items.spec.ts",
       "testing/example-audit.mjs",
@@ -34,6 +36,7 @@ export const modules = {
     paths: ["lib/push", "push-server"],
     tests: ["test:notifications"],
   },
+  motion: { paths: [], dependency: "motion" },
   sqlite: {
     paths: [],
     dependency: "@tauri-apps/plugin-sql",
@@ -53,6 +56,7 @@ export function moduleVersions(pkg) {
     pkg[section][dependency];
   return {
     cli: version(modules.native),
+    motion: version(modules.motion),
     sqlite: version(modules.sqlite),
     firebase: version(modules.firebase),
     firestore: pkg.overrides?.["@firebase/firestore"],
@@ -62,9 +66,12 @@ export function included(file, key) {
   return modules[key].paths.some((p) => p === file || file.startsWith(p + "/"));
 }
 export function selectFiles(list, app) {
+  const defer =
+    !app.notifications && list.includes("scripts/project/optional.mjs");
   return list.filter(
     (f) =>
       !detailed(f) &&
+      (!defer || !deferredPush.includes(f)) &&
       (app.mode === "example" || !included(f, "example")) &&
       (app.firebase || !included(f, "firebase")),
   );

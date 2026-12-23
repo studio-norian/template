@@ -1,3 +1,5 @@
+import { existsSync } from "node:fs";
+import { pushBundle, unpackPush, deferPush } from "../project/optional.mjs";
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { read, json } from "../project/files.mjs";
@@ -99,17 +101,23 @@ test("worker delivers data once and never opens external notifications", async (
   const handlers = {},
     notifications = [],
     opened = [];
-  runInNewContext(read("public/push-worker.js"), {
-    URL,
-    self: {
-      addEventListener: (name, fn) => {
-        handlers[name] = fn;
+  const worker = "public/push-worker.js";
+  runInNewContext(
+    existsSync(pushBundle) ? unpackPush().get(worker) : read(worker),
+    {
+      URL,
+      self: {
+        addEventListener: (name, fn) => {
+          handlers[name] = fn;
+        },
+        registration: {
+          showNotification: (...args) => notifications.push(args),
+        },
+        clients: { openWindow: (url) => opened.push(url) },
+        location: { origin: "https://example.test" },
       },
-      registration: { showNotification: (...args) => notifications.push(args) },
-      clients: { openWindow: (url) => opened.push(url) },
-      location: { origin: "https://example.test" },
     },
-  });
+  );
   handlers.push({
     data: {
       json: () => ({
@@ -134,4 +142,18 @@ test("worker delivers data once and never opens external notifications", async (
     "https://example.test/?pushRoute=%2Fsettings",
     ...Array(3).fill("https://example.test/"),
   ]);
+});
+
+test("offline notifications round-trip all sources without installing a sender", () => {
+  const files = new Map();
+  const source = existsSync(pushBundle) ? unpackPush() : null;
+  deferPush(
+    (f) => (source ? source.get(f) : read(f)),
+    (f, data) => files.set(f, data),
+  );
+  const restored = unpackPush(files.get(pushBundle));
+  assert.equal(files.has("push-server/server.mjs"), false);
+  assert.match(files.get("lib/push/config.ts"), /enabled = false/);
+  for (const [f, data] of restored)
+    assert.equal(data, source ? source.get(f) : read(f));
 });

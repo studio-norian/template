@@ -2,7 +2,7 @@ import record from "./record.module.css"
 import {Stack,Button,Text,TextInput} from "@mantine/core"
 import {useForm} from "react-hook-form"
 import {useMutation,useQuery,useQueryClient} from "@tanstack/react-query"
-import {records,recordName,recordKey} from "../data/records"
+import {records,recordName,recordKey} from "./records"
 export function FeaturePage(){
 const {t}=useTranslation()
 const client=useQueryClient()

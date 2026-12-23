@@ -1,7 +1,7 @@
 {
   "entry": [
     "app/**/{page,layout,loading,error,global-error,not-found}.tsx",
-    "features/*/public*.ts",
+    "features/*/public*.{ts,tsx}",
     "starter/catalog/*.stories.tsx",
     "testing/e2e/*.ts",
     "scripts/**/*.mjs",

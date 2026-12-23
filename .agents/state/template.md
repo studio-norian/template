@@ -12,7 +12,7 @@ ownership.
 - Migration 006 merges the notification controls, locales and Android support into earlier products. Older updaters need the trusted external CLI for this migration. The source repository tags validated pushes to main by highest commit impact. Products omit that job.
 - Notifications are optional at generation and through module:add. All hosts and build scripts remain available without a sender.
 - Skill entry points and indexes remain on disk. Generated products bundle detailed references for offline lookup and validation. Every product retains all native sources and build commands regardless of its validation profile.
-- Product profiles use active capabilities and local composition tools to compare equivalent shared trees. Brand overrides including optional styles/brand.css, product providers and Rust handlers stay local.
+- Product profiles use active capabilities and local composition tools to compare equivalent shared trees. Brand overrides including styles/brand.css, product providers and Rust handlers stay local.
 - `template-sync.json` owns the shared, regenerated and project-local path lists.
 - Schema 2 supports product overrides, release pins per group, isolated Git candidates, structured merges, validation, tracked history and rollback. Keep existing schema 1 manifests during initial migration.
 - Explicit full commit targets require a reviewed plan ID at apply. Signed workflows and adoption use tags. Legacy planning infers the Items profile and literal en/es defaults. Candidate continuation supports reviewed per-file product adaptations and records them for rollback.

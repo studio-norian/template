@@ -16,6 +16,7 @@ const supplied = serialized ? JSON.parse(serialized) : null;
 const app = {
   ...identity.parse(supplied ?? json("config/app.json")),
   ...capabilities.parse(supplied ?? json("config/capabilities.json")),
+  motion: Boolean(json("package.json").dependencies?.motion),
   mode:
     supplied?.mode ??
     (fs.existsSync("testing/example-audit.mjs") ? "example" : "clean"),
@@ -56,7 +57,10 @@ if (all.includes(".agents/scripts/references.mjs")) {
 const manifest = compose(app, {
   read,
   write: (f, data) =>
-    changes.set(f, typeof data === "string" ? data : encode(data)),
+    changes.set(
+      f,
+      typeof data === "string" || Buffer.isBuffer(data) ? data : encode(data),
+    ),
   available: (p) => [...selected].some((f) => f === p || f.startsWith(p + "/")),
 });
 // Register only the release's selected locales and views. A downstream
@@ -126,6 +130,7 @@ try {
       !f.startsWith(".agents/state/") &&
       !f.startsWith("config/") &&
       !f.startsWith("lib/i18n/locales/") &&
+      f !== "features/settings/components/push-settings.tsx" &&
       f !== "features/home/components/home-view.tsx"
     )
       continue;

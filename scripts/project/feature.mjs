@@ -86,13 +86,12 @@ import {FeaturePage} from "@/features/${id}/public"
 export const metadata={title:messages["${id}"].title}
 export default function Page(){return <FeaturePage/>}`,
 );
-add(base + "public.ts", 'export {FeaturePage} from "./components/page"');
 const header = `"use client"
 import {PageHeader} from "@/components/shared/page-header"
 import {PageContainer} from "@/components/shared/patterns"
 import {useTranslation} from "react-i18next"`;
 add(
-  base + "components/page.tsx",
+  base + "public.tsx",
   header +
     "\n" +
     (form
@@ -101,14 +100,14 @@ add(
 );
 if (form) {
   add(
-    base + "components/record.module.css",
+    base + "record.module.css",
     ".value{overflow-wrap:anywhere} .stack{gap:var(--space-control)}",
   );
   add(
-    base + "data/records.ts",
+    base + "records.ts",
     render("records").replace("__local__", String(!!v.persistence)),
   );
-  add(base + "data/testing/records.test.ts", render("records-test"));
+  add(base + "testing/records.test.ts", render("records-test"));
 }
 add(
   "testing/e2e/" + id + ".spec.ts",

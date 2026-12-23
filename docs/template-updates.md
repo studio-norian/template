@@ -1,5 +1,7 @@
 # Template Updates
 
+For routine updates run `npm run template:update` in the product. Review `npm run template:diff` with the same selectors. Resolve flagged files before proceeding. Use the reviewed plan ID when applying. If the source or local revision changes, preview again.
+
 Prefer immutable `vX.Y.Z-template` tags and a clean product branch. Check `npm run template:status` first. Use Git and Node with the toolchain described in the [commands guide](../.agents/commands.md). The updater never commits or pushes.
 
 ## Update a derived project
@@ -29,7 +31,7 @@ Use the external updater procedure below if the installed version accepts only t
 
 ## Profile-aware updates
 
-Reconstruction uses the installed generator, release distribution and current identity, language, targets and enabled modules. Keep generator versions compatible. Brand, providers and Rust extensions belong in `config/brand.json`, `public/brand/`, `styles/brand.ts`, optional `styles/brand.css`, `providers/product-providers.tsx` and `src-tauri/src/product.rs`. A legacy migration seeds missing extensions once. It derives the initial identity from npm and Tauri and detects existing SQL grants. The preview shows the inferred profile. Legacy projects with the original Items page and component, or the Example audit, use Example. Other legacy products use Clean. A literal English or Spanish default in lib/i18n/index.ts is recognized. Check these choices, the storage prefix, native identifier and capabilities before applying. Newly introduced product routes require a manual view registry during bootstrap. Use the proposed config/views.json as a reference, retain product routes, match each critical test and regenerate navigation and locale imports with `npm run i18n:generate` in the candidate. Check for overlapping translation namespaces and obsolete demo keys. Existing business data stays outside template migrations.
+Reconstruction uses the installed generator, release distribution and current identity, language, targets and enabled modules. Keep generator versions compatible. Brand, providers and Rust extensions belong in `config/brand.json`, `public/brand/`, `styles/brand.ts`, `styles/brand.css`, `providers/product-providers.tsx` and `src-tauri/src/product.rs`. A legacy migration seeds missing extensions once. It derives the initial identity from npm and Tauri and detects existing SQL grants. The preview shows the inferred profile. Legacy projects with the original Items page and component, or the Example audit, use Example. Other legacy products use Clean. A literal English or Spanish default in lib/i18n/index.ts is recognized. Check these choices, the storage prefix, native identifier and capabilities before applying. Newly introduced product routes require a manual view registry during bootstrap. Use the proposed config/views.json as a reference, retain product routes, match each critical test and regenerate navigation and locale imports with `npm run i18n:generate` in the candidate. Check for overlapping translation namespaces and obsolete demo keys. Existing business data stays outside template migrations.
 
 ## Norian migration
 

@@ -30,12 +30,12 @@ Check the [command inventory](../../commands.md). Only a source checkout with st
 ### New product
 
 1. Choose a new folder, name and language. Prefer a clean release tag. Use Clean by default, Example only for the Items demo and optional services on request. For a new UI, choose a [visual direction](../design-direction/SKILL.md) and pass `--profile ID` or set `config/design.json` after generation.
-2. For a web start use the example below. Omit --validation quick for full native checks. Include --feature only for a navigable list of names with local storage. For a single workspace such as a booking agenda, use Clean and replace Home via [create-feature](../create-feature/SKILL.md). Add another route only if users need a separate destination.
+2. Interactive setup defaults to quick, which runs check:all for web including Chromium. Use check:quick for daily iteration. With flags, use the example below for web or omit --validation quick for full native checks. Include --feature only for a navigable list of names with local storage. For a single workspace such as a booking agenda, use Clean and replace Home via [create-feature](../create-feature/SKILL.md). Add another route only if users need a separate destination.
 3. Inspect the generated README and config/views.json. The initializer already installed dependencies, hooks and ran check:all. Recheck after edits. Replace provisional identifiers before publishing.
 
 ### Existing product
 
-1. Inspect project:info. Preview project:rename or module:add with the documented options. Verify identity and enabled modules after applying.
+1. Inspect project:info. Preview project:configure or module:add with --dry-run. Use the [theme contract](../../../docs/design-style.md#product-theme) for custom palettes. Verify identity and enabled modules after applying.
 2. For upgrades, check Git status, .template-sync.json and overrides. Follow the update guide for a trusted updater, reviewed plan, candidate and rollback. Review routes, brands, translations and native settings. Keep custom features product-owned.
 
 ### Source release
@@ -56,4 +56,4 @@ Never overwrite a destination or reset a baseline. Inspect the first failing che
 
 ## Example
 
-In the starter checkout, pass `--name Agenda --language es --validation quick --feature contacts --title-es Contactos` to the initializer to create ../agenda with /contacts. Use fictional data.
+In the starter checkout, pass `--name Agenda --language es --validation quick --feature contacts --title-en Contacts --title-es Contactos` to the initializer to create ../agenda with /contacts. Use fictional data.

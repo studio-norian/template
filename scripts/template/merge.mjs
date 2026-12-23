@@ -73,9 +73,12 @@ function combine(a, b, c, keys, file) {
 function cargoMap(text) {
   let section = "";
   const values = new Map();
+  const sections = new Set();
   for (const line of text.split("\n")) {
     if (!line.trim() || line.trimStart().startsWith("#")) continue;
     if (/^\[[\w.-]+\]$/.test(line)) {
+      if (sections.has(line)) throw Error("Review duplicate Cargo section");
+      sections.add(line);
       section = line;
       continue;
     }
@@ -88,7 +91,7 @@ function cargoMap(text) {
 }
 function cargo(a, b, c) {
   const [old, local, next] = [a, b, c].map(cargoMap);
-  let result = b;
+  const lines = b.split("\n");
   for (const k of new Set([...old.keys(), ...next.keys()])) {
     if (
       old.get(k) === next.get(k) ||
@@ -97,24 +100,20 @@ function cargo(a, b, c) {
     )
       continue;
     if (old.get(k) !== local.get(k)) throw Error("Cargo conflict " + k);
-    const header = k.split("]")[0] + "]";
+    const header = k.slice(0, k.indexOf("]") + 1);
+    // Match a complete section line, never a mention inside a comment or value.
+    const start = header ? lines.indexOf(header) + 1 : 0;
+    if (header && !start) throw Error("Review new Cargo section");
     if (!old.has(k)) {
-      if (!result.split("\n").includes(header))
-        throw Error("Review new Cargo section");
-      result = result.replace(header, () => header + "\n" + next.get(k));
-    } else {
-      let current = "";
-      result = result
-        .split("\n")
-        .map((line) => {
-          if (line.startsWith("[")) current = line;
-          return current === header && line === old.get(k) ? next.get(k) : line;
-        })
-        .filter((l) => l !== undefined)
-        .join("\n");
+      lines.splice(start, 0, next.get(k));
+      continue;
     }
+    const index = lines.indexOf(old.get(k), start);
+    if (index < 0) throw Error("Cargo conflict " + k);
+    if (next.has(k)) lines[index] = next.get(k);
+    else lines.splice(index, 1);
   }
-  return result;
+  return lines.join("\n");
 }
 export function merge(file, base, local, next) {
   if (file.endsWith(".md")) return mergeIndex(file, base, local, next);

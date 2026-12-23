@@ -1,3 +1,6 @@
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
+import { pushBundle, unpackPush } from "../project/optional.mjs";
 import { matches } from "./ownership.mjs";
 import { readJSON } from "./state.mjs";
 export const norian = {
@@ -161,8 +164,14 @@ export function inspect(root) {
 export function verifyMigrations(root, applied, files) {
   for (const m of registry)
     if (applied.includes(m.id)) {
+      const archived =
+        m === notifications &&
+        files.has(pushBundle) &&
+        readJSON(root, "config/capabilities.json", {}).notifications === false
+          ? unpackPush(readFileSync(join(root, pushBundle)))
+          : null;
       for (const f of m.required)
-        if (!files.has(f))
+        if (!files.has(f) && !archived?.has(f))
           throw Error("Incomplete migration " + m.id + ": " + f);
     }
   if (

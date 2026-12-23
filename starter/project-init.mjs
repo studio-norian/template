@@ -117,7 +117,9 @@ export function configure(root, app, repository = source) {
     fs.mkdirSync(path.dirname(file(f)), { recursive: true });
     fs.writeFileSync(
       file(f),
-      typeof s === "string" ? s : JSON.stringify(s, null, 2) + "\n",
+      typeof s === "string" || Buffer.isBuffer(s)
+        ? s
+        : JSON.stringify(s, null, 2) + "\n",
     );
   };
   for (const [f, contents] of nativePlan(root, app)) {
@@ -156,6 +158,7 @@ export function configure(root, app, repository = source) {
     read,
     write,
     available: (f) => fs.existsSync(file(f)),
+    readSource: (f) => fs.readFileSync(path.join(source, f), "utf8"),
   });
   const commit = git(repository, "rev-parse", "HEAD");
   const tag = git(repository, "tag", "--points-at", "HEAD")
@@ -297,7 +300,7 @@ export function generate(input) {
     fs.renameSync(dest, output);
     console.log("Created", output, "for", app.platforms.join(", "));
     console.log(
-      "Run npm run web:dev in that directory and open http://127.0.0.1:3000/" +
+      "Run npm run dev in that directory and open http://127.0.0.1:3000/" +
         (input.feature ?? ""),
     );
   } catch (error) {
@@ -316,28 +319,39 @@ export async function promptSettings(ask) {
     /^(y(es)?|s[ií]?)$/i.test((await ask(hint)).trim());
   await field("name", "Product name");
   await field("language", "Language " + languages.join("/") + " [en]");
-  if (await yes("Advanced options? [y/N]")) {
-    await field(
-      "validation",
-      "Local checks quick/full [full] (all builds included)",
-    );
-    await field("slug", "Package slug [from name]");
-    await field(
-      "identifier",
-      "Reverse domain identifier [com.example + slug and hash]",
-    );
-    await field("version", "Version [0.1.0]");
-    await field("mode", "Mode clean/example [clean]");
-    await field(
-      "profile",
-      "Visual profile [professional] " + designStyleIds.join(", "),
-    );
-    values.firebase = await yes("Include Firebase? [y/N]");
-    if (values.validation !== "quick")
-      values.sqlite = await yes("Enable SQLite? [y/N]");
-    values.notifications = await yes("Include push notifications? [y/N]");
-    await field("out", "New folder [../slug]");
+  const setup = (
+    await ask(
+      "Setup: quick (web checks), full (Rust required), or advanced [quick]",
+    )
+  )
+    .trim()
+    .toLowerCase();
+  if (["", "quick", "full", "n", "no"].includes(setup)) {
+    values.validation = !setup || setup === "quick" ? "quick" : "full";
+    return values;
   }
+  if (!["advanced", "a", "yes", "y"].includes(setup))
+    throw Error("Choose quick, full or advanced");
+  await field(
+    "validation",
+    "Local checks quick/full [full] (all builds included)",
+  );
+  await field("slug", "Package slug [from name]");
+  await field(
+    "identifier",
+    "Reverse domain identifier [com.example + slug and hash]",
+  );
+  await field("version", "Version [0.1.0]");
+  await field("mode", "Mode clean/example [clean]");
+  await field(
+    "profile",
+    "Visual profile [professional] " + designStyleIds.join(", "),
+  );
+  values.firebase = await yes("Include Firebase? [y/N]");
+  if (values.validation !== "quick")
+    values.sqlite = await yes("Enable SQLite? [y/N]");
+  values.notifications = await yes("Include push notifications? [y/N]");
+  await field("out", "New folder [../slug]");
   return values;
 }
 

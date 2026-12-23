@@ -504,6 +504,25 @@ test("conflict matrix preserves deletion and distinguishes additions and retirem
   );
   assert.ok(select({ only: "agents" }).includes("quality"));
 });
+test("Cargo merges respect section boundaries, comments and product metadata", () => {
+  const base = '[package]\nname = "app"\n[dependencies]\nshared = "1"\n';
+  const local =
+    '# See [dependencies] below\n[package]\nname = "custom"\n[dependencies]\nshared = "1"\n';
+  const next = base.replace('shared = "1"', 'new_dep = "1"\nshared = "2"');
+  assert.equal(
+    merge("src-tauri/Cargo.toml", base, local, next),
+    local.replace('shared = "1"', 'new_dep = "1"\nshared = "2"'),
+  );
+  assert.throws(
+    () => merge("src-tauri/Cargo.toml", base, local + "[dependencies]\n", next),
+    /duplicate Cargo/,
+  );
+  assert.equal(
+    merge("Cargo.toml", "flag = 1\n", "# custom\nflag = 1\n", "flag = 2\n"),
+    "# custom\nflag = 2\n",
+  );
+});
+
 test("package merges keep identity and flag conflicting or inconsistent versions", () => {
   const pkg = (name, dependencies) => JSON.stringify({ name, dependencies });
   const a = pkg("starter", { react: "2.0.0", "react-dom": "2.0.0" });

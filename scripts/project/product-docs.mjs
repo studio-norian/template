@@ -7,7 +7,7 @@ export function productDocs(app, { write, edit }) {
       : "Full Firebase integration omitted.",
     app.notifications
       ? "Push notifications included. Configure the sender and opt in per device."
-      : "Push notifications disabled.",
+      : "Push notifications disabled. Use module:add to install the bundled adapters and sender.",
     app.sqlite
       ? "SQLite plugin enabled. No application schema is provisioned."
       : "SQLite disabled.",
@@ -19,7 +19,7 @@ export function productDocs(app, { write, edit }) {
 
 ## Development
 
-**Just generated?** Run \`npm run web:dev\` and open http://127.0.0.1:3000. Dependencies, hooks and initial checks are complete. Open the route printed by the generator to try your first feature.
+**Just generated?** Run \`npm run dev\` and open http://127.0.0.1:3000. Dependencies, hooks and initial checks are complete. Open the route printed by the generator to try your first feature.
 
 **Fresh clone?** Install Node.js 24.15+ (24.x or 26+) and npm.${app.platforms.some((p) => p !== "web") ? " Install Rust, Clippy and rustfmt for native checks." : ""} Run \`npm ci\`, \`npm run hooks:install\` and \`npx playwright install chromium\` once. Use \`npm run doctor\` for setup issues.
 
@@ -30,15 +30,15 @@ ${features}
 
 For a single workspace, replace [Home](features/home/components/home-view.tsx), update the labels in each locale’s navigation.json and extend the [Home test](testing/e2e/app.spec.ts). Check [views](config/views.json) before adding routes.
 
-For a new local list, preview \`npm run feature:add -- --name customers --title-es Clientes --navigation --persistence local --dry-run\`. Remove \`--dry-run\` to write. The generator registers navigation, translations and tests. Adapt the fields and labels to the product. Use only non-sensitive sample data in browser storage.
+For a new local list, preview \`npm run feature:add -- --name customers --title-en Customers --title-es Clientes --navigation --persistence local --dry-run\`. Remove \`--dry-run\` to write. The generator registers navigation, translations and tests. Adapt the fields and labels to the product. The Playwright fixture starts in English. Use a fresh page via \`context.newPage()\` to test the configured initial language. Use only non-sensitive sample data in browser storage.
 
-Use [design settings](config/design.json) and [branding](config/brand.json) for visual changes. The [command guide](.agents/commands.md) covers optional modules and platform builds. Check [host requirements](.agents/state/native.md) before native builds.
+Preview changes with \`npm run project:configure -- --profile minimal --accent indigo --scheme auto --dry-run\`. Use [design settings](config/design.json) and [branding](config/brand.json) plus the [local theme files](docs/design-style.md#product-theme) for visual changes. For optional animation use \`npm run module:add -- --name motion\`. The [command guide](.agents/commands.md) covers optional modules and platform builds. Check [host requirements](.agents/state/native.md) before native builds.
 ${app.firebase ? "See [Firebase setup](.agents/state/firebase.md)." : ""}
 ${app.notifications ? "See [push configuration](docs/notifications.md)." : ""}
 
 ## Local commits and continuous integration
 
-Run \`npm run check:all\` before delivery.
+Use \`npm run check:quick\` during development and \`npm run check\` before delivery.
 Hooks verify the project and record the local validation receipt. Keep signing inputs and local environment files out of Git.
 See [verification](.agents/rules/verification.md) and [template updates](docs/template-updates.md).
 `,
@@ -55,7 +55,7 @@ See [verification](.agents/rules/verification.md) and [template updates](docs/te
         heading +
         "\n\n" +
         body +
-        "\n\n" +
+        (file === "AGENTS.md" ? "\n" : "\n\n") +
         s.slice(end)
       );
     });
@@ -66,8 +66,7 @@ See [verification](.agents/rules/verification.md) and [template updates](docs/te
     "Navigation Map",
     `- ${summary} See config/views.json for enabled routes.
 - ${features}
-- Critical Chromium journeys run in the local gate. Validate native packages on the selected hosts.
-- See the State Index for implementation details and verification limits.`,
+- Chromium runs locally before delivery. Verify native packages on each selected host.`,
   );
   edit(".agents/commands.md", (s) =>
     s

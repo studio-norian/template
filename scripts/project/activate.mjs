@@ -1,3 +1,4 @@
+import { restorePush, pushBundle } from "./optional.mjs";
 import { notificationPlan } from "./notifications.mjs";
 import fs from "node:fs";
 import path from "node:path";
@@ -35,14 +36,39 @@ if (process.argv[2] === "platform") {
   capabilities.parse(caps);
   if (native(caps) && !pkg.devDependencies["@tauri-apps/cli"])
     setModule(pkg, "native", versions.cli);
+} else if (v.name === "motion") {
+  if (pkg.dependencies.motion || !versions.motion)
+    throw Error("Motion already installed or version unavailable");
+  setModule(pkg, "motion", versions.motion);
 } else {
   if (!["sqlite", "firebase", "notifications"].includes(v.name) || caps[v.name])
-    throw Error("Select a missing --name sqlite, firebase or notifications");
+    throw Error(
+      "Select a missing --name sqlite, firebase, notifications or motion",
+    );
   caps[v.name] = true;
   capabilities.parse(caps);
   if (v.name === "notifications") {
-    notificationPlan(pkg, versions, read, (file, content) =>
-      plan.set(file, content),
+    restorePush(plan, read);
+    if (plan.has(pushBundle)) {
+      pkg.scripts["test:notifications"] =
+        "node --test push-server/server.test.mjs scripts/tests/notifications.test.mjs";
+      const manifest = json("template-sync.json");
+      const index = manifest.sync.indexOf("lib/push");
+      const missing = ["public/push-worker.js", "push-server"].filter(
+        (file) => !manifest.sync.includes(file),
+      );
+      manifest.sync.splice(
+        index < 0 ? manifest.sync.length : index + 1,
+        0,
+        ...missing,
+      );
+      plan.set("template-sync.json", encode(manifest));
+    }
+    notificationPlan(
+      pkg,
+      versions,
+      (file) => plan.get(file) ?? read(file),
+      (file, content) => plan.set(file, content),
     );
   } else if (v.name === "sqlite") {
     for (const [file, data] of sqlitePlan(read)) plan.set(file, data);
@@ -122,7 +148,8 @@ if (process.argv[2] === "platform") {
 }
 capabilities.parse(caps);
 if (!v["dry-run"]) prerequisites(caps);
-plan.set(f, encode(caps));
+if (v.name !== "motion" || process.argv[2] === "platform")
+  plan.set(f, encode(caps));
 plan.set("package.json", encode(pkg));
 await apply(plan, !v["dry-run"], {
   tracked: ["package-lock.json", "src-tauri/Cargo.lock"],

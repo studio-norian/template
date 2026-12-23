@@ -175,6 +175,26 @@ for (const example of [false, true]) {
       assert.ok(!pkg.scripts["project:inventory"]);
       assert.match(read(root, "README.md"), /Blue Sky/);
       assert.equal(pkg.name, "blue-sky");
+      assert.ok(!pkg.dependencies.motion);
+      assert.ok(exists(root, "scripts/project/notifications.gz"));
+      assert.ok(!exists(root, "push-server"));
+      assert.ok(!exists(root, "public/push-worker.js"));
+      assert.ok(!exists(root, "lib/platform/push.ts"));
+      cli(
+        "scripts/project/activate.mjs",
+        "module",
+        "--name",
+        "notifications",
+        "--dry-run",
+      );
+      cli(
+        "scripts/project/activate.mjs",
+        "module",
+        "--name",
+        "motion",
+        "--dry-run",
+      );
+      assert.ok(!exists(root, "push-server"));
       assert.equal(pkg.version, "1.2.3");
       assert.equal(!!pkg.dependencies.firebase, example);
       assert.equal(!!pkg.dependencies["@tauri-apps/plugin-sql"], example);
@@ -615,7 +635,12 @@ test("quick start needs three answers and preserves advanced overrides", async (
   assert.equal(answers.length, 0);
   assert.equal(quick.slug, "clinica-agil");
   assert.match(quick.identifier, /^com\.example\.appclinicaagil[a-f0-9]{12}$/);
-  assert.equal(quick.platforms.length, 6);
+  assert.deepEqual(quick.platforms, ["web"]);
+  const full = ["Studio", "en", "full"];
+  assert.equal(
+    settings(await promptSettings(async () => full.shift())).platforms.length,
+    6,
+  );
   assert.equal(quick.defaultLanguage, "es");
   const advanced = [
     "Blue Sky",

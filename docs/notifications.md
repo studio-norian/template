@@ -1,5 +1,7 @@
 # Optional push notifications
 
+New products with notifications disabled keep optional sources in `scripts/project/notifications.gz`. Preview installation with `npm run module:add -- --name notifications --dry-run`. Omit `--dry-run` to restore the sender, worker and adapters. Existing custom files require review before replacement.
+
 For an older product, first [migrate the template](template-updates.md#upgrade-to-v040-template). The migration installs the integration points and preserves the product's module selection. Check `config/capabilities.json` before adding the module again.
 
 Create a project with `npm run project:init -- --name "My App" --notifications` or run

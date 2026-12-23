@@ -144,7 +144,9 @@ export function context(task) {
     },
     views: json("config/views.json").map((v) => v.path),
     features: readdirSync("features").filter((f) =>
-      existsSync("features/" + f + "/public.ts"),
+      ["public.ts", "public.tsx"].some((name) =>
+        existsSync("features/" + f + "/" + name),
+      ),
     ),
     patterns: [
       ...read("components/shared/patterns.tsx").matchAll(

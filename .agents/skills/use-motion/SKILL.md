@@ -30,7 +30,7 @@ belong to the official API pages linked from each reference.
 ## Inputs and Prerequisites
 
 - Inspect `package.json`, the lockfile, the nearest client/server boundary and the
-  component being animated. Confirm the installed `motion` version.
+  component being animated. Check package.json first. In generated products add Motion only when needed with `npm run module:add -- --name motion`. Confirm the installed version.
 - This repository pins `motion@14.14.0`; React 19.3.1 satisfies Motion's React 18.2+
   requirement. Next.js uses static export and Tauri supplies the WebView.
 - Identify whether the animation is declarative (props), imperative (`useAnimate`
