@@ -24,5 +24,13 @@
     "format:check",
     "format:rust:check",
     "lint:rust"
+  ],
+  "quick": [
+    "check:i18n",
+    "check:architecture",
+    "lint",
+    "lint:css",
+    "typecheck",
+    "test:unit"
   ]
 }

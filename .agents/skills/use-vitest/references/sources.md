@@ -18,7 +18,7 @@ pages. Project-specific choices are labeled and linked to their authoritative gu
 | [user-event options](https://testing-library.com/docs/user-event/options/) | Timer advancement and why delay-null workarounds are inappropriate. |
 
 Also consulted the installed, version-matched Next.js Vitest guide at
-`node_modules/next/dist/docs/01-app/02-guides/testing/vitest.md`. Existing Mantine
+`node_modules/next/dist/docs/app/guides/testing/vitest.md`. Existing Mantine
 guidance is available through the attributed [official snapshot](../../use-mantine/references/upstream/guides-vitest.md).
 
 For API details beyond these summaries, navigate the official

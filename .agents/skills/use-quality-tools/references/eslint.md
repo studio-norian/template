@@ -2,10 +2,8 @@
 
 ## Project Setup
 
-- Local ESLint 9.39.5, `eslint-config-next` 16.4.6, and
-  `eslint-config-prettier` 10.1.8; resolved dependencies are in the lockfile.
-- `eslint.config.mjs` composes Next.js Core Web Vitals and TypeScript recommended
-  configurations, a scoped agent-script rule, and Prettier's conflict-disabling config.
+- ESLint 10 uses the official Next.js Core Web Vitals plugin directly with
+  TypeScript, React, React Hooks, import-x and JSX accessibility rules.
 - ESLint handles correctness and framework conventions; Prettier handles layout.
    `eslint-config-prettier` disables conflicting rules, but does not run Prettier.
 - ESLint ignores generated web/native output and skill reference examples. Agent
@@ -49,24 +47,21 @@ Next.js 16 removed `next lint`; a successful `next build` does not replace ESLin
 
 ## Compatibility and Upgrades
 
-ESLint 9 is pinned because current React/import/accessibility plugins declare peer
-support through 9. Upstream now marks 9 unsupported; reassess 10 once the full peer
-graph supports it. Next.js 16.4.6 itself supports both 9 and 10. Do not conceal peer
-conflicts with installer flags.
+Keep the flat plugin stack compatible with ESLint 10. Verify peer ranges
+before switching presets and never force peer resolution.
 
-typescript-eslint 8.72.2 requires the TypeScript 6 API; TypeScript 7.0 has no equivalent
-JavaScript API. The official npm alias setup is explained in
-[TypeScript](typescript.md). Keep `eslint-config-next` aligned with the application
-version and recheck both installation and actual lint after dependency changes.
+typescript-eslint uses the TypeScript 6 API. The npm alias setup is explained in
+[TypeScript](typescript.md). Keep `@next/eslint-plugin-next` aligned with Next.js.
+Test clean installation, lint and the local validation fixtures after upgrades.
 
 ## Official Sources
 
 Consulted 2026-11-13; check installed versions when applying newer examples.
 
-- [Flat configuration](https://eslint.org/docs/v9.x/use/configure/configuration-files)
-- [CLI and exit codes](https://eslint.org/docs/v9.x/use/command-line-interface)
+- [Flat configuration](https://eslint.org/docs/latest/use/configure/configuration-files)
+- [CLI and exit codes](https://eslint.org/docs/latest/use/command-line-interface)
 - [Version support](https://eslint.org/version-support/)
 - [Next.js ESLint integration](https://nextjs.org/docs/app/api-reference/config/eslint)
 - [Prettier compatibility config](https://github.com/prettier/eslint-config-prettier)
 - Installed version-matched Next.js guide:
-  `node_modules/next/dist/docs/01-app/03-api-reference/05-config/03-eslint.md`.
+  `node_modules/next/dist/docs/app/api-reference/config/eslint.md`.

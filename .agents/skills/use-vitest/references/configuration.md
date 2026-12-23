@@ -2,7 +2,7 @@
 
 Official sources: [environments](https://vitest.dev/guide/environment.html),
 [coverage](https://vitest.dev/guide/coverage.html), and the installed Next.js guide
-`node_modules/next/dist/docs/01-app/02-guides/testing/vitest.md` (project-root path).
+`node_modules/next/dist/docs/app/guides/testing/vitest.md` (project-root path).
 
 ## Respect the existing configuration
 
@@ -38,10 +38,8 @@ interaction contract; do not claim it verifies the Next.js router itself.
 
 ## Coverage and upgrades
 
-Coverage is optional and currently unconfigured. If requested, choose a supported
-provider and compatible package version deliberately; do not trigger an unreviewed
-automatic install. Define source inclusion so untouched files are represented, and
-exclude generated code/fixtures with a reason. Coverage percentages measure execution,
+The starter provides test:coverage with V8. Keep untested application sources in
+the denominator. Testing helpers and declaration files are excluded. Coverage percentages measure execution,
 not assertion quality; meaningful branches and failure paths matter more than a quota.
 Do not add blanket ignore hints or update snapshots to conceal missing behavior.
 

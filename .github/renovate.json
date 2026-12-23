@@ -18,7 +18,7 @@
       "groupName": "React"
     },
     {
-      "matchPackageNames": ["next", "eslint-config-next"],
+      "matchPackageNames": ["next", "@next/eslint-plugin-next"],
       "groupName": "Next.js"
     },
     { "matchPackageNames": ["@mantine/**"], "groupName": "Mantine" },

@@ -1,3 +1,4 @@
+import { brandThemeSchema } from "../../styles/profile-ids.mjs";
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import fs from "node:fs";
@@ -137,6 +138,12 @@ test("ESLint keeps UI source on design-system tokens and off inline styles", asy
       'import classes from "./example.module.css"; export function Example(){return <div className={[classes.root].filter(transform).join(" ")}/>}',
       "styleOutsideModule",
     ],
+    ['const el = <Button color="red" />;', "colorRole"],
+    [
+      'const el = <Badge color={ok ? uiTokens.colors.positive : "red"} />;',
+      "colorRole",
+    ],
+    ['const el = createElement(Button, { color: "red" });', "colorRole"],
     ['export const tone = "#ff0000";', "rawColor"],
     ["export const tone = `rgb(0 0 0 / 50%)`;", "rawColor"],
     [
@@ -213,7 +220,7 @@ test("ESLint keeps UI source on design-system tokens and off inline styles", asy
     assert.equal(violation?.messageId, messageId, code);
   }
   for (const code of [
-    'export function Example() { return <Button color="red" variant="light" />; }',
+    'export function Example() { return <Button color={uiTokens.colors.danger} variant="light" />; }',
     "export function Example() { return <Icon size={uiTokens.icons.control} />; }",
     'export function Example() { return <Text>{t("items.title")}</Text>; }',
     "export function Example() { return <Text>404</Text>; }",
@@ -1427,6 +1434,27 @@ test("UI comparisons reject ambiguous, absent and incomplete proposal pairs befo
   );
 });
 
+test("brand themes preserve a custom scale and reject incomplete palettes and inline components", () => {
+  const frost = Array.from({ length: 10 }, (_, i) => "#eeee" + i + i);
+  const theme = {
+    primaryColor: "frost",
+    primaryShade: { light: 8, dark: 9 },
+    colors: { frost },
+    components: { Button: { defaultProps: { variant: "light" } } },
+    defaultRadius: "md",
+  };
+  assert.deepEqual(brandThemeSchema.parse(theme), theme);
+  for (const invalid of [
+    { colors: { frost: frost.slice(1) } },
+    { colors: { frost: [...frost, "#fff"] } },
+    { colors: { frost: [...frost.slice(1), " "] } },
+    { primaryShade: { light: 10, dark: 3 } },
+    { components: { Button: { defaultProps: { style: { color: "red" } } } } },
+    { components: { Button: { styles: { root: { color: "red" } } } } },
+  ])
+    assert.equal(brandThemeSchema.safeParse(invalid).success, false);
+});
+
 test("product tokens extend shared CSS without introducing a reverse dependency or a style bypass", (t) => {
   const root = fixture(t);
   copy(root, "scripts/lint-css.mjs");
@@ -1434,12 +1462,12 @@ test("product tokens extend shared CSS without introducing a reverse dependency 
   write(
     root,
     "styles/brand.css",
-    ":root { --paper: #fffbef; --gutter: var(--space); }",
+    ":root { --paper: #fffbef; --gutter-16px: var(--space); --ink: #333; }",
   );
   write(
     root,
     "components/card.module.css",
-    ".card { background:var(--paper); padding: var(--gutter); }",
+    ".card { background:var(--paper, var(--ink)); padding: var(--gutter-16px); }",
   );
   const check = () => node(root, "scripts/lint-css.mjs");
   const good = check();
@@ -1449,6 +1477,11 @@ test("product tokens extend shared CSS without introducing a reverse dependency 
     "styles/brand.css",
     ":root { --paper: #222; color:red; --gutter:var(--missing); }",
   );
+  write(
+    root,
+    "components/card.module.css",
+    ".card { color:var(--space, #fff); background:var(--paper, red); }",
+  );
   write(root, "styles/tokens.css", ":root { --ink: var(--paper); }");
   const bad = check();
   assert.equal(bad.status, 1);
@@ -1456,6 +1489,8 @@ test("product tokens extend shared CSS without introducing a reverse dependency 
     "only custom properties",
     "Unknown token --missing",
     "Unknown token --paper",
+    "registered role for color",
+    "semantic token for background",
   ])
     assert.ok(bad.stderr.includes(msg), bad.stderr);
 });

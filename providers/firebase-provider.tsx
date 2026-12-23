@@ -1,12 +1,6 @@
 "use client";
 
-import {
-  createContext,
-  useContext,
-  useEffect,
-  useState,
-  type ReactNode,
-} from "react";
+import { createContext, use, useEffect, useState, type ReactNode } from "react";
 import { setPushIdentity } from "@/lib/push/client";
 import type { User } from "firebase/auth";
 import { useQueryClient } from "@tanstack/react-query";
@@ -98,15 +92,11 @@ export function FirebaseProvider({ children }: { children: ReactNode }) {
     };
   }, [queryClient]);
 
-  return (
-    <FirebaseContext.Provider value={session}>
-      {children}
-    </FirebaseContext.Provider>
-  );
+  return <FirebaseContext value={session}>{children}</FirebaseContext>;
 }
 
 export function useFirebase() {
-  const session = useContext(FirebaseContext);
+  const session = use(FirebaseContext);
   if (!session)
     throw new Error("useFirebase must be used inside FirebaseProvider.");
   return session;

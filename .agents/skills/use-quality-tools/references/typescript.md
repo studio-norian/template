@@ -8,7 +8,7 @@ and `next-env.d.ts` without building the app, so a fresh checkout needs no prior
 
 This repository follows Microsoft's official side-by-side arrangement:
 
-- `@typescript/native` is an npm alias for `typescript@7.0.2`, exposing `tsc`.
+- `@typescript/native` is an npm alias for `typescript@7`, exposing `tsc`.
 - `typescript` is an alias for `@typescript/typescript6@6.0.2`, providing the
   JavaScript compiler API version 6.0.3 through its dependency on `@typescript/old`.
   The alias-package version differs from the compiler API version.
@@ -16,7 +16,7 @@ This repository follows Microsoft's official side-by-side arrangement:
   installed 6.0.2 package still declares a `tsc` binary. The npm type-check script
   explicitly addresses the native executable to avoid bin-link ambiguity.
 
-typescript-eslint 8.72.2 needs the 6.x API and rejects TypeScript 7.0. Framework
+typescript-eslint needs the 6.x API and rejects TypeScript 7.0. Framework
 integrations importing `typescript` also see API version 6. Do not assume that
 all checks use version 7 merely because the standalone CLI does. Avoid replacing
 the alias with native TypeScript until consuming tools support its API.

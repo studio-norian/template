@@ -46,10 +46,23 @@ const plugin = stylelint.createPlugin(name, () => (root, result) => {
     if (foundation || brand) return;
     if (prop.startsWith("--") && !global)
       fail(node, "Declare tokens in foundations");
-    const raw = value.replace(/var\([^)]+\)/g, "").trim();
+    // Strip token names before looking for units. Reduce nested references
+    // inside out so literal fallback values remain visible to both checks.
+    const unnamed = value.replace(/var\(\s*--[\w-]+/g, "var(");
+    let raw = unnamed.trim();
+    let previous;
+    do {
+      previous = raw;
+      raw = raw
+        .replace(
+          /var\(\s*(?:,\s*(?:0|none|inherit|normal|transparent|currentColor)?\s*)?\)/gi,
+          "",
+        )
+        .trim();
+    } while (raw !== previous);
     if (
       /#(?:[a-f\d]{3,8})\b|(?:rgba?|hsla?|oklch|hwb|color)\(|[\d.]+(?:px|rem|em|ms|s|pt|vh|vw|ch)\b/i.test(
-        raw,
+        unnamed,
       )
     )
       fail(node, "Use a registered role for " + prop);
@@ -58,9 +71,7 @@ const plugin = stylelint.createPlugin(name, () => (root, result) => {
         prop,
       ) &&
       raw &&
-      !/^(?:0|none|inherit|normal|transparent|currentColor|Canvas|CanvasText|system-ui, sans-serif)$/i.test(
-        raw,
-      )
+      !/^(?:0|none|inherit|normal|transparent|currentColor)$/i.test(raw)
     )
       fail(node, "Use a semantic token for " + prop);
   });

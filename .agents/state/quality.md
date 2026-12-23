@@ -11,8 +11,8 @@ constraints.
 - Baseline: Node.js 24.15+ (24.x; `engines` also allows 26+); Rust 1.90 minimum,
   local/CI baseline 1.100.0.
 - Frontend compatibility baseline: Next.js 16 static export, React 19, Mantine 9,
-  TypeScript 7 native CLI and ESLint 9; exact versions come from the manifests.
-- Next.js lint plugins for React, imports and JSX accessibility currently require ESLint 9 or earlier. npm reports the upstream ESLint 9 deprecation during installation.
+  TypeScript 7 native CLI and ESLint 10. Manifests pin exact versions.
+- ESLint uses the Next.js plugin directly alongside React, Hooks, import-x, JSX accessibility and TypeScript checks. Keep the Next.js plugin aligned with Next.js.
 - The root manifest explicitly denies dependency lifecycle scripts for the four reviewed packages. Use the platform-specific esbuild dependency and explicit Firebase configuration. Keep optional dependencies installed.
 - Unit/component: Vitest, jsdom and React Testing Library; tests live in
   source-local `testing/` directories.
@@ -22,7 +22,7 @@ constraints.
   with no inline styles; no raw colors, raw spacing/dimension literals,
   hardcoded copy, non-Lucide icons, inline SVG or unreduced-motion imports in UI
   source, with no providerless exception).
-- Stylelint validates CSS Modules, product-only custom properties in optional styles/brand.css, semantic roles and registered breakpoints through lint:css in both gates. Browser reports include runtime style origins for review.
+- Stylelint validates CSS Modules, product-only custom properties in styles/brand.css, semantic roles and registered breakpoints through lint:css in both gates. Browser reports include runtime style origins for review.
 - UI runtime verification: critical E2E journeys include axe WCAG/best-practice
   checks and narrow-width overflow assertions; `npm run ui:audit` builds a static
   export and runs a registry-driven axe/spacing/overflow/console/screenshot audit under

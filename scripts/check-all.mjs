@@ -6,9 +6,12 @@ import { isWarningLine } from "./validation/warnings.mjs";
 const args = process.argv.slice(2);
 if (
   args.length > 1 ||
-  (args.length === 1 && !["--quality-only", "--ci"].includes(args[0]))
+  (args.length === 1 &&
+    !["--quality-only", "--ci", "--quick"].includes(args[0]))
 ) {
-  console.error("Usage: node scripts/check-all.mjs [--quality-only | --ci]");
+  console.error(
+    "Usage: node scripts/check-all.mjs [--quality-only | --ci | --quick]",
+  );
   process.exit(1);
 }
 
@@ -17,11 +20,13 @@ const profiles = JSON.parse(
 );
 // CI's budget-saving exception is explicit; CI=true must never weaken local hooks.
 const selected =
-  args[0] === "--quality-only"
-    ? profiles.quality
-    : profiles.all.filter(
-        (name) => args[0] !== "--ci" || name !== "test:e2e:critical",
-      );
+  args[0] === "--quick"
+    ? profiles.quick
+    : args[0] === "--quality-only"
+      ? profiles.quality
+      : profiles.all.filter(
+          (name) => args[0] !== "--ci" || name !== "test:e2e:critical",
+        );
 
 const config = new URL("../config/capabilities.json", import.meta.url);
 const web =
@@ -103,6 +108,8 @@ for (let i = 0; i < checks.length; i++) {
 console.log(
   failed
     ? "Validation failed. Fix every error and warning before committing."
-    : "All validation checks passed without warnings.",
+    : args[0] === "--quick"
+      ? "Quick checks passed. Run npm run check before delivery."
+      : "All validation checks passed without warnings.",
 );
 process.exitCode = failed ? 1 : 0;

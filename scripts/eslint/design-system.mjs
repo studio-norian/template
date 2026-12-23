@@ -122,6 +122,8 @@ export const designSystemRule = {
     type: "problem",
     schema: [],
     messages: {
+      colorRole:
+        "Use a semantic color from uiTokens.colors or the product theme.",
       rawColor:
         "Use a Mantine theme color token or project CSS variable instead of hardcoded color {{value}}.",
       inlineStyle:
@@ -226,6 +228,27 @@ export const designSystemRule = {
       }
     }
 
+    function checkColor(node) {
+      if (!node) return;
+      switch (node.type) {
+        case "JSXExpressionContainer":
+        case "TSAsExpression":
+        case "TSSatisfiesExpression":
+          return checkColor(node.expression);
+        case "ConditionalExpression":
+          checkColor(node.consequent);
+          return checkColor(node.alternate);
+        case "LogicalExpression":
+          if (node.operator !== "&&") checkColor(node.left);
+          return checkColor(node.right);
+        case "Literal":
+        case "TemplateLiteral":
+          // The general string check already handles hex and rgb literals.
+          if (node.value !== null && !colorPattern.test(node.value ?? ""))
+            context.report({ node, messageId: "colorRole" });
+      }
+    }
+
     function checkString(node, value) {
       if (typeof value === "string" && colorPattern.test(value)) {
         context.report({
@@ -311,6 +334,8 @@ export const designSystemRule = {
               presentation.has(prop.key?.name ?? prop.key?.value)
             )
               context.report({ node: prop, messageId: "inlineStyle" });
+            else if ((prop.key?.name ?? prop.key?.value) === "color")
+              checkColor(prop.value);
           }
         }
       },
@@ -368,6 +393,7 @@ export const designSystemRule = {
           }
           return;
         }
+        if (name === "color") return checkColor(node.value);
         if (dimensionProps.has(name)) {
           inspectDimensionValue(node.value, (value) => {
             context.report({
