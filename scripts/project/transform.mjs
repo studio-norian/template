@@ -1,5 +1,23 @@
 import ts from "typescript";
 
+// Only rewrite release files. Product worktrees are merged separately by the planner.
+export const workspaceEntries = new Map([
+  ["app/(workspace)/page.tsx", "@/features/home/public"],
+  ["app/(workspace)/layout.tsx", "@/components/layout/workspace-shell"],
+]);
+
+export function productEntry(file, source, requireTour = false) {
+  const target = workspaceEntries.get(file);
+  if (!target) throw Error("Unknown workspace entry " + file);
+  const result = source.replace(
+    /(\bfrom\s+)(["'])@\/starter\/tour\2/,
+    (_, prefix, quote) => prefix + quote + target + quote,
+  );
+  if ((requireTour && result === source) || result.includes("@/starter/tour"))
+    throw Error("Unexpected starter entry in " + file);
+  return result;
+}
+
 // Remove only the optional wrapper. Preserve its descendants, expressions and other providers.
 export function withoutFirebase(text) {
   const source = ts.createSourceFile(

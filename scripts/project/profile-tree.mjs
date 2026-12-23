@@ -1,3 +1,4 @@
+import { workspaceEntries, productEntry } from "./transform.mjs";
 // Materialize only generated overrides in an isolated Git index. Read tag data
 // through Git plumbing. Never import modules or Prettier config from a tag.
 import { execFileSync } from "node:child_process";
@@ -53,6 +54,13 @@ if (all.includes(".agents/scripts/references.mjs")) {
   changes.set(bundle, pack(entries));
 } else {
   for (const f of all) if (detailed(f)) selected.add(f);
+}
+// Pre-tour releases already reference the product and must retain their exact blobs.
+for (const file of workspaceEntries.keys()) {
+  if (!selected.has(file)) continue;
+  const source = read(file);
+  const entry = productEntry(file, source);
+  if (entry !== source) changes.set(file, entry);
 }
 const manifest = compose(app, {
   read,
@@ -125,6 +133,7 @@ try {
   for (const [f, data] of changes) {
     if (
       !manifest.sync.some((p) => f === p || f.startsWith(p + "/")) &&
+      !workspaceEntries.has(f) &&
       f !== "README.md" &&
       f !== "src-tauri/Cargo.lock" &&
       !f.startsWith(".agents/state/") &&

@@ -6,7 +6,7 @@ ownership.
 ## Current
 
 - The source Home renders the starter/tour gallery with direct feature and
-  palette buttons. The static wiki reads docs/studio-norian.md and docs/studio-norian.es.md at build time. During creation, project-init resolves
+  palette buttons. The static wiki reads docs/studio-norian.md and docs/studio-norian.es.md at build time. During creation and profile reconstruction, the shared entry transformation resolves
   the route to the product Home for both Clean and Example. Tour assets stay
   outside the distribution.
 

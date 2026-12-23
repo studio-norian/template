@@ -1,6 +1,9 @@
 import { primaryShadeSchema } from "../../styles/profile-ids.mjs";
 import { distributable, distribution } from "../inventory.mjs";
-import { withoutFirebase } from "../../scripts/project/transform.mjs";
+import {
+  productEntry,
+  withoutFirebase,
+} from "../../scripts/project/transform.mjs";
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
@@ -16,6 +19,18 @@ import {
 } from "../../scripts/validation/common.mjs";
 
 const cache = path.join(projectRoot, "src-tauri/target");
+function assertProductEntries(root) {
+  assert.match(
+    read(root, "app/(workspace)/page.tsx"),
+    /@\/features\/home\/public/,
+  );
+  assert.match(
+    read(root, "app/(workspace)/layout.tsx"),
+    /@\/components\/layout\/workspace-shell/,
+  );
+  assert.equal(fs.existsSync(path.join(root, "starter/tour")), false);
+}
+
 function fixture(t) {
   fs.mkdirSync(cache, { recursive: true });
   const dir = fs.mkdtempSync(path.join(cache, "starter-"));
@@ -61,15 +76,7 @@ for (const example of [false, true]) {
           env,
         },
       );
-      assert.match(
-        read(root, "app/(workspace)/page.tsx"),
-        /@\/features\/home\/public/,
-      );
-      assert.match(
-        read(root, "app/(workspace)/layout.tsx"),
-        /@\/components\/layout\/workspace-shell/,
-      );
-      assert.equal(fs.existsSync(path.join(root, "starter/tour")), false);
+      assertProductEntries(root);
       assert.deepEqual(fs.readdirSync(path.join(root, "testing/e2e")), [
         "fixtures.ts",
       ]);
@@ -453,6 +460,7 @@ test("upgrade a customized generated web product without resurrecting optional m
   checkpoint(repo, "base");
   git(repo, "tag", "v1.0.0-template");
   configure(product, app, repo);
+  assertProductEntries(product);
   const baseline = json(product, ".template-sync.json");
   assert.equal(baseline.version, "v1.0.0-template");
   assert.equal(baseline.sourceCommit, git(repo, "rev-parse", "HEAD"));
@@ -667,6 +675,7 @@ test("migrate a v0.2 product to the current distribution", (t) => {
       if (/review |conflict /.test(m)) console.log(m);
     },
     verifyMigration(dir) {
+      assertProductEntries(dir);
       assert.equal(json(dir, "config/capabilities.json").sqlite, true);
       assert.ok(!json(dir, "package.json").scripts["project:init"]);
       assert.ok(exists(dir, "config/views.json"));
@@ -824,6 +833,7 @@ test("CRLF input supports Clean and Example composition", (t) => {
       else fs.copyFileSync(path.join(projectRoot, f), dest);
     }
     configure(root, app);
+    assertProductEntries(root);
     const pkg = json(root, "package.json");
     assert.doesNotMatch(
       read(root, ".agents/state/quality.md"),
@@ -938,4 +948,23 @@ test("brand shades accept Mantine indices or a complete light/dark pair", () => 
     assert.deepEqual(primaryShadeSchema.parse(value), value);
   for (const value of [-1, 10, 2.5, "8", { light: 7 }, { light: 2, dark: 10 }])
     assert.equal(primaryShadeSchema.safeParse(value).success, false);
+});
+
+test("workspace reconstruction keeps historical entries and rejects incomplete tour rewrites", () => {
+  const page = "app/(workspace)/page.tsx";
+  const historical =
+    'import { HomeView } from "@/features/home/components/home-view";\r\n';
+  assert.equal(productEntry(page, historical), historical);
+  assert.throws(
+    () => productEntry(page, historical, true),
+    /Unexpected starter entry/,
+  );
+  assert.throws(
+    () => productEntry("app/custom.tsx", historical),
+    /Unknown workspace entry/,
+  );
+  assert.throws(
+    () => productEntry(page, 'export default import("@/starter/tour")'),
+    /Unexpected starter entry/,
+  );
 });

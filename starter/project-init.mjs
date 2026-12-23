@@ -1,3 +1,7 @@
+import {
+  workspaceEntries,
+  productEntry,
+} from "../scripts/project/transform.mjs";
 import { createHash } from "node:crypto";
 import { designStyleIds } from "../styles/profile-ids.mjs";
 import { bundle, pack, detailed } from "../.agents/scripts/references.mjs";
@@ -126,6 +130,8 @@ export function configure(root, app, repository = source) {
         : JSON.stringify(s, null, 2) + "\n",
     );
   };
+  for (const entry of workspaceEntries.keys())
+    write(entry, productEntry(entry, read(entry), true));
   for (const [f, contents] of nativePlan(root, app)) {
     if (contents === null) fs.rmSync(file(f));
     else if (Buffer.isBuffer(contents)) fs.writeFileSync(file(f), contents);
@@ -250,24 +256,10 @@ export function generate(input) {
   prerequisites(app);
   const dest = fs.mkdtempSync(path.join(path.dirname(output), ".starter-"));
   try {
-    // The tour lives in the original checkout. Products use their own
-    // workspace and Home, including when the optional Items example is kept.
-    const entries = new Map([
-      ["app/(workspace)/page.tsx", "@/features/home/public"],
-      ["app/(workspace)/layout.tsx", "@/components/layout/workspace-shell"],
-    ]);
     for (const f of files) {
       const src = path.join(source, f);
       fs.mkdirSync(path.dirname(path.join(dest, f)), { recursive: true });
-      if (entries.has(f)) {
-        const page = fs.readFileSync(src, "utf8");
-        if (!page.includes('"@/starter/tour"'))
-          throw Error("Unexpected starter entry in " + f);
-        fs.writeFileSync(
-          path.join(dest, f),
-          page.replace("@/starter/tour", entries.get(f)),
-        );
-      } else fs.copyFileSync(src, path.join(dest, f));
+      fs.copyFileSync(src, path.join(dest, f));
     }
     configure(dest, app);
     const run = (cmd, args) =>
