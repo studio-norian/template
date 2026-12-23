@@ -26,39 +26,23 @@ underlying reasoning, follow the links into the topic references.
   that should be strongly emphasized.
 - Account, help and secondary utilities are tertiary.
 
-**Layout:**
+**Layout options**
 
-- Sidebar: fixed width (for example 240-280px) with a collapsible narrow mode.
-  Do not give it a percentage width that grows on ultrawide screens.
-- Top bar: full width is fine; its content should align with the page container.
-- Main content: fluid, with a max-width for reading and forms.
-- Use the spacing scale for nav item padding and section gaps.
+Use the [navigation guide](../../../../docs/design-style.md#navigation-and-visual-consistency) to compare persistent, on-demand and contextual structures. Size navigation to its labels and the task. Align related controls, keep reading widths comfortable and use the spacing scale for insets and groups.
 
-**Type and color:**
+**Type and color**
 
-- Nav labels: 13-15px, normal or medium weight.
-- Inactive items: mid-contrast text; active item: darker text plus a background,
-  accent bar or icon.
-- Do not give every nav item a colored icon. If icons are used, keep them
-  consistent and softer than the labels.
-- If the sidebar has a background, check that it does not compete with the main
-  content. Removing the background is often better.
+Use readable labels and distinguish the active destination by shape, weight or a marker as well as color. A bold navigation surface can anchor the brand when the task remains easy to find.
 
-**States:**
+**States**
 
-- Hover, focus-visible, active and collapsed.
-- Current item must be obvious without relying on color alone.
-- Keyboard order follows visual order.
-- Mobile: drawer or bottom navigation with a clear close/return path.
+Check rest, hover, visible focus, current location, expanded and collapsed states where applicable. Keyboard order follows the visual sequence. Verify a return path at every width.
 
-**Pitfalls:**
+**Pitfalls**
 
-- Designing the shell before any feature.
-- A sidebar that grows to 400px on wide screens.
-- Active state only a subtle color change.
-- Nav items with heavier icons than labels.
-- A top bar that spans the full width while the content is narrow, with no
-  alignment relationship.
+- Choosing the shell before understanding the work.
+- Hiding frequent switches without testing the cost of revealing them.
+- Clipping long labels, obscuring content or relying on color alone.
 
 ## 2. Page header
 

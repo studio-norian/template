@@ -33,7 +33,11 @@ Use [Norian](../../../docs/norian-design.md) for acceptance and [UI patterns](..
 
 ### Navigation and color
 
-Trace entry, destination change, back, refresh and preferences using the actual controls at both widths. Verify active location, focus, zoom and safe content insets. For reference work, compare the same state at matching widths. Report differences in navigation, surface, action, selection and focus separately. Sample computed colors in both themes. Test populated data and a failed action. Distinguish intentional shared conventions from inherited defaults.
+When choosing navigation, first verify that every candidate actually shows the way to a second destination and back. Request the missing interaction before ranking menus. A filter, a new-record button and a change of layout are not trips between pages. Evaluate the task before naming the pattern. Compare discoverability, switching effort, usable content area, orientation and recovery with the same records. Show an expandable menu closed and open. Check every path by keyboard and touch where available. Reward a clear, distinctive solution without awarding points for novelty, a particular menu family or the number of patterns shown.
+
+For each viable option, identify a real condition under which it would win. Distinguish measured steps from predicted ease. Give the chosen pattern a reason tied to the task and identify its main compromise. Avoid generalizing a two-destination result to a deeper product.
+
+Replay the winning prototype journey in the implementation with the real utility controls and translated labels. Record any extra focus stops or lost context. Trace entry, destination change, back, refresh and preferences using the actual controls at both widths. Verify active location, focus, zoom and safe content insets. For reference work, compare the same state at matching widths. Report differences in navigation, surface, action, selection and focus separately. Sample computed colors in both themes. Test populated data and a failed action. Distinguish intentional shared conventions from inherited defaults.
 
 ### Visual identity check
 

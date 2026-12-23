@@ -47,7 +47,7 @@ failure: a focused search screen can ship before a navigation system exists.
 ### Failure modes
 
 - Designing a dashboard shell for a product with no data model.
-- Choosing a sidebar because other apps have one.
+- Choosing or rejecting a navigation pattern solely because other apps use it.
 - Spending the first day on a logo and nav instead of the core interaction.
 - Designing a feature around sample data that hides empty and error states.
 

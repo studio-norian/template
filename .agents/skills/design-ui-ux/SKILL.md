@@ -33,6 +33,7 @@ Inspect the affected view, its current behavior and the [design rules](../../rul
 ## Workflow
 
 - Approved reference. Trace [direction](../design-direction/SKILL.md) and implement the approved hierarchy, navigation and palette directly. Compare rendered results at matching widths. Avoid generating alternatives unless requested.
+- Open navigation or layout brief. Use [proposals](../design-proposal/SKILL.md) for the undecided parts. Keep the established identity. A specific menu fix only needs implementation and verification.
 - New product or redesign. Treat the starter shell and theme as provisional. Choose an identity before copying page components. Start with [direction](../design-direction/SKILL.md), then [proposals](../design-proposal/SKILL.md). For exploration only, stop after [review](../design-review/SKILL.md) and the recommendation. Do not change product routes or run the application gate for isolated prototypes.
 - Implementation. Map the selected flow through [system](../use-design-system/SKILL.md) and follow the steps below.
 - Evaluation only. Start with the rendered task and [review](../design-review/SKILL.md). Skip generating alternatives unless requested.

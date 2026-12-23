@@ -65,9 +65,9 @@ reference. Resolve those paths relative to the `how-design` skill directory.
    [audit playbook](../../how-design/references/audit-playbook.md). Reuse the
    closest pattern from `docs/ui-patterns.md` before inventing a new one.
 4. **Map to the project system.** Use Mantine tokens/components, shared
-   components and the placement/page blueprints in `docs/ui-patterns.md`, the
+   components and the required behaviors in `docs/ui-patterns.md`, the
    copy rules in `docs/content-and-ux.md` and the active profile in
-   `config/design.json`. Follow the hard constraints in
+   `config/design.json`. Preserve the selected composition when mapping it to components. The starter placement examples are optional. Follow the hard constraints in
    [the design-system rule](../../../rules/design-system.md), including its
    `*.module.css` module convention for custom styles. If a semantic token is missing,
    add it deliberately to the theme or CSS layer.

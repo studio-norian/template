@@ -25,9 +25,20 @@ Use [Norian](../../../docs/norian-design.md) for acceptance and [UI patterns](..
 
 ## Workflow
 
-Sketch three distinct information structures in grayscale. Give each a hypothesis and an observable reason to reject it. Keep the task, content and brand constant. For example, prioritize chronology, exception handling or a state board. A palette swap does not qualify.
+### Explore the open decisions
 
-Carry the selected identity into the final full-color handoff. Show navigation and the route back in every sketch. When the shell is undecided, vary the actual path between destinations in at least two sketches. Preserve an approved shell. Compare the available work area and reach at both widths. Use the [navigation guide](../../../docs/design-style.md#navigation-and-visual-consistency) if destinations change. If keeping the shared shell, differentiate the working area through grouping, reading order and action placement. At 320px preserve the important comparison instead of mechanically stacking every panel.
+1. Keep the task, records, brand and approved constraints constant. List plausible ways to organize the work using the [navigation guide](../../../docs/design-style.md#navigation-and-visual-consistency). Consider what stays visible, what opens on demand, where utilities live and how the user gets back.
+2. Sketch three distinct information structures in grayscale for an open study. When several menu families fit, compare them. When one family fits best or is requested, vary its grouping, disclosure, placement and relationship to the content. A focused screen can work without persistent navigation. Never add destinations to fill a layout.
+3. Give each option a hypothesis and an observable reason to reject it. Show a real difference in what users see, compare or do. Vary composition, hierarchy, density, typography or imagery within the identity. A palette swap or moving the same menu to another edge is insufficient.
+4. Sketch mobile behavior deliberately. At 320px preserve the essential comparison and a reachable return path. Carry the winning structure and identity into the full-color handoff.
+
+### Include the navigation under review
+
+When choosing the shell, render the actual destinations, current location and trigger in every candidate at both widths. Use the same real trip in each, such as opening Settings and returning to the current record. Implement the trip in the prototype and test it. Capture a hidden menu open as well as closed. When several models fit, change how users reach a destination in at least two candidates. For a fixed menu family, compare how its grouping or disclosure affects that trip.
+
+To isolate a menu decision, hold the content layout constant for the same trip. If a whole concept changes at once, report it as a comparison of complete designs. Verify that the last control can scroll clear of fixed bars and receive visible focus. Fix accidental overlap or clipping before judging the pattern.
+
+A comparison of cards, rows and columns without the shell only tests content layout. Label it accordingly. Passing a static audit does not verify navigation. Skip shell experiments when navigation is approved or outside scope.
 
 ### Before drawing each variant
 

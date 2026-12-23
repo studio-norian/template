@@ -68,36 +68,31 @@ Preserve reading order. Bound long prose, keep controls close to their results a
 
 ### Standard page blueprint
 
-Use PageContainer, PageHeader, optional Toolbar, PageSection and meaningful loading, empty, result and recovery states. Include one primary action per decision context.
+The starter combines `PageContainer`, `PageHeader`, an optional `Toolbar` and `PageSection`. Reuse this composition where it fits. New products may choose a different hierarchy or [navigation model](design-style.md#navigation-and-visual-consistency) while retaining the interaction, spacing and accessibility requirements. Keep one primary action per decision context and design loading, empty, result and recovery states.
 
 ### Placement decision table
 
-| Element                                    | Required location and pattern                                                                                              |
-| ------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------- |
-| Page title, description and primary action | `PageHeader`; one solid primary `Button` with a Lucide `leftSection` icon in `actions`                                     |
-| Secondary page actions                     | `PageHeader` `actions`, `variant="light"` or `"default"`                                                                   |
-| Global utilities (theme, language)         | `WorkspaceShell` header right, icon-only `ActionIcon` with translated `aria-label`                                         |
-| Primary navigation                         | `WorkspaceShell` navbar `NavLink`; active item uses `aria-current="page"`                                                  |
-| List filters/search                        | Above the list inside its card, only when there is data to filter                                                          |
-| Empty state                                | Replaces the content area with `EmptyState`; hide unusable controls                                                        |
-| No-match state                             | Keeps the search input visible and shows a dimmed explanation in place of results                                          |
-| Form fields                                | Single-column `Stack`; label above input, inline validation error below it                                                 |
-| Form actions                               | `Group` at the bottom; destructive action on the left as subtle red, Cancel then primary submit on the right (`ml="auto"`) |
-| Destructive confirmation                   | `Modal` with consequence copy, Cancel (`variant="default"`) left and red confirm `Button` right                            |
-| Storage/root form failure                  | Inline `Alert` at the top of the form; preserve draft and allow retry                                                      |
-| Transient success                          | `showToast` after completion; never the sole feedback for failure                                                          |
-| Loading                                    | Route `loading.tsx` or `LoadingState` in the content area                                                                  |
-| Recoverable page error                     | `ErrorState` or route `error.tsx` with retry where a handler exists                                                        |
+| Element                       | Required behavior                                                                               | Possible implementation                                                             |
+| ----------------------------- | ----------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------- |
+| Page title and primary action | Identify the task and make the next step easy to find.                                          | `PageHeader` actions, a contextual toolbar or a reachable action beside the result. |
+| Secondary actions             | Preserve discoverability and distinguish them from the primary action.                          | Quiet buttons, row actions or a labeled overflow control.                           |
+| Global utilities              | Keep language, appearance and settings reachable with translated names.                         | A sidebar footer, a preferences menu or controls in the header.                     |
+| Primary navigation            | Use registered destinations and expose the current page with `aria-current="page"` on its link. | Persistent links, a disclosure or an adaptive combination.                          |
+| Filters and search            | Keep the active scope visible and allow clearing a search with zero results.                    | An inline toolbar, filter panel or compact disclosure with a summary.               |
+| Empty state                   | Explain what is missing and provide the next available action.                                  | `EmptyState` within the relevant content area.                                      |
+| Form fields                   | Associate labels and errors with their inputs. Keep a logical reading order.                    | A single-column `Stack` or a responsive group of related inputs.                    |
+| Form actions                  | Keep submit and cancel reachable. Separate destructive actions.                                 | A wrapping `Group` or a footer that leaves the last field and focus visible.        |
+| Destructive confirmation      | State the consequence and offer a safe escape.                                                  | A labeled `Modal` with Cancel and an explicit destructive action.                   |
+| Storage or form failure       | Preserve the draft and provide a retry path.                                                    | A persistent `Alert` near the affected form.                                        |
+| Transient success             | Confirm completion. Keep failures visible independently.                                        | `showToast` after saving or visible inline status.                                  |
+| Loading                       | Communicate progress without losing context.                                                    | Route `loading.tsx` or `LoadingState` in the affected area.                         |
+| Recoverable page error        | Provide a working way to retry.                                                                 | `ErrorState` or route `error.tsx` with a retry handler.                             |
 
 ## Page and section patterns
 
 ### Page header
 
-Use `PageHeader` from `components/shared/page-header.tsx`: title, optional
-description and an `actions` slot. Keep one primary action per view in the
-actions slot (solid `Button` with a Lucide icon); demote secondary actions to
-`variant="light"` or `variant="default"`. At narrow widths the actions wrap below
-the title instead of overlapping it.
+For a conventional page, `components/shared/page-header.tsx` supplies a title, description and action slot. Allow actions to wrap below the title. When a primary action belongs to the workspace or the selected record, keep it there and avoid duplicating it in the header.
 
 ### Master-detail (Items)
 
@@ -112,7 +107,7 @@ such as `SegmentedControl` and `Select` use width constraints at narrow widths.
 
 ### Additional surface blueprints
 
-Apply the standard page blueprint first, then the matching surface recipe:
+Use these examples selectively. Preserve the required behavior above when composing a different surface.
 
 - **List or filtered collection:** header with search/filter row directly above
   the list card; search stays visible while results are filtered; keep selected
@@ -227,7 +222,7 @@ source.
 
 ## Approved deviations
 
-Material deviations from these conventions must be recorded here with location,
+Choosing a different layout within the placement contract is an ordinary product decision. Record material deviations from required behavior here with location,
 reason and verification evidence before or with the change. There are currently
 no active deviations; the providerless root fallback keeps its styles in
 `app/global-error.module.css` under the normal style-module rule.
@@ -239,12 +234,10 @@ and the design-system rule.
 
 Check every affected route/state:
 
-- One main landmark per view and logical heading order. Page titles use
-  `PageHeader` (an `h1`); section titles use `order={2}`.
+- One main landmark per view and logical heading order. Use an `h1` for the page title and choose section heading levels by nesting.
 - Landmarks, navigation, buttons, inputs, dialogs and status/alert regions have
   correct roles and accessible names.
-- Full keyboard path works in visual order; overlays trap focus while open,
-  close with Escape, and return focus to the trigger.
+- Full keyboard path works in visual order; modal overlays contain focus and return it on dismissal. A non-modal disclosure must allow Tab to leave it. Escape closes open menus and restores focus to their trigger.
 - Focus-visible styling is present and not obscured.
 - Normal text contrast is at least 4.5:1; large text and essential UI boundaries
   at least 3:1. Color is never the only signal for state or errors.
