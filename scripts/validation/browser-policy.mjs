@@ -12,10 +12,10 @@ export function validateBrowserPolicy(root) {
   const text = (node) =>
     node?.getText(source).replace(/\s+/g, " ").trim() ?? "";
   const variablesByName = variables(source);
-  const expectedPort = 'process.env.E2E_PORT ?? "4183"';
+  const expectedPort = 'testPort("E2E_PORT", 4183)';
   const expectedUrl = "`http://127.0.0.1:${e2ePort}`";
   const expectedCommand =
-    "`npm run web:build && npm run web:preview -- --port ${e2ePort}`";
+    "`npm run web:build && npm run web:preview -- --port ${e2ePort} --strict`";
   if (text(variablesByName.get("e2ePort")) !== expectedPort)
     fail(
       `e2ePort must be ${expectedPort} so concurrent runs can isolate their preview servers`,

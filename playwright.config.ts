@@ -1,7 +1,7 @@
 import { defineConfig, devices } from "@playwright/test";
 
-// Use a distinct E2E_PORT for each concurrent preview server.
-const e2ePort = process.env.E2E_PORT ?? "4183";
+import { testPort } from "./scripts/local-port.mjs";
+const e2ePort = testPort("E2E_PORT", 4183);
 const e2eUrl = `http://127.0.0.1:${e2ePort}`;
 
 export default defineConfig({
@@ -22,7 +22,7 @@ export default defineConfig({
     { name: "webkit", use: { ...devices["Desktop Safari"] } },
   ],
   webServer: {
-    command: `npm run web:build && npm run web:preview -- --port ${e2ePort}`,
+    command: `npm run web:build && npm run web:preview -- --port ${e2ePort} --strict`,
     url: e2eUrl,
     reuseExistingServer: false,
     timeout: 180_000,

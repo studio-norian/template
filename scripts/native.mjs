@@ -3,6 +3,7 @@ import { parseEnv } from "node:util";
 import { spawnSync } from "node:child_process";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { availablePort } from "./local-port.mjs";
 import { buildPlan, nativeTargets, targetFor } from "./native-targets.mjs";
 
 const root = fileURLToPath(new URL("../", import.meta.url));
@@ -128,7 +129,33 @@ try {
     } else if (action === "dev") {
       if (name === "ios" && process.platform !== "darwin")
         throw new Error("iOS development requires macOS.");
-      args = name === "desktop" ? ["dev", ...rest] : [name, "dev", ...rest];
+      const { build } = JSON.parse(
+        readFileSync(path.join(root, "src-tauri/tauri.conf.json"), "utf8"),
+      );
+      const overrides = [];
+      if (
+        build.beforeDevCommand === "npm run dev" &&
+        /^http:\/\/(127\.0\.0\.1|localhost):\d+\/?$/.test(build.devUrl)
+      ) {
+        const port = await availablePort(new URL(build.devUrl).port || 80);
+        const devUrl = `http://127.0.0.1:${port}`;
+        console.log("Tauri development:", devUrl);
+        overrides.push(
+          "--config",
+          JSON.stringify({
+            build: {
+              devUrl,
+              beforeDevCommand: `npm run dev -- --port ${port} --strict`,
+            },
+          }),
+        );
+      }
+      args = [
+        ...(name === "desktop" ? [] : [name]),
+        "dev",
+        ...overrides,
+        ...rest,
+      ];
     } else {
       args = buildPlan(name, {
         release: rest.includes("--release"),

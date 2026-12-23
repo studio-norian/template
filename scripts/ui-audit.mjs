@@ -188,7 +188,7 @@ async function main() {
     ? null
     : spawn(
         process.execPath,
-        ["scripts/web-preview.mjs", "--port", String(port)],
+        ["scripts/web-preview.mjs", "--port", String(port), "--strict"],
         { cwd: root, stdio: ["ignore", "pipe", "pipe"] },
       );
   let browser;

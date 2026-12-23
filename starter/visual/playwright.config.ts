@@ -1,4 +1,6 @@
 import { defineConfig } from "@playwright/test";
+import { testPort } from "../../scripts/local-port.mjs";
+const port = testPort("VISUAL_PORT", 6174);
 export default defineConfig({
   testDir: ".",
   outputDir: "../../.ui-audit/diffs",
@@ -6,13 +8,12 @@ export default defineConfig({
   snapshotPathTemplate:
     "{testDir}/references/{platform}/{projectName}/{arg}{ext}",
   webServer: {
-    command:
-      "node node_modules/vite/bin/vite.js preview --outDir .ui-audit/catalog --host 127.0.0.1 --port 6174 --strictPort",
+    command: `node node_modules/vite/bin/vite.js preview --outDir .ui-audit/catalog --host 127.0.0.1 --port ${port} --strictPort`,
     cwd: "../..",
-    port: 6174,
+    port,
   },
   use: {
-    baseURL: "http://127.0.0.1:6174",
+    baseURL: `http://127.0.0.1:${port}`,
     locale: "en-US",
     timezoneId: "UTC",
     reducedMotion: "reduce",
