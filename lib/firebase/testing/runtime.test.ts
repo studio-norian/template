@@ -138,3 +138,12 @@ describe("Firebase runtime", () => {
     expect(mocks.initializeApp).toHaveBeenCalledTimes(1);
   });
 });
+
+it("omits the optional database emulator when no database URL exists", async () => {
+  const input = config();
+  delete input.options.databaseURL;
+  const { initializeFirebaseClient } = await import("../runtime");
+  const client = await initializeFirebaseClient(input);
+  expect(client.database).toBeNull();
+  expect(mocks.databaseEmulator).not.toHaveBeenCalled();
+});

@@ -5,7 +5,7 @@ import { notificationWorker } from "@/lib/push/worker";
 import { anonymousIdentity } from "@/lib/push/firebase";
 
 vi.mock("@tauri-apps/api/core", () => ({
-  isTauri: () => !!Reflect.get(window, "__PUSH_PLATFORM__"),
+  isTauri: () => "__PUSH_PLATFORM__" in window,
   invoke: vi.fn(),
   addPluginListener: vi.fn(),
 }));
@@ -80,6 +80,10 @@ test("Android listener sanitizes deep links and disposes all subscriptions", asy
     options: { title: "Ready", body: "", extra: { route: "/settings" } },
   });
   stop();
+  listeners[2][2]({ source: "local", title: "Ignored" });
+  call.mockRejectedValueOnce(Error("closed"));
+  listeners[2][2]({ source: "push", title: "Late" });
+  await Promise.resolve();
   expect(unregister).toHaveBeenCalledTimes(3);
 });
 test("a failed subscription unwinds the click listener", async () => {
@@ -109,6 +113,8 @@ test("web notifications require a gesture and use a local worker without a remot
   expect(await push.permitted(false)).toBe(false);
   expect(requestPermission).not.toHaveBeenCalled();
   expect(await push.permitted(true)).toBe(true);
+  vi.stubGlobal("Notification", { permission: "granted", requestPermission });
+  expect(await push.permitted(false)).toBe(true);
   await push.notifyLocal({ title: "Ready", body: "Now", route: "/settings" });
   expect(showNotification).toHaveBeenCalledWith("Ready", {
     body: "Now",
@@ -138,3 +144,24 @@ test.each(["activated", "redundant", "timeout"])(
     await check;
   },
 );
+
+test("registration with no active or pending worker returns control to the browser", async () => {
+  browser({});
+  expect(await notificationWorker()).toEqual({});
+});
+test("native teardown tolerates listeners already removed by the host", async () => {
+  native("ios");
+  const unregister = vi.fn().mockRejectedValue(Error("closed"));
+  vi.mocked(addPluginListener).mockResolvedValue({
+    unregister,
+  } as unknown as Awaited<ReturnType<typeof addPluginListener>>);
+  call.mockResolvedValueOnce(undefined).mockRejectedValueOnce(Error("closed"));
+  const stop = await push.listenNative(vi.fn(), vi.fn());
+  stop();
+  expect(unregister).toHaveBeenCalledOnce();
+});
+
+test("a native host without a platform identifier fails safely", () => {
+  vi.stubGlobal("__PUSH_PLATFORM__", undefined);
+  expect(push.platform()).toBe("unknown");
+});

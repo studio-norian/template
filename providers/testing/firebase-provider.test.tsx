@@ -91,6 +91,10 @@ describe("Firebase session provider", () => {
       "secret",
     );
     queryClient.setQueryData(["public"], "retained");
+    act(() => onUser({ uid: "alice" } as User));
+    expect(
+      queryClient.getQueryData(["firebase", "project", "alice", "private"]),
+    ).toBe("secret");
     act(() => onUser({ uid: "bob" } as User));
     expect(screen.getByText("authenticated:bob:")).toBeInTheDocument();
     expect(
@@ -121,4 +125,24 @@ describe("Firebase session provider", () => {
     });
     expect(mocks.subscribe).not.toHaveBeenCalled();
   });
+});
+
+it("normalizes unknown errors and ignores late failures after teardown", async () => {
+  mocks.client.mockRejectedValueOnce("offline");
+  const first = mount();
+  expect(
+    await screen.findByText(/Firebase initialization failed/),
+  ).toBeInTheDocument();
+  first.unmount();
+  let reject!: (reason: Error) => void;
+  mocks.client.mockReturnValueOnce(
+    new Promise((_, fail) => {
+      reject = fail;
+    }),
+  );
+  const second = mount();
+  await waitFor(() => expect(mocks.client).toHaveBeenCalledTimes(2));
+  second.unmount();
+  await act(async () => reject(Error("late")));
+  expect(second.queryClient.getQueryCache().getAll()).toHaveLength(0);
 });

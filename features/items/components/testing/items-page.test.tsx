@@ -1,6 +1,14 @@
+import { MantineProvider } from "@mantine/core";
 import { storageKey } from "@/config/storage";
 import { beforeEach, expect, it, vi } from "vitest";
-import { screen, waitFor, within } from "@testing-library/react";
+import {
+  act,
+  fireEvent,
+  screen,
+  waitFor,
+  within,
+  render as mount,
+} from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { I18nextProvider } from "react-i18next";
 import { render } from "@/testing/render";
@@ -121,4 +129,61 @@ it("cancels deletion with Escape and keeps a failed deletion retryable", async (
   spy.mockRestore();
   await user.click(within(dialog).getByRole("button", { name: "Delete item" }));
   expect(await screen.findByText("No items yet")).toBeInTheDocument();
+});
+
+it("clears a stale selection and discards unsaved edits on cancel", async () => {
+  useItemsStore
+    .getState()
+    .addItem({ title: "Existing", description: "Original" });
+  useItemsUiStore.getState().selectItem("missing");
+  const user = setup();
+  expect(useItemsUiStore.getState().selectedItemId).toBeNull();
+  await user.click(screen.getByRole("button", { name: /Existing/ }));
+  const title = screen.getByRole("textbox", { name: "Title" });
+  await user.type(title, " draft");
+  await user.click(screen.getByRole("button", { name: "Cancel" }));
+  expect(useItemsUiStore.getState().selectedItemId).toBeNull();
+  expect(useItemsStore.getState().items[0].title).toBe("Existing");
+});
+
+it("returns focus on dismissal and closes safely when the record disappears during confirmation", async () => {
+  const row = useItemsStore
+    .getState()
+    .addItem({ title: "Selected", description: "" });
+  useItemsUiStore.getState().selectItem(row.id);
+  const user = userEvent.setup();
+  mount(
+    <MantineProvider>
+      <I18nextProvider i18n={createTestI18n()}>
+        <ItemsPage />
+      </I18nextProvider>
+    </MantineProvider>,
+  );
+  const trigger = screen.getByRole("button", { name: "Delete" });
+  await user.click(trigger);
+  await screen.findByRole("dialog");
+  await user.keyboard("{Escape}");
+  await waitFor(() =>
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument(),
+  );
+  await waitFor(() => expect(trigger).toHaveFocus());
+  await user.click(trigger);
+  const dialog = await screen.findByRole("dialog");
+  act(() => useItemsStore.getState().removeItem(row.id));
+  await user.click(within(dialog).getByRole("button", { name: "Delete item" }));
+  await waitFor(() =>
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument(),
+  );
+  expect(screen.getByText("No items yet")).toBeInTheDocument();
+});
+it("rejects descriptions over the storage limit without losing the draft", async () => {
+  const user = setup();
+  await user.click(screen.getAllByRole("button", { name: "New item" })[0]);
+  await user.type(screen.getByRole("textbox", { name: "Title" }), "Title");
+  const field = screen.getByRole("textbox", { name: "Description" });
+  fireEvent.change(field, { target: { value: "x".repeat(2001) } });
+  await user.click(screen.getByRole("button", { name: "Create item" }));
+  await waitFor(() => expect(field).toHaveAttribute("aria-invalid", "true"));
+  expect(field).toHaveValue("x".repeat(2001));
+  expect(useItemsStore.getState().items).toEqual([]);
 });

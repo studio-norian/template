@@ -15,6 +15,7 @@ vi.mock("@/lib/firebase/runtime", () => ({
 }));
 vi.mock("firebase/auth", () => ({
   signInWithEmailAndPassword: vi.fn(),
+  onIdTokenChanged: vi.fn(),
   createUserWithEmailAndPassword: vi.fn(),
   signOut: vi.fn(),
   sendPasswordResetEmail: vi.fn(),
@@ -59,4 +60,13 @@ test("uses the configured session and verifies only a signed-in user", async () 
   expect(sdk.signInWithCustomToken).toHaveBeenCalledWith(auth, "fixture");
   await account.signOutFirebase();
   expect(sdk.signOut).toHaveBeenCalledWith(auth);
+});
+
+test("aborted initialization does not subscribe to the push identity", async () => {
+  config.mockReturnValue({ projectId: "sample" });
+  vi.doMock("@/lib/push/config", () => ({ enabled: true }));
+  const { observeSession } = await import("@/lib/firebase/session");
+  await expect(
+    observeSession(AbortSignal.abort(), vi.fn(), vi.fn()),
+  ).resolves.toBe(false);
 });

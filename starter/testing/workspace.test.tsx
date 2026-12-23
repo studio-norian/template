@@ -7,7 +7,7 @@ import { messages } from "@/lib/i18n";
 import { AppProviders } from "@/providers/app-providers";
 import Root from "@/app/layout";
 import Workspace from "@/app/(workspace)/layout";
-import Home from "@/app/(workspace)/page";
+import { HomeView as Home } from "@/features/home/public";
 import Items from "@/app/(workspace)/items/page";
 import Settings from "@/app/(workspace)/settings/page";
 import Missing from "@/app/not-found";
@@ -61,6 +61,10 @@ test("navigation, theme and language changes remain accessible", async () => {
     screen.getByRole("heading", { name: messages.home.title }),
   ).toBeVisible();
   const toggle = screen.getByRole("button", { name: "Toggle navigation" });
+  const mobile = screen.getByLabelText(messages.nav.openNavigation);
+  fireEvent.click(mobile);
+  expect(mobile).toHaveAttribute("aria-expanded", "true");
+  fireEvent.click(mobile);
   await user.click(toggle);
   expect(toggle).toHaveAttribute("aria-expanded", "false");
   await user.click(
@@ -69,6 +73,9 @@ test("navigation, theme and language changes remain accessible", async () => {
   expect(
     await screen.findByRole("button", { name: messages.common.switchToLight }),
   ).toBeVisible();
+  await user.click(
+    screen.getByRole("button", { name: messages.common.switchToLight }),
+  );
   await user.click(
     screen.getByRole("button", { name: messages.settings.language.title }),
   );
@@ -117,7 +124,7 @@ test("filter recovery and action menu forward user choices", async () => {
           <InlineFeedback error>Invalid</InlineFeedback>
           <ProgressState label="Saving" value={25} />
           <FormActions>
-            <StatusBadge tone="negative">Late</StatusBadge>
+            <StatusBadge tone="positive">Late</StatusBadge>
           </FormActions>
         </FormSection>
       </ContentGrid>

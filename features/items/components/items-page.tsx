@@ -98,12 +98,8 @@ export function ItemsPage() {
     });
   };
 
-  const handleUpdate = async (values: ItemFormValues) => {
-    if (!selectedItem) {
-      return;
-    }
-
-    updateItem(selectedItem.id, values);
+  const handleUpdate = async (id: string, values: ItemFormValues) => {
+    updateItem(id, values);
     showToast({
       titleKey: "toast.itemUpdated.title",
       messageKey: "toast.itemUpdated.message",
@@ -114,6 +110,7 @@ export function ItemsPage() {
 
   const handleDelete = async () => {
     if (!selectedItem) {
+      setDeleteOpened(false);
       return;
     }
 
@@ -189,7 +186,7 @@ export function ItemsPage() {
                 description: selectedItem.description,
               }}
               isSubmitting={false}
-              onSubmit={handleUpdate}
+              onSubmit={(values) => handleUpdate(selectedItem.id, values)}
               onCancel={handleCancel}
               deleteButtonRef={deleteButtonRef}
               onDelete={() => {

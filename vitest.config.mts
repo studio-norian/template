@@ -8,8 +8,14 @@ export default defineConfig({
   test: {
     coverage: {
       provider: "v8",
-      thresholds: { lines: 90.01 },
+      thresholds: {
+        statements: 100,
+        branches: 100,
+        functions: 100,
+        lines: 100,
+      },
       include: [
+        "starter/tour/**/*.{ts,tsx}",
         "{app,components,config,features,lib,providers,stores,styles}/**/*.{ts,tsx,mjs}",
       ],
       exclude: ["**/testing/**", "**/*.d.ts"],

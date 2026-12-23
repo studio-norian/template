@@ -97,3 +97,23 @@ test("polling follows the active identity, sanitizes links and stops on teardown
   await vi.advanceTimersByTimeAsync(60000);
   expect(post).toHaveBeenCalledTimes(count);
 });
+
+test("settings loads optional notifications and allows retrying registration after a network failure", async () => {
+  vi.stubGlobal("fetch", post);
+  setPushIdentity(user);
+  await disablePush();
+  const { SettingsPage } =
+    await import("@/features/settings/components/settings-page");
+  render(<SettingsPage />);
+  const labels = messages.settings.push;
+  const button = await screen.findByRole(
+    "button",
+    { name: labels.enable },
+    { timeout: 3000 },
+  );
+  post.mockRejectedValueOnce(Error("offline"));
+  fireEvent.click(button);
+  expect(
+    await screen.findByRole("button", { name: labels.retry }),
+  ).toBeVisible();
+});
