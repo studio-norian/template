@@ -1,5 +1,6 @@
 import { storageKey } from "../../config/storage";
 import {
+  coverageCheckpoint,
   expect,
   expectNoHorizontalOverflow,
   expectNoSeriousA11yViolations,
@@ -19,6 +20,7 @@ test("Items: recovers storage and persists create, edit and delete", async ({
     (key) => localStorage.setItem(key, "broken JSON"),
     storageKey("items"),
   );
+  await coverageCheckpoint(page);
   await page.reload();
   await expect(
     page.getByRole("heading", { name: "No items yet", level: 2 }),
@@ -41,14 +43,34 @@ test("Items: recovers storage and persists create, edit and delete", async ({
   await page
     .getByRole("textbox", { name: "Description", exact: true })
     .fill("Milk");
-  await page
-    .getByRole("textbox", { name: "Title", exact: true })
-    .press("Enter");
+  // Reproduce two failed writes (the attempted save and rollback) before retrying.
+  await page.evaluate((key) => {
+    const original = Storage.prototype.setItem;
+    let remaining = 2;
+    Storage.prototype.setItem = function (name, value) {
+      if (name === key && remaining-- > 0) {
+        if (!remaining) Storage.prototype.setItem = original;
+        throw new DOMException("Device full", "QuotaExceededError");
+      }
+      return original.call(this, name, value);
+    };
+  }, storageKey("items"));
+  const title = page.getByRole("textbox", { name: "Title", exact: true });
+  await title.press("Enter");
+  await expect(
+    page.getByText(/Changes could not be saved locally/),
+  ).toBeVisible();
+  await expect(title).toHaveValue("Shopping");
+  await expect(
+    page.getByRole("button", { name: /Shopping.*Milk/ }),
+  ).toHaveCount(0);
+  await title.press("Enter");
   await expect(
     page.getByRole("button", { name: /Shopping.*Milk/ }),
   ).toBeVisible();
   await expect(page.getByText("Shopping was saved locally.")).toBeVisible();
   await expectNoSeriousA11yViolations(page);
+  await coverageCheckpoint(page);
   await page.reload();
   await page.getByRole("button", { name: /Shopping.*Milk/ }).click();
   await page
@@ -58,6 +80,7 @@ test("Items: recovers storage and persists create, edit and delete", async ({
   await expect(
     page.getByRole("button", { name: /Groceries.*Milk/ }),
   ).toBeVisible();
+  await coverageCheckpoint(page);
   await page.reload();
   await expect(
     page.getByRole("button", { name: /Groceries.*Milk/ }),
@@ -112,6 +135,7 @@ test("Items: recovers storage and persists create, edit and delete", async ({
     .getByRole("button", { name: "Delete item", exact: true })
     .click();
   await expect(page.getByText("No items yet", { exact: true })).toBeVisible();
+  await coverageCheckpoint(page);
   await page.reload();
   await expect(page.getByText("No items yet", { exact: true })).toBeVisible();
   await page.setViewportSize({ width: 390, height: 844 });

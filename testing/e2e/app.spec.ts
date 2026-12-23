@@ -2,6 +2,7 @@ import { resources, defaultLanguage, messages } from "../../config/languages";
 import { initialScheme } from "../../styles/brand";
 import { storageKey, themeKey } from "../../config/storage";
 import {
+  coverageCheckpoint,
   expect,
   expectNoHorizontalOverflow,
   expectNoSeriousA11yViolations,
@@ -22,6 +23,33 @@ test("Home: boots and reaches the app through mobile navigation", async ({
     page.getByRole("heading", { name: resources.en.common.home.title }),
   ).toBeVisible();
   await expectNoHorizontalOverflow(page);
+  // Keep the header usable before navigating away from a narrow viewport.
+  const root = page.locator("html");
+  const current = await root.getAttribute("data-mantine-color-scheme");
+  const controls = resources.en.common.common;
+  const toggle = (dark: boolean) =>
+    page.getByRole("button", {
+      name: dark ? controls.switchToLight : controls.switchToDark,
+    });
+  await toggle(current === "dark").click();
+  await expect(root).toHaveAttribute(
+    "data-mantine-color-scheme",
+    current === "dark" ? "light" : "dark",
+  );
+  await toggle(current !== "dark").click();
+  await expect(root).toHaveAttribute("data-mantine-color-scheme", current!);
+  const language = (label: string) =>
+    page.getByRole("button", { name: label, exact: true });
+  await language(resources.en.common.settings.language.title).click();
+  await page
+    .getByText(resources.en.common.settings.language.spanish, { exact: true })
+    .click();
+  await expect(root).toHaveAttribute("lang", "es");
+  await language(resources.es.common.settings.language.title).click();
+  await page
+    .getByText(resources.es.common.settings.language.english, { exact: true })
+    .click();
+  await expect(root).toHaveAttribute("lang", "en");
   const trigger = page.getByRole("button", {
     name: resources.en.common.nav.openNavigation,
     exact: true,
@@ -66,6 +94,10 @@ test("Not found: returns to a usable Home instead of trapping the user", async (
 }) => {
   const response = await page.goto("/missing-e2e-route");
   expect(response?.status()).toBe(404);
+  await expect(
+    page.getByRole("heading", { name: resources.en.common.notFound.title }),
+  ).toBeVisible();
+  await coverageCheckpoint(page);
   await page.getByRole("link", { name: "Back to home" }).click();
   await expect(page).toHaveURL("/");
   await expect(
@@ -90,6 +122,7 @@ test("Settings: persists preferences and can reset them after reload", async ({
     { key: storageKey("preferences"), theme: themeKey },
   );
   const other = defaultLanguage === "en" ? "es" : "en";
+  await coverageCheckpoint(page);
   await page.reload();
   await expect(
     page.getByRole("heading", { name: messages.settings.title, exact: true }),
@@ -113,6 +146,7 @@ test("Settings: persists preferences and can reset them after reload", async ({
     })
     .click();
   await expect(page.locator("html")).toHaveAttribute("lang", other);
+  await coverageCheckpoint(page);
   await page.reload();
   await expect(
     page.getByRole("heading", {
@@ -144,6 +178,7 @@ test("Settings: persists preferences and can reset them after reload", async ({
   await expect
     .poll(() => page.evaluate((key) => localStorage.getItem(key), themeKey))
     .toBeNull();
+  await coverageCheckpoint(page);
   await page.reload();
   await expect(page.locator("html")).toHaveAttribute("lang", defaultLanguage);
   await page.setViewportSize({ width: 390, height: 844 });

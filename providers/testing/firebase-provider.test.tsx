@@ -1,7 +1,7 @@
 import { act, render, screen, waitFor } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import type { User } from "firebase/auth";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { FirebaseProvider, useFirebase } from "../firebase-provider";
 
 const mocks = vi.hoisted(() => ({
@@ -37,7 +37,11 @@ function mount() {
   };
 }
 
+afterEach(() => {
+  vi.unstubAllEnvs();
+});
 beforeEach(() => {
+  vi.stubEnv("NEXT_PUBLIC_FIREBASE_ENABLED", "true");
   mocks.config.mockReturnValue({});
   mocks.client.mockResolvedValue({ auth: {} });
   mocks.subscribe.mockReturnValue(mocks.unsubscribe);
@@ -57,6 +61,21 @@ describe("Firebase session provider", () => {
     });
     mount();
     await screen.findByText("error:none:missing apiKey");
+  });
+
+  it("clears private queries on token failure and ignores errors after disposal", async () => {
+    const { queryClient, unmount } = mount();
+    await waitFor(() => expect(mocks.subscribe).toHaveBeenCalledOnce());
+    const fail = mocks.subscribe.mock.calls[0][2];
+    const key = ["firebase", "private"];
+    queryClient.setQueryData(key, "cached");
+    act(() => fail(new Error("expired")));
+    await screen.findByText("error:none:expired");
+    expect(queryClient.getQueryData(key)).toBeUndefined();
+    unmount();
+    queryClient.setQueryData(key, "new session");
+    act(() => fail(new Error("late")));
+    expect(queryClient.getQueryData(key)).toBe("new session");
   });
 
   it("resolves auth, removes private queries on account changes and ignores late events", async () => {

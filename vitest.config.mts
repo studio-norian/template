@@ -8,6 +8,7 @@ export default defineConfig({
   test: {
     coverage: {
       provider: "v8",
+      thresholds: { lines: 90.01 },
       include: [
         "{app,components,config,features,lib,providers,stores,styles}/**/*.{ts,tsx,mjs}",
       ],
@@ -16,6 +17,7 @@ export default defineConfig({
     environment: "jsdom",
     include: [
       "{app,components,features,lib,providers,stores}/**/testing/**/*.{test,spec}.{ts,tsx}",
+      "starter/testing/**/*.test.{ts,tsx}",
     ],
     setupFiles: ["./testing/setup.ts"],
     clearMocks: true,

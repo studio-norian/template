@@ -1,6 +1,7 @@
 "use client";
 
-import { PushSettings } from "./push-settings";
+import dynamic from "next/dynamic";
+import { enabled } from "@/lib/push/config";
 import { PageContainer } from "@/components/shared/patterns";
 import ui from "@/styles/layout.module.css";
 import {
@@ -26,6 +27,10 @@ import {
 } from "@/lib/i18n";
 import { usePreferencesStore } from "@/stores/preferences";
 import { PageHeader } from "@/components/shared/page-header";
+
+const PushSettings = dynamic(() =>
+  import("./push-settings").then((m) => m.PushSettings),
+);
 
 export function SettingsPage() {
   const hydrated = useHydrated();
@@ -132,7 +137,7 @@ export function SettingsPage() {
           </section>{" "}
         </Stack>
       </Card>
-      <PushSettings />
+      {enabled && <PushSettings />}
       <Card className={ui.card}>
         <Stack>
           <Group justify="space-between" align="center" wrap="wrap">

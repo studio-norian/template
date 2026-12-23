@@ -116,6 +116,7 @@ export const starterOnly = {
     "catalog:mcp",
     "test:visual",
     "test:api",
+    "test:coverage:e2e",
     "test:coverage",
     "test:device",
     "test:performance",

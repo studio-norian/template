@@ -170,3 +170,17 @@ The following tools are specific to a starter checkout.
 - `npm run test:api` exercises a sample Zod repository against MSW. `npm run test:coverage` measures the unit suite. `npm run test:performance` limits initial script tags to 500 KiB gzip per route and median time to a visible heading to two seconds over five fresh contexts. These local thresholds exclude deferred chunks and device startup.
 - `npm run test:device -- ios` checks an already installed English starter on a booted simulator with Xcode Vision OCR. Use `-- mobile DEVICE` with Maestro for navigation or `-- desktop BINARY` with a running tauri-driver on Windows or Linux. Use dedicated test devices.
 - `npm run check:unused` is advisory. Review conditional plugins, generator inputs and public exports before removing anything. Renovate requires repository installation and dashboard approval for major updates. Automatic merging is disabled.
+
+## Browser coverage
+
+Use the same four Chromium journeys as the critical gate. Install the optional
+reporter outside the application dependency graph once with
+`npm install --prefix .ui-audit/tools --ignore-scripts --no-audit --no-fund monocart-coverage-reports@3.3.2`.
+Then run `npm run test:coverage:e2e`. COVERAGE_TOOLS can point to an existing
+reporter installation root. Read .ui-audit/e2e-coverage/index.html locally.
+
+The temporary build generates browser source maps and records V8 ranges before
+reloads. It measures application code mapped from downloaded client chunks.
+Server-only files, dependencies and optional chunks never loaded by the browser
+are outside that scope. Unit coverage includes unexecuted application sources.
+Compare line percentages within each suite, never add them together.

@@ -48,7 +48,9 @@ and screenshot matrix across installed locales outside the gate.
 
 ## Limits
 
-- No coverage threshold or native test runner.
+- Starter-only unit and Chromium coverage commands require over 90% line coverage.
+  Vitest includes application sources. Chromium measures loaded client sources in
+  an isolated export. Neither measures native code. No native test runner.
 - No committed pixel-baseline visual-regression snapshots exist; `ui:audit`
   captures screenshots for human or agent inspection and report comparison.
 - jsdom does not prove layout, WebView, native plugins or platform storage.
