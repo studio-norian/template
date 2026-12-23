@@ -26,36 +26,47 @@ function verify(repo, allowed) {
         ". Review the candidate. Use --accept-reviewed --adapt PATH for each intentional product adaptation.",
     );
 }
-// Authorize only exact, reviewed product files. Never let a staged manifest
-// expand its own permissions. The accepted blobs also belong to rollback.
-function reviewAdaptations(root, repo, p, allowed, paths) {
-  if (!paths.length) return;
+const locks = ["package-lock.json", "src-tauri/Cargo.lock"];
+function planned(p) {
+  return new Set([
+    ...locks,
+    ...p.rows.filter((r) => r.action !== "preserve").map((r) => r.file),
+  ]);
+}
+
+// Read only the product policy. A staged manifest cannot expand its own permissions.
+// Use the same classification for status and continue, without writing a Git tree.
+export function candidateChanges(root, repo, p) {
+  const unresolved = repo("diff", "--name-only", "--diff-filter=U", "-z")
+    .split("\0")
+    .filter(Boolean);
+  const result = { unresolved, adaptable: [], unexpected: [] };
+  const allowed = planned(p);
   const policy = readJSON(root, "template-sync.json", {});
   const { protect } = readJSON(root, ".template/overrides.json", {});
   const migrationPaths = registry
     .filter((m) => p.migrations.includes(m.id))
     .flatMap((m) => m.paths);
-  const changed = new Set(diff(repo));
-  const tree = treeIndex(repo, repo("write-tree"));
-  for (const file of paths) {
-    const entry = tree.get(file);
-    if (
-      !safe(file) ||
-      !changed.has(file) ||
-      allowed.has(file) ||
-      file === p.file ||
-      file.startsWith(".template/") ||
-      matches(protect, file) ||
-      matches(policy.sync, file) ||
-      matches(policy.regenerate, file) ||
-      (!matches(policy.local, file) && !matches(migrationPaths, file)) ||
-      (entry && entry.mode !== "100644")
-    )
-      throw Error(
-        "Expected an unprotected, staged product file for --adapt: " + file,
-      );
-    allowed.add(file);
+  const fields = repo("diff", "--cached", "--raw", "--no-renames", "-z").split(
+    "\0",
+  );
+  for (let i = 0; i + 1 < fields.length; i += 2) {
+    const file = fields[i + 1];
+    if (allowed.has(file) || unresolved.includes(file)) continue;
+    const mode = fields[i].split(" ")[1];
+    const eligible =
+      safe(file) &&
+      !file.startsWith("-") &&
+      file !== p.file &&
+      !file.startsWith(".template/") &&
+      !matches(protect, file) &&
+      !matches(policy.sync, file) &&
+      !matches(policy.regenerate, file) &&
+      (matches(policy.local, file) || matches(migrationPaths, file)) &&
+      (mode === "100644" || mode === "000000");
+    (eligible ? result.adaptable : result.unexpected).push(file);
   }
+  return result;
 }
 export function finish(root, tx, p, accept, check, adaptations = []) {
   if (!tx.sandbox || !tx.owned())
@@ -69,13 +80,18 @@ export function finish(root, tx, p, accept, check, adaptations = []) {
     );
   if (repo("rev-parse", "HEAD") !== p.head)
     throw Error("Candidate HEAD changed");
-  const allowed = new Set(
-    p.rows.filter((r) => r.action !== "preserve").map((r) => r.file),
-  );
-  const locks = ["package-lock.json", "src-tauri/Cargo.lock"];
-  for (const f of locks) allowed.add(f);
+  const allowed = planned(p);
   assertResolved(repo);
-  reviewAdaptations(root, repo, p, allowed, adaptations);
+  if (adaptations.length) {
+    const eligible = new Set(candidateChanges(root, repo, p).adaptable);
+    for (const file of adaptations) {
+      if (!eligible.delete(file))
+        throw Error(
+          "Expected an unprotected, staged product file for --adapt: " + file,
+        );
+      allowed.add(file);
+    }
+  }
   verify(repo, allowed);
   const reviewedTree = repo("write-tree");
   const errors = validatePolicies(

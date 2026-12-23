@@ -337,6 +337,10 @@ test("conflicts are reported and do not advance the baseline", (t) => {
   ]);
   assert.equal(result.status, 1);
   assert.match(result.stderr, /Patch did not apply cleanly/);
+  assert.deepEqual(
+    JSON.parse(run(root, ["status"]).stdout).changes.unresolved,
+    ["shared/tool.txt"],
+  );
   assert.match(
     git(
       path.join(root, ".git/template-update/candidate"),
@@ -606,6 +610,12 @@ test("reviewed product adaptations are exact, protected and reversible", (t) => 
   const args = ["continue", "--accept-reviewed"];
   write(candidate, "app/brand/logo.txt", "blocked");
   git(candidate, "add", "app/brand/logo.txt");
+  const staged = () => JSON.parse(run(root, ["status"]).stdout).changes;
+  assert.deepEqual(staged(), {
+    unresolved: [],
+    adaptable: [],
+    unexpected: ["app/brand/logo.txt"],
+  });
   assert.match(
     run(root, [...args, "--adapt", "app/brand/logo.txt"]).stderr,
     /unprotected/,
@@ -614,6 +624,11 @@ test("reviewed product adaptations are exact, protected and reversible", (t) => 
   write(candidate, "app/local.txt", "adjusted\n");
   write(candidate, "app/new.ts", "export {};\n");
   git(candidate, "add", "app");
+  assert.deepEqual(staged(), {
+    unresolved: [],
+    adaptable: ["app/local.txt", "app/new.ts"],
+    unexpected: [],
+  });
   assert.match(run(root, args).stderr, /Unexpected staged/);
   assert.match(run(root, [...args, "--adapt", "app"]).stderr, /unprotected/);
   assert.throws(
@@ -770,4 +785,83 @@ test("notifications migrate only their local paths and preserve product edits", 
     ).action,
     "review",
   );
+});
+
+test("script conflicts retain local choices and stage independent upgrades for review", (t) => {
+  const template = createTemplate(t);
+  const { root } = createProject(t, template);
+  const pkg = (dir) => JSON.parse(read(dir, "package.json"));
+  write(template, "package.json", {
+    ...pkg(template),
+    scripts: { dev: "original", retired: "original" },
+  });
+  commit(template, "old scripts");
+  git(template, "tag", "v0.3.0-template");
+  write(template, "package.json", {
+    ...pkg(template),
+    scripts: { dev: "upstream", retired: "new", quick: "check" },
+    dependencies: { template: "3.0.0" },
+  });
+  commit(template, "upgrade and change scripts");
+  git(template, "tag", "v0.4.0-template");
+  write(root, "package.json", {
+    ...pkg(root),
+    dependencies: { template: "2.0.0" },
+    scripts: { dev: "custom", backup: "daily" },
+  });
+  commit(root, "custom scripts");
+  const args = [
+    "--template",
+    template,
+    "--from",
+    "v0.3.0-template",
+    "--to",
+    "v0.4.0-template",
+  ];
+  const preview = run(root, ["plan", "--json", ...args]);
+  const plan = JSON.parse(preview.stdout);
+  assert.equal(preview.status, 1);
+  assert.deepEqual(plan.rows.find((r) => r.file === "package.json").retained, [
+    "scripts.dev",
+    "scripts.retired",
+  ]);
+  assert.equal(run(root, ["apply", ...args, "--plan-id", plan.id]).status, 1);
+  const { candidate, review } = JSON.parse(run(root, ["status"]).stdout);
+  assert.deepEqual(review[0].retained, ["scripts.dev", "scripts.retired"]);
+  assert.deepEqual(pkg(candidate).scripts, {
+    dev: "custom",
+    backup: "daily",
+    quick: "check",
+  });
+  assert.equal(pkg(candidate).dependencies.template, "3.0.0");
+  assert.equal(pkg(root).dependencies.template, "2.0.0");
+  assert.equal(run(root, ["continue"]).status, 1);
+  assert.equal(run(root, ["continue", "--accept-reviewed"]).status, 0);
+  assert.equal(pkg(root).dependencies.template, "3.0.0");
+});
+
+test("index proposals keep local prose and disputed rows across repeated tables", () => {
+  const doc = (intro, tool, extra = "") =>
+    "# Guide\n## Commands\n" +
+    intro +
+    "\n| Command | Purpose |\n| --- | --- |\n| Tool | " +
+    tool +
+    " |\n\nMore\n| Command | Purpose |\n| --- | --- |\n| Other | unchanged |\n" +
+    extra;
+  const retained = [];
+  const extra = "| Check | quick |\n";
+  assert.equal(
+    merge(
+      ".agents/commands.md",
+      doc("intro", "one"),
+      doc("local", "custom"),
+      doc("new", "two", extra),
+      (key) => retained.push(key),
+    ),
+    doc("local", "custom", extra),
+  );
+  assert.deepEqual(retained, [
+    "## Commands prose 0",
+    "## Commands Tool (table 1)",
+  ]);
 });

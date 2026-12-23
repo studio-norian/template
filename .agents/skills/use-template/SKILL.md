@@ -36,7 +36,7 @@ Check the [command inventory](../../commands.md). Only a source checkout with st
 ### Existing product
 
 1. Inspect project:info. Preview project:configure or module:add with --dry-run. Use the [theme contract](../../../docs/design-style.md#product-theme) for custom palettes. Verify identity and enabled modules after applying.
-2. For upgrades, check Git status, .template-sync.json and overrides. Follow the update guide for a trusted updater, reviewed plan, candidate and rollback. Review routes, brands, translations and native settings. Keep custom features product-owned.
+2. For upgrades, check Git status, .template-sync.json and overrides. Follow the update guide for a trusted updater, reviewed plan, candidate and rollback. Review routes, brands, translations and native settings. Keep custom features product-owned. Check template:status for retained script and index choices. Resolve changes.unresolved and inspect changes.unexpected. Review each changes.adaptable path before passing --adapt. Verify product routes have no starter/tour imports.
 
 ### Source release
 

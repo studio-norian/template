@@ -108,11 +108,13 @@ export function simulate(git, tx, range, entries) {
     const { file } = row;
     if (row.action === "combine") {
       try {
+        const retained = [];
         const value = merge(
           file,
           git.text(left, file),
           git.text("HEAD", file),
           git.text(right, file),
+          (key) => retained.push(key),
         );
         const data =
           file.endsWith(".json") && file !== "package.json"
@@ -132,6 +134,12 @@ export function simulate(git, tx, range, entries) {
             : value;
         put(tx.sandbox, file, data);
         repo("add", "--", file);
+        if (retained.length) {
+          row.action = "review";
+          row.reason =
+            "Partial merge. Kept product choices for " + retained.join(", ");
+          row.retained = retained;
+        }
       } catch (e) {
         row.action = "review";
         row.reason = e.message;

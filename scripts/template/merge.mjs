@@ -11,7 +11,7 @@ const coreFields = new Set([
   "repository",
   "homepage",
 ]);
-function combine(a, b, c, keys, file) {
+function combine(a, b, c, keys, file, review) {
   if (file === "package.json" && keys.length === 1 && coreFields.has(keys[0]))
     return b;
   if (same(b, c) || same(a, c)) return b;
@@ -37,7 +37,10 @@ function combine(a, b, c, keys, file) {
   if (object(b) && object(c) && (a === undefined || object(a))) {
     return Object.fromEntries(
       [...new Set([...Object.keys(b), ...Object.keys(c)])]
-        .map((k) => [k, combine(a?.[k], b[k], c[k], [...keys, k], file)])
+        .map((k) => [
+          k,
+          combine(a?.[k], b[k], c[k], [...keys, k], file, review),
+        ])
         .filter(([, v]) => v !== undefined),
     );
   }
@@ -66,6 +69,16 @@ function combine(a, b, c, keys, file) {
         ...c.filter((x) => !a.includes(x)),
       ]),
     ];
+  }
+  // A retired or customized command should not discard unrelated dependency updates.
+  if (
+    review &&
+    file === "package.json" &&
+    keys.length === 2 &&
+    keys[0] === "scripts"
+  ) {
+    review(keys.join("."));
+    return b;
   }
   throw Error("Both sides changed " + keys.join("."));
 }
@@ -115,13 +128,14 @@ function cargo(a, b, c) {
   }
   return lines.join("\n");
 }
-export function merge(file, base, local, next) {
-  if (file.endsWith(".md")) return mergeIndex(file, base, local, next);
+export function merge(file, base, local, next, review) {
+  if (file.endsWith(".md")) return mergeIndex(file, base, local, next, review);
   if (file.endsWith(".toml")) return cargo(base, local, next);
   const data = combine(
     ...[base, local, next].map((v) => JSON.parse(v)),
     [],
     file,
+    review,
   );
   if (file === "package.json") {
     const deps = data.dependencies ?? {};

@@ -15,7 +15,12 @@ import {
 } from "./template/migrations.mjs";
 import { planId, planRange } from "./template/planner.mjs";
 import { workspace, simulate, put } from "./template/transaction.mjs";
-import { blocked, finish, rollback } from "./template/history.mjs";
+import {
+  blocked,
+  candidateChanges,
+  finish,
+  rollback,
+} from "./template/history.mjs";
 import { assertResolved, verifyProject } from "./template/validation.mjs";
 
 const manifest = "template-sync.json";
@@ -141,17 +146,24 @@ function execute(root, o, log, check) {
   const show = (data) => log(JSON.stringify(data, null, 2));
   if (o.status) {
     const pending = tx.pending();
+    const candidate = pending && tx.sandbox && tx.owned() ? tx.sandbox : null;
     return show({
       state: prior,
       pending: pending?.id ?? null,
-      candidate: pending && tx.owned() ? tx.sandbox : null,
+      candidate,
+      changes: candidate
+        ? candidateChanges(root, repository(candidate), pending)
+        : null,
       review:
-        pending?.rows.filter(blocked).map(({ file, kind, action, reason }) => ({
-          file,
-          kind,
-          action,
-          reason,
-        })) ?? [],
+        pending?.rows
+          .filter(blocked)
+          .map(({ file, kind, action, reason, retained }) => ({
+            file,
+            kind,
+            action,
+            reason,
+            retained,
+          })) ?? [],
       dirty: !!git("status", "--porcelain"),
     });
   }

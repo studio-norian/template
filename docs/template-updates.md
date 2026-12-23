@@ -31,6 +31,8 @@ Use the external updater procedure below if the installed version accepts only t
 
 ## Profile-aware updates
 
+When updating from v0.2, use the corrected external updater from a release after v1.0.0-template. Check that the workspace page imports the product Home and the layout imports the product shell. The starter tour is absent from products. Preserve custom routes during review.
+
 Reconstruction uses the installed generator, release distribution and current identity, language, targets and enabled modules. Keep generator versions compatible. Brand, providers and Rust extensions belong in `config/brand.json`, `public/brand/`, `styles/brand.ts`, `styles/brand.css`, `providers/product-providers.tsx` and `src-tauri/src/product.rs`. A legacy migration seeds missing extensions once. It derives the initial identity from npm and Tauri and detects existing SQL grants. The preview shows the inferred profile. Legacy projects with the original Items page and component, or the Example audit, use Example. Other legacy products use Clean. A literal English or Spanish default in lib/i18n/index.ts is recognized. Check these choices, the storage prefix, native identifier and capabilities before applying. Newly introduced product routes require a manual view registry during bootstrap. Use the proposed config/views.json as a reference, retain product routes, match each critical test and regenerate navigation and locale imports with `npm run i18n:generate` in the candidate. Check for overlapping translation namespaces and obsolete demo keys. Existing business data stays outside template migrations.
 
 ## Norian migration
@@ -61,6 +63,12 @@ Migration 005 seeds config/design.json, adds shared tokens and upgrades matching
 
 Product features, routes, translations, native identity, icons, signing, E2E journeys and product documentation stay local outside explicit migrations. Use `app-` for product skills and `ADR-APP-NNNN` for product decisions. Give each index entry a distinct first column. Divergent entries require review.
 
+### Reviewing partial merges
+
+A divergent npm script or index entry can leave a partial merge in the candidate. Review `retained` in the plan and status. It lists the product choices kept provisionally, including deleted commands. For example, removing an optional notification script locally still allows unrelated dependency updates to appear in the candidate. Check the remaining module imports and run the product's own integration tests. A missing script alone does not remove the module.
+
+Compare the staged proposal with the product using `git diff --cached` in the candidate and compare each disputed value with the incoming file. Check new commands and lifecycle hooks before installing dependencies. Conflicting dependency versions, duplicate keys in an index table and native permissions still require manual resolution. Keep product-specific prose and check that new skills and commands are indexed.
+
 ## Partial updates
 
 Use `--only design,i18n` or `--exclude ci`. Other groups include core, tooling, agents, quality, testing, native, sqlite and firebase. Tooling and quality travel together and are required by agents, testing and CI. Native and SQLite are coupled for active native updates. Package metadata belongs to core. Include core if new dependencies or commands are required. A partial update still runs the complete product gate. The global pin catches up when all groups converge. The next full plan starts each group from its own pin.
@@ -76,6 +84,8 @@ Older versions may lack the current updater. Keep a separate, trusted checkout o
 For a project already aligned to a known release use `npm run template:adopt -- --to TAG` once. This validates the product and records the declared origin. It cannot infer provenance or prove byte equality. A modified starter with a null version needs a verified source before using --from or adoption. Existing pins cannot be replaced with adoption.
 
 ### After a conflict
+
+The status field `review` describes the original plan. The live `changes` field separates unresolved Git conflicts (`unresolved`), additional staged product paths eligible for individual review (`adaptable`) and out-of-scope staged paths (`unexpected`). Check untracked and unstaged changes with Git. Eligibility never grants approval. Remove unintended candidate edits before continuing.
 
 1. Run `npm run template:status` to see the candidate path and pending review list. Locate the temporary candidate via the link under `$(git rev-parse --absolute-git-dir)/template-update/candidate`. Compare the sibling base and incoming directories for review entries. Missing sides can represent deletions. Review the printed paths and any Git conflicts with `git status` in the candidate.
 2. Resolve and stage each affected path inside the candidate. Keep the candidate HEAD fixed. An unchanged manual entry retains the product version. Run `npm run template:continue -- --accept-reviewed` from the product to accept all reviewed entries and revalidate. For a failed environmental check retry with `npm run template:continue`. Unexpected staged paths block publication.
