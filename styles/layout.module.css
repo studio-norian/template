@@ -134,3 +134,60 @@
   background-color: var(--surface-hover);
   color: var(--text-primary);
 }
+
+[data-palette] .paletteDivider {
+  border-color: var(--border-subtle);
+}
+
+[data-palette] .paletteBadge[data-variant="light"],
+[data-palette] .paletteSegment {
+  background-color: var(--surface-hover);
+  color: var(--text-primary);
+}
+
+[data-palette] .paletteIndicator {
+  background-color: var(--surface-default);
+  border: var(--border-width) solid var(--border-subtle);
+}
+
+[data-palette] .paletteLabel {
+  color: var(--text-primary);
+}
+
+[data-palette] .paletteTrack {
+  background-color: var(--surface-hover);
+  border-color: var(--border-strong);
+}
+
+[data-palette] .paletteThumb {
+  background-color: var(--text-secondary);
+  border-color: var(--text-secondary);
+}
+
+[data-palette] .paletteCheck:not(:checked, :disabled) {
+  background-color: var(--surface-default);
+  border-color: var(--border-strong);
+}
+
+[data-palette]
+  .paletteButton[data-variant="filled"]:not(:disabled, [data-disabled]),
+[data-palette] .paletteCheck:checked:not(:disabled),
+[data-palette] input:checked + .paletteTrack {
+  color: var(--text-inverse);
+  background-color: var(--action-primary);
+  border-color: var(--action-primary);
+}
+
+[data-palette] input:checked + .paletteTrack .paletteThumb {
+  background-color: var(--text-inverse);
+  border-color: var(--text-inverse);
+}
+
+[data-palette]
+  .paletteButton[data-variant="filled"]:where(:hover):not(
+    :disabled,
+    [data-disabled]
+  ) {
+  background-color: var(--action-hover);
+  border-color: var(--action-hover);
+}

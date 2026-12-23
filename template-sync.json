@@ -20,6 +20,8 @@
     "app/global-error.tsx",
     "docs/content-and-ux.md",
     "docs/design-style.md",
+    "docs/studio-norian.es.md",
+    "docs/studio-norian.md",
     "docs/template-updates.md",
     "docs/ui-patterns.md",
     "eslint.config.mjs",

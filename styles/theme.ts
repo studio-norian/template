@@ -89,11 +89,25 @@ export function createAppTheme(styleId: DesignStyleId = activeDesignStyle) {
     },
     respectReducedMotion: true,
     components: {
+      Checkbox: { classNames: { input: layout.paletteCheck } },
+      Divider: { classNames: { root: layout.paletteDivider } },
+      Badge: { classNames: { root: layout.paletteBadge } },
+      SegmentedControl: {
+        classNames: {
+          root: layout.paletteSegment,
+          indicator: layout.paletteIndicator,
+          label: layout.paletteLabel,
+        },
+      },
+      Switch: {
+        classNames: { track: layout.paletteTrack, thumb: layout.paletteThumb },
+      },
       NavLink: { classNames: { root: layout.paletteNav } },
       ThemeIcon: { classNames: { root: layout.paletteIcon } },
       Input: { classNames: { input: layout.paletteInput } },
       Paper: { classNames: { root: layout.palettePanel } },
       Button: {
+        classNames: { root: layout.paletteButton },
         defaultProps: {
           size: productDesign.density === "compact" ? "xs" : "sm",
         },

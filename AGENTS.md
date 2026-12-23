@@ -7,7 +7,7 @@
 
 - Static Next.js export with React and TypeScript. Tauri 2 embeds the same files. Keep every native target and CLI available.
 - Home and Settings are the base. Items belongs to Example. Check config/capabilities.json before using optional services.
-- Chromium runs locally before delivery. Native packaging and signing need separate verification.
+- Chromium runs locally for product E2E specs or a requested UI audit. Native packaging and signing need separate verification.
 ## Navigation Map
 Identity, views and design live in config/. Routes live in app/, product code in features/, shared UI in components/, integrations in lib/, and extensions in providers/ and styles/. See src-tauri/ for native hosts, testing/ for shared tests, scripts/ for tooling, starter/ for generation and template-sync.json for ownership.
 UI starts with design-ui-ux and how-design. Keep Mantine tokens, CSS Modules, localization and accessibility. Read matching design docs below.
@@ -66,6 +66,8 @@ For missing offline topics run `npm run --silent skill:read -- use-git/reference
 | Document | Read when |
 | --- | --- |
 | [Product documentation scope](docs/README.md) | Adding or locating product or domain knowledge, or deciding whether content belongs in `docs/`. |
+| [Studio Norian wiki](docs/studio-norian.md) | Learning the template workflow, feature areas and product commands. |
+| [Studio Norian wiki in Spanish](docs/studio-norian.es.md) | Reading or maintaining the Spanish tour instructions. |
 | [Push notifications](docs/notifications.md) | Enabling device registration, permissions, delivery and the standalone sender. |
 | [Template updates](docs/template-updates.md) | Releasing a template version or syncing a derived project. |
 | [UI patterns](docs/ui-patterns.md) | Designing, implementing or reviewing UI/UX: tokens, shared components, states, forms, feedback, accessibility, approved deviations and verification evidence. |
@@ -99,3 +101,11 @@ This version has breaking changes — APIs, conventions, and file structure may 
 This block is written and re-added by `next dev` — verify at `node_modules/next/dist/server/lib/generate-agent-files.js`. Removing it from a diff only re-creates the uncommitted change; committing it with your work keeps the tree clean.
 
 <!-- END:nextjs-agent-rules -->
+
+<!-- BEGIN:nextjs-agent-upgrade -->
+
+## Next.js upgrade reminders
+
+Upgrade reminders emitted by this project's installed Next.js CLI during `next dev` or `next build` are part of the `experimental.agentUpgrade` workflow. Follow these reminders' instructions while respecting user instructions declining upgrades.
+
+<!-- END:nextjs-agent-upgrade -->

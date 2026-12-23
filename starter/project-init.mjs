@@ -250,10 +250,24 @@ export function generate(input) {
   prerequisites(app);
   const dest = fs.mkdtempSync(path.join(path.dirname(output), ".starter-"));
   try {
+    // The tour lives in the original checkout. Products use their own
+    // workspace and Home, including when the optional Items example is kept.
+    const entries = new Map([
+      ["app/(workspace)/page.tsx", "@/features/home/public"],
+      ["app/(workspace)/layout.tsx", "@/components/layout/workspace-shell"],
+    ]);
     for (const f of files) {
       const src = path.join(source, f);
       fs.mkdirSync(path.dirname(path.join(dest, f)), { recursive: true });
-      fs.copyFileSync(src, path.join(dest, f));
+      if (entries.has(f)) {
+        const page = fs.readFileSync(src, "utf8");
+        if (!page.includes('"@/starter/tour"'))
+          throw Error("Unexpected starter entry in " + f);
+        fs.writeFileSync(
+          path.join(dest, f),
+          page.replace("@/starter/tour", entries.get(f)),
+        );
+      } else fs.copyFileSync(src, path.join(dest, f));
     }
     configure(dest, app);
     const run = (cmd, args) =>
@@ -310,8 +324,8 @@ export function generate(input) {
     fs.renameSync(dest, output);
     console.log("Created", output, "for", app.platforms.join(", "));
     console.log(
-      "Run npm run dev in that directory and open http://127.0.0.1:3000/" +
-        (input.feature ?? ""),
+      "Run npm run dev in that directory and open the printed URL" +
+        (input.feature ? " at /" + input.feature : ""),
     );
   } catch (error) {
     fs.rmSync(dest, { recursive: true, force: true });

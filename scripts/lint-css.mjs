@@ -87,7 +87,9 @@ const plugin = stylelint.createPlugin(name, () => (root, result) => {
   });
 });
 const result = await stylelint.lint({
-  files: ["{app,styles,components,features,providers,lib,stores}/**/*.css"],
+  files: [
+    "{app,styles,components,features,providers,lib,stores,starter/tour}/**/*.css",
+  ],
   config: {
     plugins: [plugin],
     rules: {

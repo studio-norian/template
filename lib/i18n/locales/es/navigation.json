@@ -9,7 +9,7 @@
     "toggleNavigation": "Alternar navegación"
   },
   "home": {
-    "title": "Bienvenido a tu plantilla de escritorio",
+    "title": "Una plantilla. Para cada pantalla.",
     "description": "Un punto de partida genérico para aplicaciones Next.js y Tauri. Reemplaza la funcionalidad de ejemplo por el dominio de tu producto.",
     "badge": "Plantilla lista",
     "items": {

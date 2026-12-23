@@ -9,7 +9,7 @@
     "toggleNavigation": "Toggle navigation"
   },
   "home": {
-    "title": "Welcome to your desktop template",
+    "title": "One template. Every screen.",
     "description": "A generic starting point for Next.js and Tauri applications. Replace the example feature with your product domain.",
     "badge": "Starter ready",
     "items": {

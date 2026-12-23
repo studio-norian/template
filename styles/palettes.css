@@ -20,7 +20,7 @@ LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION
 OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION
 WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 */
-:root[data-palette="catppuccin"][data-mantine-color-scheme="light"] {
+[data-palette="catppuccin"][data-mantine-color-scheme="light"] {
   --palette-canvas: #eff1f5;
   --palette-surface: #f7f8fa;
   --palette-hover: #ecedf1;
@@ -36,7 +36,7 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
   --palette-warning: #935e13;
 }
 
-:root[data-palette="catppuccin"][data-mantine-color-scheme="dark"] {
+[data-palette="catppuccin"][data-mantine-color-scheme="dark"] {
   --palette-canvas: #1e1e2e;
   --palette-surface: #2a2a39;
   --palette-hover: #353545;
@@ -52,7 +52,7 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
   --palette-warning: #f9e2af;
 }
 
-:root[data-palette="nord"][data-mantine-color-scheme="light"] {
+[data-palette="nord"][data-mantine-color-scheme="light"] {
   --palette-canvas: #e5e9f0;
   --palette-surface: #f3f4f8;
   --palette-hover: #e6e8ec;
@@ -68,7 +68,7 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
   --palette-warning: #816200;
 }
 
-:root[data-palette="nord"][data-mantine-color-scheme="dark"] {
+[data-palette="nord"][data-mantine-color-scheme="dark"] {
   --palette-canvas: #2e3440;
   --palette-surface: #393f4b;
   --palette-hover: #444a56;
@@ -84,7 +84,7 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
   --palette-warning: #ebcb8b;
 }
 
-:root[data-palette="solarized"][data-mantine-color-scheme="light"] {
+[data-palette="solarized"][data-mantine-color-scheme="light"] {
   --palette-canvas: #fdf6e3;
   --palette-surface: #fefbf2;
   --palette-hover: #f3f2ea;
@@ -100,7 +100,7 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
   --palette-warning: #8a6800;
 }
 
-:root[data-palette="solarized"][data-mantine-color-scheme="dark"] {
+[data-palette="solarized"][data-mantine-color-scheme="dark"] {
   --palette-canvas: #002b36;
   --palette-surface: #0e3741;
   --palette-hover: #173e47;
@@ -116,7 +116,7 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
   --palette-warning: #c4a133;
 }
 
-:root[data-palette="gruvbox"][data-mantine-color-scheme="light"] {
+[data-palette="gruvbox"][data-mantine-color-scheme="light"] {
   --palette-canvas: #fbf1c7;
   --palette-surface: #fdf8e4;
   --palette-hover: #f2edda;
@@ -132,7 +132,7 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
   --palette-warning: #915e10;
 }
 
-:root[data-palette="gruvbox"][data-mantine-color-scheme="dark"] {
+[data-palette="gruvbox"][data-mantine-color-scheme="dark"] {
   --palette-canvas: #282828;
   --palette-surface: #343434;
   --palette-hover: #3e3d3b;
@@ -148,7 +148,7 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
   --palette-warning: #fabd2f;
 }
 
-:root[data-palette="gruvbox-material"][data-mantine-color-scheme="light"] {
+[data-palette="gruvbox-material"][data-mantine-color-scheme="light"] {
   --palette-canvas: #fbf1c7;
   --palette-surface: #fdf8e4;
   --palette-hover: #f3ecd9;
@@ -164,7 +164,7 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
   --palette-warning: #945d07;
 }
 
-:root[data-palette="gruvbox-material"][data-mantine-color-scheme="dark"] {
+[data-palette="gruvbox-material"][data-mantine-color-scheme="dark"] {
   --palette-canvas: #292828;
   --palette-surface: #353434;
   --palette-hover: #403e3b;
@@ -180,7 +180,7 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
   --palette-warning: #d8a657;
 }
 
-:root[data-palette="rose-pine"][data-mantine-color-scheme="light"] {
+[data-palette="rose-pine"][data-mantine-color-scheme="light"] {
   --palette-canvas: #faf4ed;
   --palette-surface: #fdfaf6;
   --palette-hover: #f2efee;
@@ -196,7 +196,7 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
   --palette-warning: #965b58;
 }
 
-:root[data-palette="rose-pine"][data-mantine-color-scheme="dark"] {
+[data-palette="rose-pine"][data-mantine-color-scheme="dark"] {
   --palette-canvas: #191724;
   --palette-surface: #262430;
   --palette-hover: #32303d;
@@ -212,7 +212,7 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
   --palette-warning: #ebbcba;
 }
 
-:root[data-palette="tokyo-night"][data-mantine-color-scheme="light"] {
+[data-palette="tokyo-night"][data-mantine-color-scheme="light"] {
   --palette-canvas: #d5d6db;
   --palette-surface: #ebebee;
   --palette-hover: #dfe0e4;
@@ -228,7 +228,7 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
   --palette-warning: #166573;
 }
 
-:root[data-palette="tokyo-night"][data-mantine-color-scheme="dark"] {
+[data-palette="tokyo-night"][data-mantine-color-scheme="dark"] {
   --palette-canvas: #1a1b26;
   --palette-surface: #272832;
   --palette-hover: #2f313d;
@@ -244,7 +244,7 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
   --palette-warning: #0db9d7;
 }
 
-:root[data-palette="everforest"][data-mantine-color-scheme="light"] {
+[data-palette="everforest"][data-mantine-color-scheme="light"] {
   --palette-canvas: #fdf6e3;
   --palette-surface: #fefbf2;
   --palette-hover: #f3f2ea;
@@ -260,7 +260,7 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
   --palette-warning: #8c6500;
 }
 
-:root[data-palette="everforest"][data-mantine-color-scheme="dark"] {
+[data-palette="everforest"][data-mantine-color-scheme="dark"] {
   --palette-canvas: #2d353b;
   --palette-surface: #394046;
   --palette-hover: #3e454a;
@@ -276,7 +276,7 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
   --palette-warning: #dbbc7f;
 }
 
-:root[data-palette="ayu"][data-mantine-color-scheme="light"] {
+[data-palette="ayu"][data-mantine-color-scheme="light"] {
   --palette-canvas: #f8f9fa;
   --palette-surface: #fcfcfd;
   --palette-hover: #f2f2f3;
@@ -292,7 +292,7 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
   --palette-warning: #8c652a;
 }
 
-:root[data-palette="ayu"][data-mantine-color-scheme="dark"] {
+[data-palette="ayu"][data-mantine-color-scheme="dark"] {
   --palette-canvas: #0b0e14;
   --palette-surface: #181b21;
   --palette-hover: #25282c;
@@ -308,7 +308,7 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
   --palette-warning: #ffb454;
 }
 
-:root[data-palette="one"][data-mantine-color-scheme="light"] {
+[data-palette="one"][data-mantine-color-scheme="light"] {
   --palette-canvas: #fafafa;
   --palette-surface: #fdfdfd;
   --palette-hover: #f0f0f1;
@@ -324,7 +324,7 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
   --palette-warning: #916301;
 }
 
-:root[data-palette="one"][data-mantine-color-scheme="dark"] {
+[data-palette="one"][data-mantine-color-scheme="dark"] {
   --palette-canvas: #282c34;
   --palette-surface: #34383f;
   --palette-hover: #3c4047;
@@ -340,7 +340,7 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
   --palette-warning: #e5c07b;
 }
 
-:root[data-palette="github"][data-mantine-color-scheme="light"] {
+[data-palette="github"][data-mantine-color-scheme="light"] {
   --palette-canvas: #ffffff;
   --palette-surface: #ffffff;
   --palette-hover: #f3f3f4;
@@ -356,7 +356,7 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
   --palette-warning: #956400;
 }
 
-:root[data-palette="github"][data-mantine-color-scheme="dark"] {
+[data-palette="github"][data-mantine-color-scheme="dark"] {
   --palette-canvas: #0d1117;
   --palette-surface: #1a1e24;
   --palette-hover: #262a30;
@@ -372,7 +372,7 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
   --palette-warning: #d29922;
 }
 
-:root[data-palette="material"][data-mantine-color-scheme="light"] {
+[data-palette="material"][data-mantine-color-scheme="light"] {
   --palette-canvas: #fafafa;
   --palette-surface: #fdfdfd;
   --palette-hover: #f5faf9;
@@ -388,7 +388,7 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
   --palette-warning: #916819;
 }
 
-:root[data-palette="material"][data-mantine-color-scheme="dark"] {
+[data-palette="material"][data-mantine-color-scheme="dark"] {
   --palette-canvas: #263238;
   --palette-surface: #323d43;
   --palette-hover: #3e4a4f;
@@ -404,7 +404,7 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
   --palette-warning: #ffcb6b;
 }
 
-:root[data-palette="edge"][data-mantine-color-scheme="light"] {
+[data-palette="edge"][data-mantine-color-scheme="light"] {
   --palette-canvas: #fafafa;
   --palette-surface: #fdfdfd;
   --palette-hover: #f1f1f2;
@@ -420,7 +420,7 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
   --palette-warning: #7d6c0e;
 }
 
-:root[data-palette="edge"][data-mantine-color-scheme="dark"] {
+[data-palette="edge"][data-mantine-color-scheme="dark"] {
   --palette-canvas: #262729;
   --palette-surface: #323335;
   --palette-hover: #3a3b3d;
@@ -436,7 +436,7 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
   --palette-warning: #dbb774;
 }
 
-:root[data-palette="papercolor"][data-mantine-color-scheme="light"] {
+[data-palette="papercolor"][data-mantine-color-scheme="light"] {
   --palette-canvas: #eeeeee;
   --palette-surface: #f7f7f7;
   --palette-hover: #ededed;
@@ -452,7 +452,7 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
   --palette-warning: #ae4d00;
 }
 
-:root[data-palette="papercolor"][data-mantine-color-scheme="dark"] {
+[data-palette="papercolor"][data-mantine-color-scheme="dark"] {
   --palette-canvas: #1c1c1c;
   --palette-surface: #282828;
   --palette-hover: #303030;
@@ -468,7 +468,7 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
   --palette-warning: #ffaf00;
 }
 
-:root[data-palette="oxocarbon"][data-mantine-color-scheme="light"] {
+[data-palette="oxocarbon"][data-mantine-color-scheme="light"] {
   --palette-canvas: #f2f4f8;
   --palette-surface: #f9fafc;
   --palette-hover: #eef0f3;
@@ -484,7 +484,7 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
   --palette-warning: #b24e00;
 }
 
-:root[data-palette="oxocarbon"][data-mantine-color-scheme="dark"] {
+[data-palette="oxocarbon"][data-mantine-color-scheme="dark"] {
   --palette-canvas: #161616;
   --palette-surface: #232323;
   --palette-hover: #303131;
@@ -500,7 +500,7 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
   --palette-warning: #ff6f00;
 }
 
-:root[data-palette="horizon"][data-mantine-color-scheme="light"] {
+[data-palette="horizon"][data-mantine-color-scheme="light"] {
   --palette-canvas: #fdf0ed;
   --palette-surface: #fef8f6;
   --palette-hover: #f2ecea;
@@ -516,7 +516,7 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
   --palette-warning: #736764;
 }
 
-:root[data-palette="horizon"][data-mantine-color-scheme="dark"] {
+[data-palette="horizon"][data-mantine-color-scheme="dark"] {
   --palette-canvas: #1c1e26;
   --palette-surface: #282a32;
   --palette-hover: #33353c;
@@ -532,7 +532,7 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
   --palette-warning: #efb993;
 }
 
-:root[data-palette="tomorrow"][data-mantine-color-scheme="light"] {
+[data-palette="tomorrow"][data-mantine-color-scheme="light"] {
   --palette-canvas: #ffffff;
   --palette-surface: #ffffff;
   --palette-hover: #f2f2f3;
@@ -548,7 +548,7 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
   --palette-warning: #856800;
 }
 
-:root[data-palette="tomorrow"][data-mantine-color-scheme="dark"] {
+[data-palette="tomorrow"][data-mantine-color-scheme="dark"] {
   --palette-canvas: #1d1f21;
   --palette-surface: #292b2d;
   --palette-hover: #333537;
@@ -564,7 +564,7 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
   --palette-warning: #f0c674;
 }
 
-:root[data-palette="flexoki"][data-mantine-color-scheme="light"] {
+[data-palette="flexoki"][data-mantine-color-scheme="light"] {
   --palette-canvas: #fffcf0;
   --palette-surface: #fffef8;
   --palette-hover: #f3f2ec;
@@ -580,7 +580,7 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
   --palette-warning: #896701;
 }
 
-:root[data-palette="flexoki"][data-mantine-color-scheme="dark"] {
+[data-palette="flexoki"][data-mantine-color-scheme="dark"] {
   --palette-canvas: #100f0f;
   --palette-surface: #1d1c1c;
   --palette-hover: #292827;
@@ -596,7 +596,7 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
   --palette-warning: #d0a215;
 }
 
-:root[data-palette="selenized"][data-mantine-color-scheme="light"] {
+[data-palette="selenized"][data-mantine-color-scheme="light"] {
   --palette-canvas: #fbf3db;
   --palette-surface: #fdf9ee;
   --palette-hover: #f2f0e6;
@@ -612,7 +612,7 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
   --palette-warning: #846700;
 }
 
-:root[data-palette="selenized"][data-mantine-color-scheme="dark"] {
+[data-palette="selenized"][data-mantine-color-scheme="dark"] {
   --palette-canvas: #103c48;
   --palette-surface: #1d4752;
   --palette-hover: #264f59;
@@ -628,7 +628,7 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
   --palette-warning: #ddb738;
 }
 
-:root[data-palette="nightfox"][data-mantine-color-scheme="light"] {
+[data-palette="nightfox"][data-mantine-color-scheme="light"] {
   --palette-canvas: #f6f2ee;
   --palette-surface: #fbf9f7;
   --palette-hover: #efeced;
@@ -644,7 +644,7 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
   --palette-warning: #a75102;
 }
 
-:root[data-palette="nightfox"][data-mantine-color-scheme="dark"] {
+[data-palette="nightfox"][data-mantine-color-scheme="dark"] {
   --palette-canvas: #192330;
   --palette-surface: #262f3b;
   --palette-hover: #313945;
@@ -660,7 +660,7 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
   --palette-warning: #dbc074;
 }
 
-:root[data-palette="nightfox-dawn"][data-mantine-color-scheme="light"] {
+[data-palette="nightfox-dawn"][data-mantine-color-scheme="light"] {
   --palette-canvas: #faf4ed;
   --palette-surface: #fdfaf6;
   --palette-hover: #f2efee;
@@ -676,7 +676,7 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
   --palette-warning: #916120;
 }
 
-:root[data-palette="nightfox-dawn"][data-mantine-color-scheme="dark"] {
+[data-palette="nightfox-dawn"][data-mantine-color-scheme="dark"] {
   --palette-canvas: #192330;
   --palette-surface: #262f3b;
   --palette-hover: #313945;
@@ -692,7 +692,7 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
   --palette-warning: #dbc074;
 }
 
-:root[data-palette="base16-default"][data-mantine-color-scheme="light"] {
+[data-palette="base16-default"][data-mantine-color-scheme="light"] {
   --palette-canvas: #f8f8f8;
   --palette-surface: #fcfcfc;
   --palette-hover: #efefef;
@@ -708,7 +708,7 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
   --palette-warning: #7e6745;
 }
 
-:root[data-palette="base16-default"][data-mantine-color-scheme="dark"] {
+[data-palette="base16-default"][data-mantine-color-scheme="dark"] {
   --palette-canvas: #181818;
   --palette-surface: #252525;
   --palette-hover: #313131;
@@ -724,7 +724,7 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
   --palette-warning: #f7ca88;
 }
 
-:root[data-palette="kanagawa"][data-mantine-color-scheme="light"] {
+[data-palette="kanagawa"][data-mantine-color-scheme="light"] {
   --palette-canvas: #f2ecbc;
   --palette-surface: #f9f6df;
   --palette-hover: #eeebd7;
@@ -740,7 +740,7 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
   --palette-warning: #6f693b;
 }
 
-:root[data-palette="kanagawa"][data-mantine-color-scheme="dark"] {
+[data-palette="kanagawa"][data-mantine-color-scheme="dark"] {
   --palette-canvas: #1f1f28;
   --palette-surface: #2b2b34;
   --palette-hover: #37363d;
@@ -756,7 +756,7 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
   --palette-warning: #c0a36e;
 }
 
-:root[data-palette="modus"][data-mantine-color-scheme="light"] {
+[data-palette="modus"][data-mantine-color-scheme="light"] {
   --palette-canvas: #ffffff;
   --palette-surface: #ffffff;
   --palette-hover: #eeeeee;
@@ -772,7 +772,7 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
   --palette-warning: #6f5500;
 }
 
-:root[data-palette="modus"][data-mantine-color-scheme="dark"] {
+[data-palette="modus"][data-mantine-color-scheme="dark"] {
   --palette-canvas: #000000;
   --palette-surface: #0e0e0e;
   --palette-hover: #1e1e1e;
@@ -788,7 +788,7 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
   --palette-warning: #d0bc00;
 }
 
-:root[data-palette="melange"][data-mantine-color-scheme="light"] {
+[data-palette="melange"][data-mantine-color-scheme="light"] {
   --palette-canvas: #f1f1f1;
   --palette-surface: #f8f8f8;
   --palette-hover: #edecec;
@@ -804,7 +804,7 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
   --palette-warning: #a75200;
 }
 
-:root[data-palette="melange"][data-mantine-color-scheme="dark"] {
+[data-palette="melange"][data-mantine-color-scheme="dark"] {
   --palette-canvas: #292522;
   --palette-surface: #35312e;
   --palette-hover: #413c39;
@@ -820,7 +820,7 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
   --palette-warning: #e49b5d;
 }
 
-:root[data-palette="night-owl"][data-mantine-color-scheme="light"] {
+[data-palette="night-owl"][data-mantine-color-scheme="light"] {
   --palette-canvas: #fbfbfb;
   --palette-surface: #fdfdfd;
   --palette-hover: #f1f1f2;
@@ -836,7 +836,7 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
   --palette-warning: #866901;
 }
 
-:root[data-palette="night-owl"][data-mantine-color-scheme="dark"] {
+[data-palette="night-owl"][data-mantine-color-scheme="dark"] {
   --palette-canvas: #011627;
   --palette-surface: #0f2333;
   --palette-hover: #1c2f3f;
@@ -852,7 +852,7 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
   --palette-warning: #addb67;
 }
 
-:root[data-palette="iceberg"][data-mantine-color-scheme="light"] {
+[data-palette="iceberg"][data-mantine-color-scheme="light"] {
   --palette-canvas: #e8e9ec;
   --palette-surface: #f4f4f6;
   --palette-hover: #e7e8eb;
@@ -868,7 +868,7 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
   --palette-warning: #96572b;
 }
 
-:root[data-palette="iceberg"][data-mantine-color-scheme="dark"] {
+[data-palette="iceberg"][data-mantine-color-scheme="dark"] {
   --palette-canvas: #161821;
   --palette-surface: #23252d;
   --palette-hover: #2e3038;
@@ -884,7 +884,7 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
   --palette-warning: #e2a478;
 }
 
-:root[data-palette="monokai-pro"][data-mantine-color-scheme="light"] {
+[data-palette="monokai-pro"][data-mantine-color-scheme="light"] {
   --palette-canvas: #faf4f2;
   --palette-surface: #fdfaf9;
   --palette-hover: #efecec;
@@ -900,7 +900,7 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
   --palette-warning: #975a07;
 }
 
-:root[data-palette="monokai-pro"][data-mantine-color-scheme="dark"] {
+[data-palette="monokai-pro"][data-mantine-color-scheme="dark"] {
   --palette-canvas: #2d2a2e;
   --palette-surface: #393639;
   --palette-hover: #464346;
@@ -916,7 +916,7 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
   --palette-warning: #ffd866;
 }
 
-:root[data-palette="bluloco"][data-mantine-color-scheme="light"] {
+[data-palette="bluloco"][data-mantine-color-scheme="light"] {
   --palette-canvas: #f9f9f9;
   --palette-surface: #fcfcfc;
   --palette-hover: #efeff0;
@@ -932,7 +932,7 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
   --palette-warning: #b04e16;
 }
 
-:root[data-palette="bluloco"][data-mantine-color-scheme="dark"] {
+[data-palette="bluloco"][data-mantine-color-scheme="dark"] {
   --palette-canvas: #282c34;
   --palette-surface: #34383f;
   --palette-hover: #3d4148;
@@ -948,7 +948,7 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
   --palette-warning: #ff936a;
 }
 
-:root[data-palette="zenbones"][data-mantine-color-scheme="light"] {
+[data-palette="zenbones"][data-mantine-color-scheme="light"] {
   --palette-canvas: #f0edec;
   --palette-surface: #f8f6f6;
   --palette-hover: #ebeaea;
@@ -964,7 +964,7 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
   --palette-warning: #944927;
 }
 
-:root[data-palette="zenbones"][data-mantine-color-scheme="dark"] {
+[data-palette="zenbones"][data-mantine-color-scheme="dark"] {
   --palette-canvas: #1c1917;
   --palette-surface: #282624;
   --palette-hover: #31302e;
@@ -980,7 +980,7 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
   --palette-warning: #c08f78;
 }
 
-:root[data-palette="poimandres"][data-mantine-color-scheme="light"] {
+[data-palette="poimandres"][data-mantine-color-scheme="light"] {
   --palette-canvas: #fefeff;
   --palette-surface: #ffffff;
   --palette-hover: #f8f9fb;
@@ -996,7 +996,7 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
   --palette-warning: #876e2e;
 }
 
-:root[data-palette="poimandres"][data-mantine-color-scheme="dark"] {
+[data-palette="poimandres"][data-mantine-color-scheme="dark"] {
   --palette-canvas: #1a1e28;
   --palette-surface: #272a34;
   --palette-hover: #2f323e;
@@ -1012,7 +1012,7 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
   --palette-warning: #fffac2;
 }
 
-:root[data-palette="kanso"][data-mantine-color-scheme="light"] {
+[data-palette="kanso"][data-mantine-color-scheme="light"] {
   --palette-canvas: #f2f1ef;
   --palette-surface: #f9f8f7;
   --palette-hover: #ebeaea;
@@ -1028,7 +1028,7 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
   --palette-warning: #6f693b;
 }
 
-:root[data-palette="kanso"][data-mantine-color-scheme="dark"] {
+[data-palette="kanso"][data-mantine-color-scheme="dark"] {
   --palette-canvas: #14171d;
   --palette-surface: #212429;
   --palette-hover: #2c2f33;
@@ -1044,7 +1044,7 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
   --palette-warning: #c4b28a;
 }
 
-:root[data-palette="adwaita"][data-mantine-color-scheme="light"] {
+[data-palette="adwaita"][data-mantine-color-scheme="light"] {
   --palette-canvas: #ffffff;
   --palette-surface: #ffffff;
   --palette-hover: #f0f0f1;
@@ -1060,7 +1060,7 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
   --palette-warning: #8b6341;
 }
 
-:root[data-palette="adwaita"][data-mantine-color-scheme="dark"] {
+[data-palette="adwaita"][data-mantine-color-scheme="dark"] {
   --palette-canvas: #1c1c1f;
   --palette-surface: #28282b;
   --palette-hover: #363639;
@@ -1076,7 +1076,7 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
   --palette-warning: #f5c211;
 }
 
-:root[data-palette="dracula"][data-mantine-color-scheme="light"] {
+[data-palette="dracula"][data-mantine-color-scheme="light"] {
   --palette-canvas: #fffbeb;
   --palette-surface: #fffdf5;
   --palette-hover: #f0efe7;
@@ -1092,7 +1092,7 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
   --palette-warning: #a34d14;
 }
 
-:root[data-palette="dracula"][data-mantine-color-scheme="dark"] {
+[data-palette="dracula"][data-mantine-color-scheme="dark"] {
   --palette-canvas: #282a36;
   --palette-surface: #343641;
   --palette-hover: #41434d;
@@ -1108,7 +1108,7 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
   --palette-warning: #f1fa8c;
 }
 
-:root[data-palette="alabaster"][data-mantine-color-scheme="light"] {
+[data-palette="alabaster"][data-mantine-color-scheme="light"] {
   --palette-canvas: #f7f7f7;
   --palette-surface: #fbfbfb;
   --palette-hover: #ebebeb;
@@ -1124,7 +1124,7 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
   --palette-warning: #8a6200;
 }
 
-:root[data-palette="alabaster"][data-mantine-color-scheme="dark"] {
+[data-palette="alabaster"][data-mantine-color-scheme="dark"] {
   --palette-canvas: #0e1415;
   --palette-surface: #1b2122;
   --palette-hover: #272c2d;
@@ -1140,7 +1140,7 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
   --palette-warning: #ffbb56;
 }
 
-:root[data-palette="breeze"][data-mantine-color-scheme="light"] {
+[data-palette="breeze"][data-mantine-color-scheme="light"] {
   --palette-canvas: #eff0f1;
   --palette-surface: #f7f8f8;
   --palette-hover: #e9eaeb;
@@ -1156,7 +1156,7 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
   --palette-warning: #935200;
 }
 
-:root[data-palette="breeze"][data-mantine-color-scheme="dark"] {
+[data-palette="breeze"][data-mantine-color-scheme="dark"] {
   --palette-canvas: #232629;
   --palette-surface: #2f3235;
   --palette-hover: #3b3e41;
@@ -1172,7 +1172,7 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
   --palette-warning: #ffbb56;
 }
 
-:root[data-palette="vague"][data-mantine-color-scheme="light"] {
+[data-palette="vague"][data-mantine-color-scheme="light"] {
   --palette-canvas: #f5f2ef;
   --palette-surface: #faf9f7;
   --palette-hover: #edeceb;
@@ -1188,7 +1188,7 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
   --palette-warning: #935200;
 }
 
-:root[data-palette="vague"][data-mantine-color-scheme="dark"] {
+[data-palette="vague"][data-mantine-color-scheme="dark"] {
   --palette-canvas: #141415;
   --palette-surface: #212122;
   --palette-hover: #2c2c2d;
@@ -1204,7 +1204,7 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
   --palette-warning: #f3be7c;
 }
 
-:root[data-palette="everblush"][data-mantine-color-scheme="light"] {
+[data-palette="everblush"][data-mantine-color-scheme="light"] {
   --palette-canvas: #f3f8f6;
   --palette-surface: #f9fcfb;
   --palette-hover: #ebeeee;
@@ -1220,7 +1220,7 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
   --palette-warning: #935200;
 }
 
-:root[data-palette="everblush"][data-mantine-color-scheme="dark"] {
+[data-palette="everblush"][data-mantine-color-scheme="dark"] {
   --palette-canvas: #141b1e;
   --palette-surface: #21282a;
   --palette-hover: #2d3435;
@@ -1236,7 +1236,7 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
   --palette-warning: #e5c76b;
 }
 
-:root[data-palette="winter-is-coming"][data-mantine-color-scheme="light"] {
+[data-palette="winter-is-coming"][data-mantine-color-scheme="light"] {
   --palette-canvas: #ffffff;
   --palette-surface: #ffffff;
   --palette-hover: #f0f1f2;
@@ -1252,7 +1252,7 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
   --palette-warning: #935200;
 }
 
-:root[data-palette="winter-is-coming"][data-mantine-color-scheme="dark"] {
+[data-palette="winter-is-coming"][data-mantine-color-scheme="dark"] {
   --palette-canvas: #011627;
   --palette-surface: #0f2333;
   --palette-hover: #1c2f3f;
@@ -1268,7 +1268,7 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
   --palette-warning: #ffbb56;
 }
 
-:root[data-palette="bamboo"][data-mantine-color-scheme="light"] {
+[data-palette="bamboo"][data-mantine-color-scheme="light"] {
   --palette-canvas: #fafae0;
   --palette-surface: #fdfdf0;
   --palette-hover: #f0f1e4;
@@ -1284,7 +1284,7 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
   --palette-warning: #935200;
 }
 
-:root[data-palette="bamboo"][data-mantine-color-scheme="dark"] {
+[data-palette="bamboo"][data-mantine-color-scheme="dark"] {
   --palette-canvas: #252623;
   --palette-surface: #31322f;
   --palette-hover: #3d3e3a;
@@ -1300,7 +1300,7 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
   --palette-warning: #ffbb56;
 }
 
-:root[data-palette="vitesse"][data-mantine-color-scheme="light"] {
+[data-palette="vitesse"][data-mantine-color-scheme="light"] {
   --palette-canvas: #ffffff;
   --palette-surface: #ffffff;
   --palette-hover: #f2f2f2;
@@ -1316,7 +1316,7 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
   --palette-warning: #935200;
 }
 
-:root[data-palette="vitesse"][data-mantine-color-scheme="dark"] {
+[data-palette="vitesse"][data-mantine-color-scheme="dark"] {
   --palette-canvas: #121212;
   --palette-surface: #1f1f1f;
   --palette-hover: #2b2b2a;
@@ -1332,7 +1332,7 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
   --palette-warning: #ffbb56;
 }
 
-:root[data-palette="cyberdream"][data-mantine-color-scheme="light"] {
+[data-palette="cyberdream"][data-mantine-color-scheme="light"] {
   --palette-canvas: #ffffff;
   --palette-surface: #ffffff;
   --palette-hover: #f0f0f0;
@@ -1348,7 +1348,7 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
   --palette-warning: #935200;
 }
 
-:root[data-palette="cyberdream"][data-mantine-color-scheme="dark"] {
+[data-palette="cyberdream"][data-mantine-color-scheme="dark"] {
   --palette-canvas: #16181a;
   --palette-surface: #232527;
   --palette-hover: #313335;
@@ -1364,7 +1364,7 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
   --palette-warning: #ffbb56;
 }
 
-:root[data-palette="vscode-modern"][data-mantine-color-scheme="light"] {
+[data-palette="vscode-modern"][data-mantine-color-scheme="light"] {
   --palette-canvas: #ffffff;
   --palette-surface: #ffffff;
   --palette-hover: #f2f2f2;
@@ -1380,7 +1380,7 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
   --palette-warning: #935200;
 }
 
-:root[data-palette="vscode-modern"][data-mantine-color-scheme="dark"] {
+[data-palette="vscode-modern"][data-mantine-color-scheme="dark"] {
   --palette-canvas: #1f1f1f;
   --palette-surface: #2b2b2b;
   --palette-hover: #353535;
@@ -1396,7 +1396,7 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
   --palette-warning: #ffbb56;
 }
 
-:root[data-palette="oscura"][data-mantine-color-scheme="light"] {
+[data-palette="oscura"][data-mantine-color-scheme="light"] {
   --palette-canvas: #f4f4f2;
   --palette-surface: #fafaf9;
   --palette-hover: #ededed;
@@ -1412,7 +1412,7 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
   --palette-warning: #935200;
 }
 
-:root[data-palette="oscura"][data-mantine-color-scheme="dark"] {
+[data-palette="oscura"][data-mantine-color-scheme="dark"] {
   --palette-canvas: #0b0b0f;
   --palette-surface: #18181c;
   --palette-hover: #252529;
@@ -1428,7 +1428,7 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
   --palette-warning: #ffbb56;
 }
 
-:root[data-palette="solarized-osaka"][data-mantine-color-scheme="light"] {
+[data-palette="solarized-osaka"][data-mantine-color-scheme="light"] {
   --palette-canvas: #fdf6e3;
   --palette-surface: #fefbf2;
   --palette-hover: #f3f2ea;
@@ -1444,7 +1444,7 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
   --palette-warning: #935200;
 }
 
-:root[data-palette="solarized-osaka"][data-mantine-color-scheme="dark"] {
+[data-palette="solarized-osaka"][data-mantine-color-scheme="dark"] {
   --palette-canvas: #001419;
   --palette-surface: #0e2126;
   --palette-hover: #16282d;
@@ -1460,7 +1460,7 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
   --palette-warning: #ffbb56;
 }
 
-:root[data-palette="flat-remix"][data-mantine-color-scheme="light"] {
+[data-palette="flat-remix"][data-mantine-color-scheme="light"] {
   --palette-canvas: #ffffff;
   --palette-surface: #ffffff;
   --palette-hover: #f2f2f2;
@@ -1476,7 +1476,7 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
   --palette-warning: #935200;
 }
 
-:root[data-palette="flat-remix"][data-mantine-color-scheme="dark"] {
+[data-palette="flat-remix"][data-mantine-color-scheme="dark"] {
   --palette-canvas: #272a34;
   --palette-surface: #33363f;
   --palette-hover: #40434b;
@@ -1492,7 +1492,7 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
   --palette-warning: #ffbb56;
 }
 
-:root[data-palette="arc"][data-mantine-color-scheme="light"] {
+[data-palette="arc"][data-mantine-color-scheme="light"] {
   --palette-canvas: #f5f6f7;
   --palette-surface: #fafbfb;
   --palette-hover: #f0f1f2;
@@ -1508,7 +1508,7 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
   --palette-warning: #935200;
 }
 
-:root[data-palette="arc"][data-mantine-color-scheme="dark"] {
+[data-palette="arc"][data-mantine-color-scheme="dark"] {
   --palette-canvas: #383c4a;
   --palette-surface: #434754;
   --palette-hover: #4c515d;
@@ -1524,7 +1524,7 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
   --palette-warning: #ffbb56;
 }
 
-:root[data-palette="panda"][data-mantine-color-scheme="light"] {
+[data-palette="panda"][data-mantine-color-scheme="light"] {
   --palette-canvas: #f7f7fa;
   --palette-surface: #fbfbfd;
   --palette-hover: #ededef;
@@ -1540,7 +1540,7 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
   --palette-warning: #935200;
 }
 
-:root[data-palette="panda"][data-mantine-color-scheme="dark"] {
+[data-palette="panda"][data-mantine-color-scheme="dark"] {
   --palette-canvas: #292a2b;
   --palette-surface: #353637;
   --palette-hover: #414142;
@@ -1556,7 +1556,7 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
   --palette-warning: #ffbb56;
 }
 
-:root[data-palette="quiet"][data-mantine-color-scheme="light"] {
+[data-palette="quiet"][data-mantine-color-scheme="light"] {
   --palette-canvas: #f5f5f5;
   --palette-surface: #fafafa;
   --palette-hover: #ededed;
@@ -1572,7 +1572,7 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
   --palette-warning: #935200;
 }
 
-:root[data-palette="quiet"][data-mantine-color-scheme="dark"] {
+[data-palette="quiet"][data-mantine-color-scheme="dark"] {
   --palette-canvas: #202126;
   --palette-surface: #2c2d32;
   --palette-hover: #37383d;
@@ -1588,7 +1588,7 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
   --palette-warning: #ffbb56;
 }
 
-:root[data-palette="tango"][data-mantine-color-scheme="light"] {
+[data-palette="tango"][data-mantine-color-scheme="light"] {
   --palette-canvas: #eeeeec;
   --palette-surface: #f7f7f6;
   --palette-hover: #eaeaea;
@@ -1604,7 +1604,7 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
   --palette-warning: #935200;
 }
 
-:root[data-palette="tango"][data-mantine-color-scheme="dark"] {
+[data-palette="tango"][data-mantine-color-scheme="dark"] {
   --palette-canvas: #2e3436;
   --palette-surface: #393f41;
   --palette-hover: #454a4c;
@@ -1620,7 +1620,7 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
   --palette-warning: #ffbb56;
 }
 
-:root[data-palette="oceanic-next"][data-mantine-color-scheme="light"] {
+[data-palette="oceanic-next"][data-mantine-color-scheme="light"] {
   --palette-canvas: #f3f7fa;
   --palette-surface: #f9fbfd;
   --palette-hover: #eceff1;
@@ -1636,7 +1636,7 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
   --palette-warning: #935200;
 }
 
-:root[data-palette="oceanic-next"][data-mantine-color-scheme="dark"] {
+[data-palette="oceanic-next"][data-mantine-color-scheme="dark"] {
   --palette-canvas: #1b2b34;
   --palette-surface: #28373f;
   --palette-hover: #324048;

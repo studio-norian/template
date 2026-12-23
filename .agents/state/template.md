@@ -5,6 +5,11 @@ ownership.
 
 ## Current
 
+- The source Home renders the starter/tour gallery with direct feature and
+  palette buttons. The static wiki reads docs/studio-norian.md and docs/studio-norian.es.md at build time. During creation, project-init resolves
+  the route to the product Home for both Clean and Example. Tour assets stay
+  outside the distribution.
+
 - The updater can run from a private npm tarball built in a trusted source checkout. The doctor reports review and sensitive paths. Import migration writes are restricted to an owned pending candidate and require explicit review before continuation.
 - Task context and task-specific verification ship with products. The evaluation harness and its fixtures stay in the source checkout.
 
