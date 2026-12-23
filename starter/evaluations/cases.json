@@ -24,6 +24,27 @@
     "proof": ["profile", "320", "1280"]
   },
   {
+    "id": "menu-options",
+    "task": "Compara un menú lateral, uno superior y uno desplegable para una biblioteca.",
+    "skill": "design-ui-ux",
+    "include": ["design-proposal", "design-review"],
+    "proof": ["navigation", "keyboard", "mobile"]
+  },
+  {
+    "id": "menu-fix",
+    "task": "Corrige el foco al cerrar el menú desplegable existente.",
+    "skill": "design-ui-ux",
+    "exclude": ["design-proposal"],
+    "proof": ["focus", "keyboard"]
+  },
+  {
+    "id": "menu-comparison",
+    "task": "Compare navigation patterns for a library.",
+    "skill": "design-ui-ux",
+    "include": ["design-proposal", "design-review"],
+    "proof": ["navigation", "mobile"]
+  },
+  {
     "id": "navigation",
     "task": "Adapta la navegación móvil y la paleta de colores a la referencia aprobada.",
     "skill": "design-ui-ux",

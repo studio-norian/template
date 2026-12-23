@@ -4,6 +4,11 @@ import { pathToFileURL } from "node:url";
 import { parseArgs } from "node:util";
 const read = (f) => readFileSync(f, "utf8");
 const json = (f) => JSON.parse(read(f));
+const navigation =
+  /navegaci[oó]n|navigation|sidebar|\bmen[uú](?:s|es)?(?!\p{L})/u.source;
+const comparison =
+  /compar[ae]|alternativ|propuestas|opciones de (?:men[uú]|navegaci[oó]n)|navigation (?:patterns|options)|menu (?:layouts|designs)/
+    .source;
 export const contracts = [
   [
     "upgrade",
@@ -42,10 +47,17 @@ export const contracts = [
   ],
   [
     "ui",
-    "dashboard|diseñ|design|pantalla|interfaz|layout|responsive|paleta de colores|colou?r palette|navegaci[oó]n (?:m[oó]vil|principal)|mobile navigation|sidebar|\\bui\\b",
+    `dashboard|diseñ|design|pantalla|interfaz|layout|responsive|paleta de colores|colou?r palette|\\bui\\b|${navigation}`,
     ["design-ui-ux", "use-accessibility", "use-design-system"],
     ["lint:css", "ui:audit"],
     ["spacing", "keyboard", "responsive"],
+  ],
+  [
+    "navigation-options",
+    `^(?=[\\s\\S]*(?:${navigation}))(?=[\\s\\S]*(?:${comparison}))`,
+    ["design-proposal", "design-review"],
+    [],
+    ["same destinations", "outbound and return path", "mobile and desktop"],
   ],
   [
     "feature",

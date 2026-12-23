@@ -24,7 +24,14 @@ for (const c of cases) {
   const suggestions = context(c.task);
   const result = {
     id: c.id,
-    routing: suggestions.recommendedSkills[0] === c.skill,
+    routing:
+      suggestions.recommendedSkills[0] === c.skill &&
+      (c.include ?? []).every((name) =>
+        suggestions.recommendedSkills.includes(name),
+      ) &&
+      (c.exclude ?? []).every(
+        (name) => !suggestions.recommendedSkills.includes(name),
+      ),
   };
   if (values.live) {
     const dir = mkdtempSync(tmpdir() + "/norian-evaluation-");
