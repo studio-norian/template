@@ -98,5 +98,11 @@ test("native help validates targets without requiring SDKs or signing", () => {
   );
   const ios = run("build", "ios:device", "--help");
   assert.equal(ios.status, 0, ios.stderr);
-  assert.match(ios.stdout, /--archive-only/);
+  assert.match(
+    ios.stdout,
+    process.platform === "darwin" ? /--archive-only/ : /iOS requires macOS/,
+  );
+  const simulator = run("build", "ios:simulator", "--help");
+  assert.equal(simulator.status, 0, simulator.stderr);
+  assert.match(simulator.stdout, /--archive-only/);
 });

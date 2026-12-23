@@ -148,12 +148,27 @@ try {
           "ANDROID_KEYSTORE_PATH does not exist; use an absolute path to your existing keystore.",
         );
     }
-    const result = run(process.execPath, [
-      path.join(root, "node_modules/@tauri-apps/cli/tauri.js"),
-      ...args,
-    ]);
-    if (result.error) throw result.error;
-    process.exitCode = result.status ?? 1;
+    // Tauri only registers the iOS subcommand on macOS.
+    if (
+      args[0] === "ios" &&
+      args.includes("--help") &&
+      process.platform !== "darwin"
+    ) {
+      const command =
+        action === "build" ? targetFor(name).args : ["ios", "dev"];
+      console.log(
+        "iOS requires macOS. Run on macOS: tauri " +
+          command.join(" ") +
+          " --help",
+      );
+    } else {
+      const result = run(process.execPath, [
+        path.join(root, "node_modules/@tauri-apps/cli/tauri.js"),
+        ...args,
+      ]);
+      if (result.error) throw result.error;
+      process.exitCode = result.status ?? 1;
+    }
   } else {
     throw new Error(usage);
   }
