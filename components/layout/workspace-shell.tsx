@@ -115,14 +115,14 @@ export function WorkspaceShell({ children }: { children: ReactNode }) {
                 <>
                   <Image
                     className={logoClass.light}
-                    src="/brand/logo.svg"
+                    src={`${process.env.NEXT_PUBLIC_BASE_PATH ?? ""}/brand/logo.svg`}
                     alt=""
                     width={uiTokens.icons.feature}
                     height={uiTokens.icons.feature}
                   />
                   <Image
                     className={logoClass.dark}
-                    src="/brand/logo-dark.svg"
+                    src={`${process.env.NEXT_PUBLIC_BASE_PATH ?? ""}/brand/logo-dark.svg`}
                     alt=""
                     width={uiTokens.icons.feature}
                     height={uiTokens.icons.feature}

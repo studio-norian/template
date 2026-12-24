@@ -9,6 +9,7 @@ export function distributable(file) {
   return (
     typeof file === "string" &&
     file !== ".github/renovate.json" &&
+    file !== ".github/workflows/publish.yml" &&
     file.length > 0 &&
     !file.includes("\\") &&
     !file.includes(":") &&

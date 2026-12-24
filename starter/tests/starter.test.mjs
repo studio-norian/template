@@ -870,6 +870,7 @@ test("CRLF input supports Clean and Example composition", (t) => {
     ])
       assert.ok(!pkg.devDependencies[dep], dep);
     assert.ok(!exists(root, ".github/renovate.json"));
+    assert.ok(!exists(root, ".github/workflows/publish.yml"));
     assert.ok(
       !read(root, ".github/workflows/ci.yml").includes("needs: products"),
     );

@@ -5,6 +5,12 @@ ownership.
 
 ## Current
 
+- In studio-norian/template, pushes to main publish the demo under /template
+  through GitHub Pages Actions and sync Home.md and Espanol.md in the wiki.
+  Edit the two tour guides in docs to change their content. Other wiki files
+  are maintained separately. Re-run Publish demo and wiki from main to retry.
+  The publication workflow stays outside generated products.
+
 - The source Home renders the starter/tour gallery with direct feature and
   palette buttons. The static wiki reads docs/studio-norian.md and docs/studio-norian.es.md at build time. During creation and profile reconstruction, the shared entry transformation resolves
   the route to the product Home for both Clean and Example. Tour assets stay

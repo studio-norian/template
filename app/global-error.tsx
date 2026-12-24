@@ -35,8 +35,9 @@ export default function GlobalError({
           </button>
           <p>
             {/* A full navigation also restarts failed provider initialization. */}
-            {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
-            <a href="/">{messages.notFound.backHome}</a>
+            <a href={`${process.env.NEXT_PUBLIC_BASE_PATH ?? ""}/`}>
+              {messages.notFound.backHome}
+            </a>
           </p>
         </main>
       </body>

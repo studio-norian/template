@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 180" role="img" aria-label="Studio Norian">
+  <defs>
+    <linearGradient id="sky" x2="1" y2=".2">
+      <stop stop-color="#101c36"/>
+      <stop offset="1" stop-color="#244fa3"/>
+    </linearGradient>
+    <pattern id="dots" width="16" height="16" patternUnits="userSpaceOnUse">
+      <circle cx="8" cy="8" r="1" fill="#a4dfff" opacity=".35"/>
+    </pattern>
+    <path id="star" fill="#ccfaff" d="M0 -20 Q2 -2 18 0 Q2 2 0 20 Q-2 2 -18 0 Q-2 -2 0 -20"/>
+  </defs>
+  <rect width="960" height="180" rx="18" fill="url(#sky)"/>
+  <rect x="510" width="430" height="180" fill="url(#dots)"/>
+  <g transform="translate(742 90)" fill="none" stroke="#94dafa" stroke-opacity=".65">
+    <ellipse rx="207" ry="63" transform="rotate(-17)"/>
+    <ellipse rx="175" ry="50" transform="rotate(24)"/>
+    <ellipse rx="104" ry="104"/>
+  </g>
+  <use href="#star" x="742" y="90"/>
+  <use href="#star" transform="translate(589 19) scale(.52)"/>
+  <use href="#star" transform="translate(846 90) scale(.65)"/>
+  <text x="48" y="95" font-family="system-ui, sans-serif" font-weight="700" font-size="58" fill="white">Studio Norian</text>
+  <text x="51" y="135" font-family="system-ui, sans-serif" font-size="21" letter-spacing="3" fill="#b6eaff">NEXT.JS  +  TAURI</text>
+</svg>
